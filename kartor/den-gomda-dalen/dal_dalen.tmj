@@ -14,6 +14,11 @@
  "nextobjectid": 21,
  "properties": [
   {
+   "name": "bild",
+   "type": "string",
+   "value": "dal_dalen"
+  },
+  {
    "name": "rum",
    "type": "string",
    "value": "dal_dalen"
@@ -80,13 +85,23 @@
      "id": 5,
      "name": "ordtradet",
      "type": "sak",
-     "x": 452,
-     "y": 44,
-     "width": 60,
-     "height": 80,
+     "x": 466,
+     "y": 108,
+     "width": 32,
+     "height": 16,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "ordtradet"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "frost=ordtradet_frost"
+      },
       {
        "name": "sida",
        "type": "string",
@@ -359,6 +374,11 @@
      "properties": [
       {
        "name": "golv",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "i_bilden",
        "type": "bool",
        "value": true
       },

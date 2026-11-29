@@ -243,7 +243,7 @@ describe('mellanscenernas bilder och bildkorten', () => {
   // 139.8: kapitel 5:s mellanscener som visar beskrivningen för den vuxne i gråboxen, tills Stil har ritat (139.9).
   // Listan får bara krympa, och kapitel 5 är inte klart förrän den är tom (ingen text för den vuxne, 65 och 133.8)
   const K5_I_GRABOX = new Set(['farfars_teckning', 'ungen_nyser_biten', 'dimman_glesnar', 'vralet', 'in_mot_vralet', 'skuggan_kommer',
-    'mamma_nosar', 'prickarna', 'mamma_och_ungen', 'mamma_kanner_igen', 'dalen_vaknar', 'lovet', 'ungen_leker', 'ungen_vander',
+    'mamma_nosar', 'prickarna', 'mamma_och_ungen', 'mamma_kanner_igen', 'dalen_vaknar', 'lovet', 'ungen_vander',
     'baronen_tittar_pa_biten', 'slut_rosa',
     // 141 (kap-05 v0.4): baronen håller upp biten, kramen vid avskedet och dalen i epilogen, tills Stil har ritat
     'baronen_visar_biten', 'avsked_kram', 'slut_dalen', 'slut_apan', 'slut_floden', 'slut_baronen_skolan', 'slut_lasrummet', 'slut_radion', 'slut_staven']);

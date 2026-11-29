@@ -2794,7 +2794,9 @@ export function skapaSpel(d) {
     const harLapp = (av.lappar || []).includes(p.id) || brev;
     lappPussel = harLapp ? p.id : null; // lappknappen öppnar Farfars lapp medan pusslet pågår
     // kameran visar hela valet innan lappen eller brevet öppnas (alla fyra dörrarna på torget, 80.4)
-    const omrade = [...v.s.alternativ.flatMap((a) => (a.objekt ? [a.objekt, rum.ruta(a.objekt)?.lapp ?? ''] : [])), p.skylt ?? ''].filter(Boolean);
+    // 144.6.1: de platser som redan är strukna i rummet (mästarprovet) står kvar i bilden, så att alla fyra stigarna syns
+    const strukna = rum.platsStreck?.rum === rum.rumId ? [...rum.platsStreck.ids.keys()] : [];
+    const omrade = [...v.s.alternativ.flatMap((a) => (a.objekt ? [a.objekt, rum.ruta(a.objekt)?.lapp ?? ''] : [])), ...strukna, ...strukna.map((id) => rum.ruta(id)?.lapp ?? ''), p.skylt ?? ''].filter(Boolean);
     // 133.2: vägarnas mål visas först, lika länge, så att han har sett det han ska välja mellan utan att något pekas ut
     await visaVagarnasMal(p, v.s.alternativ);
     rum.visaOmrade(omrade);

@@ -23,6 +23,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kap2 import KARTOR, ROT, karta, liv, punkt, sak, utg, vagg  # noqa: E402
 
 RUMSBILDER = ROT / 'assets' / 'rum' / 'kap-05'
+# 144.2: dalen är en egen zon (Stils räkning), och dess bilder ligger i en egen mapp
+RUMSBILDER_EGNA = {'dal_dalen': ROT / 'assets' / 'rum' / 'dalen'}
+
+# 144.3 (lev143): det som är målat i rummens bild ritas inte i gråbox
+I_BILDEN = {'moln_havet', 'dimman_ost', 'roten_bark', 'vattnet', 'fotspar', 'rot_upp', 'rot_under', 'glantan_mitt', 'dimman_kant',
+            *(f'stig_{b}' for b in 'abcd'),
+            *(f'{t}_{b}{i}' for t in ('stor_sten', 'blommor_bla', 'blommor_gul') for b in 'abcd' for i in (1, 2))}
+TRAD = ((580, 60), (90, 90), (380, 90), (520, 150), (240, 160), (120, 200), (420, 230), (560, 280), (80, 300),
+        (200, 320), (470, 330))
+# de höga bilderna (LASMIG_143 §2): foten på föremålets nederkant mitt, och en bild per tillstånd
+FOREMALSBILDER = {
+    'mast_luftskepp': {'bild': 'mast_molnkant'},
+    'skylt_baronens_dal': {'bild': 'skylt_baronens_dal'},
+    'skylt_luftskeppet': {'bild': 'skylt_luftskeppet'},
+    **{f'trad_{x}_{y}': {'bild': f'trad_{x}_{y}', 'bild_tillstand': f'dis=trad_{x}_{y}_dis'} for x, y in TRAD},
+    'buske_skata': {'bild': 'buske_skata', 'bild_tillstand': 'dis=buske_skata_dis'},
+    'skylt_baronen_var_har': {'bild': 'skylt_baronen_var_har', 'bild_tillstand': 'dis=skylt_baronen_var_har_dis'},
+    'ordtradet': {'bild': 'ordtradet', 'bild_tillstand': 'frost=ordtradet_frost'},
+}
 
 
 def figur(namn, x, y, b=16, h=24, **e):
@@ -31,14 +50,15 @@ def figur(namn, x, y, b=16, h=24, **e):
 
 
 def trad(x, y, b=20, h=14):
-    """Ett träd i dimman: en vägg vid stammen och en mörk skugga ovanför (gråboxens trad_)."""
-    return [vagg(x, y, b, h), sak(f'trad_{x}_{y}', x - 4, y - 26, b + 8, 26, dekor=True)]
+    """Ett träd i dimman: en vägg vid stammen, och trädet som en hög bild med foten mitt på väggen (144.3, lev143)."""
+    return [vagg(x, y, b, h), sak(f'trad_{x}_{y}', x, y, b, h, dekor=True)]
 
 
 def stig(bokstav, cx, stenar, bla, vatten=False):
     """En av gläntans fyra stigar: stigen norrut från vägskälet (stig_<bokstav>, där han trycker), stenarna vid
     början (grå block, en eller två), och blommorna bakom dem (blå eller gula). Vattnet ritas för sig."""
-    ut = [sak(f'stig_{bokstav}', cx - 9, 34, 18, 62, sida='under', golv=True)]
+    # 144.6.1: stig A tar med vattnet när kameran visar valet (lapp), så att raden om vattnet går att se på skärmen
+    ut = [sak(f'stig_{bokstav}', cx - 9, 34, 18, 62, sida='under', golv=True, **({'lapp': 'vattnet'} if vatten else {}))]
     xs = [cx - 22, cx + 12] if stenar == 2 else [cx + 12]
     for i, x in enumerate(xs, 1):
         ut.append(vagg(x, 86, 10, 10))
@@ -64,7 +84,7 @@ RUMMEN = {
             # 143.6 (lev142): skylten är en hög stolpe med Herr Skata överst som domare (fötterna på y 34), och
             # fäktningen står på hällarna väster om den (regi_faktning). Baronen backar mot domaren, aldrig in i dimman
             sak('skylt_baronens_dal', 548, 34, 16, 40, sida='under'),
-            punkt('regi_faktning', 470, 116),
+            punkt('regi_faktning', 470, 116), punkt('regi_domare', 556, 31),
             # 141.4: pass 1 slutar med att han går till dimmans kant (Innehålls mål i kap-05 v0.4)
             sak('dimman_kant', 580, 96, 12, 24, sida='alla'),
             figur('baronen_molnkant', 520, 92, bild='baronen_ga_vanster_01', skugga=True, sida='alla', talare='baronen'),
@@ -152,7 +172,7 @@ RUMMEN = {
             vagg(0, 0, 960, 20), vagg(0, 172, 960, 20),
             # 143.4 (lev140): Ordträdets fot på y 124, med en vägg vid stammen. Kronan blir en hög bild som han går
             # bakom, och i gråboxen är trädet rutan ovanför stammen
-            vagg(466, 108, 32, 16), sak('ordtradet', 452, 44, 60, 80, sida='under'),
+            vagg(466, 108, 32, 16), sak('ordtradet', 466, 108, 32, 16, sida='under'),
             # 140.5: gråboxen i 10i:s mått (mamma 64 × 48, långhalsen 64 × 64, taggryggen och hornnosen 64 × 48).
             # 143.6 (lev142): varje vuxen står bredvid sitt bo, på samma mark och med ansiktet mot ägget
             figur('mamma', 376, 72, 64, 48, sida='alla'),
@@ -177,7 +197,8 @@ def main():
     a = ap.parse_args()
     andrade = []
     for rum, spec in RUMMEN.items():
-        text = json.dumps(karta(rum, spec, rumsbilder=RUMSBILDER, i_bilden=set(), foremalsbilder={}, over_som_vagg=False), ensure_ascii=False, indent=1) + '\n'
+        text = json.dumps(karta(rum, spec, rumsbilder=RUMSBILDER_EGNA.get(rum, RUMSBILDER), i_bilden=I_BILDEN,
+                                foremalsbilder=FOREMALSBILDER, over_som_vagg=False), ensure_ascii=False, indent=1) + '\n'
         f = KARTOR / f'{rum}.tmj'
         if f.exists() and f.read_text(encoding='utf-8') == text:
             continue

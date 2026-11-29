@@ -106,7 +106,9 @@ export class BaronMark {
     const s = this.scen.ruta?.('skylt_baronens_dal');
     const tex = this.scen.textures.exists('herr_skata') ? this.scen.textures.get('herr_skata') : null;
     if (!s || !tex?.has('herr_skata_domare_vanster_01')) return;
-    this.skata = this.scen.add.image(Math.round(s.x + s.b / 2), s.y, 'herr_skata', 'herr_skata_domare_vanster_01').setOrigin(0.5, 1);
+    // 144.3 (lev143): fötterna på brädans överkant, punkten regi_domare i kartan (556, 31), annars skyltens överkant
+    const p = this.scen.regiPunkter?.regi_domare;
+    this.skata = this.scen.add.image(Math.round(p?.x ?? s.x + s.b / 2), Math.round(p?.y ?? s.y), 'herr_skata', 'herr_skata_domare_vanster_01').setOrigin(0.5, 1);
     this.skata.fot = s.y + s.h + 1;
     this.scen.lagerFigurer.add(this.skata);
     let i = 0;

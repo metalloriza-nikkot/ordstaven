@@ -252,6 +252,80 @@ test('142.5: loggen skriver rummet och scenen när han trycker på en piltangent
   expect(rader.length).toBe(2);
 });
 
+test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skärmdumpar till Stil)', async ({ page }) => {
+  test.setTimeout(180000);
+  // rummen i sina tillstånd: grundbilden, och slöjan i gråboxen är borta när tillståndets bild finns
+  for (const [scen, steg, namn] of [['k5s01_molnkanten', 0, 'molnkant'], ['k5s02_dimman', 0, 'dimman_dis'], ['k5s03_roten', 0, 'roten'], ['k5s05_dalen', 0, 'dalen_frost']]) {
+    await starta(page, scen, steg);
+    await page.waitForFunction(() => !!window.__ORDSTAVEN.spel.scene.getScene('Rum').rumsbild, null, { timeout: 15000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/kap5-144-${namn}.png` });
+    if (namn === 'dalen_frost') {
+      // Ordträdet (lev143): foten på y 124, och kronan som en hög bild
+      await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); r.pos = { x: 482, y: 150 }; r.ungePos = { x: 460, y: 152 }; r.placera(); });
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: 'test-results/kap5-144-dalen_ordtradet.png' });
+    }
+  }
+  const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join('\n');
+  expect(regi).not.toMatch(/^diset$/m);
+  // mästarprovet: raden som gäller i molnet, de fyra stigarna i den målade gläntan, och de klarade raderna strukna
+  const glanta = kap.scener.find((s) => s.id === 'k5s04_glantan').steg;
+  for (const [nr, id] of [[1, 'k5_rad1'], [2, 'k5_rad2'], [3, 'k5_rad3']]) {
+    const steg = glanta.findIndex((s) => s.pussel_id === id);
+    const strukna = [...Array(nr - 1).keys()];
+    const stigar = Object.fromEntries(['stig_a', 'stig_c'].slice(0, nr - 1).map((id) => [id, 'struken']));
+    await starta(page, 'k5s04_glantan', steg, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2], k5_bit_bak: strukna }, platstillstand: { dal_glantan: stigar } });
+    // läsplattan med hela lappen kommer först, med raden som gäller markerad
+    for (let i = 0; i < 40 && !(await page.locator('#plattan .lapp .rad.nu-rad').isVisible().catch(() => false)); i++) {
+      for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible').all()) await v.click({ timeout: 300 }).catch(() => {});
+      await page.waitForTimeout(400);
+    }
+    await expect(page.locator('#plattan .lapp .rad.nu-rad')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `test-results/kap5-144-mastarprovet-rad${nr}-lappen.png` });
+    // sedan stigarna och molnet: alla fyra stigarna och vattnet på skärmen
+    for (let i = 0; i < 30; i++) {
+      if (await page.locator('#moln:not([hidden]), .moln:visible').first().isVisible().catch(() => false) && await page.locator('#plattan').isHidden()) break;
+      for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `test-results/kap5-144-mastarprovet-rad${nr}.png` });
+    const syns = await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const k = r.cameras.main; const v = r.ruta('vattnet'), d = r.ruta('stig_d'); return { vanster: k.scrollX, hoger: k.scrollX + 320, vatten: v.x, d: d.x + d.b }; });
+    expect(syns.vatten, `rad ${nr}: vattnet syns`).toBeGreaterThanOrEqual(syns.vanster);
+    expect(syns.d, `rad ${nr}: stig D syns`).toBeLessThanOrEqual(syns.hoger);
+  }
+});
+
+test('144.5: efter STORT LJUS kan han gå inom ca 6 s från att regin har spelat klart', async ({ page }) => {
+  test.setTimeout(120000);
+  const steg = kap.scener.find((s) => s.id === 'k5s06_aggen').steg.findIndex((s) => s.pussel_id === 'k5_stort_ljus');
+  await starta(page, 'k5s06_aggen', steg);
+  const lage = () => page.evaluate(() => ({ st: window.__ORDSTAVEN.steg(), fryst: window.__ORDSTAVEN.fryst() }));
+  // skriv STORT LJUS
+  for (let i = 0; i < 40 && !(await page.locator('#plattan .formel-ruta, #plattan input, #plattan .skriv').first().isVisible().catch(() => false)); i++) {
+    for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible, #plattan:not([hidden]) .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  await page.waitForTimeout(800);
+  await page.keyboard.type('STORTLJUS'); await page.keyboard.press('Enter');
+  // när regin (dalen vaknar) har spelat klart börjar klockan. Repliken trycks bort direkt, som när han har läst den
+  let fran = 0, gar = 0;
+  for (let i = 0; i < 400 && !gar; i++) {
+    const l = await lage();
+    if (!fran && l.st && !(l.st.typ === 'mellanscen' && l.st.bild === 'dalen_vaknar') && l.st.typ !== 'pussel' && l.st.typ !== 'musik') fran = Date.now();
+    // avskedets första steg: han ger mamma radion
+    if (fran && !l.fryst && l.st?.typ === 'bara' && l.st?.bild === 'radion') gar = Date.now();
+    for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible, #plattan:not([hidden]) .vidare').all()) await v.click({ timeout: 200 }).catch(() => {});
+    await page.waitForTimeout(100);
+  }
+  expect(fran, 'regin spelade klart').toBeGreaterThan(0);
+  expect(gar, 'han kan gå i avskedet').toBeGreaterThan(0);
+  console.log(`144.5: ${gar - fran} ms från regin till att han kan gå`);
+  expect(gar - fran, 'tiden från regin till att han kan gå').toBeLessThanOrEqual(6500);
+});
+
 test('golvdatorn i kapitel 5 (139.8.5): canvas och fyra gånger långsammare processor i dimman (2 × 2, dis) och i gläntans dimma', async ({ page }, info) => {
   test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
   test.setTimeout(150000);

@@ -20,10 +20,50 @@
     "h": 10
    }
   },
-  "duken": {
+  "buske_skata": {
    "frame": {
     "x": 0,
     "y": 11,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   }
+  },
+  "buske_skata_dis": {
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 52,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 36
+   }
+  },
+  "duken": {
+   "frame": {
+    "x": 0,
+    "y": 85,
     "w": 24,
     "h": 14
    },
@@ -43,7 +83,7 @@
   "lov_regnbage": {
    "frame": {
     "x": 0,
-    "y": 26,
+    "y": 100,
     "w": 12,
     "h": 8
    },
@@ -58,12 +98,32 @@
    "sourceSize": {
     "w": 12,
     "h": 8
+   }
+  },
+  "mast_molnkant": {
+   "frame": {
+    "x": 0,
+    "y": 109,
+    "w": 24,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 72
    }
   },
   "medalj_baronen": {
    "frame": {
     "x": 0,
-    "y": 35,
+    "y": 182,
     "w": 12,
     "h": 16
    },
@@ -80,10 +140,50 @@
     "h": 16
    }
   },
+  "ordtradet": {
+   "frame": {
+    "x": 0,
+    "y": 199,
+    "w": 156,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 132
+   }
+  },
+  "ordtradet_frost": {
+   "frame": {
+    "x": 157,
+    "y": 199,
+    "w": 156,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 132
+   }
+  },
   "skatbo_fjader": {
    "frame": {
     "x": 0,
-    "y": 52,
+    "y": 332,
     "w": 16,
     "h": 7
    },
@@ -103,7 +203,7 @@
   "skatbo_nyckel": {
    "frame": {
     "x": 17,
-    "y": 52,
+    "y": 332,
     "w": 12,
     "h": 7
    },
@@ -123,7 +223,7 @@
   "skatbo_sked": {
    "frame": {
     "x": 30,
-    "y": 52,
+    "y": 332,
     "w": 12,
     "h": 6
    },
@@ -140,10 +240,90 @@
     "h": 6
    }
   },
+  "skylt_baronen_var_har": {
+   "frame": {
+    "x": 0,
+    "y": 340,
+    "w": 18,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 22
+   }
+  },
+  "skylt_baronen_var_har_dis": {
+   "frame": {
+    "x": 0,
+    "y": 363,
+    "w": 18,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 22
+   }
+  },
+  "skylt_baronens_dal": {
+   "frame": {
+    "x": 0,
+    "y": 386,
+    "w": 22,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 46
+   }
+  },
+  "skylt_luftskeppet": {
+   "frame": {
+    "x": 0,
+    "y": 433,
+    "w": 18,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 14
+   }
+  },
   "sten_duken": {
    "frame": {
     "x": 0,
-    "y": 60,
+    "y": 448,
     "w": 24,
     "h": 14
    },
@@ -159,14 +339,454 @@
     "w": 24,
     "h": 14
    }
+  },
+  "trad_120_200": {
+   "frame": {
+    "x": 0,
+    "y": 463,
+    "w": 78,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 80
+   }
+  },
+  "trad_120_200_dis": {
+   "frame": {
+    "x": 0,
+    "y": 544,
+    "w": 78,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 80
+   }
+  },
+  "trad_200_320": {
+   "frame": {
+    "x": 0,
+    "y": 625,
+    "w": 89,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 89,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 89,
+    "h": 91
+   }
+  },
+  "trad_200_320_dis": {
+   "frame": {
+    "x": 0,
+    "y": 717,
+    "w": 89,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 89,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 89,
+    "h": 91
+   }
+  },
+  "trad_240_160": {
+   "frame": {
+    "x": 0,
+    "y": 809,
+    "w": 84,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 110
+   }
+  },
+  "trad_240_160_dis": {
+   "frame": {
+    "x": 0,
+    "y": 920,
+    "w": 84,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 110
+   }
+  },
+  "trad_380_90": {
+   "frame": {
+    "x": 0,
+    "y": 1031,
+    "w": 84,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 114
+   }
+  },
+  "trad_380_90_dis": {
+   "frame": {
+    "x": 0,
+    "y": 1146,
+    "w": 84,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 114
+   }
+  },
+  "trad_420_230": {
+   "frame": {
+    "x": 0,
+    "y": 1261,
+    "w": 84,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 106
+   }
+  },
+  "trad_420_230_dis": {
+   "frame": {
+    "x": 0,
+    "y": 1368,
+    "w": 84,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 106
+   }
+  },
+  "trad_470_330": {
+   "frame": {
+    "x": 0,
+    "y": 1475,
+    "w": 84,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 116
+   }
+  },
+  "trad_470_330_dis": {
+   "frame": {
+    "x": 0,
+    "y": 1592,
+    "w": 84,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 116
+   }
+  },
+  "trad_520_150": {
+   "frame": {
+    "x": 0,
+    "y": 1709,
+    "w": 95,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 96
+   }
+  },
+  "trad_520_150_dis": {
+   "frame": {
+    "x": 0,
+    "y": 1806,
+    "w": 95,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 95,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 95,
+    "h": 96
+   }
+  },
+  "trad_560_280": {
+   "frame": {
+    "x": 0,
+    "y": 1903,
+    "w": 84,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 85
+   }
+  },
+  "trad_560_280_dis": {
+   "frame": {
+    "x": 0,
+    "y": 1989,
+    "w": 84,
+    "h": 85
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 85
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 85
+   }
+  },
+  "trad_580_60": {
+   "frame": {
+    "x": 0,
+    "y": 2075,
+    "w": 84,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 100
+   }
+  },
+  "trad_580_60_dis": {
+   "frame": {
+    "x": 0,
+    "y": 2176,
+    "w": 84,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 100
+   }
+  },
+  "trad_80_300": {
+   "frame": {
+    "x": 0,
+    "y": 2277,
+    "w": 84,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 102
+   }
+  },
+  "trad_80_300_dis": {
+   "frame": {
+    "x": 0,
+    "y": 2380,
+    "w": 84,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 102
+   }
+  },
+  "trad_90_90": {
+   "frame": {
+    "x": 0,
+    "y": 2483,
+    "w": 89,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 89,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 89,
+    "h": 91
+   }
+  },
+  "trad_90_90_dis": {
+   "frame": {
+    "x": 0,
+    "y": 2575,
+    "w": 89,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 89,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 89,
+    "h": 91
+   }
   }
  },
  "meta": {
   "image": "dal.png",
   "format": "RGBA8888",
   "size": {
-   "w": 43,
-   "h": 75
+   "w": 314,
+   "h": 2667
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

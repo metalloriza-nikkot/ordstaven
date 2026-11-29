@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.5",
+  "version": "0.6",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -25,7 +25,8 @@
   "andrat_v02": "2026-11-27 (beslut 139.5–139.6): SVÄRD och bladväggen är strukna i pass 2, och han följer spåren till baronens hatt. Uppdraget DIMMAN har två steg. En sparpunkt utan passets slut står före slutbilderna.",
   "andrat_v03": "2026-11-28 (beslut 139.4, 139.7 och 140.6, schema 2.63): varje fel kort i fäktningen har baronens eget svar, och de nio regierna står i vid_ratt, vid_fel och vid_vinst. Mellanscenerna kryper_under_roten och en_stig_kvar är borta, eftersom regin kommer i vid_ratt.",
   "andrat_v04": "2026-11-28 (beslut 141 och 142.6): baronen visar biten själv, gå-steget till dimman, baronens repliker vid roten, Farfar om äggen och Ordträdet, avskedet med kram och läsval, epilogen med fem bilder och eftertexten, och musiken natten och dalen_frost.",
-  "andrat_v05": "2026-11-28 (beslut 143.3, schema 2.64): stryker på de sju stegen, så att gjorda rader stryks på bitens framsida och i mästarprovet."
+  "andrat_v05": "2026-11-28 (beslut 143.3, schema 2.64): stryker på de sju stegen, så att gjorda rader stryks på bitens framsida och i mästarprovet.",
+  "andrat_v06": "2026-11-29 (beslut 144.5): efter STORT LJUS står två passiva steg och graden innan han ger mamma radion. Ungen som leker är en del av lövets mellanscen, och Farfars skäl för radion kommer efteråt."
  },
  "var_var_vi": [
   {
@@ -917,7 +918,7 @@
     "text": "Var var vi? Äggen var kalla.",
     "upplast": true
    },
-   "anteckning": "Farfar säger att äggen är kalla och att bara ordkraft kan väcka dem innan han går till det första boet (141.8). Tre bon med egna kort (ord, två egenskaper, negation). Sedan säger Farfar att det behövs mycket ljus, och han går själv till Ordträdet och skriver kapitlets nya formel där (141.9). Slutets musik börjar när dalen vaknar.",
+   "anteckning": "Farfar säger att äggen är kalla och att bara ordkraft kan väcka dem innan han går till det första boet (141.8). Tre bon med egna kort (ord, två egenskaper, negation). Sedan säger Farfar att det behövs mycket ljus, och han går själv till Ordträdet och skriver kapitlets nya formel där (141.9). Slutets musik börjar när dalen vaknar. Efter STORT LJUS: regin, Farfars replik och graden, och sedan ger han mamma radion (144.5).",
    "steg": [
     {
      "typ": "mellanscen",
@@ -1023,28 +1024,23 @@
     "text": "Var var vi? Dalen vaknade!",
     "upplast": true
    },
-   "anteckning": "Avskedet med hjältens egna handlingar (141.10.2): radion stannar hos mamma, han kramar ungen, han säger \"Jag kommer tillbaka snart!\" (ett läsval, eftersom hjälten är spelaren och inte har någon röst), och han går själv mot kanten. Ungen vänder sig om en gång. Farfar säger att uppdraget är klart när kartan är hel (141.10.1). Pennstrecket går över TA {UNGE} HEM när han går, och han stänger boken själv (130.3). Rubriken är TA {UNGE} HEM, eftersom UNGEN har NG, som är spärrat. Sist en sparpunkt utan passets slut (139.6).",
+   "anteckning": "Avskedet med hjältens egna handlingar (141.10.2). Det börjar direkt med att han ger mamma radion, och molnet visar LÄMNA RADION HOS MAMMA (144.5: högst två passiva steg efter STORT LJUS). Farfars skäl kommer efteråt. Sedan lövet, kramen, \"Jag kommer tillbaka snart!\" (ett läsval, eftersom hjälten är spelaren och inte har någon röst) och att han går själv mot kanten. Ungen vänder sig om en gång. Pennstrecket går över TA {UNGE} HEM när han går, och han stänger boken själv (130.3). Sist en sparpunkt utan passets slut (139.6).",
    "steg": [
-    {
-     "typ": "mellanscen",
-     "beskrivning": "Ungen leker med de nya ungarna runt mammas fötter. Mamma tittar på ungen och sedan på hjälten.",
-     "bild": "ungen_leker"
-    },
-    {
-     "typ": "replik",
-     "talare": "farfar",
-     "text": "Låt radion stanna här. Då kan jag prata med dem.",
-     "upplast": true,
-     "via": "radio"
-    },
     {
      "typ": "bara",
      "bild": "radion",
      "till": "mamma"
     },
     {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Bra! Nu kan jag prata med dem.",
+     "upplast": true,
+     "via": "radio"
+    },
+    {
      "typ": "mellanscen",
-     "beskrivning": "Ungen springer till Ordträdet och kommer tillbaka med ett regnbågslöv i munnen. Den lägger det framför hjälten.",
+     "beskrivning": "Ungen leker med de nya ungarna runt mammas fötter. Sedan springer den till Ordträdet och kommer tillbaka med ett regnbågslöv i munnen. Den lägger det framför hjälten.",
      "bild": "lovet"
     },
     {

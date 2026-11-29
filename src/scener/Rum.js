@@ -4730,6 +4730,10 @@ export class Rum extends Phaser.Scene {
     // kapitel 5 i gråbox (139.8): dimman är grå och disig som en mörk kväll (dis), inte svart, och gläntans dimma är vit
     // och tjock som mjölk (dimma). Båda ligger under figurerna, och längre bort ses ingenting. En enda rektangel per
     // tillstånd (golvdatorn, 139.8.5): inget animeras
+    // 144.3 (lev143): när Stils bild för tillståndet finns är diset och dimman målade i den, och slöjan skulle göra dem
+    // dubbelt så tjocka. Stavens glimt i dis står kvar (ljusbollen)
+    const malad = !!this.rumsbild && !!t && this.textures.exists(`rum_${this.rumsbild}_${t}`);
+    if (malad && (t === 'dis' || t === 'dimma')) { this.regiLogg.push(t === 'dis' ? 'diset (målat)' : 'dimman (målad)'); return; }
     if (this.harRum && t === 'dis') { gm.fillStyle(0x3a3e48, 0.78).fillRect(0, 0, this.storlek.bredd, this.storlek.hojd); this.regiLogg.push('diset'); }
     if (this.harRum && t === 'dimma') { gm.fillStyle(0xeeeef0, 0.62).fillRect(0, 0, this.storlek.bredd, this.storlek.hojd); this.regiLogg.push('dimman'); }
   }

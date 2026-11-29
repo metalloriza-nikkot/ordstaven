@@ -14,6 +14,11 @@
  "nextobjectid": 36,
  "properties": [
   {
+   "name": "bild",
+   "type": "string",
+   "value": "dal_dimman"
+  },
+  {
    "name": "rum",
    "type": "string",
    "value": "dal_dimman"
@@ -58,13 +63,23 @@
      "id": 3,
      "name": "trad_80_300",
      "type": "sak",
-     "x": 76,
-     "y": 274,
-     "width": 28,
-     "height": 26,
+     "x": 80,
+     "y": 300,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_80_300"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_80_300_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -87,13 +102,23 @@
      "id": 5,
      "name": "trad_200_320",
      "type": "sak",
-     "x": 196,
-     "y": 294,
-     "width": 28,
-     "height": 26,
+     "x": 200,
+     "y": 320,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_200_320"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_200_320_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -116,13 +141,23 @@
      "id": 7,
      "name": "trad_470_330",
      "type": "sak",
-     "x": 466,
-     "y": 304,
-     "width": 28,
-     "height": 26,
+     "x": 470,
+     "y": 330,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_470_330"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_470_330_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -145,13 +180,23 @@
      "id": 9,
      "name": "trad_560_280",
      "type": "sak",
-     "x": 556,
-     "y": 254,
-     "width": 28,
-     "height": 26,
+     "x": 560,
+     "y": 280,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_560_280"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_560_280_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -174,13 +219,23 @@
      "id": 11,
      "name": "trad_120_200",
      "type": "sak",
-     "x": 116,
-     "y": 174,
-     "width": 28,
-     "height": 26,
+     "x": 120,
+     "y": 200,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_120_200"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_120_200_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -203,13 +258,23 @@
      "id": 13,
      "name": "trad_420_230",
      "type": "sak",
-     "x": 416,
-     "y": 204,
-     "width": 28,
-     "height": 26,
+     "x": 420,
+     "y": 230,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_420_230"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_420_230_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -232,13 +297,23 @@
      "id": 15,
      "name": "trad_240_160",
      "type": "sak",
-     "x": 236,
-     "y": 134,
-     "width": 28,
-     "height": 26,
+     "x": 240,
+     "y": 160,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_240_160"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_240_160_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -261,13 +336,23 @@
      "id": 17,
      "name": "trad_520_150",
      "type": "sak",
-     "x": 516,
-     "y": 124,
-     "width": 28,
-     "height": 26,
+     "x": 520,
+     "y": 150,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_520_150"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_520_150_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -290,13 +375,23 @@
      "id": 19,
      "name": "trad_90_90",
      "type": "sak",
-     "x": 86,
-     "y": 64,
-     "width": 28,
-     "height": 26,
+     "x": 90,
+     "y": 90,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_90_90"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_90_90_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -319,13 +414,23 @@
      "id": 21,
      "name": "trad_380_90",
      "type": "sak",
-     "x": 376,
-     "y": 64,
-     "width": 28,
-     "height": 26,
+     "x": 380,
+     "y": 90,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_380_90"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_380_90_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -348,13 +453,23 @@
      "id": 23,
      "name": "trad_580_60",
      "type": "sak",
-     "x": 576,
-     "y": 34,
-     "width": 28,
-     "height": 26,
+     "x": 580,
+     "y": 60,
+     "width": 20,
+     "height": 14,
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "trad_580_60"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=trad_580_60_dis"
+      },
       {
        "name": "dekor",
        "type": "bool",
@@ -399,6 +514,11 @@
        "name": "golv",
        "type": "bool",
        "value": true
+      },
+      {
+       "name": "i_bilden",
+       "type": "bool",
+       "value": true
       }
      ]
     },
@@ -413,6 +533,16 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "skylt_baronen_var_har"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=skylt_baronen_var_har_dis"
+      },
       {
        "name": "sida",
        "type": "string",
@@ -460,6 +590,16 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "buske_skata"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "dis=buske_skata_dis"
+      },
       {
        "name": "lockradie",
        "type": "int",
@@ -557,6 +697,11 @@
      "properties": [
       {
        "name": "golv",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "i_bilden",
        "type": "bool",
        "value": true
       },
