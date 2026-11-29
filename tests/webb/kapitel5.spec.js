@@ -252,7 +252,9 @@ test('142.5: loggen skriver rummet och scenen när han trycker på en piltangent
   expect(rader.length).toBe(2);
 });
 
-test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skärmdumpar till Stil)', async ({ page }) => {
+test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skärmdumpar till Stil)', async ({ page }, info) => {
+  // skärmdumparna till Stil tas i en profil: det är bilderna och kameran som prövas, inte skärmen eller pekskärmen
+  test.skip(info.project.name !== 'mac-helskarm', 'skärmdumparna tas på mac-helskarm');
   test.setTimeout(180000);
   // rummen i sina tillstånd: grundbilden, och slöjan i gråboxen är borta när tillståndets bild finns
   for (const [scen, steg, namn] of [['k5s01_molnkanten', 0, 'molnkant'], ['k5s02_dimman', 0, 'dimman_dis'], ['k5s03_roten', 0, 'roten'], ['k5s05_dalen', 0, 'dalen_frost']]) {
