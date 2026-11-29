@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Kapitel 4:s kartor i gråbox (beslut 118.4), efter Innehålls anteckningar i kap-04.json v0.1 (rummens `anteckning`).
+"""FRYST 2026-11-29 (142.2): kartorna ändras bara efter ett beslut, och då med en ny summa i
+tests/enhet/frysta-kartor.test.js.
+
+Kapitel 4:s kartor i gråbox (beslut 118.4), efter Innehålls anteckningar i kap-04.json v0.1 (rummens `anteckning`).
 
 Skriver kapitlets kartor i kartor/den-gomda-dalen/: berget_stigen, grottans fem rum i följd (berget_gangen, berget_salen,
 berget_valvet, berget_galleriet och berget_sprickan, 124.2), stig 4:s lilla rum berget_tandgrottan, och berget_stenfalt.
