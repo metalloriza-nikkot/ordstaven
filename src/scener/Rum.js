@@ -4369,8 +4369,10 @@ export class Rum extends Phaser.Scene {
     this.bytta = new Set(v.bytta || []);
     this.ritaGolv(this.harRum);
     // föremål som bara syns i vissa tillstånd (ägget när ljuset är tänt) gör att rummet byggs om
-    // 145.5: också när rummets tillstånd byts (dalen från frost till färg: ungarna med bara_i, äggen med bild_tillstand)
-    const synliga = this.harRum ? [...this.synligaIds, '|', ...[...this.bytta].sort(), '|', v.tillstand ?? ''].join(' ') : '';
+    // 145.5: också när rummets tillstånd byts i ett rum med dekor som bara syns i vissa tillstånd (dalens ungar när
+    // dalen har vaknat). Andra rum byggs inte om bara av tillståndet, som förut
+    const baraI = this.harRum && (v.karta?.objekt || []).some((o) => o.baraI && o.dekor);
+    const synliga = this.harRum ? [...this.synligaIds, '|', ...[...this.bytta].sort(), '|', baraI ? v.tillstand ?? '' : ''].join(' ') : '';
     const andrat = synliga !== this.synliga;
     this.synliga = synliga;
     if (v.nyttRum || !this.harRum || andrat) {
