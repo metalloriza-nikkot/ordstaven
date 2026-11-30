@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 21,
+ "nextobjectid": 24,
  "properties": [
   {
    "name": "bild",
@@ -121,6 +121,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "mamma_vanster_01"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -139,9 +144,24 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "langhals_trott_hoger_01"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "langhals_glad_hoger_01"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo1"
       }
      ]
     },
@@ -157,9 +177,24 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "taggrygg_trott_vanster_01"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "taggrygg_glad_vanster_01"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo2"
       }
      ]
     },
@@ -175,9 +210,24 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "hornnos_trott_vanster_01"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "hornnos_glad_vanster_01"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo3"
       }
      ]
     },
@@ -192,6 +242,21 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_langhals_frost"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "agg_langhals_klackt_01"
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo1"
+      },
       {
        "name": "sida",
        "type": "string",
@@ -211,6 +276,21 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_taggrygg_frost"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "agg_taggrygg_klackt_01"
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo2"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -229,6 +309,21 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_hornnos_frost"
+      },
+      {
+       "name": "bild_sedan",
+       "type": "string",
+       "value": "agg_hornnos_klackt_01"
+      },
+      {
+       "name": "sedan",
+       "type": "string",
+       "value": "k5_bo3"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -237,6 +332,90 @@
     },
     {
      "id": 13,
+     "name": "unge_langhals",
+     "type": "figur",
+     "x": 232,
+     "y": 66,
+     "width": 24,
+     "height": 24,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bara_i",
+       "type": "string",
+       "value": "farg"
+      },
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "unge_langhals_vanster_01"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "unge_taggrygg",
+     "type": "figur",
+     "x": 590,
+     "y": 66,
+     "width": 24,
+     "height": 24,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bara_i",
+       "type": "string",
+       "value": "farg"
+      },
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "unge_taggrygg_hoger_01"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "name": "unge_hornnos",
+     "type": "figur",
+     "x": 752,
+     "y": 116,
+     "width": 24,
+     "height": 24,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bara_i",
+       "type": "string",
+       "value": "farg"
+      },
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "unge_hornnos_hoger_01"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 16,
      "name": "lovet",
      "type": "sak",
      "x": 420,
@@ -247,6 +426,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "lov_regnbage"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -254,7 +438,7 @@
      ]
     },
     {
-     "id": 14,
+     "id": 17,
      "name": "agg_frost_1",
      "type": "sak",
      "x": 120,
@@ -265,6 +449,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -272,7 +466,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 18,
      "name": "agg_frost_2",
      "type": "sak",
      "x": 300,
@@ -283,6 +477,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -290,7 +494,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 19,
      "name": "agg_frost_3",
      "type": "sak",
      "x": 560,
@@ -301,6 +505,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -308,7 +522,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 20,
      "name": "agg_frost_4",
      "type": "sak",
      "x": 700,
@@ -319,6 +533,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -326,7 +550,7 @@
      ]
     },
     {
-     "id": 18,
+     "id": 21,
      "name": "agg_frost_5",
      "type": "sak",
      "x": 880,
@@ -337,6 +561,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -344,7 +578,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 22,
      "name": "agg_frost_6",
      "type": "sak",
      "x": 900,
@@ -355,6 +589,16 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "agg_dal_frost"
+      },
+      {
+       "name": "bild_tillstand",
+       "type": "string",
+       "value": "farg=agg_dal_spricker"
+      },
+      {
        "name": "dekor",
        "type": "bool",
        "value": true
@@ -362,7 +606,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 23,
      "name": "molnen_ut",
      "type": "utgang",
      "x": 936,

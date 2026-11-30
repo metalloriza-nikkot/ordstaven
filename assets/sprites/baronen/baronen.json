@@ -400,10 +400,130 @@
     "h": 32
    }
   },
-  "baronen_ga_hoger_01": {
+  "baronen_finte_hoger_01": {
    "frame": {
     "x": 0,
     "y": 330,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_finte_hoger_02": {
+   "frame": {
+    "x": 49,
+    "y": 330,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_finte_hoger_03": {
+   "frame": {
+    "x": 98,
+    "y": 330,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_finte_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 363,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_finte_vanster_02": {
+   "frame": {
+    "x": 49,
+    "y": 363,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_finte_vanster_03": {
+   "frame": {
+    "x": 98,
+    "y": 363,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_ga_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 396,
     "w": 24,
     "h": 24
    },
@@ -423,7 +543,7 @@
   "baronen_ga_hoger_02": {
    "frame": {
     "x": 25,
-    "y": 330,
+    "y": 396,
     "w": 24,
     "h": 24
    },
@@ -443,7 +563,7 @@
   "baronen_ga_hoger_03": {
    "frame": {
     "x": 50,
-    "y": 330,
+    "y": 396,
     "w": 24,
     "h": 24
    },
@@ -463,7 +583,7 @@
   "baronen_ga_hoger_04": {
    "frame": {
     "x": 75,
-    "y": 330,
+    "y": 396,
     "w": 24,
     "h": 24
    },
@@ -483,7 +603,7 @@
   "baronen_ga_ner_01": {
    "frame": {
     "x": 0,
-    "y": 355,
+    "y": 421,
     "w": 24,
     "h": 24
    },
@@ -503,7 +623,7 @@
   "baronen_ga_ner_02": {
    "frame": {
     "x": 25,
-    "y": 355,
+    "y": 421,
     "w": 24,
     "h": 24
    },
@@ -523,7 +643,7 @@
   "baronen_ga_ner_03": {
    "frame": {
     "x": 50,
-    "y": 355,
+    "y": 421,
     "w": 24,
     "h": 24
    },
@@ -543,7 +663,7 @@
   "baronen_ga_ner_04": {
    "frame": {
     "x": 75,
-    "y": 355,
+    "y": 421,
     "w": 24,
     "h": 24
    },
@@ -563,7 +683,7 @@
   "baronen_ga_upp_01": {
    "frame": {
     "x": 0,
-    "y": 380,
+    "y": 446,
     "w": 24,
     "h": 24
    },
@@ -583,7 +703,7 @@
   "baronen_ga_upp_02": {
    "frame": {
     "x": 25,
-    "y": 380,
+    "y": 446,
     "w": 24,
     "h": 24
    },
@@ -603,7 +723,7 @@
   "baronen_ga_upp_03": {
    "frame": {
     "x": 50,
-    "y": 380,
+    "y": 446,
     "w": 24,
     "h": 24
    },
@@ -623,7 +743,7 @@
   "baronen_ga_upp_04": {
    "frame": {
     "x": 75,
-    "y": 380,
+    "y": 446,
     "w": 24,
     "h": 24
    },
@@ -643,7 +763,7 @@
   "baronen_ga_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 405,
+    "y": 471,
     "w": 24,
     "h": 24
    },
@@ -663,7 +783,7 @@
   "baronen_ga_vanster_02": {
    "frame": {
     "x": 25,
-    "y": 405,
+    "y": 471,
     "w": 24,
     "h": 24
    },
@@ -683,7 +803,7 @@
   "baronen_ga_vanster_03": {
    "frame": {
     "x": 50,
-    "y": 405,
+    "y": 471,
     "w": 24,
     "h": 24
    },
@@ -703,7 +823,7 @@
   "baronen_ga_vanster_04": {
    "frame": {
     "x": 75,
-    "y": 405,
+    "y": 471,
     "w": 24,
     "h": 24
    },
@@ -720,10 +840,90 @@
     "h": 24
    }
   },
+  "baronen_garde_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 496,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_garde_hoger_02": {
+   "frame": {
+    "x": 49,
+    "y": 496,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_garde_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 529,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_garde_vanster_02": {
+   "frame": {
+    "x": 49,
+    "y": 529,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
   "baronen_hjalm": {
    "frame": {
     "x": 0,
-    "y": 430,
+    "y": 562,
     "w": 18,
     "h": 12
    },
@@ -743,7 +943,7 @@
   "baronen_kravlar_ut_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 443,
+    "y": 575,
     "w": 48,
     "h": 32
    },
@@ -763,7 +963,7 @@
   "baronen_kravlar_ut_hoger_02": {
    "frame": {
     "x": 49,
-    "y": 443,
+    "y": 575,
     "w": 48,
     "h": 32
    },
@@ -783,7 +983,7 @@
   "baronen_kravlar_ut_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 476,
+    "y": 608,
     "w": 48,
     "h": 32
    },
@@ -803,7 +1003,7 @@
   "baronen_kravlar_ut_vanster_02": {
    "frame": {
     "x": 49,
-    "y": 476,
+    "y": 608,
     "w": 48,
     "h": 32
    },
@@ -823,7 +1023,7 @@
   "baronen_lera_ner_01": {
    "frame": {
     "x": 0,
-    "y": 509,
+    "y": 641,
     "w": 24,
     "h": 24
    },
@@ -843,7 +1043,7 @@
   "baronen_lera_ner_02": {
    "frame": {
     "x": 25,
-    "y": 509,
+    "y": 641,
     "w": 24,
     "h": 24
    },
@@ -863,7 +1063,7 @@
   "baronen_paraply_fallskarm_01": {
    "frame": {
     "x": 0,
-    "y": 534,
+    "y": 666,
     "w": 32,
     "h": 48
    },
@@ -883,7 +1083,7 @@
   "baronen_paraply_fallskarm_02": {
    "frame": {
     "x": 33,
-    "y": 534,
+    "y": 666,
     "w": 32,
     "h": 48
    },
@@ -903,7 +1103,7 @@
   "baronen_portratt_forvanad": {
    "frame": {
     "x": 0,
-    "y": 583,
+    "y": 715,
     "w": 48,
     "h": 48
    },
@@ -923,7 +1123,7 @@
   "baronen_portratt_stolt": {
    "frame": {
     "x": 49,
-    "y": 583,
+    "y": 715,
     "w": 48,
     "h": 48
    },
@@ -943,7 +1143,7 @@
   "baronen_portratt_sur": {
    "frame": {
     "x": 98,
-    "y": 583,
+    "y": 715,
     "w": 48,
     "h": 48
    },
@@ -963,7 +1163,7 @@
   "baronen_poserar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 632,
+    "y": 764,
     "w": 48,
     "h": 32
    },
@@ -983,7 +1183,7 @@
   "baronen_poserar_hoger_02": {
    "frame": {
     "x": 49,
-    "y": 632,
+    "y": 764,
     "w": 48,
     "h": 32
    },
@@ -1003,7 +1203,7 @@
   "baronen_poserar_hoger_03": {
    "frame": {
     "x": 98,
-    "y": 632,
+    "y": 764,
     "w": 48,
     "h": 32
    },
@@ -1023,7 +1223,7 @@
   "baronen_poserar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 665,
+    "y": 797,
     "w": 48,
     "h": 32
    },
@@ -1043,7 +1243,7 @@
   "baronen_poserar_vanster_02": {
    "frame": {
     "x": 49,
-    "y": 665,
+    "y": 797,
     "w": 48,
     "h": 32
    },
@@ -1063,7 +1263,207 @@
   "baronen_poserar_vanster_03": {
    "frame": {
     "x": 98,
-    "y": 665,
+    "y": 797,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_ratta_hatten_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 830,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_ratta_hatten_hoger_02": {
+   "frame": {
+    "x": 49,
+    "y": 830,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_ratta_hatten_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 863,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_ratta_hatten_vanster_02": {
+   "frame": {
+    "x": 49,
+    "y": 863,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 896,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_hoger_02": {
+   "frame": {
+    "x": 49,
+    "y": 896,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_hoger_03": {
+   "frame": {
+    "x": 98,
+    "y": 896,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 929,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_vanster_02": {
+   "frame": {
+    "x": 49,
+    "y": 929,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_snubblar_vanster_03": {
+   "frame": {
+    "x": 98,
+    "y": 929,
     "w": 48,
     "h": 32
    },
@@ -1083,7 +1483,7 @@
   "baronen_stege_forvirrad_hel_01": {
    "frame": {
     "x": 0,
-    "y": 698,
+    "y": 962,
     "w": 24,
     "h": 28
    },
@@ -1103,7 +1503,7 @@
   "baronen_stege_forvirrad_hel_02": {
    "frame": {
     "x": 25,
-    "y": 698,
+    "y": 962,
     "w": 24,
     "h": 28
    },
@@ -1123,7 +1523,7 @@
   "baronen_stege_forvirrad_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 727,
+    "y": 991,
     "w": 24,
     "h": 28
    },
@@ -1143,7 +1543,7 @@
   "baronen_stege_forvirrad_medalj_02": {
    "frame": {
     "x": 25,
-    "y": 727,
+    "y": 991,
     "w": 24,
     "h": 28
    },
@@ -1163,7 +1563,7 @@
   "baronen_stege_forvirrad_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 756,
+    "y": 1020,
     "w": 24,
     "h": 28
    },
@@ -1183,7 +1583,7 @@
   "baronen_stege_forvirrad_medalj_fjader_02": {
    "frame": {
     "x": 25,
-    "y": 756,
+    "y": 1020,
     "w": 24,
     "h": 28
    },
@@ -1203,7 +1603,7 @@
   "baronen_stege_grund_hel_01": {
    "frame": {
     "x": 0,
-    "y": 785,
+    "y": 1049,
     "w": 24,
     "h": 28
    },
@@ -1223,7 +1623,7 @@
   "baronen_stege_grund_hel_02": {
    "frame": {
     "x": 25,
-    "y": 785,
+    "y": 1049,
     "w": 24,
     "h": 28
    },
@@ -1243,7 +1643,7 @@
   "baronen_stege_grund_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 814,
+    "y": 1078,
     "w": 24,
     "h": 28
    },
@@ -1263,7 +1663,7 @@
   "baronen_stege_grund_medalj_02": {
    "frame": {
     "x": 25,
-    "y": 814,
+    "y": 1078,
     "w": 24,
     "h": 28
    },
@@ -1283,7 +1683,7 @@
   "baronen_stege_grund_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 843,
+    "y": 1107,
     "w": 24,
     "h": 28
    },
@@ -1303,7 +1703,7 @@
   "baronen_stege_grund_medalj_fjader_02": {
    "frame": {
     "x": 25,
-    "y": 843,
+    "y": 1107,
     "w": 24,
     "h": 28
    },
@@ -1323,7 +1723,7 @@
   "baronen_stege_klattrar_hel_01": {
    "frame": {
     "x": 0,
-    "y": 872,
+    "y": 1136,
     "w": 24,
     "h": 28
    },
@@ -1343,7 +1743,7 @@
   "baronen_stege_klattrar_hel_02": {
    "frame": {
     "x": 25,
-    "y": 872,
+    "y": 1136,
     "w": 24,
     "h": 28
    },
@@ -1363,7 +1763,7 @@
   "baronen_stege_klattrar_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 901,
+    "y": 1165,
     "w": 24,
     "h": 28
    },
@@ -1383,7 +1783,7 @@
   "baronen_stege_klattrar_medalj_02": {
    "frame": {
     "x": 25,
-    "y": 901,
+    "y": 1165,
     "w": 24,
     "h": 28
    },
@@ -1403,7 +1803,7 @@
   "baronen_stege_klattrar_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 930,
+    "y": 1194,
     "w": 24,
     "h": 28
    },
@@ -1423,7 +1823,7 @@
   "baronen_stege_klattrar_medalj_fjader_02": {
    "frame": {
     "x": 25,
-    "y": 930,
+    "y": 1194,
     "w": 24,
     "h": 28
    },
@@ -1443,7 +1843,7 @@
   "baronen_stege_petar_hel_01": {
    "frame": {
     "x": 0,
-    "y": 959,
+    "y": 1223,
     "w": 32,
     "h": 52
    },
@@ -1463,7 +1863,7 @@
   "baronen_stege_petar_hel_02": {
    "frame": {
     "x": 33,
-    "y": 959,
+    "y": 1223,
     "w": 32,
     "h": 52
    },
@@ -1483,7 +1883,7 @@
   "baronen_stege_petar_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 1012,
+    "y": 1276,
     "w": 32,
     "h": 52
    },
@@ -1503,7 +1903,7 @@
   "baronen_stege_petar_medalj_02": {
    "frame": {
     "x": 33,
-    "y": 1012,
+    "y": 1276,
     "w": 32,
     "h": 52
    },
@@ -1523,7 +1923,7 @@
   "baronen_stege_petar_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 1065,
+    "y": 1329,
     "w": 32,
     "h": 52
    },
@@ -1543,7 +1943,7 @@
   "baronen_stege_petar_medalj_fjader_02": {
    "frame": {
     "x": 33,
-    "y": 1065,
+    "y": 1329,
     "w": 32,
     "h": 52
    },
@@ -1563,7 +1963,7 @@
   "baronen_stege_ropar_hel_01": {
    "frame": {
     "x": 0,
-    "y": 1118,
+    "y": 1382,
     "w": 24,
     "h": 28
    },
@@ -1583,7 +1983,7 @@
   "baronen_stege_ropar_hel_02": {
    "frame": {
     "x": 25,
-    "y": 1118,
+    "y": 1382,
     "w": 24,
     "h": 28
    },
@@ -1603,7 +2003,7 @@
   "baronen_stege_ropar_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 1147,
+    "y": 1411,
     "w": 24,
     "h": 28
    },
@@ -1623,7 +2023,7 @@
   "baronen_stege_ropar_medalj_02": {
    "frame": {
     "x": 25,
-    "y": 1147,
+    "y": 1411,
     "w": 24,
     "h": 28
    },
@@ -1643,7 +2043,7 @@
   "baronen_stege_ropar_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 1176,
+    "y": 1440,
     "w": 24,
     "h": 28
    },
@@ -1663,7 +2063,7 @@
   "baronen_stege_ropar_medalj_fjader_02": {
    "frame": {
     "x": 25,
-    "y": 1176,
+    "y": 1440,
     "w": 24,
     "h": 28
    },
@@ -1683,7 +2083,7 @@
   "baronen_stege_tappar_hel_01": {
    "frame": {
     "x": 0,
-    "y": 1205,
+    "y": 1469,
     "w": 24,
     "h": 28
    },
@@ -1703,7 +2103,7 @@
   "baronen_stege_tappar_hel_02": {
    "frame": {
     "x": 25,
-    "y": 1205,
+    "y": 1469,
     "w": 24,
     "h": 28
    },
@@ -1723,7 +2123,7 @@
   "baronen_stege_tappar_hel_03": {
    "frame": {
     "x": 50,
-    "y": 1205,
+    "y": 1469,
     "w": 24,
     "h": 28
    },
@@ -1743,7 +2143,7 @@
   "baronen_stege_tappar_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 1234,
+    "y": 1498,
     "w": 24,
     "h": 28
    },
@@ -1763,7 +2163,7 @@
   "baronen_stege_tappar_medalj_02": {
    "frame": {
     "x": 25,
-    "y": 1234,
+    "y": 1498,
     "w": 24,
     "h": 28
    },
@@ -1783,7 +2183,7 @@
   "baronen_stege_tappar_medalj_03": {
    "frame": {
     "x": 50,
-    "y": 1234,
+    "y": 1498,
     "w": 24,
     "h": 28
    },
@@ -1803,7 +2203,7 @@
   "baronen_stege_tappar_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 1263,
+    "y": 1527,
     "w": 24,
     "h": 28
    },
@@ -1823,7 +2223,7 @@
   "baronen_stege_tappar_medalj_fjader_02": {
    "frame": {
     "x": 25,
-    "y": 1263,
+    "y": 1527,
     "w": 24,
     "h": 28
    },
@@ -1843,7 +2243,7 @@
   "baronen_stege_tappar_medalj_fjader_03": {
    "frame": {
     "x": 50,
-    "y": 1263,
+    "y": 1527,
     "w": 24,
     "h": 28
    },
@@ -1863,7 +2263,7 @@
   "baronen_stege_utochin_hel_01": {
    "frame": {
     "x": 0,
-    "y": 1292,
+    "y": 1556,
     "w": 32,
     "h": 52
    },
@@ -1883,7 +2283,7 @@
   "baronen_stege_utochin_medalj_01": {
    "frame": {
     "x": 0,
-    "y": 1345,
+    "y": 1609,
     "w": 32,
     "h": 52
    },
@@ -1903,7 +2303,7 @@
   "baronen_stege_utochin_medalj_fjader_01": {
    "frame": {
     "x": 0,
-    "y": 1398,
+    "y": 1662,
     "w": 32,
     "h": 52
    },
@@ -1920,10 +2320,50 @@
     "h": 52
    }
   },
+  "baronen_visar_biten_01": {
+   "frame": {
+    "x": 0,
+    "y": 1715,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_visar_biten_02": {
+   "frame": {
+    "x": 49,
+    "y": 1715,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
   "luftskepp_baron_landar_01": {
    "frame": {
     "x": 0,
-    "y": 1451,
+    "y": 1748,
     "w": 112,
     "h": 96
    },
@@ -1943,7 +2383,7 @@
   "luftskepp_baron_landar_02": {
    "frame": {
     "x": 113,
-    "y": 1451,
+    "y": 1748,
     "w": 112,
     "h": 96
    },
@@ -1963,7 +2403,7 @@
   "luftskepp_brevet_rivet": {
    "frame": {
     "x": 0,
-    "y": 1548,
+    "y": 1845,
     "w": 112,
     "h": 96
    },
@@ -1983,7 +2423,7 @@
   "luftskepp_flyger_fel_01": {
    "frame": {
     "x": 0,
-    "y": 1645,
+    "y": 1942,
     "w": 112,
     "h": 96
    },
@@ -2003,7 +2443,7 @@
   "luftskepp_flyger_fel_02": {
    "frame": {
     "x": 113,
-    "y": 1645,
+    "y": 1942,
     "w": 112,
     "h": 96
    },
@@ -2023,7 +2463,7 @@
   "luftskepp_glider_01": {
    "frame": {
     "x": 0,
-    "y": 1742,
+    "y": 2039,
     "w": 112,
     "h": 96
    },
@@ -2043,7 +2483,7 @@
   "luftskepp_glider_02": {
    "frame": {
     "x": 113,
-    "y": 1742,
+    "y": 2039,
     "w": 112,
     "h": 96
    },
@@ -2063,7 +2503,7 @@
   "luftskepp_laser_skyltarna": {
    "frame": {
     "x": 0,
-    "y": 1839,
+    "y": 2136,
     "w": 112,
     "h": 96
    },
@@ -2083,7 +2523,7 @@
   "luftskepp_laser_skyltarna_talar": {
    "frame": {
     "x": 0,
-    "y": 1936,
+    "y": 2233,
     "w": 112,
     "h": 96
    },
@@ -2103,7 +2543,7 @@
   "luftskepp_river_brevet_01": {
    "frame": {
     "x": 0,
-    "y": 2033,
+    "y": 2330,
     "w": 112,
     "h": 96
    },
@@ -2123,7 +2563,7 @@
   "luftskepp_river_brevet_02": {
    "frame": {
     "x": 113,
-    "y": 2033,
+    "y": 2330,
     "w": 112,
     "h": 96
    },
@@ -2143,7 +2583,7 @@
   "luftskepp_ser_hjalten": {
    "frame": {
     "x": 0,
-    "y": 2130,
+    "y": 2427,
     "w": 112,
     "h": 96
    },
@@ -2163,7 +2603,7 @@
   "luftskepp_ser_kartan": {
    "frame": {
     "x": 113,
-    "y": 2130,
+    "y": 2427,
     "w": 112,
     "h": 96
    },
@@ -2183,7 +2623,7 @@
   "luftskepp_skata_landar": {
    "frame": {
     "x": 0,
-    "y": 2227,
+    "y": 2524,
     "w": 112,
     "h": 96
    },
@@ -2203,7 +2643,7 @@
   "luftskepp_skata_putsar_01": {
    "frame": {
     "x": 0,
-    "y": 2324,
+    "y": 2621,
     "w": 112,
     "h": 96
    },
@@ -2223,7 +2663,7 @@
   "luftskepp_skata_putsar_02": {
    "frame": {
     "x": 113,
-    "y": 2324,
+    "y": 2621,
     "w": 112,
     "h": 96
    },
@@ -2243,7 +2683,7 @@
   "luftskepp_skata_snor": {
    "frame": {
     "x": 0,
-    "y": 2421,
+    "y": 2718,
     "w": 112,
     "h": 96
    },
@@ -2263,7 +2703,7 @@
   "luftskepp_talar_01": {
    "frame": {
     "x": 0,
-    "y": 2518,
+    "y": 2815,
     "w": 112,
     "h": 96
    },
@@ -2283,7 +2723,7 @@
   "luftskepp_talar_02": {
    "frame": {
     "x": 113,
-    "y": 2518,
+    "y": 2815,
     "w": 112,
     "h": 96
    },
@@ -2303,7 +2743,7 @@
   "luftskepp_tom": {
    "frame": {
     "x": 0,
-    "y": 2615,
+    "y": 2912,
     "w": 112,
     "h": 96
    },
@@ -2323,7 +2763,7 @@
   "luftskepp_trasslar_01": {
    "frame": {
     "x": 0,
-    "y": 2712,
+    "y": 3009,
     "w": 112,
     "h": 96
    },
@@ -2343,7 +2783,7 @@
   "luftskepp_trasslar_02": {
    "frame": {
     "x": 113,
-    "y": 2712,
+    "y": 3009,
     "w": 112,
     "h": 96
    },
@@ -2363,7 +2803,7 @@
   "luftskepp_utan_stege": {
    "frame": {
     "x": 0,
-    "y": 2809,
+    "y": 3106,
     "w": 112,
     "h": 96
    },
@@ -2383,7 +2823,7 @@
   "paraplyet_faller_ihop_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 2906,
+    "y": 3203,
     "w": 48,
     "h": 32
    },
@@ -2403,7 +2843,7 @@
   "paraplyet_faller_ihop_hoger_02": {
    "frame": {
     "x": 49,
-    "y": 2906,
+    "y": 3203,
     "w": 48,
     "h": 32
    },
@@ -2423,7 +2863,7 @@
   "paraplyet_faller_ihop_hoger_03": {
    "frame": {
     "x": 98,
-    "y": 2906,
+    "y": 3203,
     "w": 48,
     "h": 32
    },
@@ -2443,7 +2883,7 @@
   "paraplyet_faller_ihop_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 2939,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2463,7 +2903,7 @@
   "paraplyet_faller_ihop_vanster_02": {
    "frame": {
     "x": 49,
-    "y": 2939,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2483,7 +2923,7 @@
   "paraplyet_faller_ihop_vanster_03": {
    "frame": {
     "x": 98,
-    "y": 2939,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2503,7 +2943,7 @@
   "repstege_lang": {
    "frame": {
     "x": 0,
-    "y": 2972,
+    "y": 3269,
     "w": 14,
     "h": 96
    },
@@ -2523,7 +2963,7 @@
   "vimpel_01": {
    "frame": {
     "x": 0,
-    "y": 3069,
+    "y": 3366,
     "w": 16,
     "h": 10
    },
@@ -2543,7 +2983,7 @@
   "vimpel_02": {
    "frame": {
     "x": 17,
-    "y": 3069,
+    "y": 3366,
     "w": 16,
     "h": 10
    },
@@ -2563,7 +3003,7 @@
   "vimpel_03": {
    "frame": {
     "x": 34,
-    "y": 3069,
+    "y": 3366,
     "w": 16,
     "h": 10
    },
@@ -2586,7 +3026,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 226,
-   "h": 3080
+   "h": 3377
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

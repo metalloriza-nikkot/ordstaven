@@ -283,6 +283,8 @@ export class Rum extends Phaser.Scene {
     this.vag = [];
     /** @type {{ x: number, y: number } | null} målet som vägen räknades till */
     this.vagMal = null;
+    /** @type {any} STORT LJUS: bollen ovanför Ordträdet tills dalen har vaknat (145.4) */
+    this.stortLjus = null;
   }
 
   preload() {
@@ -1318,11 +1320,18 @@ export class Rum extends Phaser.Scene {
       dalen_frost: () => this.kameranVisar(['ordtradet'], 'dalen_frost'),
       // 2.63 (139.7): reaktionernas regier i kapitel 5, i gråbox
       dimman_tands: () => { this.k4Glitter({ x: this.pos.x, y: this.pos.y - 20 }, 40); this.k4Logg('dimman_tands'); return 1200; },
-      agg_klacks_langhals: () => this.kameranVisar(['bo_langhals'], 'agg_klacks_langhals'),
-      agg_klacks_taggrygg: () => this.kameranVisar(['bo_taggrygg'], 'agg_klacks_taggrygg'),
-      agg_klacks_hornnos: () => this.kameranVisar(['bo_hornnos'], 'agg_klacks_hornnos'),
-      agget_nyser: () => { this.k4Logg('agget_nyser'); return 600; },
-      stort_ljus_dalen: () => { this.k4Glitter({ x: this.pos.x, y: this.pos.y - 40 }, 60); return this.kameranVisar(['ordtradet', 'agg_frost_5'], 'stort_ljus_dalen'); },
+      agg_klacks_langhals: () => this.k5AggKlacks('langhals'),
+      agg_klacks_taggrygg: () => this.k5AggKlacks('taggrygg'),
+      agg_klacks_hornnos: () => this.k5AggKlacks('hornnos'),
+      agget_nyser: () => this.k5AggetNyser(),
+      stort_ljus_dalen: () => this.k5StortLjus(),
+      // 145.4–145.5 (lev132 och lev144): dalens regier med Stils bilder. Saknas bilderna, som i gråboxen
+      dalen_vaknar: () => this.k5DalenVaknar(),
+      baronen_visar_biten: () => this.k5BaronenVisarBiten(),
+      avsked_kram: () => { const ms = this.kramar(); this.k4Logg('avsked_kram'); return ms; },
+      mamma_nosar: () => this.k5Mamma('mamma_nosar', [['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2]], 300),
+      mamma_och_ungen: () => this.k5MammaOchUngen(),
+      mamma_kanner_igen: () => this.k5MammaKannerIgen(),
       paraplyet_faller_ihop: () => { this.k4Logg('paraplyet_faller_ihop'); return 800; },
     });
     if (k2[bild]) return k2[bild]();
@@ -1335,6 +1344,8 @@ export class Rum extends Phaser.Scene {
     if (bild === 'farfar_i_dorren' || bild === 'farfar_gar_ut') return this.farfarIDorren(bild === 'farfar_i_dorren' ? 'in' : 'ut');
     const lage = this.stilsRegi(bild);
     if (lage) return lage;
+    // epilogens bilder (lev144, 320 × 192): två bilder som växlar långsamt och står kvar under repliken efter
+    if (!this.textures.exists(`sidovy_${bild}_bakgrund`) && this.textures.exists(`sidovy_${bild}_01`) && this.textures.exists(`sidovy_${bild}_02`)) return this.epilogBild(bild);
     if (this.textures.exists(`sidovy_${bild}_bakgrund`)) {
       // luftskeppet flyger först iväg åt fel håll, mot SKOLAN (Stil 21:20), sedan kommer sidovyn
       const ms = this.luft && this.flygFel() ? 1600 : 0;
@@ -3472,6 +3483,28 @@ export class Rum extends Phaser.Scene {
   /** Står kapitlets slutbild kvar (113.6)? Då visas slutrutan över den. */
   get harSlutbild() { return !!this.slutbild; }
 
+  /**
+   * En bild i epilogen (lev144, `sidovyer/<bild>_01–02`, 320 × 192): hela skärmen, de två bilderna växlar ca var 600:e
+   * ms, och den står kvar medan repliken under den läses, tills nästa bild tonar in över den. @param {string} bild
+   * @returns {number}
+   */
+  epilogBild(bild) {
+    const smuts = () => { this.smutsig = true; };
+    const forra = this.slutbild?.epilog ? this.slutbild : null;
+    const k = this.kamera;
+    const c = this.add.container(k.x, k.y).setAlpha(0);
+    this.lagerLuft.add(c);
+    const img = this.add.image(0, 0, `sidovy_${bild}_01`).setOrigin(0, 0);
+    c.add(img);
+    let n = 0;
+    const byte = this.time.addEvent({ delay: 600, loop: true, callback: () => { if (!img.active) return; n = 1 - n; img.setTexture(`sidovy_${bild}_0${n + 1}`); smuts(); } });
+    this.tweens.add({ targets: c, alpha: 1, duration: 400, onUpdate: smuts, onComplete: () => { if (forra) { forra.byten.forEach((/** @type {any} */ b) => b.remove(false)); forra.c.destroy(); } } });
+    this.slutbild = { c, solar: [], byten: [byte], epilog: bild, tillSlut: () => { c.setAlpha(1); } };
+    this.lagda.push(c);
+    this.k4Logg(`epilogen: ${bild}`);
+    return 700;
+  }
+
   /** Byborna (och Tant Rosa) skuttar och jublar där de står. @param {number} [fore] */
   byborJublar(fore = 0) {
     for (const id of ['fiskaren', 'tvatterskan', 'barnet_drake', 'tant_rosa']) {
@@ -4336,7 +4369,8 @@ export class Rum extends Phaser.Scene {
     this.bytta = new Set(v.bytta || []);
     this.ritaGolv(this.harRum);
     // föremål som bara syns i vissa tillstånd (ägget när ljuset är tänt) gör att rummet byggs om
-    const synliga = this.harRum ? [...this.synligaIds, '|', ...[...this.bytta].sort()].join(' ') : '';
+    // 145.5: också när rummets tillstånd byts (dalen från frost till färg: ungarna med bara_i, äggen med bild_tillstand)
+    const synliga = this.harRum ? [...this.synligaIds, '|', ...[...this.bytta].sort(), '|', v.tillstand ?? ''].join(' ') : '';
     const andrat = synliga !== this.synliga;
     this.synliga = synliga;
     if (v.nyttRum || !this.harRum || andrat) {
@@ -5815,6 +5849,181 @@ export class Rum extends Phaser.Scene {
     this.time.delayedCall(1500, () => { this.regiFokus = null; });
     this.k4Logg('kryper_under_roten');
     return 1800;
+  }
+
+  /**
+   * Mammas regier (lev132): `mamma_<läge>_<håll>_0n` på mammas figur, mot hjälten. Saknas bilderna: 0 (gråbox).
+   * @param {string} namn regins namn i loggen @param {[string, number][]} ramar läge och nummer @param {number} steg ms per bild
+   */
+  k5Mamma(namn, ramar, steg) {
+    const m = this.objekt.find((x) => x.id === 'mamma');
+    if (!m || !foremalsbild(this, 'mamma_nosar_vanster_01')) return 0;
+    const h = this.pos.x < m.x + m.b / 2 ? 'vanster' : 'hoger';
+    const bilder = ramar.map(([l, n]) => (l === 'sned_ner' ? `mamma_sned_ner_0${n}` : `mamma_${l}_${h}_0${n}`)).filter((b) => foremalsbild(this, b));
+    if (!bilder.length) return 0;
+    this.k4Logg(namn);
+    return this.regiRamar('mamma', bilder, steg);
+  }
+
+  /**
+   * Mamma och ungen (lev132): mamma ropar och ungen svarar, hon slickar hjälten så att han ramlar, och sedan står
+   * ungen under hennes haka och båda blundar nöjt (mamma_och_ungen_<h>_01–02, ca 800 ms). Ungen döljs under tiden.
+   * @returns {number}
+   */
+  k5MammaOchUngen() {
+    const m = this.objekt.find((x) => x.id === 'mamma');
+    if (!m || !foremalsbild(this, 'mamma_och_ungen_vanster_01')) return 0;
+    const h = this.pos.x < m.x + m.b / 2 ? 'vanster' : 'hoger';
+    const rop = this.regiRamar('mamma', [1, 2, 1, 2].map((n) => `mamma_ropar_${h}_0${n}`), 300);
+    this.time.delayedCall(300, () => this.b.ljud?.spela('unge'));
+    const slick = rop;
+    this.time.delayedCall(slick, () => { this.regiRamar('mamma', [1, 2, 1, 2].map((n) => `mamma_slickar_${h}_0${n}`), 250); this.sattPose('hjalte_sitter_ner_01'); });
+    const tillsammans = slick + 1000;
+    this.time.delayedCall(tillsammans, () => {
+      this.sattPose(null);
+      this.unge.setVisible(false); this.smutsig = true;
+      this.regiRamar('mamma', [1, 2, 1, 2].map((n) => `mamma_och_ungen_${h}_0${n}`), 800);
+    });
+    const ms = tillsammans + 3200;
+    this.time.delayedCall(ms, () => { this.unge.setVisible(this.harRum && this.visaUnge); this.smutsig = true; });
+    this.k4Logg('mamma_och_ungen');
+    return ms + 100;
+  }
+
+  /** Mamma känner igen hjälten (lev132): huvudet på sned åt båda hållen, och sedan hoppar hon av glädje. @returns {number} */
+  k5MammaKannerIgen() {
+    const m = this.objekt.find((x) => x.id === 'mamma');
+    if (!m || !foremalsbild(this, 'mamma_hoppar_vanster_01')) return 0;
+    const h = this.pos.x < m.x + m.b / 2 ? 'vanster' : 'hoger';
+    const sned = this.regiRamar('mamma', ['mamma_sned_ner_01', 'mamma_sned_ner_02', 'mamma_sned_ner_01', 'mamma_sned_ner_02'], 400);
+    // två hopp, och kameran skakar lite när hon landar
+    this.time.delayedCall(sned, () => this.regiRamar('mamma', [1, 2, 3, 1, 2, 3].map((n) => `mamma_hoppar_${h}_0${n}`), 160));
+    for (const t of [sned + 3 * 160, sned + 6 * 160]) this.time.delayedCall(t, () => { this.cameras.main.shake(140, 0.004); this.b.ljud?.spela('dunk'); });
+    this.k4Logg('mamma_kanner_igen');
+    return sned + 6 * 160 + 300;
+  }
+
+  /**
+   * Ett ägg kläcks (lev132): det lyser i stavens färger, spricker, och ungen piper i skalet. Den vuxna hoppar av
+   * glädje. Efteråt står det kläckta ägget kvar (kartans bild_sedan). @param {string} art @returns {number}
+   */
+  k5AggKlacks(art) {
+    const bo = `bo_${art}`;
+    if (!this.ritade.has(bo) || !foremalsbild(this, `agg_${art}_klackt_01`)) return this.kameranVisar([bo], `agg_klacks_${art}`);
+    const ramar = ['lyser_01', 'lyser_02', 'lyser_01', 'lyser_02', 'spricker_01', 'spricker_02', 'klackt_01', 'klackt_02', 'klackt_01', 'klackt_02'].map((r) => `agg_${art}_${r}`);
+    const ms = this.regiRamar(bo, ramar, 260);
+    // ägget står kvar som kläckt, också innan rummet ritas om efter läsvalet
+    this.time.delayedCall(ms, () => { const r = /** @type {any} */ (this.ritade.get(bo)); if (r?.active) { r.setFrame(`agg_${art}_klackt_01`); this.ramFor.set(bo, `agg_${art}_klackt_01`); this.smutsig = true; } });
+    this.time.delayedCall(6 * 260, () => this.b.ljud?.spela('unge'));
+    // den vuxna blir glad och hoppar
+    const v = /** @type {any} */ (this.ritade.get(art));
+    const vo = this.objekt.find((x) => x.id === art);
+    if (v?.active && vo) {
+      const glad = vo.bildSedan; if (glad && foremalsbild(this, glad)) this.time.delayedCall(4 * 260, () => { if (v.active) { v.setFrame(glad); this.ramFor.set(art, glad); this.smutsig = true; } });
+      const y0 = v.y;
+      this.tweens.add({ targets: v, y: y0 - 6, delay: 6 * 260, duration: 160, yoyo: true, repeat: 2, onUpdate: () => { v.y = Math.round(v.y); this.smutsig = true; }, onComplete: () => { v.y = y0; this.smutsig = true; } });
+    }
+    this.k4Logg(`agg_klacks_${art}`);
+    return ms + 200;
+  }
+
+  /** Fel kort vid ett bo (lev132): ägget närmast hjälten kniper ihop och hoppar, och frosten puffar. @returns {number} */
+  k5AggetNyser() {
+    const bon = ['langhals', 'taggrygg', 'hornnos'].map((a) => ({ a, o: this.objekt.find((x) => x.id === `bo_${a}`) })).filter((x) => x.o && this.ritade.has(x.o.id));
+    const n = bon.sort((p, q) => Math.hypot(p.o.x - this.pos.x, p.o.y - this.pos.y) - Math.hypot(q.o.x - this.pos.x, q.o.y - this.pos.y))[0];
+    if (!n || !foremalsbild(this, `agg_${n.a}_nyser_01`)) { this.k4Logg('agget_nyser'); return 600; }
+    const ms = this.regiRamar(n.o.id, [1, 2, 1, 2].map((i) => `agg_${n.a}_nyser_0${i}`), 200);
+    const ef = foremalsbild(this, 'efx_agg_nyser_01');
+    if (ef) {
+      const img = this.add.image(Math.round(n.o.x + n.o.b / 2), n.o.y + n.o.h - 22, ef.nyckel, ef.ram).setOrigin(0.5, 1);
+      this.lagerLuft.add(img);
+      this.time.delayedCall(250, () => { if (img.active) { img.setFrame('efx_agg_nyser_02'); this.smutsig = true; } });
+      this.time.delayedCall(700, () => { img.destroy(); this.smutsig = true; });
+    }
+    this.k4Logg('agget_nyser');
+    return ms;
+  }
+
+  /**
+   * STORT LJUS (lev144, efx_stort_ljus_01–06, 64 × 64): bollen tänds vid stavens spets och växer medan den stiger till
+   * ovanför Ordträdets krona, och där pulserar den ca 1 s. Kameran följer den. @returns {number}
+   */
+  k5StortLjus() {
+    const tradet = /** @type {any} */ (this.ritade.get('ordtradet'));
+    const o = this.objekt.find((x) => x.id === 'ordtradet');
+    if (!o || !foremalsbild(this, 'efx_stort_ljus_06')) { this.k4Glitter({ x: this.pos.x, y: this.pos.y - 40 }, 60); return this.kameranVisar(['ordtradet', 'agg_frost_5'], 'stort_ljus_dalen'); }
+    const topp = tradet?.active ? Math.round(tradet.y - tradet.displayHeight) : o.y - 60;
+    const mal = { x: Math.round(o.x + o.b / 2), y: Math.max(36, topp - 4) };
+    const start = { x: Math.round(this.pos.x + (this.vand.x || 1) * 6), y: Math.round(this.pos.y - 22) };
+    const img = this.add.image(start.x, start.y, 'effekter', 'efx_stort_ljus_01').setOrigin(0.5, 0.5);
+    this.lagerLuft.add(img); this.lagda.push(img);
+    const smuts = () => { img.x = Math.round(img.x); img.y = Math.round(img.y); this.smutsig = true; };
+    const STIG = 1800;
+    [2, 3, 4].forEach((n, i) => this.time.delayedCall(350 + i * 450, () => { if (img.active) { img.setFrame(`efx_stort_ljus_0${n}`); this.smutsig = true; } }));
+    this.tweens.add({ targets: img, x: mal.x, y: mal.y, delay: 300, duration: STIG, ease: 'Sine.easeInOut', onUpdate: () => { smuts(); this.regiFokus = { x: img.x, y: img.y + 40 }; } });
+    for (let i = 0; i < 5; i++) this.time.delayedCall(300 + STIG + i * 220, () => { if (img.active) { img.setFrame(`efx_stort_ljus_0${5 + (i % 2)}`); this.smutsig = true; } });
+    const ms = 300 + STIG + 5 * 220;
+    this.time.delayedCall(300 + STIG, () => this.k4Glitter(mal, 50));
+    this.k4Logg('stort_ljus_dalen');
+    // bollen står kvar ovanför trädet tills dalen har vaknat (dalen_vaknar), som tar bort den
+    this.stortLjus = img;
+    return ms;
+  }
+
+  /**
+   * Dalen vaknar (lev144): dalen tonar från frost till färg, och Ordträdet från frost till sina regnbågslöv (ca 1,5 s).
+   * Äggen i dalen spricker. Färgbilden läggs över frostbilden under figurerna och står kvar tills rummet byts (då är
+   * rummets tillstånd färg). @returns {number}
+   */
+  k5DalenVaknar() {
+    const TONA = 1500;
+    const farg = this.rumsbild ? `rum_${this.rumsbild}` : null;
+    if (!farg || !this.textures.exists(farg) || !this.golvBild.visible || this.golvBild.texture.key === farg) return 0;
+    const smuts = () => { this.smutsig = true; };
+    const over = this.add.image(0, 0, farg).setOrigin(0, 0).setAlpha(0);
+    this.children.moveAbove(over, this.golvBild); this.lagda.push(over);
+    this.tweens.add({ targets: over, alpha: 1, duration: TONA, onUpdate: smuts });
+    // Ordträdet: samma tona med trädets färgbild ovanpå frosten
+    const t = /** @type {any} */ (this.ritade.get('ordtradet'));
+    const o = this.objekt.find((x) => x.id === 'ordtradet');
+    if (t?.active && o?.bild && foremalsbild(this, o.bild) && t.frame?.name !== o.bild) {
+      const fb = /** @type {any} */ (foremalsbild(this, o.bild));
+      const ny = this.add.image(t.x, t.y, fb.nyckel, fb.ram).setOrigin(t.originX, t.originY).setAlpha(0);
+      ny.fot = t.fot; (t.parentContainer || this.lagerObjekt).add(ny); if (t.fot !== undefined) { this.hogaBilder.add(ny); this.sorteraFigurer(); }
+      this.lagda.push(ny);
+      this.tweens.add({ targets: ny, alpha: 1, duration: TONA, onUpdate: smuts });
+      // ritas rummet om (efter läsvalet), står trädet kvar i färg
+      this.time.delayedCall(TONA, () => {
+        this.ramFor.set('ordtradet', /** @type {string} */ (o.bild));
+        const t2 = /** @type {any} */ (this.ritade.get('ordtradet')); if (t2?.active) { t2.setTexture(fb.nyckel, fb.ram); this.smutsig = true; }
+      });
+    }
+    // ljusbollen bleknar när dalen har fått sin färg
+    const boll = this.stortLjus; this.stortLjus = null;
+    if (boll?.active) this.tweens.add({ targets: boll, alpha: 0, delay: TONA - 300, duration: 600, onUpdate: smuts, onComplete: () => boll.destroy() });
+    // äggen i dalen spricker
+    for (const x of this.objekt.filter((y) => /^agg_frost_\d$/.test(y.id))) {
+      const r = /** @type {any} */ (this.ritade.get(x.id));
+      if (r?.active && foremalsbild(this, 'agg_dal_spricker')) this.time.delayedCall(TONA + Math.random() * 400, () => { if (r.active) { r.setFrame('agg_dal_spricker'); this.ramFor.set(x.id, 'agg_dal_spricker'); this.smutsig = true; } });
+    }
+    this.regiFokus = this.k4Punkt('ordtradet');
+    this.time.delayedCall(TONA + 600, () => { this.regiFokus = null; });
+    this.k4Logg('dalen_vaknar');
+    return TONA + 600;
+  }
+
+  /**
+   * Baronen håller upp biten (lev144, baronen_visar_biten_01–02, 48 × 32): framifrån med biten i båda händerna, och i
+   * 02 vickar den med två glimtar. Läsplattan med framsidan kommer direkt efter. @returns {number}
+   */
+  k5BaronenVisarBiten() {
+    const id = [...this.ritade.keys()].find((k) => k.startsWith('baronen') && /** @type {any} */ (this.ritade.get(k))?.visible);
+    if (!id || !this.textures.get('baronen').has('baronen_visar_biten_01')) return 0;
+    this.k4Logg('baronen_visar_biten');
+    const ms = this.regiRamar(id, ['baronen_visar_biten_01', 'baronen_visar_biten_02', 'baronen_visar_biten_01', 'baronen_visar_biten_02'], 400);
+    // han står kvar med biten uppe medan läsplattan visar den
+    this.time.delayedCall(ms, () => { const r = /** @type {any} */ (this.ritade.get(id)); if (r?.active) { r.setFrame('baronen_visar_biten_02'); this.ramFor.set(id, 'baronen_visar_biten_02'); this.smutsig = true; } });
+    return ms;
   }
 
   /** Klippan reser sig över hyllan (138.5): kameran tittar upp längs den blanka isen och sedan ned igen. @returns {number} */

@@ -3,22 +3,31 @@
 // gränssnitt som Duellfigur och BaronStege (ropar, ratt, fel, vinst, taBort och img), så att ordduellen i spel.js
 // inte behöver veta vem motståndaren är.
 //
-// Med Stils bilder (lev139, LASMIG_139 §1) står han öster om hjälten, med ansiktet åt väster mot honom och ryggen mot
-// skylten, och hjälten står vänd åt höger. Bilderna är 48 × 32 med fötterna på nederkantens mitt.
-// - start: honnör och bugning (baronen_faktning_bugar_<h>_01–02), och hjälten bugar tillbaka (hjalte_bugar_<h>_01–02);
-// - när han skryter: utfall (baronen_faktning_utfall_<h>_01–02) eller snurr med paraplyet (_snurrar_<h>_01–03), ett
-//   av dem per rond;
-// - rätt kort: hjälten parerar (hjalte_parerar_<h>_01–02 med pling), paraplyet studsar och han backar ett steg mot
-//   skylten (baronen_backar_<h>_01–02);
-// - fel kort: piruett och pose (baronen_poserar_<h>_01–03), och ett steg fram under den sista;
-// - segern: paraplyet fäller ihop sig över honom (paraplyet_faller_ihop_<h>_01–03, plopp på den sista), och han står
-//   kvar så tills duellen tas bort. Mellanscenen efter (baronen_bugar) är kravlar ut och bugar med hatten på sned.
+// Med Stils bilder (lev139 och lev144, LASMIG_144 §2) står han öster om hjälten, med ansiktet åt väster mot honom, och
+// hjälten står vänd åt höger. Baronens bilder är 48 × 32, hjältens 32 × 40, med fötterna på nederkantens mitt. Det är en
+// riktig fäktning (144.6.2) där hjälten aldrig anfaller: han står i garde, hälsar och parerar, och allt som går fel är
+// baronens egna utfall.
+// - start: hjälten hälsar med staven (hjalte_halsar_<h>_01–03) och baronen bugar (baronen_faktning_bugar_<h>_01–02).
+//   Sedan står båda i garde: hjälten andas (hjalte_garde_<h>_01–02, ca 600 ms) och baronen gungar i sin överdrivna
+//   en garde (baronen_garde_<h>_01–02, ca 400 ms). Herr Skata lyfter vingen som domare;
+// - skrytet: han snurrar paraplyet (baronen_faktning_snurrar_<h>_01–03) medan repliken står;
+// - rätt kort: utfall (baronen_faktning_utfall_<h>_01–02, ett kliv fram), hjälten parerar (hjalte_parerar_<h>_01–02)
+//   med pling, en paus på ca 300 ms så att paraden syns, och han backar ett steg (baronen_backar_<h>_01–02);
+// - fel kort: han fintar och poserar mitt i utfallet (baronen_finte_<h>_01–03). Var tredje gång snubblar han i stället
+//   på sin finte (baronen_snubblar_<h>_01–03) och rättar till hatten (baronen_ratta_hatten_<h>_01–02). Ett steg fram;
+// - segern: den sista paraden, och paraplyet fäller ihop sig över honom (paraplyet_faller_ihop_<h>_01–03, plopp).
+//   Mellanscenen efter (baronen_bugar) är kravlar ut, bugar med hatten på sned, och hjälten hälsar till sist;
+// - ca 150 ms per bild i utfall, finte och snubbel, och ca 400 ms i garde.
 // - Herr Skata sitter på skylten som domare (herr_skata_domare_<h>_01–02) så länge duellen pågår.
 // Utan Stils bilder (en äldre atlas) står han ovanför hjälten i sin gångbild, med ett paraply i gråbox.
 
 const STEG_BAK = 10;
 const STEG_FRAM = 6;
 const TOMGANG_MS = 500;
+const BILD_MS = 150;
+const GARDE_MS = 400;
+const ANDAS_MS = 600;
+const PARAD_PAUS = 300;
 const AVSTAND = 40;
 
 export class BaronMark {
@@ -40,8 +49,9 @@ export class BaronMark {
     /** @type {any} */ this.skataLoop = null;
     /** har han kravlat ut och bugat (då står rummets baron kvar med hatten på sned) */
     this.bugat = false;
-    /** skryten växlar mellan utfall och snurr, en sort per rond */
-    this.skryt = 0;
+    /** felen räknas: var tredje snubblar han på sin finte */
+    this.fel_ = 0;
+    /** @type {any} hjälten andas i garde */ this.andas = null;
     // Stils fäktbilder (lev139): från sidan, öster om hjälten
     this.sida = this.har('baronen_faktning_utfall_vanster_01');
     const bredd = scen.storlek?.bredd ?? 320;
@@ -65,11 +75,11 @@ export class BaronMark {
     this.rumsBaron = this.sida ? [...(scen.ritade?.entries?.() ?? [])].find(([id, r]) => id.startsWith('baronen') && r?.visible)?.[1] ?? null : null;
     this.rumsBaron?.setVisible(false);
     if (this.sida) {
-      // honnör och bugning, och hjälten bugar tillbaka, innan första skrytet
+      // båda hälsar innan första skrytet: hjälten med staven, baronen med en bugning
       this.visaNamn('baronen_faktning_bugar_vanster_01');
-      this.sen(350, () => this.visaNamn('baronen_faktning_bugar_vanster_02'));
-      this.hjaltePose('hjalte_bugar_hoger_01', 0); this.hjaltePose('hjalte_bugar_hoger_02', 350); this.hjaltePose(null, 900);
-      this.sen(900, () => this.tomgang());
+      this.sen(400, () => this.visaNamn('baronen_faktning_bugar_vanster_02'));
+      this.halsar(0);
+      this.sen(1000, () => this.tomgang());
       this.domare();
       scen.regiLogg?.push('faktning_borjar');
     } else this.tomgang();
@@ -97,6 +107,31 @@ export class BaronMark {
     const t = this.scen.time.delayedCall(ms, () => { this.timrar = this.timrar.filter((x) => x !== t); this.scen.sattPose?.(bild); });
     this.timrar.push(t);
   }
+
+  /** Hjälten hälsar med staven (01–03, ca 250 ms per bild) och går sedan i garde. @param {number} ms */
+  halsar(ms) {
+    const b = ['hjalte_halsar_hoger_01', 'hjalte_halsar_hoger_02', 'hjalte_halsar_hoger_03'];
+    if (!this.scen.textures.get('hjalte')?.has?.(b[0])) { this.hjaltePose('hjalte_bugar_hoger_01', ms); this.hjaltePose('hjalte_bugar_hoger_02', ms + 350); this.hjaltePose(null, ms + 900); return; }
+    this.stoppaAndas();
+    b.forEach((n, i) => this.hjaltePose(n, ms + i * 250));
+    const t = this.scen.time.delayedCall(ms + 800, () => { this.timrar = this.timrar.filter((x) => x !== t); this.garde(); });
+    this.timrar.push(t);
+    this.scen.regiLogg?.push('hjalten_halsar');
+  }
+
+  /** Hjälten i garde: han andas en pixel (hjalte_garde_<h>_01–02, ca 600 ms). */
+  garde() {
+    this.stoppaAndas();
+    if (!this.scen.textures.get('hjalte')?.has?.('hjalte_garde_hoger_01')) { this.scen.sattPose?.(null); return; }
+    let i = 0;
+    const steg = () => { this.scen.sattPose?.(`hjalte_garde_hoger_0${1 + (i++ % 2)}`); this.andas = this.scen.time.delayedCall(ANDAS_MS, () => { if (this.img.active) steg(); }); };
+    steg();
+  }
+
+  stoppaAndas() { if (this.andas) this.scen.time.removeEvent(this.andas); this.andas = null; }
+
+  /** En följd av bilder, en gång, med ms per bild. @param {string[]} namn @param {number} ms @param {number} [fran] */
+  folj(namn, ms, fran = 0) { namn.forEach((n, i) => this.sen(fran + i * ms, () => this.visaNamn(n))); return fran + namn.length * ms; }
 
   /** @param {number} ms @param {() => void} f */
   sen(ms, f) { const t = this.scen.time.delayedCall(ms, () => { this.timrar = this.timrar.filter((x) => x !== t); if (this.img.active) f(); }); this.timrar.push(t); }
@@ -126,7 +161,7 @@ export class BaronMark {
     this.scen.tweens.killTweensOf(this.img);
     if (this.sida) { this.img.x = this.x; } else this.img.y = this.fot;
     this.img.fot = this.fot;
-    this.scen.sattPose?.(null);
+    if (!this.sida) this.scen.sattPose?.(null);
   }
 
   /** @param {string} lage @param {number} ms */
@@ -146,7 +181,13 @@ export class BaronMark {
   }
 
   tomgang() {
-    if (this.sida) { if (this.loop) this.scen.time.removeEvent(this.loop); this.loop = null; this.visaNamn('baronen_faktning_utfall_vanster_01'); return; }
+    if (this.sida) {
+      // båda i garde: baronen gungar i sin en garde (lev144), annars står han i utfallets första bild (lev139)
+      if (this.har('baronen_garde_vanster_01')) this.slingaNamn(['baronen_garde_vanster_01', 'baronen_garde_vanster_02'], GARDE_MS);
+      else { if (this.loop) this.scen.time.removeEvent(this.loop); this.loop = null; this.visaNamn('baronen_faktning_utfall_vanster_01'); }
+      if (!this.andas) this.garde();
+      return;
+    }
     this.slinga('grund', TOMGANG_MS);
   }
 
@@ -155,10 +196,10 @@ export class BaronMark {
     this.stoppa();
     if (!pa) { this.tomgang(); return; }
     if (this.sida) {
-      const snurr = this.skryt++ % 2 === 1;
-      if (snurr) this.slingaNamn(['baronen_faktning_snurrar_vanster_01', 'baronen_faktning_snurrar_vanster_02', 'baronen_faktning_snurrar_vanster_03'], 180);
-      else this.slingaNamn(['baronen_faktning_utfall_vanster_01', 'baronen_faktning_utfall_vanster_02'], 300);
-      this.scen.regiLogg?.push(snurr ? 'baronen snurrar' : 'baronen utfall');
+      // skrytet: han snurrar paraplyet medan han talar, och hjälten står i garde
+      this.slingaNamn(['baronen_faktning_snurrar_vanster_01', 'baronen_faktning_snurrar_vanster_02', 'baronen_faktning_snurrar_vanster_03'], 180);
+      if (!this.andas) this.garde();
+      this.scen.regiLogg?.push('baronen snurrar');
       return;
     }
     this.slinga('ropar', 250); this.scen.regiLogg?.push('baronen ropar');
@@ -178,19 +219,31 @@ export class BaronMark {
     this.scen.tweens.add({ targets: this.img, y: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.fot = this.img.y; this.scen.smutsig = true; } });
   }
 
-  /** Rätt kort: hjälten parerar, paraplyet studsar och han backar ett steg mot skylten. @returns {number} hur länge det tar */
+  /**
+   * Rätt kort: hans utfall, hjälten parerar med pling, en kort paus så att paraden syns, och han backar ett steg.
+   * @returns {number} hur länge det tar
+   */
   ratt() {
     this.stoppa();
     if (this.sida) {
       const bredd = this.scen.storlek?.bredd ?? 320;
-      this.hjaltePose('hjalte_parerar_hoger_01', 0); this.hjaltePose('hjalte_parerar_hoger_02', 200); this.hjaltePose(null, 800);
-      this.scen.b?.ljud?.spela('pling');
-      this.visaNamn('baronen_backar_vanster_01');
-      this.sen(250, () => this.visaNamn('baronen_backar_vanster_02'));
-      this.ga(Math.min(bredd - 24, this.x + STEG_BAK), 400, 250);
+      const x0 = this.x;
+      // utfallet: ett kliv fram mot hjälten
+      this.folj(['baronen_faktning_utfall_vanster_01', 'baronen_faktning_utfall_vanster_02'], BILD_MS);
+      this.ga(x0 - STEG_FRAM, 2 * BILD_MS);
+      // paraden, med pling, och pausen
+      this.stoppaAndas();
+      const parad = 2 * BILD_MS;
+      this.hjaltePose('hjalte_parerar_hoger_01', parad - 50); this.hjaltePose('hjalte_parerar_hoger_02', parad + 100);
+      this.sen(parad, () => this.scen.b?.ljud?.spela('pling'));
+      this.scen.regiLogg?.push('hjalten_parerar');
+      // han backar ett steg (förbi där han stod)
+      const bak = parad + 100 + PARAD_PAUS;
+      this.folj(['baronen_backar_vanster_01', 'baronen_backar_vanster_02'], 200, bak);
+      this.sen(bak, () => this.ga(Math.min(bredd - 24, x0 + STEG_BAK), 400));
       this.scen.regiLogg?.push('baronen_backar');
-      this.sen(800, () => this.tomgang());
-      return 900;
+      this.sen(bak + 450, () => { this.garde(); this.tomgang(); });
+      return bak + 550;
     }
     this.slinga('backar', 150);
     this.ga(Math.max(this.minFot, this.fot - STEG_BAK), 450);
@@ -199,17 +252,27 @@ export class BaronMark {
     return 700;
   }
 
-  /** Fel kort: piruett, pose och ett steg fram. Ofarligt. @returns {number} */
+  /** Fel kort: han fintar och poserar, eller var tredje gång snubblar han och rättar hatten. Ofarligt. @returns {number} */
   fel() {
     this.stoppa();
     if (this.sida) {
-      this.visaNamn('baronen_poserar_vanster_01');
-      this.sen(250, () => this.visaNamn('baronen_poserar_vanster_02'));
-      this.sen(500, () => this.visaNamn('baronen_poserar_vanster_03'));
-      this.ga(this.x - STEG_FRAM, 300, 500);
-      this.scen.regiLogg?.push('baronen_poserar');
-      this.sen(1100, () => this.tomgang());
-      return 1200;
+      const snubblar = ++this.fel_ % 3 === 0 && this.har('baronen_snubblar_vanster_01');
+      let ms;
+      if (snubblar) {
+        ms = this.folj(['baronen_snubblar_vanster_01', 'baronen_snubblar_vanster_02', 'baronen_snubblar_vanster_03'], BILD_MS + 50);
+        ms = this.folj(['baronen_ratta_hatten_vanster_01', 'baronen_ratta_hatten_vanster_02'], 350, ms + 150);
+        this.scen.regiLogg?.push('baronen_snubblar');
+      } else if (this.har('baronen_finte_vanster_01')) {
+        // högt, blixtsnabbt lågt, och posen mitt i utfallet står kvar en stund
+        ms = this.folj(['baronen_finte_vanster_01', 'baronen_finte_vanster_02', 'baronen_finte_vanster_03'], BILD_MS) + 500;
+        this.scen.regiLogg?.push('baronen_finte');
+      } else {
+        ms = this.folj(['baronen_poserar_vanster_01', 'baronen_poserar_vanster_02', 'baronen_poserar_vanster_03'], 250) + 100;
+        this.scen.regiLogg?.push('baronen_poserar');
+      }
+      this.ga(this.x - STEG_FRAM, 300, 2 * BILD_MS);
+      this.sen(ms, () => this.tomgang());
+      return ms + 100;
     }
     this.slinga('fram', 150);
     this.ga(this.fot + STEG_FRAM, 300);
@@ -222,13 +285,20 @@ export class BaronMark {
   vinst() {
     this.stoppa();
     if (this.sida) {
-      this.hjaltePose('hjalte_parerar_hoger_01', 0); this.hjaltePose('hjalte_parerar_hoger_02', 200); this.hjaltePose(null, 700);
-      this.visaNamn('paraplyet_faller_ihop_vanster_01');
-      this.sen(300, () => this.visaNamn('paraplyet_faller_ihop_vanster_02'));
-      this.sen(600, () => { this.visaNamn('paraplyet_faller_ihop_vanster_03'); this.scen.b?.ljud?.spela('plopp'); });
-      this.scen.regiLogg?.push('paraplyet_faller_ihop');
+      // den sista paraden: hans utfall, hjälten parerar, och paraplyet fäller ihop sig över honom
+      this.stoppaAndas();
+      this.folj(['baronen_faktning_utfall_vanster_01', 'baronen_faktning_utfall_vanster_02'], BILD_MS);
+      this.ga(this.x - STEG_FRAM, 2 * BILD_MS);
+      const parad = 2 * BILD_MS;
+      this.hjaltePose('hjalte_parerar_hoger_01', parad - 50); this.hjaltePose('hjalte_parerar_hoger_02', parad + 100);
+      this.sen(parad, () => this.scen.b?.ljud?.spela('pling'));
+      const ihop = parad + 100 + PARAD_PAUS;
+      this.folj(['paraplyet_faller_ihop_vanster_01', 'paraplyet_faller_ihop_vanster_02', 'paraplyet_faller_ihop_vanster_03'], 300, ihop);
+      this.sen(ihop + 600, () => this.scen.b?.ljud?.spela('plopp'));
+      this.sen(ihop + 700, () => this.garde());
+      this.scen.regiLogg?.push('hjalten_parerar'); this.scen.regiLogg?.push('paraplyet_faller_ihop');
       this.scen.smutsig = true;
-      return 1400;
+      return ihop + 1200;
     }
     if (this.har('baronen_faktar_utochin_01')) this.slinga('utochin', 200);
     else {
@@ -251,12 +321,15 @@ export class BaronMark {
     this.sen(400, () => this.visaNamn('baronen_kravlar_ut_vanster_02'));
     this.sen(900, () => this.visaNamn('baronen_bugar_sned_vanster_01'));
     this.scen.regiLogg?.push('baronen_bugar');
+    // och sist hälsar hjälten, som när de började
+    this.halsar(1400);
     this.bugat = true;
-    return 1800;
+    return 2400;
   }
 
   taBort() {
     this.stoppa();
+    this.stoppaAndas(); this.scen.sattPose?.(null);
     this.paraply?.destroy(); this.paraply = null;
     if (this.skataLoop) this.scen.time.removeEvent(this.skataLoop); this.skataLoop = null;
     this.skata?.destroy(); this.skata = null;

@@ -665,6 +665,28 @@
             },
             "stryker": {
               "$ref": "#/$defs/stryker"
+            },
+            "eftertext": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "titel"
+              ],
+              "description": "2.65 (145.4): titeln och eftertexten i textlagret över slutbilden (slut_staven): titeln på den gula skylten och raderna under den, på underlägget. Visas i versaler genom text.js och läses inte upp.",
+              "properties": {
+                "titel": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rader": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maxItems": 4
+                }
+              }
             }
           }
         },

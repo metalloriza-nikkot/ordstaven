@@ -878,6 +878,18 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     vidKamera(f) { kameraLyssnare.add(f); return () => kameraLyssnare.delete(f); },
     /** Berget på långt håll (126.6): världens skala stämmer inte med textlagret, så det göms. @param {boolean} pa */
     fjarrvy(pa) { $('#varldslager').classList.toggle('fjarran', !!pa); },
+    /**
+     * Titeln och eftertexten över slutbilden (145.4, 2.65): titeln på den gula skylten och raderna på underlägget, i
+     * rummets ruta. Den tonar fram. null tar bort den. @param {{ titel: string, rader: string[] } | null} e HTML-rader
+     */
+    eftertext(e) {
+      $('#eftertext')?.remove();
+      if (!e) return;
+      const d = document.createElement('div');
+      d.id = 'eftertext'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = `<div class="titel">${e.titel}</div><div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>`;
+      varldslager.appendChild(d);
+    },
     glid, tona,
     styrhjalp,
     flygBar,

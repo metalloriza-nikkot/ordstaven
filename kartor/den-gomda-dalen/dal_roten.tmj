@@ -290,6 +290,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "duken"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -307,6 +312,11 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "sten_duken"
+      },
       {
        "name": "sida",
        "type": "string",

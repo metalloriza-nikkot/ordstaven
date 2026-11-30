@@ -53,7 +53,8 @@ async function starta(page, scenId, steg = 0, extra = null) {
 async function spelaPasset(page, namn, { hemligheter = false } = {}) {
   // efter äventyrets sista bild laddas sidan om till startskärmen: en fråga mitt i omladdningen försöker igen
   const ev = async (fn, arg) => {
-    for (let i = 0; ; i++) { try { return await page.evaluate(fn, arg); } catch (e) { if (i >= 20) throw e; await page.waitForTimeout(300); } }
+    // omladdningen går i verklig tid (sidan och bilderna laddas), så väntan här är verklig och inte spelets klocka
+    for (let i = 0; ; i++) { try { return await page.evaluate(fn, arg); } catch (e) { if (i >= 40) throw e; await new Promise((r) => setTimeout(r, 300)); } }
   };
   const vidare = async () => { for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {}); };
   const typ = async (ord) => { for (const c of ord) { if ('ÅÄÖ'.includes(c)) await ev((k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })), c.toLowerCase()); else await page.keyboard.type(c); } };
@@ -155,9 +156,11 @@ test('kapitel 5 pass 1: molnkanten, skylten, fäktningen med ett eget svar på e
   if (egna) expect(rondFel.length).toBe(2);
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   expect(logg).toMatch(/k5_faktning/);
-  // lev139: fäktningen med Stils bilder, från sidan: bugningen, parader, poser, paraplyet och bugningen efteråt
+  // lev144 (144.6.2): en riktig fäktning från sidan. Hjälten hälsar, står i garde och parerar och anfaller aldrig;
+  // baronen gör utfall, fintar, backar, och paraplyet fäller ihop sig. Efter bugningen hälsar hjälten igen
   const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join('\n');
-  for (const r of ['faktning_borjar', 'pose:hjalte_bugar_hoger_01', 'pose:hjalte_parerar_hoger_01', 'baronen_backar', 'baronen_poserar', 'paraplyet_faller_ihop', 'baronen_bugar']) expect(regi).toContain(r);
+  for (const r of ['faktning_borjar', 'pose:hjalte_halsar_hoger_01', 'pose:hjalte_garde_hoger_01', 'pose:hjalte_parerar_hoger_01', 'baronen snurrar', 'baronen_backar', 'baronen_finte', 'paraplyet_faller_ihop', 'baronen_bugar']) expect(regi).toContain(r);
+  expect(regi.match(/hjalten_halsar/g)?.length).toBeGreaterThanOrEqual(2);
   await expect(page.locator('.pass-slut')).toBeVisible();
 });
 
@@ -355,4 +358,43 @@ test('golvdatorn i kapitel 5 (139.8.5): canvas och fyra gånger långsammare pro
   // bara en röktest: testmaskinen ritar i mjukvara. Den riktiga mätningen är den vuxnes logg från MacBooken
   for (const [scen, fps] of Object.entries(takt)) expect(fps, `bildrutor per sekund i ${scen}`).toBeGreaterThan(15);
   expect(fel).toEqual([]);
+});
+
+test('145.4: STORT LJUS och dalen som vaknar med Stils bilder, och epilogen med titeln och eftertexten (skärmdumpar)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+  test.setTimeout(180000);
+  const regi = () => page.evaluate(() => window.__ORDSTAVEN.grafik().regi.join('\n'));
+  const vidare = async () => { for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible, #plattan:not([hidden]) .vidare').all()) await v.click({ timeout: 300 }).catch(() => {}); };
+  // STORT LJUS: bollen stiger över Ordträdet, och dalen tonar från frost till färg
+  const steg = kap.scener.find((s) => s.id === 'k5s06_aggen').steg.findIndex((s) => s.pussel_id === 'k5_stort_ljus');
+  await starta(page, 'k5s06_aggen', steg);
+  for (let i = 0; i < 40 && !(await page.locator('#plattan .formel-ruta, #plattan input, #plattan .skriv').first().isVisible().catch(() => false)); i++) { await vidare(); await page.waitForTimeout(300); }
+  await page.waitForTimeout(800);
+  await page.keyboard.type('STORTLJUS'); await page.keyboard.press('Enter');
+  await expect.poll(regi, { timeout: 30000 }).toContain('stort_ljus_dalen');
+  await page.waitForTimeout(900); await page.screenshot({ path: 'test-results/kap5-145-stort-ljus-1.png' });
+  await page.waitForTimeout(1300); await page.screenshot({ path: 'test-results/kap5-145-stort-ljus-2.png' });
+  for (let i = 0; i < 60 && !(await regi()).includes('dalen_vaknar'); i++) { await vidare(); await page.waitForTimeout(200); }
+  await page.waitForTimeout(700); await page.screenshot({ path: 'test-results/kap5-145-dalen-vaknar-1.png' });
+  await page.waitForTimeout(1500); await page.screenshot({ path: 'test-results/kap5-145-dalen-vaknar-2.png' });
+  // epilogen: titeln och raderna läggs i datan här tills Innehåll har skrivit fältet (145.4, schema 2.65)
+  await starta(page, 'k5s08_slutet');
+  await page.evaluate(() => {
+    const sc = window.__ORDSTAVEN.kapitel().scener.find((s) => s.id === 'k5s08_slutet');
+    const st = sc.steg.find((s) => s.bild === 'slut_staven');
+    if (!st.eftertext) st.eftertext = { titel: 'Ordstaven', rader: ['Den gömda dalen', 'Far & son produktion'] };
+  });
+  const sett = new Set(), visade = new Set();
+  let titel = null;
+  for (let i = 0; i < 200 && !sett.has('slut_staven'); i++) {
+    const r = await regi().catch(() => '');
+    for (const m of r.match(/epilogen: slut_\w+/g) || []) visade.add(m);
+    if (!titel) titel = await page.locator('#eftertext .titel').textContent({ timeout: 100 }).catch(() => null);
+    const b = r.match(/epilogen: (slut_\w+)/g)?.at(-1)?.replace('epilogen: ', '');
+    if (b && !sett.has(b)) { sett.add(b); await page.waitForTimeout(700); await page.screenshot({ path: `test-results/kap5-145-${b}.png` }); }
+    await vidare(); await page.waitForTimeout(300);
+  }
+  for (const b of ['slut_rosa', 'slut_baronen_skolan', 'slut_dalen', 'slut_lasrummet', 'slut_radion', 'slut_staven']) expect([...visade], b).toContain(`epilogen: ${b}`);
+  // titeln i textlagret, i versaler
+  expect(titel).toBe('ORDSTAVEN');
 });

@@ -41,6 +41,10 @@ FOREMALSBILDER = {
     'buske_skata': {'bild': 'buske_skata', 'bild_tillstand': 'dis=buske_skata_dis'},
     'skylt_baronen_var_har': {'bild': 'skylt_baronen_var_har', 'bild_tillstand': 'dis=skylt_baronen_var_har_dis'},
     'ordtradet': {'bild': 'ordtradet', 'bild_tillstand': 'frost=ordtradet_frost'},
+    # 145.5: föremålen ur lev139 och lev143 som fanns i atlasen men inte i kartan
+    'lovet': {'bild': 'lov_regnbage'}, 'bit_marken': {'bild': 'bit_marken'},
+    'duken': {'bild': 'duken'}, 'sten_duken': {'bild': 'sten_duken'}, 'medalj_baronen': {'bild': 'medalj_baronen'},
+    'skatbo_sked': {'bild': 'skatbo_sked'}, 'skatbo_nyckel': {'bild': 'skatbo_nyckel'}, 'skatbo_fjader': {'bild': 'skatbo_fjader'},
 }
 
 
@@ -175,15 +179,22 @@ RUMMEN = {
             vagg(466, 108, 32, 16), sak('ordtradet', 466, 108, 32, 16, sida='under'),
             # 140.5: gråboxen i 10i:s mått (mamma 64 × 48, långhalsen 64 × 64, taggryggen och hornnosen 64 × 48).
             # 143.6 (lev142): varje vuxen står bredvid sitt bo, på samma mark och med ansiktet mot ägget
-            figur('mamma', 376, 72, 64, 48, sida='alla'),
-            figur('langhals', 140, 26, 64, 64, dekor=True),
-            figur('taggrygg', 652, 42, 64, 48, dekor=True),
-            figur('hornnos', 812, 92, 64, 48, dekor=True),
-            sak('bo_langhals', 200, 70, 28, 16, sida='alla'),
-            sak('bo_taggrygg', 620, 70, 28, 16, sida='alla'),
-            sak('bo_hornnos', 780, 120, 28, 16, sida='alla'),
+            # 145.5 (lev130b och lev132): Stils bilder. Mamma tittar mot väster, där han kommer in. De vuxna är trötta
+            # tills deras ägg har kläckts (bild_sedan med bona), och tittar mot sitt ägg. Bona har artens frostiga ägg,
+            # och det kläckta ägget med ungen i när läsvalet är gjort. Ungarna står bredvid bona när dalen har vaknat
+            figur('mamma', 376, 72, 64, 48, sida='alla', bild='mamma_vanster_01'),
+            figur('langhals', 140, 26, 64, 64, dekor=True, bild='langhals_trott_hoger_01', bild_sedan='langhals_glad_hoger_01', sedan='k5_bo1'),
+            figur('taggrygg', 652, 42, 64, 48, dekor=True, bild='taggrygg_trott_vanster_01', bild_sedan='taggrygg_glad_vanster_01', sedan='k5_bo2'),
+            figur('hornnos', 812, 92, 64, 48, dekor=True, bild='hornnos_trott_vanster_01', bild_sedan='hornnos_glad_vanster_01', sedan='k5_bo3'),
+            sak('bo_langhals', 200, 70, 28, 16, sida='alla', bild='agg_langhals_frost', bild_sedan='agg_langhals_klackt_01', sedan='k5_bo1'),
+            sak('bo_taggrygg', 620, 70, 28, 16, sida='alla', bild='agg_taggrygg_frost', bild_sedan='agg_taggrygg_klackt_01', sedan='k5_bo2'),
+            sak('bo_hornnos', 780, 120, 28, 16, sida='alla', bild='agg_hornnos_frost', bild_sedan='agg_hornnos_klackt_01', sedan='k5_bo3'),
+            figur('unge_langhals', 232, 66, 24, 24, dekor=True, bild='unge_langhals_vanster_01', bara_i='farg'),
+            figur('unge_taggrygg', 590, 66, 24, 24, dekor=True, bild='unge_taggrygg_hoger_01', bara_i='farg'),
+            figur('unge_hornnos', 752, 116, 24, 24, dekor=True, bild='unge_hornnos_hoger_01', bara_i='farg'),
             sak('lovet', 420, 140, 10, 8, sida='alla'),
-            *(sak(f'agg_frost_{i}', x, y, 10, 12, dekor=True) for i, (x, y) in enumerate(
+            # 145.5 (lev132): dalens ägg utan artens fläckar, frostiga, och spruckna när dalen har vaknat
+            *(sak(f'agg_frost_{i}', x, y, 10, 12, dekor=True, bild='agg_dal_frost', bild_tillstand='farg=agg_dal_spricker') for i, (x, y) in enumerate(
                 ((120, 40), (300, 150), (560, 140), (700, 40), (880, 60), (900, 150)), 1)),
             utg('molnen_ut', 936, 80, 24, 40, golv=True, riktning='hoger'),
         ],

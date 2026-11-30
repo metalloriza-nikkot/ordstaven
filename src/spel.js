@@ -1703,6 +1703,8 @@ export function skapaSpel(d) {
         const ungen = st.unge_till ? rum.ungePekar(st.unge_till) : false;
         if (ungen) logg.handelse('mellanscen', `ungen springer till ${st.unge_till}`);
         const regiMs = st.bild ? rum.regi(st.bild, st.unge_till) : 0;
+        // 2.65 (145.4): titeln och eftertexten i textlagret över slutbilden, tills äventyret är slut
+        if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) }); logg.handelse('eftertext', st.eftertext.titel); }
         if (regiMs && st.bild === 'stav_ristas') {
           // ordet som ristas står i textlagret ovanför närbilden (Stils tabell, rad 25): det senaste han fick på staven
           const ord = (tillstand.spelare.hjalte.formler || []).at(-1) ?? '';

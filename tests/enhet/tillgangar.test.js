@@ -243,10 +243,16 @@ describe('mellanscenernas bilder och bildkorten', () => {
   // 139.8: kapitel 5:s mellanscener som visar beskrivningen för den vuxne i gråboxen, tills Stil har ritat (139.9).
   // Listan får bara krympa, och kapitel 5 är inte klart förrän den är tom (ingen text för den vuxne, 65 och 133.8)
   const K5_I_GRABOX = new Set(['farfars_teckning', 'ungen_nyser_biten', 'dimman_glesnar', 'vralet', 'in_mot_vralet', 'skuggan_kommer',
-    'mamma_nosar', 'prickarna', 'mamma_och_ungen', 'mamma_kanner_igen', 'dalen_vaknar', 'lovet', 'ungen_vander',
-    'baronen_tittar_pa_biten', 'slut_rosa',
-    // 141 (kap-05 v0.4): baronen håller upp biten, kramen vid avskedet och dalen i epilogen, tills Stil har ritat
-    'baronen_visar_biten', 'avsked_kram', 'slut_dalen', 'slut_apan', 'slut_floden', 'slut_baronen_skolan', 'slut_lasrummet', 'slut_radion', 'slut_staven']);
+    'prickarna', 'lovet', 'ungen_vander', 'baronen_tittar_pa_biten',
+    // 145.4: floden och apan i epilogen ritas sist, när den vuxne har sagt om slutets längd (145.6)
+    'slut_apan', 'slut_floden']);
+  // 145.4–145.5 (lev132 och lev144): kapitel 5:s regier med Stils bilder (Rum.js, k5Mamma, k5StortLjus, k5DalenVaknar …)
+  const K5_RITADE = /** @type {Record<string, string[]>} */ ({
+    baronen_visar_biten: ['baronen_visar_biten_01', 'baronen_visar_biten_02'], avsked_kram: ['hjalte_kramar_unge_hoger_01', 'hjalte_kramar_unge_vanster_01'],
+    dalen_vaknar: ['ordtradet', 'ordtradet_frost', 'agg_dal_spricker'], mamma_nosar: ['mamma_nosar_vanster_01', 'mamma_nosar_hoger_02'],
+    mamma_och_ungen: ['mamma_ropar_vanster_01', 'mamma_slickar_vanster_01', 'mamma_och_ungen_vanster_01', 'mamma_och_ungen_hoger_02'],
+    mamma_kanner_igen: ['mamma_sned_ner_01', 'mamma_hoppar_vanster_03', 'mamma_hoppar_hoger_03'],
+  });
   it('varje mellanscen med bild har grafik (morgonen i sängen, luftskeppets lägen, sidovyerna, ungen på kartbiten, ägget)', () => {
     const saknas = [];
     for (const k of kapitel) for (const sc of k.scener) for (const st of sc.steg) {
@@ -264,6 +270,9 @@ describe('mellanscenernas bilder och bildkorten', () => {
           // kapitel 2:s gråbox (69.1): ritas med figurerna som finns och gråboxens former
           : GRABOX_REGI.has(st.bild) ? true
           : k.id === 'kap-05' && K5_I_GRABOX.has(st.bild) ? true
+          : K5_RITADE[st.bild] ? K5_RITADE[st.bild].every((r) => ramar.has(r))
+          // epilogens bilder (lev144): <bild>_01 och _02 i sidovyer
+          : /^slut_/.test(st.bild) ? [1, 2].every((n) => existsSync(new URL(`assets/sidovyer/${st.bild}_0${n}.png`, rot)))
           // närbilderna på läsplattan (brevramen, Stil del 3): bildkorten prövas i kvall.test.js
           : st.bild === 'brevram_nara' ? true
           : existsSync(new URL(`assets/sidovyer/${st.bild}_bakgrund.png`, rot));
