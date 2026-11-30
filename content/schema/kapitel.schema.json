@@ -1425,6 +1425,10 @@
           "type": "boolean",
           "description": "Repliken är kapitlets rubrik i slutet av kapitlet före (\"Kapitel 1. Skogen.\"). Den visas inte när nästa kapitel är låst (kapitel_last), eftersom slutrutan kommer i stället."
         },
+        "nar_nasta_last": {
+          "type": "boolean",
+          "description": "2.65 (145.8): repliken sägs bara när nästa kapitel är låst (\"Fortsättning följer.\"). Är nästa kapitel öppet, hoppas den över och han går direkt in i det. Bara i kapitlets sista scen."
+        },
         "stryker": {
           "$ref": "#/$defs/stryker"
         }

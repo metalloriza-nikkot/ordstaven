@@ -341,6 +341,8 @@ export function kontrollera({ aventyr, kapitel, ordlistor, kartor }) {
         else if (!texter.length) fel.push(var_(`${sp}: ${r.lapp} har ingen text i rader att stryka i`));
         else if (texter.some((t) => r.rad >= t.length)) fel.push(var_(`${sp}: ${r.lapp} har inte raden ${r.rad} (räknat från 0)`));
       }
+      // 2.65 (145.8): "Fortsättning följer" står bara i kapitlets sista scen, och bara på en replik
+      if (st.nar_nasta_last && (st.typ !== 'replik' || s !== k.scener.at(-1))) fel.push(var_(`${sp}: nar_nasta_last står bara på en replik i kapitlets sista scen`));
       switch (st.typ) {
         case 'replik':
         replikKontroll(st, sp); pp.sek += 1.5 + ord(rader(st.text).join(' ')).length * 0.45;

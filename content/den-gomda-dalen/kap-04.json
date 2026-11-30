@@ -1051,7 +1051,8 @@
      "typ": "replik",
      "talare": "berattare",
      "text": "Fortsättning följer.",
-     "upplast": true
+     "upplast": true,
+     "nar_nasta_last": true
     },
     {
      "typ": "sparpunkt",

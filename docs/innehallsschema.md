@@ -1,6 +1,10 @@
 # Innehållsschema – kapitel i format 2
 
-Version 2.64 (2026-11-28). Ägs av teknikspåret.
+Version 2.65 (2026-11-30). Ägs av teknikspåret.
+2.65 (beslut 145.8): **hela äventyret i ett svep.** Ett tillägg, filer i 2.64 gäller fortfarande.
+- **`nar_nasta_last: true`** på en replik i kapitlets sista scen: repliken sägs bara när nästa kapitel är låst (`kapitel_last`), som "Fortsättning följer.". Är nästa kapitel öppet, hoppas den över, sparpunkten frågar som efter vilket pass som helst, och nästa kapitel börjar direkt med sin ankomst. Teknik har satt fältet på "Fortsättning följer." i kapitel 1–4 (bara formatet, ingen text). Kontrollen säger till om fältet står någon annanstans.
+- **Ett nytt kapitel är ingen omstart:** dess första scen spelar inte sin `vid_omstart`, också när sparningen stod i kapitlet före.
+- **Spärren** är datan (`kapitel_last.last` i `aventyr.json`) och motorn tillsammans. Valet "Alla kapitel är öppna" i INSTÄLLNINGAR (installningarna `allaKapitelOppna`) öppnar dem på en enhet och en sparplats utan att datan ändras. Vid frysningen tas kapitlen bort ur `kapitel_last.last`.
 2.64 (beslut 141.7): **strecken på lappen.** Ett tillägg, filer i 2.63 gäller fortfarande.
 - **`stryker`** på vilket steg som helst: `{"lapp": "<läsvalets id>", "rad": <nummer från 0>}`, eller en lista med flera. När steget är klart drar pennan ett streck över raden på lappen (samma streck som i boken, 125.3), och raden står struken varje gång han läser lappen igen. Lappen är ett `P1_las_och_valj` med en text i rader (`k5_bit_fram`, `k5_bit_bak`). Exempel: `{"typ": "pussel", "pussel_id": "k5_formel_ljus", "stryker": {"lapp": "k5_bit_fram", "rad": 0}}`.
   - **Har han lappen** (den finns i `av.lappar`) när steget är klart, visas den på läsplattan i ca 2 s medan strecket dras, och ett tryck stänger den. Har han den inte än, är raden ändå struken när han får den (tänd ljus görs före roten).
