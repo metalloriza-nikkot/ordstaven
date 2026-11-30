@@ -1345,7 +1345,7 @@ export class Rum extends Phaser.Scene {
     const lage = this.stilsRegi(bild);
     if (lage) return lage;
     // epilogens bilder (lev144, 320 × 192): två bilder som växlar långsamt och står kvar under repliken efter
-    if (!this.textures.exists(`sidovy_${bild}_bakgrund`) && this.textures.exists(`sidovy_${bild}_01`) && this.textures.exists(`sidovy_${bild}_02`)) return this.epilogBild(bild);
+    if (bild.startsWith('slut_') && !this.textures.exists(`sidovy_${bild}_bakgrund`) && this.textures.exists(`sidovy_${bild}_01`) && this.textures.exists(`sidovy_${bild}_02`)) return this.epilogBild(bild);
     if (this.textures.exists(`sidovy_${bild}_bakgrund`)) {
       // luftskeppet flyger först iväg åt fel håll, mot SKOLAN (Stil 21:20), sedan kommer sidovyn
       const ms = this.luft && this.flygFel() ? 1600 : 0;
