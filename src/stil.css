@@ -1078,11 +1078,3 @@ html, body {
 .lapp .rad.struken.nyss.dras .lapp-streck { width: calc(100% + 12px); }
 /* mästarprovet (141.7): raden som gäller nu på hela lappen */
 .lapp .rad.nu-rad { width: fit-content; background: rgba(242, 193, 78, .45); border-radius: 6px; box-shadow: 0 0 0 4px rgba(242, 193, 78, .45); }
-
-/* 145.4: titeln och eftertexten över slutbilden slut_staven (320 × 192): titeln på den gula skylten (x 95–225, y 7–26)
-   och raderna mitt på det gröna underlägget. I rummets ruta, så att den följer skalan. Tonar fram. */
-#eftertext { position: absolute; left: var(--rum-vanster); top: var(--rum-topp); width: var(--rum-bredd); height: var(--rum-hojd); font-family: 'Lexend', sans-serif; animation: eftertext-in 1.6s ease-out both; }
-#eftertext .titel { position: absolute; left: 29.7%; top: 3.6%; width: 40.6%; height: 9.9%; display: flex; align-items: center; justify-content: center; color: #3b2412; font-weight: 700; font-size: calc(var(--rum-hojd) * 0.062); letter-spacing: 0.06em; white-space: nowrap; }
-#eftertext .rader { position: absolute; left: 14%; top: 34%; width: 72%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--rum-hojd) * 0.05); color: #f6efd2; font-size: calc(var(--rum-hojd) * 0.07); text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
-#eftertext .rader > div:first-child { font-size: calc(var(--rum-hojd) * 0.085); font-weight: 600; }
-@keyframes eftertext-in { from { opacity: 0; } to { opacity: 1; } }
