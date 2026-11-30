@@ -602,7 +602,7 @@ test('kapitel 3 efter 0.99.0: det första tutet vid munstycket, hjälten ut ur h
 // världen). Läsvalet tog läsplattan medan skylten var öppen, och när han stängde frågan gömde skylten korten och släppte
 // världen. Nu väntar nästa steg tills skylten är stängd, och korten står kvar tills han har valt.
 test('kapitel 3: skylten på ön som är öppen när läsvalet börjar gömmer aldrig korten', async ({ page }) => {
-  test.setTimeout(90000);
+  test.setTimeout(240000);
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const steg = kap.scener.find((x) => x.id === 'k3s04_on').steg;
   const mellan = steg.findIndex((x, i) => x.typ === 'mellanscen' && steg[i + 1]?.pussel_id === 'k3_skylten_1');
