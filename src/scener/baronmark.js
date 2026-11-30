@@ -219,6 +219,11 @@ export class BaronMark {
     this.scen.tweens.add({ targets: this.img, y: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.fot = this.img.y; this.scen.smutsig = true; } });
   }
 
+  /** Utfallets kliv: bara bilden flyttas, inte stället han står på. @param {number} till @param {number} ms */
+  klivFram(till, ms) {
+    this.scen.tweens.add({ targets: this.img, x: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.x = Math.round(this.img.x); this.scen.smutsig = true; } });
+  }
+
   /**
    * Rätt kort: hans utfall, hjälten parerar med pling, en kort paus så att paraden syns, och han backar ett steg.
    * @returns {number} hur länge det tar
@@ -228,9 +233,9 @@ export class BaronMark {
     if (this.sida) {
       const bredd = this.scen.storlek?.bredd ?? 320;
       const x0 = this.x;
-      // utfallet: ett kliv fram mot hjälten
+      // utfallet: ett kliv fram mot hjälten (bara bilden: stället han hamnar på efter backningen gäller direkt)
       this.folj(['baronen_faktning_utfall_vanster_01', 'baronen_faktning_utfall_vanster_02'], BILD_MS);
-      this.ga(x0 - STEG_FRAM, 2 * BILD_MS);
+      this.klivFram(x0 - STEG_FRAM, 2 * BILD_MS);
       // paraden, med pling, och pausen
       this.stoppaAndas();
       const parad = 2 * BILD_MS;
@@ -240,7 +245,7 @@ export class BaronMark {
       // han backar ett steg (förbi där han stod)
       const bak = parad + 100 + PARAD_PAUS;
       this.folj(['baronen_backar_vanster_01', 'baronen_backar_vanster_02'], 200, bak);
-      this.sen(bak, () => this.ga(Math.min(bredd - 24, x0 + STEG_BAK), 400));
+      this.ga(Math.min(bredd - 24, x0 + STEG_BAK), 400, bak);
       this.scen.regiLogg?.push('baronen_backar');
       this.sen(bak + 450, () => { this.garde(); this.tomgang(); });
       return bak + 550;

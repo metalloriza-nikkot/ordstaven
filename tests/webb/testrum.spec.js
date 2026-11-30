@@ -254,7 +254,7 @@ test('halmdockan i duellens testrum (91.5): ropar, blir förvirrad och tappar si
   expect(saker).toEqual(['halmdocka_sak_halmstra_01', 'halmdocka_sak_hatt_01', 'halmdocka_sak_knapp_01']);
 });
 
-test('fäktningens ram (132.4, lev139): baronen från sidan backar vid rätt kort, poserar och tar ett steg fram vid fel, och paraplyet fäller ihop sig vid segern', async ({ page }) => {
+test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vid rätt kort, fintar och tar ett steg fram vid fel, och paraplyet fäller ihop sig vid segern', async ({ page }) => {
   test.setTimeout(120000);
   // testrummets fixtur, med baronen som motståndare och fäktningens ram (kapitel 5)
   const prov = JSON.parse(readFileSync(new URL('../fixturer/testrum-duell-prov.json', import.meta.url), 'utf8'));
@@ -283,7 +283,7 @@ test('fäktningens ram (132.4, lev139): baronen från sidan backar vid rätt kor
       const fore = await fot();
       if (!felValt) {
         felValt = true; await kort.nth(1 - ratt).click();
-        await expect.poll(regi, { timeout: 4000 }).toContain('baronen_poserar');
+        await expect.poll(regi, { timeout: 4000 }).toContain('baronen_finte');
         await expect.poll(fot, { timeout: 3000 }).toBeLessThan(fore);
         await page.waitForTimeout(1500); continue;
       }
