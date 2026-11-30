@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 22,
+ "nextobjectid": 23,
  "properties": [
   {
    "name": "bild",
@@ -159,6 +159,29 @@
     },
     {
      "id": 8,
+     "name": "luftskepp_molnkant",
+     "type": "figur",
+     "x": 52,
+     "y": 0,
+     "width": 112,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "luftskepp_tom"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 9,
      "name": "skylt_luftskeppet",
      "type": "sak",
      "x": 64,
@@ -181,7 +204,7 @@
      ]
     },
     {
-     "id": 9,
+     "id": 10,
      "name": "skylt_baronens_dal",
      "type": "sak",
      "x": 548,
@@ -204,7 +227,7 @@
      ]
     },
     {
-     "id": 10,
+     "id": 11,
      "name": "regi_faktning",
      "type": "",
      "x": 470,
@@ -216,7 +239,7 @@
      "point": true
     },
     {
-     "id": 11,
+     "id": 12,
      "name": "regi_domare",
      "type": "",
      "x": 556,
@@ -228,7 +251,7 @@
      "point": true
     },
     {
-     "id": 12,
+     "id": 13,
      "name": "dimman_kant",
      "type": "sak",
      "x": 580,
@@ -251,7 +274,7 @@
      ]
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "baronen_molnkant",
      "type": "figur",
      "x": 520,
@@ -284,7 +307,7 @@
      ]
     },
     {
-     "id": 14,
+     "id": 15,
      "name": "bit_baronen",
      "type": "sak",
      "x": 500,
@@ -295,6 +318,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "bit_marken"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -302,7 +330,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 16,
      "name": "bubbla_skolan",
      "type": "sak",
      "x": 470,
@@ -320,7 +348,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "spindel_baronen",
      "type": "sak",
      "x": 478,
@@ -338,7 +366,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "hatten_platt",
      "type": "sak",
      "x": 486,
@@ -356,7 +384,7 @@
      ]
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "stovlarna_pol",
      "type": "sak",
      "x": 494,
@@ -374,7 +402,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "bit_baronen_upp",
      "type": "sak",
      "x": 502,
@@ -392,7 +420,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "bit_upp_och_ner",
      "type": "sak",
      "x": 510,
@@ -410,7 +438,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 22,
      "name": "fagel_300_40",
      "type": "omgivning",
      "x": 300,

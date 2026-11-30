@@ -13,8 +13,10 @@
 // - skrytet: han snurrar paraplyet (baronen_faktning_snurrar_<h>_01–03) medan repliken står;
 // - rätt kort: utfall (baronen_faktning_utfall_<h>_01–02, ett kliv fram), hjälten parerar (hjalte_parerar_<h>_01–02)
 //   med pling, en paus på ca 300 ms så att paraden syns, och han backar ett steg (baronen_backar_<h>_01–02);
+//   hjälten följer efter med lika långt steg (146.4), så att ronderna flyttar dem från regi_faktning mot stolpen;
 // - fel kort: han fintar och poserar mitt i utfallet (baronen_finte_<h>_01–03). Var tredje gång snubblar han i stället
-//   på sin finte (baronen_snubblar_<h>_01–03) och rättar till hatten (baronen_ratta_hatten_<h>_01–02). Ett steg fram;
+//   på sin finte (baronen_snubblar_<h>_01–03) och rättar till hatten (baronen_ratta_hatten_<h>_01–02). Ett steg fram,
+//   och hjälten backar lika långt (146.4);
 // - segern: den sista paraden, och paraplyet fäller ihop sig över honom (paraplyet_faller_ihop_<h>_01–03, plopp).
 //   Mellanscenen efter (baronen_bugar) är kravlar ut, bugar med hatten på sned, och hjälten hälsar till sist;
 // - ca 150 ms per bild i utfall, finte och snubbel, och ca 400 ms i garde.
@@ -70,6 +72,10 @@ export class BaronMark {
     }
     this.img.fot = this.fot;
     scen.lagerFigurer.add(this.img);
+    // 146.4: hjälten följer efter vid rätt kort och backar vid fel. hx är där han ska stå (gäller direkt, som x),
+    // och han går aldrig längre bak än en bit väster om där han började
+    /** @type {{ x: number } | null} */ this.hjalteTween = null;
+    this.hx = Math.round(hjalte.x); this.hxMin = this.hx - 2 * STEG_FRAM;
     // rummets egen baron (baronen_molnkant) göms medan fäktningen pågår, så att det aldrig står två
     /** @type {any} */
     this.rumsBaron = this.sida ? [...(scen.ritade?.entries?.() ?? [])].find(([id, r]) => id.startsWith('baronen') && r?.visible)?.[1] ?? null : null;
@@ -159,6 +165,7 @@ export class BaronMark {
     if (this.loop) this.scen.time.removeEvent(this.loop); this.loop = null;
     for (const t of this.timrar) this.scen.time.removeEvent(t); this.timrar = [];
     this.scen.tweens.killTweensOf(this.img);
+    if (this.hjalteTween) { this.scen.tweens.killTweensOf(this.hjalteTween); this.hjalteTween = null; this.satHjalteX(this.hx); }
     if (this.sida) { this.img.x = this.x; } else this.img.y = this.fot;
     this.img.fot = this.fot;
     if (!this.sida) this.scen.sattPose?.(null);
@@ -219,6 +226,22 @@ export class BaronMark {
     this.scen.tweens.add({ targets: this.img, y: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.fot = this.img.y; this.scen.smutsig = true; } });
   }
 
+  /** @param {number} x */
+  satHjalteX(x) { const p = this.scen.pos; if (!p || Math.round(x) === p.x) return; p.x = Math.round(x); this.scen.placera?.(); this.scen.smutsig = true; }
+
+  /**
+   * 146.4: hjälten tar ett steg fram (dx > 0) eller bak, efter vanta ms. Stället gäller direkt, så att en replik som
+   * avbryter (stoppa) ställer honom där han skulle hamna. @param {number} dx @param {number} ms @param {number} vanta
+   */
+  hjalteKliv(dx, ms, vanta) {
+    const p = this.scen.pos; if (!p) return;
+    const fran = this.hx; this.hx = Math.max(this.hxMin, Math.round(fran + dx));
+    if (this.hx === fran) return;
+    const t = { x: fran }; this.hjalteTween = t;
+    this.scen.tweens.add({ targets: t, x: this.hx, duration: ms, delay: vanta, ease: 'Sine.easeInOut', onUpdate: () => this.satHjalteX(t.x), onComplete: () => { if (this.hjalteTween === t) this.hjalteTween = null; } });
+    this.scen.regiLogg?.push(dx > 0 ? 'hjalten_fram' : 'hjalten_bak');
+  }
+
   /** Utfallets kliv: bara bilden flyttas, inte stället han står på. @param {number} till @param {number} ms */
   klivFram(till, ms) {
     this.scen.tweens.add({ targets: this.img, x: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.x = Math.round(this.img.x); this.scen.smutsig = true; } });
@@ -246,6 +269,7 @@ export class BaronMark {
       const bak = parad + 100 + PARAD_PAUS;
       this.folj(['baronen_backar_vanster_01', 'baronen_backar_vanster_02'], 200, bak);
       this.ga(Math.min(bredd - 24, x0 + STEG_BAK), 400, bak);
+      this.hjalteKliv(this.x - x0, 400, bak + 100);
       this.scen.regiLogg?.push('baronen_backar');
       this.sen(bak + 450, () => { this.garde(); this.tomgang(); });
       return bak + 550;
@@ -276,6 +300,7 @@ export class BaronMark {
         this.scen.regiLogg?.push('baronen_poserar');
       }
       this.ga(this.x - STEG_FRAM, 300, 2 * BILD_MS);
+      this.hjalteKliv(-STEG_FRAM, 300, 2 * BILD_MS + 50);
       this.sen(ms, () => this.tomgang());
       return ms + 100;
     }
@@ -334,6 +359,7 @@ export class BaronMark {
 
   taBort() {
     this.stoppa();
+    this.hjalteTween = null;
     this.stoppaAndas(); this.scen.sattPose?.(null);
     this.paraply?.destroy(); this.paraply = null;
     if (this.skataLoop) this.scen.time.removeEvent(this.skataLoop); this.skataLoop = null;

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.7",
+  "version": "0.8",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -27,7 +27,8 @@
   "andrat_v04": "2026-11-28 (beslut 141 och 142.6): baronen visar biten själv, gå-steget till dimman, baronens repliker vid roten, Farfar om äggen och Ordträdet, avskedet med kram och läsval, epilogen med fem bilder och eftertexten, och musiken natten och dalen_frost.",
   "andrat_v05": "2026-11-28 (beslut 143.3, schema 2.64): stryker på de sju stegen, så att gjorda rader stryks på bitens framsida och i mästarprovet.",
   "andrat_v06": "2026-11-29 (beslut 144.5): efter STORT LJUS står två passiva steg och graden innan han ger mamma radion. Ungen som leker är en del av lövets mellanscen, och Farfars skäl för radion kommer efteråt.",
-  "andrat_v07": "2026-11-30 (beslut 145.2): mästarprovets fråga i molnet är \"Läs raden. Vilken stig är fel?\" på alla tre raderna, i stället för \"Vilken stig stämmer inte?\". Raderna på lappen står kvar."
+  "andrat_v07": "2026-11-30 (beslut 145.2): mästarprovets fråga i molnet är \"Läs raden. Vilken stig är fel?\" på alla tre raderna, i stället för \"Vilken stig stämmer inte?\". Raderna på lappen står kvar.",
+  "andrat_v08": "2026-11-30 (beslut 146.1, 146.3 och 146.5, schema 2.65): eftertexten i fältet eftertext, mötet börjar hos baronen med luftskeppet i ankomsten och skylten frivillig, och baronen syns gå hela vägen in i dimman före gå-steget."
  },
  "var_var_vi": [
   {
@@ -164,7 +165,7 @@
      "papper": "traskylt"
     }
    },
-   "anteckning": "2 × 1 skärmar (manus 22 v0.2). Masten med luftskeppet i väster, klippkanten med molnen som ett vitt hav nedanför, och skylten BARONENS DAL i öster framför den grå dimman. Kanten är fäktningens scen: baronen backar tre steg mot skylten. Skylten på luftskeppet läser han om han vill."
+   "anteckning": "2 × 1 skärmar (manus 22 v0.2). Masten med luftskeppet i väster, klippkanten med molnen som ett vitt hav nedanför, och skylten BARONENS DAL i öster framför den grå dimman. Baronen och luftskeppet står på plats från början, och Herr Skata sitter på stolpen (146.3). Mötet börjar hos baronen. Båda skyltarna läser han om han vill. Kanten är fäktningens scen: baronen backar tre steg mot skylten."
   },
   {
    "id": "dal_dimman",
@@ -320,11 +321,11 @@
     "text": "Var var vi? Ni kom till molnkanten.",
     "upplast": true
    },
-   "anteckning": "Manus 22 v0.3, pass 1. Baronen utmanar med heder, fäktningen, och sedan håller baronen själv upp biten och läser den högt och fel (141.3). Hjälten är ingen tjuv: det är baronens fåfänga som visar biten. Ingen säger att det är fel. Passet slutar med att hjälten själv går till dimman (141.4). dimman_kant är dimmans kant bredvid skylten.",
+   "anteckning": "Manus 22 v0.5, pass 1. Ankomsten visar luftskeppet och baronen som redan väntar vid skylten (146.3). Mötet börjar när han går fram till baronen, och skylten BARONENS DAL läser han när han vill. Sedan fäktningen, och baronen håller själv upp biten och läser den högt och fel (141.3). Baronen går in i dimman först, synligt, och sedan går hjälten själv dit (141.4 och 146.5). dimman_kant är dimmans kant bredvid skylten.",
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten och ungen kommer upp på molnkanten i morgonljuset. Under klippan ligger molnen som ett vitt hav. Vid en gammal mast är baronens orange luftskepp förtöjt. Längst bort står en skylt framför en grå, mörk dimma, och framför skylten står baronen med sitt paraply. Herr Skata sitter på hans hatt.",
+     "beskrivning": "Hjälten och ungen kommer upp på molnkanten i morgonljuset. Under klippan ligger molnen som ett vitt hav. Vid en gammal mast är baronens orange luftskepp förtöjt. Längst bort står en skylt framför en grå, mörk dimma. Vid skylten väntar baronen redan med sitt paraply, och Herr Skata sitter på stolpen.",
      "bild": "ankomst_molnkant"
     },
     {
@@ -336,12 +337,8 @@
     },
     {
      "typ": "ga_till",
-     "mal": "skylt_baronens_dal",
+     "mal": "baronen_molnkant",
      "leta": true
-    },
-    {
-     "typ": "las_skylt",
-     "foremal": "skylt_baronens_dal"
     },
     {
      "typ": "replik",
@@ -416,7 +413,7 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Baronen sätter näsan i vädret och marscherar in i den grå dimman. Herr Skata flaxar efter. Ungen fnissar och tittar på baronens stora näsa.",
+     "beskrivning": "Baronen sätter näsan i vädret och marscherar hela vägen in i den grå dimman, tills han försvinner. Herr Skata flaxar efter. Ungen fnissar och tittar på baronens stora näsa.",
      "bild": "baronen_in_i_dimman"
     },
     {
@@ -1206,8 +1203,15 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "I hörnet glimtar staven en gång. Titeln tonar fram, och under den står: Far & son produktion.",
-     "bild": "slut_staven"
+     "beskrivning": "I hörnet glimtar staven en gång, och titeln tonar fram.",
+     "bild": "slut_staven",
+     "eftertext": {
+      "titel": "Ordstaven",
+      "rader": [
+       "Den gömda dalen",
+       "Far & son produktion"
+      ]
+     }
     },
     {
      "typ": "replik",
@@ -2492,10 +2496,10 @@
    "pass": 1,
    "steg": [
     {
-     "text": "LÄS SKYLTEN",
+     "text": "GÅ TILL BARONEN",
      "klart": {
       "scen": "k5s01_molnkanten",
-      "las_skylt": "skylt_baronens_dal"
+      "ga_till": "baronen_molnkant"
      }
     },
     {

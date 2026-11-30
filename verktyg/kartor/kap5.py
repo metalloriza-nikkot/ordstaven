@@ -42,7 +42,7 @@ FOREMALSBILDER = {
     'skylt_baronen_var_har': {'bild': 'skylt_baronen_var_har', 'bild_tillstand': 'dis=skylt_baronen_var_har_dis'},
     'ordtradet': {'bild': 'ordtradet', 'bild_tillstand': 'frost=ordtradet_frost'},
     # 145.5: föremålen ur lev139 och lev143 som fanns i atlasen men inte i kartan
-    'lovet': {'bild': 'lov_regnbage'}, 'bit_marken': {'bild': 'bit_marken'},
+    'lovet': {'bild': 'lov_regnbage'}, 'bit_marken': {'bild': 'bit_marken'}, 'bit_baronen': {'bild': 'bit_marken'},
     'duken': {'bild': 'duken'}, 'sten_duken': {'bild': 'sten_duken'}, 'medalj_baronen': {'bild': 'medalj_baronen'},
     'skatbo_sked': {'bild': 'skatbo_sked'}, 'skatbo_nyckel': {'bild': 'skatbo_nyckel'}, 'skatbo_fjader': {'bild': 'skatbo_fjader'},
 }
@@ -84,6 +84,9 @@ RUMMEN = {
             # den grå dimman i öster, bakom skylten
             vagg(600, 24, 40, 136), sak('dimman_ost', 596, 24, 44, 136, dekor=True),
             sak('mast_luftskepp', 40, 40, 12, 40, sida='alla'),
+            # 146.3: baronens luftskepp är förtöjt vid masten från början (luftskepp_tom, 112 × 96), så att han ser att
+            # baronen redan är här. Dekor: hjälten går framför det
+            figur('luftskepp_molnkant', 52, 0, 112, 96, dekor=True, bild='luftskepp_tom'),
             sak('skylt_luftskeppet', 64, 66, 14, 12, sida='alla'),
             # 143.6 (lev142): skylten är en hög stolpe med Herr Skata överst som domare (fötterna på y 34), och
             # fäktningen står på hällarna väster om den (regi_faktning). Baronen backar mot domaren, aldrig in i dimman
@@ -114,11 +117,12 @@ RUMMEN = {
             sak('hatt_baronen', 304, 96, 14, 10, sida='alla'),
             # Herr Skatas bo i en buske österut (hemligheten k5s02_gomman)
             vagg(560, 196, 44, 20), sak('buske_skata', 560, 196, 44, 20, sida='under', lockradie=110),
-            # sakerna i boet ligger en bit söder om busken, så att han kan stå framför den
-            sak('skatbo_sked', 540, 240, 12, 10, sida='alla'),
-            sak('skatbo_nyckel', 576, 248, 12, 10, sida='alla'),
-            sak('skatbo_fjader', 612, 240, 12, 10, sida='alla'),
-            sak('medalj_baronen', 612, 256, 10, 8, sida='alla'),
+            # sakerna i boet ligger bredvid busken. 146.6: aldrig bakom trädet i söder (trad_560_280, kronan x 528–612 och
+            # y 209–294), utan väster och öster om den, där inget högt står framför
+            sak('skatbo_sked', 494, 214, 12, 10, sida='alla'),
+            sak('skatbo_nyckel', 476, 214, 12, 10, sida='alla'),
+            sak('skatbo_fjader', 616, 214, 12, 10, sida='alla'),
+            sak('medalj_baronen', 620, 232, 10, 8, sida='alla'),
             utg('utgang_roten', 284, 0, 52, 20, golv=True, riktning='upp', till='dal_roten'),
         ],
     },
@@ -160,6 +164,9 @@ RUMMEN = {
             sak('bit_marken', 300, 150, 10, 8, sida='alla'),
             # vattnet i väster vid stig A
             vagg(160, 20, 20, 100, vatten=True), sak('vattnet', 160, 20, 20, 100, sida='hoger'),
+            # 146.2 (lev145c): bäcken rör sig, fyra bilder söderut. Bara när dimman är borta, eftersom bilderna är den
+            # klara gläntans vatten
+            sak('backen', 148, 14, 44, 112, dekor=True, bild='backen_01', bild_anim='backen_01,backen_02,backen_03,backen_04', anim_ms=250, bara_i='klar'),
             vagg(160, 0, 320, 20),
             *stig('a', 205, 2, bla=True, vatten=True),
             *stig('b', 275, 2, bla=False),

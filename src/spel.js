@@ -1194,12 +1194,50 @@ export function skapaSpel(d) {
    * bären när den lilla lianen är huggen, den öppna skattlådan. `sedan` är ett pussel, en formel eller ett dolt föremål.
    * @param {any} r rummet i kapitlet @returns {string[]}
    */
+  /**
+   * 146.8: en figur saknar en sak från att saken först dyker upp i berättelsen tills hjälten bär den till figuren (ett
+   * bara-steg med `till` figuren): baronens hatt ligger i dimman och han får den vid roten. Saken heter efter första
+   * ordet i bildens namn (hatt_baronen → hatt), och figurens bilder utan den heter <bild>_utan_<sak> (som halmdockans).
+   * @returns {{ figur: string, sak: string | null }[]}
+   */
+  function figurerUtanSak() {
+    const ut = [];
+    for (const sc of b?.kapitel?.scener || []) for (const st of sc.steg || []) {
+      if (st.typ !== 'bara' || !st.bild || !st.till) continue;
+      ut.push({ figur: st.till, sak: utanSakNu(st.till, false) ? String(st.bild).split('_')[0] : null });
+    }
+    return ut;
+  }
+  /**
+   * Saknar figuren saken nu? Från första steget i kapitlet som nämner saken (mal, bild eller foremal) till och med
+   * bara-steget som ger den tillbaka. Med efter = true: är bara-steget just gjort (stegIndex står på det).
+   * @param {string} figur @param {boolean} efter @returns {boolean}
+   */
+  function utanSakNu(figur, efter) {
+    const sc = b?.kapitel?.scener || [];
+    let start = null, slut = null;
+    sc.forEach((/** @type {any} */ s, si) => (s.steg || []).forEach((/** @type {any} */ st, ti) => {
+      if (st.typ === 'bara' && st.till === figur && !slut) {
+        slut = [si, ti];
+        const sak = st.bild;
+        for (let i = 0; i < sc.length && !start; i++) (sc[i].steg || []).some((/** @type {any} */ x, j) => (x.mal === sak || x.foremal === sak || (x.bild === sak && x.typ !== 'bara')) && (start = [i, j]));
+      }
+    }));
+    if (!slut || !start || b.scenIndex == null) return false;
+    const nu = [b.scenIndex, b.stegIndex ?? 0];
+    const fore = (/** @type {number[]} */ a, /** @type {number[]} */ c) => a[0] < c[0] || (a[0] === c[0] && a[1] < c[1]);
+    if (efter) return nu[0] === slut[0] && nu[1] === slut[1];
+    return !fore(nu, start) && !fore(slut, nu);
+  }
   function byttaNu(r) {
     const visade = b.visade(r.id), formler = tillstand.spelare.hjalte.formler || [];
     return (kartor[r.id]?.objekt || []).filter((/** @type {any} */ o) => {
       if (!o.sedan) return false;
       const p = b.pussel(o.sedan);
-      return visade.includes(o.sedan) || losta.has(o.sedan) || (p?.typ === 'P11_formel' && !iFrivilligt(p.id) && formler.includes(p.svar)) || pusselForbi(o.sedan);
+      // 146.7: en formel han redan kan från ett tidigare kapitel (STEGE från klippan i kapitel 4) räknas inte, när
+      // pusslet står i en scen i det här kapitlet: där avgör berättelsen (pusselForbi), också efter en omstart
+      const iScen = (b?.kapitel?.scener || []).some((/** @type {any} */ sc) => (sc.steg || []).some((/** @type {any} */ st) => st.typ === 'pussel' && st.pussel_id === o.sedan));
+      return visade.includes(o.sedan) || losta.has(o.sedan) || (p?.typ === 'P11_formel' && !iFrivilligt(p.id) && !iScen && formler.includes(p.svar)) || pusselForbi(o.sedan);
     }).map((/** @type {any} */ o) => o.id);
   }
   /** Det som står kvar efter hugget: kartans föremål som är borta (forsvinner_efter) och har bild_kvar. @param {any} r */
@@ -1339,6 +1377,8 @@ export function skapaSpel(d) {
     rum.visa({ rum: scen.rum, scen: scen.id, tillstand: b.rumsTillstand(scen.rum), innehall: r ? innehallNu(r) : [], kvar: r ? kvarNu(r) : [], bytta: r ? byttaNu(r) : [], unge: tillstand.spelare.unge?.folj ?? !!tillstand.spelare.unge?.namn, nyttRum: nytt,
       karta: scen.rum ? kartor[scen.rum] ?? null : null, franRum, delar: scen.rum ? delarIRummet(kartor[scen.rum]) : {}, visade: scen.rum ? b.visade(scen.rum) : [], utanScenPlats: tillbakaGenomDorren });
     tillbakaGenomDorren = false;
+    // 146.8: figurer som saknar en sak tills han bär tillbaka den (baronen utan hatt)
+    for (const f of figurerUtanSak()) rum.sattUtanSak?.(f.figur, f.sak);
     // platser som står kvar strukna (mästarprovet i kapitel 5, 132.4)
     if (scen.rum) rum.visaPlatser(b.platstillstand(scen.rum));
     if (nytt) rullning.rumOppnat(); // rummet laddas: glapp nu säger inget om datorn (75.6)
@@ -4005,6 +4045,14 @@ export function skapaSpel(d) {
       await vanta(tid(ms)); if (ord) ui.doljPlatta();
       return true;
     }
+    // 146.2 (lev145): närbilderna i kapitel 5, bildkort på läsplattan som flaskan (mammas och ungens prickar, Farfars teckning)
+    if ((bild === 'prickarna' || bild === 'farfars_teckning') && bilder.harKort(bild)) {
+      logg.handelse('närbild', bild);
+      ui.visaPlatta(`<div class="bok-bild narbild-kort">${bilder.html(bild)}</div>`, 'narbild-platta');
+      if (bild === 'prickarna') ljud.spela('pling');
+      await vanta(tid(2600)); ui.doljPlatta();
+      return true;
+    }
     if (bild === 'flaskan_hittad') {
       // 113.3: hjälten håller upp flaskan i rummet, och sedan flaskan i närbild med kartbiten genom glaset (Stils bildkort)
       logg.handelse('mellanscen', bild);
@@ -4600,6 +4648,8 @@ export function skapaSpel(d) {
     try { await rum.vantaPa([st.till]); } finally { window.clearInterval(omplacera); malNu = null; if (instr) visaMoln(null); }
     rum.markera(st.till, false);
     rum.lagg(st.till);
+    // 146.8: baronen får hatten tillbaka (hans bilder med hatten igen)
+    if (utanSakNu(st.till, true)) rum.sattUtanSak?.(st.till, null);
     // brevramen får nästa bild när halvan sitter i (bild_lagen): det här steget räknas som gjort
     const malObj = rum.ruta(st.till);
     if (malObj?.bildLagen?.length) rum.sattRam(st.till, malObj.bildLagen[Math.min(gjordaSteg((/** @type {any} */ x) => x.typ === 'bara' && x.till === st.till) + 1, malObj.bildLagen.length - 1)]);

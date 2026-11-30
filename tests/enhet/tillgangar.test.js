@@ -242,16 +242,19 @@ describe('mellanscenernas bilder och bildkorten', () => {
     'kryper_under_roten', 'baronen_gar_tillbaka', 'en_stig_kvar', 'ungen_ropar', 'bona_frost', 'fler_agg', 'dalen_frost']);
   // 139.8: kapitel 5:s mellanscener som visar beskrivningen för den vuxne i gråboxen, tills Stil har ritat (139.9).
   // Listan får bara krympa, och kapitel 5 är inte klart förrän den är tom (ingen text för den vuxne, 65 och 133.8)
-  const K5_I_GRABOX = new Set(['farfars_teckning', 'ungen_nyser_biten', 'dimman_glesnar', 'vralet', 'in_mot_vralet', 'skuggan_kommer',
-    'prickarna', 'lovet', 'ungen_vander', 'baronen_tittar_pa_biten',
-    // 145.4: floden och apan i epilogen ritas sist, när den vuxne har sagt om slutets längd (145.6)
-    'slut_apan', 'slut_floden']);
+  // 145.4: floden och apan i epilogen ritas sist, när den vuxne har sagt om slutets längd (145.6). Inget annat (146.2)
+  const K5_I_GRABOX = new Set(['slut_apan', 'slut_floden']);
   // 145.4–145.5 (lev132 och lev144): kapitel 5:s regier med Stils bilder (Rum.js, k5Mamma, k5StortLjus, k5DalenVaknar …)
   const K5_RITADE = /** @type {Record<string, string[]>} */ ({
     baronen_visar_biten: ['baronen_visar_biten_01', 'baronen_visar_biten_02'], avsked_kram: ['hjalte_kramar_unge_hoger_01', 'hjalte_kramar_unge_vanster_01'],
     dalen_vaknar: ['ordtradet', 'ordtradet_frost', 'agg_dal_spricker'], mamma_nosar: ['mamma_nosar_vanster_01', 'mamma_nosar_hoger_02'],
     mamma_och_ungen: ['mamma_ropar_vanster_01', 'mamma_slickar_vanster_01', 'mamma_och_ungen_vanster_01', 'mamma_och_ungen_hoger_02'],
     mamma_kanner_igen: ['mamma_sned_ner_01', 'mamma_hoppar_vanster_03', 'mamma_hoppar_hoger_03'],
+    // 146.2 (lev145)
+    baronen_tittar_pa_biten: ['baronen_tittar_pa_biten_01', 'baronen_tittar_pa_biten_02'], skuggan_kommer: ['efx_jatteskugga_hoger_01'],
+    lovet: ['unge1_bar_lov_ner_01', 'unge1_bar_lov_upp_04', 'unge1_bar_lov_hoger_04', 'unge1_bar_lov_vanster_04'],
+    ungen_nyser_biten: ['efx_bit_flyger_01', 'efx_bit_flyger_03', 'unge1_nysa_ner_01', 'bit_marken'], vralet: ['efx_vral_01', 'efx_vral_03'],
+    dimman_glesnar: [], in_mot_vralet: ['unge1_glad_ner_01'], ungen_vander: ['unge1_lyssnar_ner_01', 'unge1_glad_ner_01'],
   });
   it('varje mellanscen med bild har grafik (morgonen i sängen, luftskeppets lägen, sidovyerna, ungen på kartbiten, ägget)', () => {
     const saknas = [];
@@ -270,6 +273,8 @@ describe('mellanscenernas bilder och bildkorten', () => {
           // kapitel 2:s gråbox (69.1): ritas med figurerna som finns och gråboxens former
           : GRABOX_REGI.has(st.bild) ? true
           : k.id === 'kap-05' && K5_I_GRABOX.has(st.bild) ? true
+          // 146.2: närbilderna i kapitel 5 är bildkort på läsplattan
+          : ['prickarna', 'farfars_teckning'].includes(st.bild) ? existsSync(new URL(`assets/bildkort/${st.bild}.png`, rot))
           : K5_RITADE[st.bild] ? K5_RITADE[st.bild].every((r) => ramar.has(r))
           // epilogens bilder (lev144): <bild>_01 och _02 i sidovyer
           : /^slut_/.test(st.bild) ? [1, 2].every((n) => existsSync(new URL(`assets/sidovyer/${st.bild}_0${n}.png`, rot)))

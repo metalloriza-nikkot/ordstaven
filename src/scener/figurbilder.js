@@ -15,6 +15,12 @@ const rutset = /** @type {Record<string, any>} */ (import.meta.glob('../../asset
 const falten = /** @type {Record<string, { bredd: number, hojd: number, rader: number[][] }>} */ (import.meta.glob('../../assets/rum/*/*_falt.json', { import: 'default', eager: true }));
 const sidovyer = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/sidovyer/*.png', { query: '?url', import: 'default', eager: true }));
 
+// 146.8: bildkort som hjälten bär i världen när Stil inte har ritat saken i världens storlek (baronens hatt, lev138b).
+// Kortet är 48 × 48, och bara det som syns visas, i halv storlek (bara(), Rum.js). Nyckeln är kort_<namn>
+const KORT_I_VARLDEN = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/bildkort/hatten.png', { query: '?url', import: 'default', eager: true }));
+/** Saken i datan och kortet den visas med när hjälten bär den. */
+export const BURET_KORT = /** @type {Record<string, string>} */ ({ hatt_baronen: 'hatten', hatten: 'hatten' });
+
 const filnamn = (/** @type {string} */ fil) => /** @type {string} */ (fil.split('/').pop()).replace(/\.[a-z]+$/, '');
 /** Föremålens zoner: en figurmapp med samma namn (dal, 145.5: zonen dal har både föremål och figurer) får nyckeln <namn>_figurer. */
 const FOREMALSZONER = new Set(Object.keys(ramar).filter((f) => f.includes('/foremal/')).map(filnamn));
@@ -58,6 +64,7 @@ export function laddaGrafik(scen) {
     const n = namn(fil), json = ramar[fil.replace(/\.png$/, '.json')];
     if (json && !scen.textures.exists(n)) scen.load.atlas(n, url, json);
   }
+  for (const [fil, url] of Object.entries(KORT_I_VARLDEN)) if (!scen.textures.exists(`kort_${filnamn(fil)}`)) scen.load.image(`kort_${filnamn(fil)}`, url);
   for (const [fil, url] of Object.entries(rumsbilder)) if (!scen.textures.exists(`rum_${filnamn(fil)}`)) scen.load.image(`rum_${filnamn(fil)}`, url);
   // epilogens bilder (slut_*, lev144) laddas först när kapitlet som visar dem börjar (laddaSidovyer): med dem från start
   // blev Safari dubbelt så långsam i testerna, och golvdatorn behöver dem inte förrän i slutet

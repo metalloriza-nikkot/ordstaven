@@ -21,6 +21,16 @@ function gaMotSida(id) {
   window.__ORDSTAVEN.gaMot(p[0], p[1]); return true;
 }
 
+/** Klickar vidare på repliker och mellanscener tills villkoret gäller (146-testerna). @param {any} page @param {() => Promise<boolean>} klart */
+async function vidareTills(page, klart, max = 80) {
+  for (let i = 0; i < max; i++) {
+    if (await klart()) return true;
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  return klart();
+}
+
 /** Ett tryck på ungen (kramen och ROPA). @param {any} page */
 async function tryckPaUngen(page) {
   await page.waitForFunction(() => !window.__ORDSTAVEN.fryst(), null, { timeout: 10000 }).catch(() => {});
@@ -30,17 +40,17 @@ async function tryckPaUngen(page) {
 }
 
 /** Starta kapitel 5 vid en scen, med namnen och formlerna klara. @param {any} page @param {string} scenId */
-async function starta(page, scenId, steg = 0, extra = null) {
+async function starta(page, scenId, steg = 0, extra = null, formler = null) {
   const scen = kap.scener.findIndex((s) => s.id === scenId);
   await page.goto('./?snabb&ny&kapitel=kap-05');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
-  await page.evaluate(({ scenId, scen, steg, pass, extra }) => {
+  await page.evaluate(({ scenId, scen, steg, pass, extra, formler }) => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     Object.assign(av, { kapitelId: 'kap-05', scen, scenId, steg, startad: steg > 0, pass }, extra || {});
-    t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'];
+    t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = formler ?? ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'];
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     localStorage.setItem('ordstaven_spar', JSON.stringify(t));
-  }, { scenId, scen, steg, pass: kap.scener[scen].pass, extra });
+  }, { scenId, scen, steg, pass: kap.scener[scen].pass, extra, formler });
   await page.goto('./?snabb&kapitel=kap-05');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   await page.click('.start-knapp');
@@ -397,4 +407,77 @@ test('145.4: STORT LJUS och dalen som vaknar med Stils bilder, och epilogen med 
   for (const b of ['slut_rosa', 'slut_baronen_skolan', 'slut_dalen', 'slut_lasrummet', 'slut_radion', 'slut_staven']) expect([...visade], b).toContain(`epilogen: ${b}`);
   // titeln i textlagret, i versaler
   expect(titel).toBe('ORDSTAVEN');
+});
+
+test('146.3: luftskeppet är förtöjt och baronen står redan vid skylten, och mötet börjar när han går till baronen', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'k5s01_molnkanten');
+  const rum = () => page.evaluate(() => {
+    const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'), b = r.ritade.get('baronen_molnkant'), s = r.ruta('skylt_baronens_dal');
+    return { skepp: !!r.ritade.get('luftskepp_molnkant')?.visible, baron: !!b?.visible, avstand: b && s ? Math.abs(b.x + b.displayWidth / 2 - s.x) : 999 };
+  });
+  await expect.poll(async () => (await rum()).skepp, { timeout: 15000 }).toBe(true);
+  await page.waitForTimeout(1500); await page.screenshot({ path: 'test-results/kap5-146-ankomsten.png' });
+  const r = await rum();
+  expect(r.baron).toBe(true);
+  expect(r.avstand).toBeLessThan(48);
+  // första gå-steget går till baronen, inte till skylten
+  await vidareTills(page, async () => (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) === 'ga_till');
+  expect(await page.evaluate(() => window.__ORDSTAVEN.steg()?.mal)).toBe('baronen_molnkant');
+  // han letar upp baronen (leta): går dit och trycker på honom
+  for (let n = 0; n < 30 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) === 'ga_till'; n++) {
+    await page.evaluate(gaMotSida, 'baronen_molnkant'); await page.waitForTimeout(800);
+    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('baronen_molnkant'); return window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); });
+    await page.mouse.click(p.x, p.y); await page.waitForTimeout(500);
+  }
+  // nästa steg är baronens Halt!, inte skylten
+  const nasta = kap.scener[0].steg[3];
+  expect(nasta.text).toContain('Halt!');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()), { timeout: 10000 }).toMatchObject({ typ: 'replik', text: nasta.text });
+});
+
+test('146.5: baronen går synligt hela vägen in i dimman och försvinner där', async ({ page }) => {
+  test.setTimeout(90000);
+  const i = kap.scener[0].steg.findIndex((st) => st.bild === 'baronen_in_i_dimman');
+  await starta(page, 'k5s01_molnkanten', i);
+  const rum = () => page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'), b = r.ritade.get('baronen_molnkant'); return { logg: r.regiLogg.join(' | '), synlig: !!b?.visible, x: b?.x ?? 0 }; });
+  let maxX = 0;
+  let bild = false;
+  await vidareTills(page, async () => {
+    const r = await rum(); if (r.synlig) maxX = Math.max(maxX, r.x);
+    if (!bild && r.synlig && r.x > 570) { bild = true; await page.screenshot({ path: 'test-results/kap5-146-baronen-i-dimman.png' }); }
+    return r.logg.includes('baronen_borta_i_dimman');
+  }, 120);
+  const r = await rum();
+  expect(r.logg).toContain('baronen_borta_i_dimman');
+  expect(r.synlig).toBe(false);
+  // dimman börjar vid x 596: han syntes inne i den innan han försvann
+  expect(maxX).toBeGreaterThan(590);
+});
+
+test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är gjord, också när han redan kan STEGE och efter en omstart, och han får Stils hatt', async ({ page }) => {
+  test.setTimeout(90000);
+  const formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD', 'STEGE'];
+  const baronY = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').ruta('baronen_rot')?.y ?? null);
+  // före pusslet (han kan STEGE sedan klippan i kapitel 4): uppe på roten
+  const i = kap.scener[3].steg.findIndex((st) => st.typ === 'pussel' && st.pussel_id === 'k5_stege');
+  await starta(page, 'k5s03_roten', i, null, formler);
+  await expect.poll(baronY, { timeout: 15000 }).not.toBeNull();
+  expect(await baronY()).toBeLessThan(60);
+  // 146.8: han är utan hatt tills han får den
+  const regi = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' | '));
+  expect(await regi()).toContain('utan_sak:baronen_rot:hatt');
+  // efter pusslet, i en ny start: vid rotens fot (plats_sedan)
+  await starta(page, 'k5s03_roten', i + 1, null, formler);
+  await expect.poll(baronY, { timeout: 15000 }).toBeGreaterThan(90);
+  // han bär Stils hatt (bildkortet), inte filten, och när hatten är given har baronen den igen
+  const b = kap.scener[3].steg.findIndex((st) => st.typ === 'bara');
+  await starta(page, 'k5s03_roten', b, null, formler);
+  await vidareTills(page, async () => (await regi()).includes('bar:kort_hatten'));
+  expect(await regi()).toContain('bar:kort_hatten');
+  await page.waitForTimeout(600); await page.screenshot({ path: 'test-results/kap5-146-hatten.png' });
+  expect(await regi()).toContain('utan_sak:baronen_rot:hatt');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ), { timeout: 10000 }).toBe('bara');
+  for (let n = 0; n < 40 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) === 'bara'; n++) { await page.evaluate(gaMotSida, 'baronen_rot'); await page.waitForTimeout(400); }
+  await expect.poll(regi, { timeout: 10000 }).toContain('utan_sak:baronen_rot:-');
 });

@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 38,
+ "nextobjectid": 39,
  "properties": [
   {
    "name": "bild",
@@ -208,6 +208,44 @@
     },
     {
      "id": 12,
+     "name": "backen",
+     "type": "sak",
+     "x": 148,
+     "y": 14,
+     "width": 44,
+     "height": 112,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "anim_ms",
+       "type": "int",
+       "value": 250
+      },
+      {
+       "name": "bara_i",
+       "type": "string",
+       "value": "klar"
+      },
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "backen_01"
+      },
+      {
+       "name": "bild_anim",
+       "type": "string",
+       "value": "backen_01,backen_02,backen_03,backen_04"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 13,
      "name": "",
      "type": "vagg",
      "x": 160,
@@ -218,7 +256,7 @@
      "visible": true
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "stig_a",
      "type": "sak",
      "x": 196,
@@ -251,7 +289,7 @@
      ]
     },
     {
-     "id": 14,
+     "id": 15,
      "name": "",
      "type": "vagg",
      "x": 183,
@@ -262,7 +300,7 @@
      "visible": true
     },
     {
-     "id": 15,
+     "id": 16,
      "name": "stor_sten_a1",
      "type": "sak",
      "x": 183,
@@ -285,7 +323,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "blommor_bla_a1",
      "type": "sak",
      "x": 182,
@@ -308,7 +346,7 @@
      ]
     },
     {
-     "id": 17,
+     "id": 18,
      "name": "",
      "type": "vagg",
      "x": 217,
@@ -319,7 +357,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 19,
      "name": "stor_sten_a2",
      "type": "sak",
      "x": 217,
@@ -342,7 +380,7 @@
      ]
     },
     {
-     "id": 19,
+     "id": 20,
      "name": "blommor_bla_a2",
      "type": "sak",
      "x": 216,
@@ -365,7 +403,7 @@
      ]
     },
     {
-     "id": 20,
+     "id": 21,
      "name": "stig_b",
      "type": "sak",
      "x": 266,
@@ -393,7 +431,7 @@
      ]
     },
     {
-     "id": 21,
+     "id": 22,
      "name": "",
      "type": "vagg",
      "x": 253,
@@ -404,7 +442,7 @@
      "visible": true
     },
     {
-     "id": 22,
+     "id": 23,
      "name": "stor_sten_b1",
      "type": "sak",
      "x": 253,
@@ -427,7 +465,7 @@
      ]
     },
     {
-     "id": 23,
+     "id": 24,
      "name": "blommor_gul_b1",
      "type": "sak",
      "x": 252,
@@ -450,7 +488,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 25,
      "name": "",
      "type": "vagg",
      "x": 287,
@@ -461,7 +499,7 @@
      "visible": true
     },
     {
-     "id": 25,
+     "id": 26,
      "name": "stor_sten_b2",
      "type": "sak",
      "x": 287,
@@ -484,7 +522,7 @@
      ]
     },
     {
-     "id": 26,
+     "id": 27,
      "name": "blommor_gul_b2",
      "type": "sak",
      "x": 286,
@@ -507,7 +545,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 28,
      "name": "stig_c",
      "type": "sak",
      "x": 336,
@@ -535,7 +573,7 @@
      ]
     },
     {
-     "id": 28,
+     "id": 29,
      "name": "",
      "type": "vagg",
      "x": 357,
@@ -546,7 +584,7 @@
      "visible": true
     },
     {
-     "id": 29,
+     "id": 30,
      "name": "stor_sten_c1",
      "type": "sak",
      "x": 357,
@@ -569,7 +607,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 31,
      "name": "blommor_bla_c1",
      "type": "sak",
      "x": 356,
@@ -592,7 +630,7 @@
      ]
     },
     {
-     "id": 31,
+     "id": 32,
      "name": "stig_d",
      "type": "sak",
      "x": 406,
@@ -620,7 +658,7 @@
      ]
     },
     {
-     "id": 32,
+     "id": 33,
      "name": "",
      "type": "vagg",
      "x": 393,
@@ -631,7 +669,7 @@
      "visible": true
     },
     {
-     "id": 33,
+     "id": 34,
      "name": "stor_sten_d1",
      "type": "sak",
      "x": 393,
@@ -654,7 +692,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 35,
      "name": "blommor_bla_d1",
      "type": "sak",
      "x": 392,
@@ -677,7 +715,7 @@
      ]
     },
     {
-     "id": 35,
+     "id": 36,
      "name": "",
      "type": "vagg",
      "x": 427,
@@ -688,7 +726,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 37,
      "name": "stor_sten_d2",
      "type": "sak",
      "x": 427,
@@ -711,7 +749,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 38,
      "name": "blommor_bla_d2",
      "type": "sak",
      "x": 426,

@@ -109,3 +109,10 @@ test('145.8: valet i INSTÄLLNINGAR öppnar alla kapitel på sparplatsen, och n�
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().installningar.oppnadeKapitel)).toEqual(expect.arrayContaining(['kap-01', 'kap-02', 'kap-03', 'kap-04']));
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().installningar.oppnadeKapitel)).not.toContain('kap-05');
 });
+
+test('146.2: hörnet visar versionen som byggdes (package.json)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+  const paket = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  await page.goto('./?snabb');
+  await expect(page.locator('.etikett.version')).toHaveText(`ORDSTAVEN ${paket.version}`);
+});

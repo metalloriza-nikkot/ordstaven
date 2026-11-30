@@ -2320,10 +2320,50 @@
     "h": 52
    }
   },
-  "baronen_visar_biten_01": {
+  "baronen_tittar_pa_biten_01": {
    "frame": {
     "x": 0,
     "y": 1715,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_tittar_pa_biten_02": {
+   "frame": {
+    "x": 49,
+    "y": 1715,
+    "w": 48,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 32
+   }
+  },
+  "baronen_visar_biten_01": {
+   "frame": {
+    "x": 0,
+    "y": 1748,
     "w": 48,
     "h": 32
    },
@@ -2343,7 +2383,7 @@
   "baronen_visar_biten_02": {
    "frame": {
     "x": 49,
-    "y": 1715,
+    "y": 1748,
     "w": 48,
     "h": 32
    },
@@ -2363,7 +2403,7 @@
   "luftskepp_baron_landar_01": {
    "frame": {
     "x": 0,
-    "y": 1748,
+    "y": 1781,
     "w": 112,
     "h": 96
    },
@@ -2383,7 +2423,7 @@
   "luftskepp_baron_landar_02": {
    "frame": {
     "x": 113,
-    "y": 1748,
+    "y": 1781,
     "w": 112,
     "h": 96
    },
@@ -2403,7 +2443,7 @@
   "luftskepp_brevet_rivet": {
    "frame": {
     "x": 0,
-    "y": 1845,
+    "y": 1878,
     "w": 112,
     "h": 96
    },
@@ -2423,7 +2463,7 @@
   "luftskepp_flyger_fel_01": {
    "frame": {
     "x": 0,
-    "y": 1942,
+    "y": 1975,
     "w": 112,
     "h": 96
    },
@@ -2443,7 +2483,7 @@
   "luftskepp_flyger_fel_02": {
    "frame": {
     "x": 113,
-    "y": 1942,
+    "y": 1975,
     "w": 112,
     "h": 96
    },
@@ -2463,7 +2503,7 @@
   "luftskepp_glider_01": {
    "frame": {
     "x": 0,
-    "y": 2039,
+    "y": 2072,
     "w": 112,
     "h": 96
    },
@@ -2483,7 +2523,7 @@
   "luftskepp_glider_02": {
    "frame": {
     "x": 113,
-    "y": 2039,
+    "y": 2072,
     "w": 112,
     "h": 96
    },
@@ -2503,7 +2543,7 @@
   "luftskepp_laser_skyltarna": {
    "frame": {
     "x": 0,
-    "y": 2136,
+    "y": 2169,
     "w": 112,
     "h": 96
    },
@@ -2523,7 +2563,7 @@
   "luftskepp_laser_skyltarna_talar": {
    "frame": {
     "x": 0,
-    "y": 2233,
+    "y": 2266,
     "w": 112,
     "h": 96
    },
@@ -2543,7 +2583,7 @@
   "luftskepp_river_brevet_01": {
    "frame": {
     "x": 0,
-    "y": 2330,
+    "y": 2363,
     "w": 112,
     "h": 96
    },
@@ -2563,7 +2603,7 @@
   "luftskepp_river_brevet_02": {
    "frame": {
     "x": 113,
-    "y": 2330,
+    "y": 2363,
     "w": 112,
     "h": 96
    },
@@ -2583,7 +2623,7 @@
   "luftskepp_ser_hjalten": {
    "frame": {
     "x": 0,
-    "y": 2427,
+    "y": 2460,
     "w": 112,
     "h": 96
    },
@@ -2603,7 +2643,7 @@
   "luftskepp_ser_kartan": {
    "frame": {
     "x": 113,
-    "y": 2427,
+    "y": 2460,
     "w": 112,
     "h": 96
    },
@@ -2623,7 +2663,7 @@
   "luftskepp_skata_landar": {
    "frame": {
     "x": 0,
-    "y": 2524,
+    "y": 2557,
     "w": 112,
     "h": 96
    },
@@ -2643,7 +2683,7 @@
   "luftskepp_skata_putsar_01": {
    "frame": {
     "x": 0,
-    "y": 2621,
+    "y": 2654,
     "w": 112,
     "h": 96
    },
@@ -2663,7 +2703,7 @@
   "luftskepp_skata_putsar_02": {
    "frame": {
     "x": 113,
-    "y": 2621,
+    "y": 2654,
     "w": 112,
     "h": 96
    },
@@ -2683,7 +2723,7 @@
   "luftskepp_skata_snor": {
    "frame": {
     "x": 0,
-    "y": 2718,
+    "y": 2751,
     "w": 112,
     "h": 96
    },
@@ -2703,7 +2743,7 @@
   "luftskepp_talar_01": {
    "frame": {
     "x": 0,
-    "y": 2815,
+    "y": 2848,
     "w": 112,
     "h": 96
    },
@@ -2723,7 +2763,7 @@
   "luftskepp_talar_02": {
    "frame": {
     "x": 113,
-    "y": 2815,
+    "y": 2848,
     "w": 112,
     "h": 96
    },
@@ -2743,7 +2783,7 @@
   "luftskepp_tom": {
    "frame": {
     "x": 0,
-    "y": 2912,
+    "y": 2945,
     "w": 112,
     "h": 96
    },
@@ -2763,7 +2803,7 @@
   "luftskepp_trasslar_01": {
    "frame": {
     "x": 0,
-    "y": 3009,
+    "y": 3042,
     "w": 112,
     "h": 96
    },
@@ -2783,7 +2823,7 @@
   "luftskepp_trasslar_02": {
    "frame": {
     "x": 113,
-    "y": 3009,
+    "y": 3042,
     "w": 112,
     "h": 96
    },
@@ -2803,7 +2843,7 @@
   "luftskepp_utan_stege": {
    "frame": {
     "x": 0,
-    "y": 3106,
+    "y": 3139,
     "w": 112,
     "h": 96
    },
@@ -2823,7 +2863,7 @@
   "paraplyet_faller_ihop_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 3203,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2843,7 +2883,7 @@
   "paraplyet_faller_ihop_hoger_02": {
    "frame": {
     "x": 49,
-    "y": 3203,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2863,7 +2903,7 @@
   "paraplyet_faller_ihop_hoger_03": {
    "frame": {
     "x": 98,
-    "y": 3203,
+    "y": 3236,
     "w": 48,
     "h": 32
    },
@@ -2883,7 +2923,7 @@
   "paraplyet_faller_ihop_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 3236,
+    "y": 3269,
     "w": 48,
     "h": 32
    },
@@ -2903,7 +2943,7 @@
   "paraplyet_faller_ihop_vanster_02": {
    "frame": {
     "x": 49,
-    "y": 3236,
+    "y": 3269,
     "w": 48,
     "h": 32
    },
@@ -2923,7 +2963,7 @@
   "paraplyet_faller_ihop_vanster_03": {
    "frame": {
     "x": 98,
-    "y": 3236,
+    "y": 3269,
     "w": 48,
     "h": 32
    },
@@ -2943,7 +2983,7 @@
   "repstege_lang": {
    "frame": {
     "x": 0,
-    "y": 3269,
+    "y": 3302,
     "w": 14,
     "h": 96
    },
@@ -2963,7 +3003,7 @@
   "vimpel_01": {
    "frame": {
     "x": 0,
-    "y": 3366,
+    "y": 3399,
     "w": 16,
     "h": 10
    },
@@ -2983,7 +3023,7 @@
   "vimpel_02": {
    "frame": {
     "x": 17,
-    "y": 3366,
+    "y": 3399,
     "w": 16,
     "h": 10
    },
@@ -3003,7 +3043,7 @@
   "vimpel_03": {
    "frame": {
     "x": 34,
-    "y": 3366,
+    "y": 3399,
     "w": 16,
     "h": 10
    },
@@ -3026,7 +3066,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 226,
-   "h": 3377
+   "h": 3410
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

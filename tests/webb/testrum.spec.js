@@ -254,7 +254,7 @@ test('halmdockan i duellens testrum (91.5): ropar, blir förvirrad och tappar si
   expect(saker).toEqual(['halmdocka_sak_halmstra_01', 'halmdocka_sak_hatt_01', 'halmdocka_sak_knapp_01']);
 });
 
-test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vid rätt kort, fintar och tar ett steg fram vid fel, och paraplyet fäller ihop sig vid segern', async ({ page }) => {
+test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vid rätt kort, fintar och tar ett steg fram vid fel, hjälten följer efter och backar (146.4), och paraplyet fäller ihop sig vid segern', async ({ page }) => {
   test.setTimeout(120000);
   // testrummets fixtur, med baronen som motståndare och fäktningens ram (kapitel 5)
   const prov = JSON.parse(readFileSync(new URL('../fixturer/testrum-duell-prov.json', import.meta.url), 'utf8'));
@@ -271,6 +271,8 @@ test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vi
   const regi = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' | '));
   // från sidan (Stils bilder): han står öster om hjälten, så bakåt är österut (x växer)
   const fot = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').duellFig?.x ?? null);
+  // 146.4: hjälten följer efter vid rätt kort och backar vid fel
+  const hjalte = () => page.evaluate(() => window.__ORDSTAVEN.position().x);
   // baronen står på marken (inte på repstegen)
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').duellFig?.slag ?? null), { timeout: 15000 }).toBe('faktning');
   const norm = (s) => s.replace(/\|/g, '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('sv-SE');
@@ -280,15 +282,17 @@ test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vi
       const kort = page.locator('#plattan .duell-kort .kort');
       const texter = (await kort.allTextContents()).map(norm);
       const ratt = texter.indexOf(norm(d.ronder[rond].utfall[0].alternativ.find((a) => a.ratt).text));
-      const fore = await fot();
+      const fore = await fot(), hFore = await hjalte();
       if (!felValt) {
         felValt = true; await kort.nth(1 - ratt).click();
         await expect.poll(regi, { timeout: 4000 }).toContain('baronen_finte');
         await expect.poll(fot, { timeout: 3000 }).toBeLessThan(fore);
+        await expect.poll(hjalte, { timeout: 3000 }).toBeLessThan(hFore);
         await page.waitForTimeout(1500); continue;
       }
       await kort.nth(ratt).click(); rond++;
       await expect.poll(fot, { timeout: 3000 }).toBeGreaterThan(fore);
+      await expect.poll(hjalte, { timeout: 3000 }).toBeGreaterThan(hFore);
       if (!bild) { bild = true; await page.waitForTimeout(400); await page.locator('canvas').first().screenshot({ path: 'test-results/faktning-baronen-backar.png' }); }
       await page.waitForTimeout(2000); continue;
     }
