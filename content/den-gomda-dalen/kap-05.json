@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.7",
+  "version": "0.6",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -26,8 +26,7 @@
   "andrat_v03": "2026-11-28 (beslut 139.4, 139.7 och 140.6, schema 2.63): varje fel kort i fäktningen har baronens eget svar, och de nio regierna står i vid_ratt, vid_fel och vid_vinst. Mellanscenerna kryper_under_roten och en_stig_kvar är borta, eftersom regin kommer i vid_ratt.",
   "andrat_v04": "2026-11-28 (beslut 141 och 142.6): baronen visar biten själv, gå-steget till dimman, baronens repliker vid roten, Farfar om äggen och Ordträdet, avskedet med kram och läsval, epilogen med fem bilder och eftertexten, och musiken natten och dalen_frost.",
   "andrat_v05": "2026-11-28 (beslut 143.3, schema 2.64): stryker på de sju stegen, så att gjorda rader stryks på bitens framsida och i mästarprovet.",
-  "andrat_v06": "2026-11-29 (beslut 144.5): efter STORT LJUS står två passiva steg och graden innan han ger mamma radion. Ungen som leker är en del av lövets mellanscen, och Farfars skäl för radion kommer efteråt.",
-  "andrat_v07": "2026-11-30 (beslut 145.2): mästarprovets fråga i molnet är \"Läs raden. Vilken stig är fel?\" på alla tre raderna, i stället för \"Vilken stig stämmer inte?\". Raderna på lappen står kvar."
+  "andrat_v06": "2026-11-29 (beslut 144.5): efter STORT LJUS står två passiva steg och graden innan han ger mamma radion. Ungen som leker är en del av lövets mellanscen, och Farfars skäl för radion kommer efteråt."
  },
  "var_var_vi": [
   {
@@ -1977,7 +1976,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
+    "text": "Läs en rad i taget. Vilken stig stämmer inte?",
     "upplast": true
    },
    "varianter": {
@@ -2036,7 +2035,7 @@
     "handling": "staven drar ett streck av ljus över stigen",
     "fest": "liten"
    },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
+   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen."
   },
   {
    "id": "k5_rad2",
@@ -2045,7 +2044,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
+    "text": "Läs nästa rad!",
     "upplast": true
    },
    "varianter": {
@@ -2099,7 +2098,7 @@
     "handling": "staven drar ett streck av ljus över stigen",
     "fest": "liten"
    },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
+   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen."
   },
   {
    "id": "k5_rad3",
@@ -2108,7 +2107,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
+    "text": "Läs nästa rad!",
     "upplast": true
    },
    "varianter": {
@@ -2158,7 +2157,7 @@
     "fest": "liten",
     "bild": "en_stig_kvar"
    },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
+   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen."
   },
   {
    "id": "k5_bo1",
