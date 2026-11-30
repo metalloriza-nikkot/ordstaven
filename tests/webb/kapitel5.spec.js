@@ -426,9 +426,17 @@ test('146.3: luftskeppet är förtöjt och baronen står redan vid skylten, och 
   expect(await page.evaluate(() => window.__ORDSTAVEN.steg()?.mal)).toBe('baronen_molnkant');
   // han letar upp baronen (leta): går dit och trycker på honom
   for (let n = 0; n < 30 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) === 'ga_till'; n++) {
-    await page.evaluate(gaMotSida, 'baronen_molnkant'); await page.waitForTimeout(800);
-    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('baronen_molnkant'); return window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); });
-    await page.mouse.click(p.x, p.y); await page.waitForTimeout(500);
+    // som i spelaPasset (anvand): gå dit, vänta tills han står still, och tryck mellanslag
+    await page.evaluate(gaMotSida, 'baronen_molnkant');
+    let fore = null;
+    for (let t = 0; t < 25; t++) {
+      await page.waitForTimeout(200);
+      const q = await page.evaluate(() => window.__ORDSTAVEN.position());
+      if (fore && Math.hypot(q.x - fore.x, q.y - fore.y) < 0.5) break;
+      fore = q;
+    }
+    if (!(await page.locator('#plattan').isVisible())) await page.keyboard.press('Space');
+    await page.waitForTimeout(500);
   }
   // nästa steg är baronens Halt!, inte skylten
   const nasta = kap.scener[0].steg[3];

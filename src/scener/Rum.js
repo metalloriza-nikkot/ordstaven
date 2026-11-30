@@ -5072,7 +5072,7 @@ export class Rum extends Phaser.Scene {
    */
   sattUtanSak(id, sak) {
     this.utanSak = this.utanSak || new Map();
-    if (this.utanSak.get(id) !== sak) { this.utanSak.set(id, sak); this.regiLogg.push(`utan_sak:${id}:${sak ?? '-'}`); }
+    if ((this.utanSak.get(id) ?? null) !== sak) { this.utanSak.set(id, sak); this.regiLogg.push(`utan_sak:${id}:${sak ?? '-'}`); }
     const o = (this.objekt || []).find((x) => x.id === id);
     const nyckel = o ? foremalsbild(this, o.bild)?.nyckel : null;
     if (!nyckel || !this.textures.exists(nyckel)) return;
