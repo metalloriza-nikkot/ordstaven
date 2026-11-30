@@ -147,9 +147,7 @@ export function skapaBerattelse({ aventyr, kapitel, tillstand, aventyrId, logg }
 
   // Var i kapitlet vi är: scen (id och nummer), steg och pass. Sparas efter varje steg.
   av.kapitelId = av.kapitelId || kapitel.id;
-  // ett nytt kapitel (145.8): det börjar från början, och dess första steg är ingen omstart (ingen vid_omstart)
-  const nyttKapitel = av.kapitelId !== kapitel.id;
-  if (nyttKapitel) { av.kapitelId = kapitel.id; av.scen = 0; delete av.scenId; delete av.steg; }
+  if (av.kapitelId !== kapitel.id) { av.kapitelId = kapitel.id; av.scen = 0; delete av.scenId; delete av.steg; }
   av.scen = Number.isInteger(av.scen) ? av.scen : 0;
   const alias = kapitel.alias || {};
   /** Följ alias (gamla id → nya), även i flera led. @param {Record<string, string> | undefined} tabell @param {string} id */
@@ -203,7 +201,7 @@ export function skapaBerattelse({ aventyr, kapitel, tillstand, aventyrId, logg }
   }
   let scenIndex = av.nav?.gren && av.nav.gren === kapitel.scener[av.scen]?.id ? av.scen : inteFrivillig(Math.min(av.scen, kapitel.scener.length));
   let stegIndex = -1; // -1 = vid_omstart (om sådan finns och vi startar om)
-  let omstart = scenIndex > 0 || (!!av.startad && !nyttKapitel);
+  let omstart = scenIndex > 0 || !!av.startad;
   av.startad = true;
 
   /** Steget att fortsätta på efter "Var var vi?" (vid_omstart). */
