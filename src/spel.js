@@ -1670,8 +1670,6 @@ export function skapaSpel(d) {
         // kapitlets rubrik visas inte när nästa kapitel är låst: slutrutan kommer i stället (granskningen A 21)
         if (st.kapitelrubrik && nastaKapitelLast(b.kapitel.id)) { logg.handelse('berättelse', 'kapitelrubriken hoppas över (kapitlet är låst)'); return; }
         if (st.kapitelrubrik) ljud.spela('kapitel'); // kapitelrubriken: en kort fanfar (10c)
-        // 145.8 (schema 2.65): "Fortsättning följer." sägs bara när nästa kapitel är låst. Är det öppet, går han direkt in i det
-        if (st.nar_nasta_last && !nastaKapitelLast(b.kapitel.id)) { logg.handelse('berättelse', 'repliken hoppas över (nästa kapitel är öppet)'); return; }
         return st.vantar_pa ? replikVantar(st) : st.vid === 'ungen' ? replikVidUngen(st) : replik(st);
       case 'mellanscen': {
         // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter
@@ -1703,8 +1701,6 @@ export function skapaSpel(d) {
         const ungen = st.unge_till ? rum.ungePekar(st.unge_till) : false;
         if (ungen) logg.handelse('mellanscen', `ungen springer till ${st.unge_till}`);
         const regiMs = st.bild ? rum.regi(st.bild, st.unge_till) : 0;
-        // 2.65 (145.4): titeln och eftertexten i textlagret över slutbilden, tills äventyret är slut
-        if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) }); logg.handelse('eftertext', st.eftertext.titel); }
         if (regiMs && st.bild === 'stav_ristas') {
           // ordet som ristas står i textlagret ovanför närbilden (Stils tabell, rad 25): det senaste han fick på staven
           const ord = (tillstand.spelare.hjalte.formler || []).at(-1) ?? '';
@@ -4739,9 +4735,7 @@ export function skapaSpel(d) {
    * enheten (INSTÄLLNINGAR, installningar.oppnadeKapitel). ?kapitel=<id> går alltid förbi låset (för den vuxne).
    * @param {string} id
    */
-  // 145.8: valet "Alla kapitel är öppna" i INSTÄLLNINGAR öppnar alla på den här enheten och sparplatsen, utan att datan
-  // ändras. Spärren i aventyr.json står kvar tills den tas bort vid frysningen.
-  const kapitelLast = (id) => (aventyr.kapitel_last?.last || []).includes(id) && !inst.allaKapitelOppna && !(inst.oppnadeKapitel || []).includes(id) && d.valtKapitel !== id;
+  const kapitelLast = (id) => (aventyr.kapitel_last?.last || []).includes(id) && !(inst.oppnadeKapitel || []).includes(id) && d.valtKapitel !== id;
   /** Är kapitlet efter det här låst? @param {string} id */
   const nastaKapitelLast = (id) => { const i = aventyr.kapitel.indexOf(id); const n = aventyr.kapitel[i + 1]; return !!n && kapitelLast(n); };
   /** Öppna ett kapitel på den här enheten (den vuxne). @param {string} id */
@@ -5429,7 +5423,7 @@ export function skapaSpel(d) {
     // den valda delen i fönstret till höger. Allt i världens pixlar över spelytan, texten i Lexend.
     const delar = [
       ['spelare', 'SPELARE', spelargrupp() || '<div class="menygrupp"><small>En spelare på den här enheten.</small></div>'],
-      ['pass', 'PASS OCH KAPITEL', `<div class="menygrupp passlista"><b>Börja ett pass</b> <small>(namnen och det som kommer före finns kvar, och lärandet blir som när passet började):</small> ${passStart}${utanBild ? '<small class="utan-bild">* Där står lärandet kvar som det är nu, eftersom det inte finns någon bild av det från passets början.</small>' : ''}${las ? `<div class="kapitel-las"><label><input type="checkbox" class="alla-kapitel" ${inst.allaKapitelOppna ? 'checked' : ''}> <b>Alla kapitel är öppna</b> på den här enheten och sparplatsen (145.8). Ett avslutat kapitel sparar och går direkt in i nästa, utan menyn, och loggen fortsätter över kapitlen. Datan ändras inte. Stänger du valet, står de kapitel han redan har kommit till kvar som öppna.</label>${las}</div>` : ''}</div>
+      ['pass', 'PASS OCH KAPITEL', `<div class="menygrupp passlista"><b>Börja ett pass</b> <small>(namnen och det som kommer före finns kvar, och lärandet blir som när passet började):</small> ${passStart}${utanBild ? '<small class="utan-bild">* Där står lärandet kvar som det är nu, eftersom det inte finns någon bild av det från passets början.</small>' : ''}${las ? `<div class="kapitel-las">${las}</div>` : ''}</div>
         <div class="menygrupp testrum-grupp">${d.testrum ? '<button type="button" class="menyval testrum-ut">Tillbaka till äventyret</button><small>Testrummet sparar ingenting. Orden han skrev står i loggen (SPARFIL, Spara loggen).</small>' : '<button type="button" class="menyval testrum-in">Testrummet för fritt skrivande</button><small>Ett tomt rum med skrivuppgifter som inte finns i äventyret. Det påverkar inte sparningen eller lärandet, och alla ord han skriver står i loggen.</small>'}${!d.testrum && d.testrumDuell ? '<button type="button" class="menyval testrum-duell-in">Testrummet för ordduellen</button><small>Ordduellen med påhittade ord och en motståndare som inte finns i äventyret (61.1). Det påverkar inte sparningen eller lärandet, och korten han väljer står i loggen.</small>' : ''}${!d.testrum && d.testrumStig ? '<button type="button" class="menyval testrum-stig-in">Testrummet för bokstavsstigen</button><small>Kapitel 4:s tre stigar, så att du kan pröva bokstavsstigen innan kapitlet finns (116.4). Han hoppar på isflaken som stavar ordet. Det påverkar inte sparningen eller lärandet, och varje hopp står i loggen.</small>' : ''}</div>`],
       ['lasning', 'LÄSNING', `<div class="menygrupp lasniva"><b>Läsnivå (läs och välj):</b> ${Array.from({ length: Math.max(4, niva) }, (_, i) => i + 1).map((n) => `<button type="button" class="menyval niva ${n === niva ? 'nu' : ''}" data-n="${n}">L${n}</button>`).join('')} <small class="niva-i-kapitlet">${nivaIKapitlet()}</small></div>`],
       ['ljud', 'LJUD OCH RÖST', `<div class="menygrupp"><label><input type="checkbox" class="foralder" ${inst.foralderLaser ? 'checked' : ''}> Föräldern läser ${ui.esc(Object.values(aventyr.talare).filter((/** @type {any} */ t) => t.rost === 'foraldern_eller_datorrost').map((/** @type {any} */ t) => t.namn).join(' och ') || 'rollernas')} repliker</label>
@@ -5501,17 +5495,6 @@ export function skapaSpel(d) {
       if (d.platser?.taBort(p)) logg.handelse('meny', 'plats borttagen ' + p);
       oppnaMeny();
     }));
-    s.querySelector('.alla-kapitel')?.addEventListener('change', (e) => {
-      const pa = /** @type {HTMLInputElement} */ (e.target).checked;
-      if (!pa) {
-        // de kapitel han redan har kommit till står kvar som öppna, så att sparningen aldrig hamnar bakom en spärr
-        const nu = aventyr.kapitel.indexOf(av.kapitelId ?? aventyr.kapitel[0]);
-        for (const id of aventyr.kapitel.slice(0, nu + 1)) if ((aventyr.kapitel_last?.last || []).includes(id)) oppnaKapitel(id);
-      }
-      inst.allaKapitelOppna = pa;
-      logg.handelse('inställning', pa ? 'alla kapitel öppna' : 'alla kapitel öppna: av');
-      spara(); oppnaMeny();
-    });
     s.querySelectorAll('.kapitel-oppet').forEach((el) => el.addEventListener('change', (e) => {
       const id = /** @type {string} */ (/** @type {HTMLElement} */ (el).dataset.kapitel);
       if (/** @type {HTMLInputElement} */ (e.target).checked) { oppnaKapitel(id); logg.handelse('inställning', `${id} öppet`); spara(); return; }
