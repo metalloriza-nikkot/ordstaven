@@ -13,7 +13,7 @@ import { skapaNivaer } from '../karna/nivaer.js';
 import { KAMERA, centrera, folj, visaRuta, omradeFor, narmare, enSkarm } from '../karna/kamera.js';
 import { hjaltensByten, kvallTabell } from '../karna/fargbyte.js';
 import kvallJson from '../../assets/kvall.json';
-import { laddaGrafik, fargad, riktningFor, foremalsbild, rutnamn, rutanimation, faltFor, sattKvall, kvallsAtlas } from './figurbilder.js';
+import { laddaGrafik, laddaSidovyer, fargad, riktningFor, foremalsbild, rutnamn, rutanimation, faltFor, sattKvall, kvallsAtlas } from './figurbilder.js';
 
 /** Kvällen på figurerna (Stil, 84.2): palettfärg → kvällsfärg. */
 const KVALL_TABELL = kvallTabell(kvallJson);
@@ -3482,6 +3482,13 @@ export class Rum extends Phaser.Scene {
 
   /** Står kapitlets slutbild kvar (113.6)? Då visas slutrutan över den. */
   get harSlutbild() { return !!this.slutbild; }
+
+  /** Kapitlets mellanscener: deras sidovyer som laddas senare (epilogen) laddas nu. @param {string[]} bilder */
+  forbered(bilder) {
+    const n = laddaSidovyer(this, bilder);
+    if (n) this.regiLogg.push(`laddar ${n} sidovyer`);
+    return n;
+  }
 
   /**
    * En bild i epilogen (lev144, `sidovyer/<bild>_01–02`, 320 × 192): hela skärmen, de två bilderna växlar ca var 600:e

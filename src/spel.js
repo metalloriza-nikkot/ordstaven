@@ -5121,6 +5121,8 @@ export function skapaSpel(d) {
         delete av.spolaTill; spara();
       }
       b = skapaBerattelse({ aventyr, kapitel, tillstand, aventyrId: AVENTYR, logg });
+      // epilogens bilder laddas när kapitlet börjar (145.4)
+      { const n = rum.forbered?.(kapitel.scener.flatMap((/** @type {any} */ sc) => sc.steg.filter((/** @type {any} */ st) => st.typ === 'mellanscen' && st.bild).map((/** @type {any} */ st) => st.bild))); if (n) logg.handelse('grafik', `${kapitel.id}: ${n} bilder laddas`); }
       uppdragKomp = kompileraUppdrag(kapitel); paminda.clear(); lappVisad = null;
       for (const f of uppdragKomp.fel) logg.handelse('lappen', 'hoppar över ' + f);
       // efter en återställning (hopp i menyn) har han redan sett det som spolningen gav tillbaka: inga nya stjärnor

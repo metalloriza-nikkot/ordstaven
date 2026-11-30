@@ -602,9 +602,7 @@ test('kapitel 3 efter 0.99.0: det första tutet vid munstycket, hjälten ut ur h
 // världen). Läsvalet tog läsplattan medan skylten var öppen, och när han stängde frågan gömde skylten korten och släppte
 // världen. Nu väntar nästa steg tills skylten är stängd, och korten står kvar tills han har valt.
 test('kapitel 3: skylten på ön som är öppen när läsvalet börjar gömmer aldrig korten', async ({ page }) => {
-  // 0.127.0: i Safari och ipad-10 i CI tar testet nu ca 96 s (förut 41–53 s), med lev144:s bilder. Spelet är detsamma
-  // (koden utan bilderna går igenom), så gränsen är höjd. Chromium tar ca 25 s
-  test.setTimeout(180000);
+  test.setTimeout(90000);
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const steg = kap.scener.find((x) => x.id === 'k3s04_on').steg;
   const mellan = steg.findIndex((x, i) => x.typ === 'mellanscen' && steg[i + 1]?.pussel_id === 'k3_skylten_1');

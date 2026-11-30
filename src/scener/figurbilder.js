@@ -32,6 +32,26 @@ const FORST = ['hjalte', 'farfar', 'herr_skata', 'unge', 'baronen', 'apa', 'djur
 const UTAN = new Set(['skugga', 'stav', 'effekter']);
 export const FIGUR_ATLAS = [...FORST, ...Object.keys(ramar).filter((f) => f.includes('/sprites/')).map(namn).filter((n) => !FORST.includes(n) && !UTAN.has(n)).sort()];
 
+/** Sidovyer som laddas senare, när ett kapitel behöver dem (epilogen). @param {string} n */
+const SENARE = (n) => /^slut_/.test(n);
+
+/**
+ * Ladda sidovyerna som hör till mellanscenernas bilder (`<bild>_01`, `<bild>_02` …) och som inte laddades från start.
+ * Väntar inte: bilderna finns några hundra ms senare, långt innan epilogen kommer. @param {Phaser.Scene} scen
+ * @param {string[]} bilder mellanscenernas bilder i kapitlet @returns {number} hur många som laddas
+ */
+export function laddaSidovyer(scen, bilder) {
+  const vill = new Set(bilder);
+  let n = 0;
+  for (const [fil, url] of Object.entries(sidovyer)) {
+    const namn = filnamn(fil), bas = namn.replace(/_\d\d$/, '');
+    if (!SENARE(namn) || !vill.has(bas) || scen.textures.exists(`sidovy_${namn}`)) continue;
+    scen.load.image(`sidovy_${namn}`, url); n++;
+  }
+  if (n) scen.load.start();
+  return n;
+}
+
 /** Ladda all grafik (scenens preload). Rummen heter rum_<rum>, rutorna rutor_<zon>, sidovyerna sidovy_<namn>. @param {Phaser.Scene} scen */
 export function laddaGrafik(scen) {
   for (const [fil, url] of Object.entries(bilder)) {
@@ -39,7 +59,9 @@ export function laddaGrafik(scen) {
     if (json && !scen.textures.exists(n)) scen.load.atlas(n, url, json);
   }
   for (const [fil, url] of Object.entries(rumsbilder)) if (!scen.textures.exists(`rum_${filnamn(fil)}`)) scen.load.image(`rum_${filnamn(fil)}`, url);
-  for (const [fil, url] of Object.entries(sidovyer)) if (!scen.textures.exists(`sidovy_${filnamn(fil)}`)) scen.load.image(`sidovy_${filnamn(fil)}`, url);
+  // epilogens bilder (slut_*, lev144) laddas först när kapitlet som visar dem börjar (laddaSidovyer): med dem från start
+  // blev Safari dubbelt så långsam i testerna, och golvdatorn behöver dem inte förrän i slutet
+  for (const [fil, url] of Object.entries(sidovyer)) if (!SENARE(filnamn(fil)) && !scen.textures.exists(`sidovy_${filnamn(fil)}`)) scen.load.image(`sidovy_${filnamn(fil)}`, url);
   for (const [fil, url] of Object.entries(rutbilder)) {
     const n = namn(fil), ts = rutset[fil.replace(/\.png$/, '.json')];
     if (ts && !scen.textures.exists(`rutor_${n}`)) scen.load.spritesheet(`rutor_${n}`, url, { frameWidth: ts.tilewidth, frameHeight: ts.tileheight });
