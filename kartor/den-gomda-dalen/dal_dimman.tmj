@@ -624,6 +624,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "skatbo_sked"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -641,6 +646,11 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "skatbo_nyckel"
+      },
       {
        "name": "sida",
        "type": "string",
@@ -660,6 +670,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "skatbo_fjader"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"
@@ -677,6 +692,11 @@
      "rotation": 0,
      "visible": true,
      "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "medalj_baronen"
+      },
       {
        "name": "sida",
        "type": "string",

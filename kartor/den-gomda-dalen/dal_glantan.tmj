@@ -154,6 +154,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "bit_marken"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"

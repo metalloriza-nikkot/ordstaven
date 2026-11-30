@@ -665,6 +665,28 @@
             },
             "stryker": {
               "$ref": "#/$defs/stryker"
+            },
+            "eftertext": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "titel"
+              ],
+              "description": "2.65 (145.4): titeln och eftertexten i textlagret över slutbilden (slut_staven): titeln på den gula skylten och raderna under den, på underlägget. Visas i versaler genom text.js och läses inte upp.",
+              "properties": {
+                "titel": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rader": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maxItems": 4
+                }
+              }
             }
           }
         },
@@ -1424,6 +1446,10 @@
         "kapitelrubrik": {
           "type": "boolean",
           "description": "Repliken är kapitlets rubrik i slutet av kapitlet före (\"Kapitel 1. Skogen.\"). Den visas inte när nästa kapitel är låst (kapitel_last), eftersom slutrutan kommer i stället."
+        },
+        "nar_nasta_last": {
+          "type": "boolean",
+          "description": "2.65 (145.8): repliken sägs bara när nästa kapitel är låst (\"Fortsättning följer.\"). Är nästa kapitel öppet, hoppas den över och han går direkt in i det. Bara i kapitlets sista scen."
         },
         "stryker": {
           "$ref": "#/$defs/stryker"
