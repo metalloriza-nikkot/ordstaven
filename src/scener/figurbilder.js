@@ -15,7 +15,11 @@ const rutset = /** @type {Record<string, any>} */ (import.meta.glob('../../asset
 const falten = /** @type {Record<string, { bredd: number, hojd: number, rader: number[][] }>} */ (import.meta.glob('../../assets/rum/*/*_falt.json', { import: 'default', eager: true }));
 const sidovyer = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/sidovyer/*.png', { query: '?url', import: 'default', eager: true }));
 
-const namn = (/** @type {string} */ fil) => /** @type {string} */ (fil.split('/').pop()).replace(/\.[a-z]+$/, '');
+const filnamn = (/** @type {string} */ fil) => /** @type {string} */ (fil.split('/').pop()).replace(/\.[a-z]+$/, '');
+/** Föremålens zoner: en figurmapp med samma namn (dal, 145.5: zonen dal har både föremål och figurer) får nyckeln <namn>_figurer. */
+const FOREMALSZONER = new Set(Object.keys(ramar).filter((f) => f.includes('/foremal/')).map(filnamn));
+/** Atlasens nyckel i Phaser (rummen och sidovyerna har egna prefix). @param {string} fil */
+const namn = (fil) => { const n = filnamn(fil); return fil.includes('/sprites/') && FOREMALSZONER.has(n) ? `${n}_figurer` : n; };
 
 /** Föremålens atlas, i ordning: en bild med samma namn hittas i det första som har den. */
 export const FOREMAL_ATLAS = Object.keys(ramar).filter((f) => f.includes('/foremal/')).map(namn);
@@ -34,8 +38,8 @@ export function laddaGrafik(scen) {
     const n = namn(fil), json = ramar[fil.replace(/\.png$/, '.json')];
     if (json && !scen.textures.exists(n)) scen.load.atlas(n, url, json);
   }
-  for (const [fil, url] of Object.entries(rumsbilder)) if (!scen.textures.exists(`rum_${namn(fil)}`)) scen.load.image(`rum_${namn(fil)}`, url);
-  for (const [fil, url] of Object.entries(sidovyer)) if (!scen.textures.exists(`sidovy_${namn(fil)}`)) scen.load.image(`sidovy_${namn(fil)}`, url);
+  for (const [fil, url] of Object.entries(rumsbilder)) if (!scen.textures.exists(`rum_${filnamn(fil)}`)) scen.load.image(`rum_${filnamn(fil)}`, url);
+  for (const [fil, url] of Object.entries(sidovyer)) if (!scen.textures.exists(`sidovy_${filnamn(fil)}`)) scen.load.image(`sidovy_${filnamn(fil)}`, url);
   for (const [fil, url] of Object.entries(rutbilder)) {
     const n = namn(fil), ts = rutset[fil.replace(/\.png$/, '.json')];
     if (ts && !scen.textures.exists(`rutor_${n}`)) scen.load.spritesheet(`rutor_${n}`, url, { frameWidth: ts.tilewidth, frameHeight: ts.tileheight });

@@ -11,7 +11,9 @@
 /**
  * @param {{ lagring: Lagring, version: string, klocka?: () => Date, max?: number, nyckel?: string }} opt
  */
-export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 500, nyckel = 'ordstaven_logg' }) {
+// 145.8: hela äventyret i ett svep ska stå i en logg. Ca 400 händelser på 10 minuter, så 20 000 räcker till många
+// timmar. De senaste 4 000 sparas (ca 400 kB), och blir lagringen full sparas färre.
+export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 20000, sparas = 4000, nyckel = 'ordstaven_logg' }) {
   const start = klocka().toISOString();
   /** @type {[string, string, string, string][]} */
   const buf = [];
@@ -52,11 +54,15 @@ export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 5
       for (const [namn, fn] of delar) { try { o[namn] = fn(); } catch (e) { o[namn] = 'fel: ' + String(e); } }
       return o;
     },
-    /** Spara till lagringen om något har hänt. Sparar bara de senaste 300 händelserna (delad kvot). */
+    /** Spara till lagringen om något har hänt. Sparar de senaste `sparas` händelserna, och färre om kvoten är full (delad kvot). */
     spara(tvinga = false) {
       if (!smutsig && !tvinga) return;
       smutsig = false;
-      try { lagring.setItem(nyckel, JSON.stringify({ start, version, buf: buf.slice(-300), tangenter, ogonblick: logg.ogonblick() })); } catch (e) { /* full lagring: hoppa över */ }
+      // den löpande sparningen (var 4:e s) tar de senaste 1 000, så att golvdatorn inte hackar. När sidan stängs,
+      // laddas om eller loggen exporteras sparas alla `sparas`
+      for (const n of tvinga ? [sparas, 1000, 300] : [Math.min(1000, sparas), 300]) {
+        try { lagring.setItem(nyckel, JSON.stringify({ start, version, buf: buf.slice(-n), tangenter, ogonblick: logg.ogonblick() })); return; } catch (e) { /* full lagring: färre */ }
+      }
     },
     text() {
       const L = [`ORDSTAVEN ${version} – felsökningslogg`, `Exporterad: ${klocka().toISOString()}`, `Sessionen startade: ${start} · fel i sessionen: ${fel}`, ''];
