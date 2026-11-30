@@ -22,8 +22,26 @@
 // - ca 150 ms per bild i utfall, finte och snubbel, och ca 400 ms i garde.
 // - Herr Skata sitter på skylten som domare (herr_skata_domare_<h>_01–02) så länge duellen pågår.
 // Utan Stils bilder (en äldre atlas) står han ovanför hjälten i sin gångbild, med ett paraply i gråbox.
+//
+// 147.3 (lev146 och lev146b, LASMIG_146 §1 och 146b §1): slag mot parad, som Zorro och en jediriddare. Hjälten
+// anfaller aldrig: staven rör bara paraplyet, och ljusspåren och gnistan är vita.
+// - skrytet i rond 1: baronen snurrar paraplyet över huvudet (baronen_flourish_<h>_01–03), och hjälten svarar med
+//   virveln (hjalte_virvel_<h>_01–04, ca 70 ms per bild, tre varv) och stav_virvel;
+// - slaget (slag, mellan repliken och korten, högst ca 2 s): baronen tar sats (baronen_slag_<h>_01, 250 ms) och slår
+//   (02, 8 px fram), hjälten parerar (hjalte_parad_<h>_01), gnistan (efx_gnista_01–03, 80 ms per bild) där de möts,
+//   hjältens fötter + (9, −12), och klang. De står kvar så medan han läser korten. I rond 2 sveper baronen lågt i
+//   stället (baronen_svep_<h>_01–02);
+// - rätt kort: rond 1 snurrparaden (hjalte_snurrparad_<h>_01–04) med stav_svisch, rond 2 hoppet över svepet
+//   (hjalte_hopp_<h>_01–03) och baronen snubblar, och annars bindningen (hjalte_parad_<h>_02, baronen_slag_<h>_03) med
+//   pling. Sedan går hjälten fram (hjalte_steg_fram_<h>_01–02) och baronen bak (baronen_steg_bak_<h>_01–02), 12 px;
+// - sista rätta kortet: Zorros avväpning (hjalte_avvapnar_<h>_01–03, avvapning), paraplyet flyger i en båge över
+//   baronen (paraply_flyger_01–04) och han står med tomma händer (baronen_avvapnad_<h>_01–02). Segern (vinst) är att
+//   paraplyet faller ned över honom och fäller ihop sig, och hjälten står i segerposen (hjalte_pose_<h>_01);
+// - fel kort: baronens svar och pose (lev144), och sedan trycker han på (baronen_steg_fram_<h>_01–02) medan hjälten
+//   backar (hjalte_steg_bak_<h>_01–02) och står i paraden;
+// - ett tryck hoppar över varje rörelse (hoppaOver): då står de där rörelsen skulle sluta.
 
-const STEG_BAK = 10;
+const STEG_BAK = 12; // 147.3: tre ronder à 12 px tar baronen från hällarna till domarstolpen (LASMIG_146 §1.6)
 const STEG_FRAM = 6;
 const TOMGANG_MS = 500;
 const BILD_MS = 150;
@@ -54,8 +72,14 @@ export class BaronMark {
     /** felen räknas: var tredje snubblar han på sin finte */
     this.fel_ = 0;
     /** @type {any} hjälten andas i garde */ this.andas = null;
+    /** @type {any[]} gnistor och paraplyet i luften (147.3) */ this.effekter = [];
+    /** @type {{ i: number, sista: boolean } | null} ronden just nu (spel.js sätter den före skrytet) */ this.rondNu = null;
+    /** @type {(() => void) | null} där rörelsen slutar, när ett tryck hoppar över den */ this.slutLage = null;
     // Stils fäktbilder (lev139): från sidan, öster om hjälten
     this.sida = this.har('baronen_faktning_utfall_vanster_01');
+    // lev146: slag mot parad med stegen fram och bak; lev146b: Zorros och jedins rörelser
+    this.nya = this.sida && this.har('baronen_slag_vanster_01') && this.hjalteHar('hjalte_parad_hoger_01');
+    this.zorro = this.nya && this.har('baronen_flourish_vanster_01') && this.hjalteHar('hjalte_virvel_hoger_01');
     const bredd = scen.storlek?.bredd ?? 320;
     if (this.sida) {
       this.minFot = 0;
@@ -91,6 +115,9 @@ export class BaronMark {
     } else this.tomgang();
     scen.smutsig = true;
   }
+
+  /** @param {string} namn */
+  hjalteHar(namn) { return this.scen.textures.exists('hjalte') && this.scen.textures.get('hjalte').has(namn); }
 
   /** @param {string} namn */
   har(namn) { return this.scen.textures.exists('baronen') && this.scen.textures.get('baronen').has(namn); }
@@ -169,6 +196,74 @@ export class BaronMark {
     if (this.sida) { this.img.x = this.x; } else this.img.y = this.fot;
     this.img.fot = this.fot;
     if (!this.sida) this.scen.sattPose?.(null);
+    for (const e of this.effekter) { this.scen.tweens.killTweensOf(e); e.destroy(); } this.effekter = [];
+  }
+
+  /** 147.3: ett tryck hoppade över rörelsen. De står där den skulle sluta. */
+  hoppaOver() {
+    const slut = this.slutLage; this.slutLage = null;
+    this.stoppa();
+    if (slut) slut(); else this.tomgang();
+    this.scen.regiLogg?.push('faktning_hoppade_over');
+    this.scen.smutsig = true;
+  }
+
+  /** Hjältens bilder i följd, med ms per bild (Stils bilder åt höger). @param {string[]} namn @param {number} ms @param {number} fran */
+  hjalteFolj(namn, ms, fran) { namn.forEach((n, i) => this.hjaltePose(n, fran + i * ms)); return fran + namn.length * ms; }
+
+  /** @param {string} namn @param {number} ms */
+  ljud(namn, ms) { this.sen(ms, () => this.scen.b?.ljud?.spela(namn)); }
+
+  /** Den vita gnistan där paraplyet möter staven: hjältens fötter + (9, −12), 80 ms per bild (LASMIG_146 §1). */
+  gnista() {
+    const tex = this.scen.textures.exists('effekter') ? this.scen.textures.get('effekter') : null;
+    const p = this.scen.pos;
+    if (!tex?.has('efx_gnista_01') || !p) return;
+    const g = this.scen.add.image(Math.round(p.x + 9), Math.round(p.y - 12), 'effekter', 'efx_gnista_01').setOrigin(0.5, 0.5);
+    g.fot = p.y + 2; this.scen.lagerFigurer.add(g); this.effekter.push(g);
+    ['efx_gnista_02', 'efx_gnista_03'].forEach((n, i) => this.sen(80 * (i + 1), () => { if (g.active) { g.setFrame(n); this.scen.smutsig = true; } }));
+    this.sen(240, () => { this.effekter = this.effekter.filter((x) => x !== g); g.destroy(); this.scen.smutsig = true; });
+    this.scen.regiLogg?.push('gnista');
+  }
+
+  /**
+   * 147.3: slaget mellan repliken och korten (slagRond: `slag` är figurens sort). Rond 2 (i 1) med lev146b: det låga svepet. Annars tar baronen sats och
+   * slår, hjälten parerar, gnistan och klang. De står kvar så medan han läser. @param {number} i @param {boolean} sista
+   * @returns {number} hur länge det tar (0 utan Stils bilder)
+   */
+  slagRond(i, sista) {
+    if (!this.nya) return 0;
+    this.stoppa(); this.stoppaAndas();
+    this.rondNu = { i, sista };
+    if (this.zorro && i === 1 && !sista) {
+      this.folj(['baronen_svep_vanster_01', 'baronen_svep_vanster_02'], 250);
+      this.slutLage = () => { this.visaNamn('baronen_svep_vanster_02'); this.scen.sattPose?.('hjalte_garde_hoger_01'); };
+      this.scen.regiLogg?.push('baronen_svep');
+      return 700;
+    }
+    this.visaNamn('baronen_slag_vanster_01');
+    this.sen(250, () => { this.visaNamn('baronen_slag_vanster_02'); this.gnista(); });
+    this.klivFram(this.x - 8, 120, 250);
+    this.hjaltePose('hjalte_parad_hoger_01', 250);
+    this.ljud('klang', 250);
+    this.slutLage = () => { this.visaNamn('baronen_slag_vanster_02'); this.img.x = this.x - 8; this.scen.sattPose?.('hjalte_parad_hoger_01'); };
+    this.scen.regiLogg?.push('baronen_slag'); this.scen.regiLogg?.push('hjalten_parerar');
+    return 250 + 240 + 400;
+  }
+
+  /**
+   * Stegen efter en rond: hjälten fram och baronen bak (rätt), eller tvärtom (fel), 2 bilder à 150 ms. Stället gäller
+   * direkt (ga och hjalteKliv). @param {number} dx baronens steg (+ bak) @param {number} fran @returns {number}
+   */
+  steg(dx, fran) {
+    const bak = dx > 0;
+    this.folj(bak ? ['baronen_steg_bak_vanster_01', 'baronen_steg_bak_vanster_02'] : ['baronen_steg_fram_vanster_01', 'baronen_steg_fram_vanster_02'], 150, fran);
+    this.hjalteFolj(bak ? ['hjalte_steg_fram_hoger_01', 'hjalte_steg_fram_hoger_02'] : ['hjalte_steg_bak_hoger_01', 'hjalte_steg_bak_hoger_02'], 150, fran);
+    const x0 = this.x;
+    this.ga(this.x + dx, 300, fran);
+    this.hjalteKliv(this.x - x0, 300, fran);
+    this.scen.regiLogg?.push(bak ? 'baronen_backar' : 'baronen_tar_ett_steg_fram');
+    return fran + 300;
   }
 
   /** @param {string} lage @param {number} ms */
@@ -202,6 +297,17 @@ export class BaronMark {
   ropar(pa) {
     this.stoppa();
     if (!pa) { this.tomgang(); return; }
+    if (this.zorro && (this.rondNu?.i ?? 0) === 0) {
+      // 147.3: rond 1, Zorros snurr med paraplyet över huvudet, och hjälten svarar med jedins virvel (tre varv)
+      this.slingaNamn(['baronen_flourish_vanster_01', 'baronen_flourish_vanster_02'], 150);
+      this.stoppaAndas();
+      const v = ['hjalte_virvel_hoger_01', 'hjalte_virvel_hoger_02', 'hjalte_virvel_hoger_03', 'hjalte_virvel_hoger_04'];
+      this.hjalteFolj([...v, ...v, ...v], 70, 300);
+      this.ljud('stav_virvel', 300);
+      this.sen(300 + 12 * 70 + 50, () => this.garde());
+      this.scen.regiLogg?.push('baronen_flourish'); this.scen.regiLogg?.push('hjalten_virvel');
+      return;
+    }
     if (this.sida) {
       // skrytet: han snurrar paraplyet medan han talar, och hjälten står i garde
       this.slingaNamn(['baronen_faktning_snurrar_vanster_01', 'baronen_faktning_snurrar_vanster_02', 'baronen_faktning_snurrar_vanster_03'], 180);
@@ -242,9 +348,9 @@ export class BaronMark {
     this.scen.regiLogg?.push(dx > 0 ? 'hjalten_fram' : 'hjalten_bak');
   }
 
-  /** Utfallets kliv: bara bilden flyttas, inte stället han står på. @param {number} till @param {number} ms */
-  klivFram(till, ms) {
-    this.scen.tweens.add({ targets: this.img, x: till, duration: ms, ease: 'Sine.easeOut', onUpdate: () => { this.img.x = Math.round(this.img.x); this.scen.smutsig = true; } });
+  /** Utfallets kliv: bara bilden flyttas, inte stället han står på. @param {number} till @param {number} ms @param {number} [vanta] */
+  klivFram(till, ms, vanta = 0) {
+    this.scen.tweens.add({ targets: this.img, x: till, duration: ms, delay: vanta, ease: 'Sine.easeOut', onUpdate: () => { this.img.x = Math.round(this.img.x); this.scen.smutsig = true; } });
   }
 
   /**
@@ -253,6 +359,7 @@ export class BaronMark {
    */
   ratt() {
     this.stoppa();
+    if (this.nya) return this.rattNy();
     if (this.sida) {
       const bredd = this.scen.storlek?.bredd ?? 320;
       const x0 = this.x;
@@ -281,6 +388,75 @@ export class BaronMark {
     return 700;
   }
 
+  /** 147.3: rätt kort med lev146 och lev146b. @returns {number} */
+  rattNy() {
+    this.stoppaAndas();
+    const { i, sista } = this.rondNu ?? { i: 0, sista: false };
+    const bredd = this.scen.storlek?.bredd ?? 320;
+    const dx = Math.max(0, Math.min(bredd - 24, this.x + STEG_BAK) - this.x);
+    if (sista && this.zorro) {
+      // Zorros avväpning: snärten skickar upp paraplyet, och baronen står med tomma händer
+      this.visaNamn('baronen_slag_vanster_03');
+      this.hjalteFolj(['hjalte_avvapnar_hoger_01', 'hjalte_avvapnar_hoger_02', 'hjalte_avvapnar_hoger_03'], 150, 0);
+      this.ljud('avvapning', 150);
+      this.sen(300, () => { this.visaNamn('baronen_avvapnad_vanster_01'); this.paraplyFlyger(); });
+      // och det sista steget: baronen backar till domarstolpen (LASMIG_146 §1.6), med tomma händer
+      const slut = this.steg(dx, 700);
+      this.sen(slut, () => this.visaNamn('baronen_avvapnad_vanster_02'));
+      this.hjaltePose('hjalte_garde_hoger_01', slut);
+      this.slutLage = () => { this.visaNamn('baronen_avvapnad_vanster_02'); this.scen.sattPose?.('hjalte_garde_hoger_01'); };
+      this.scen.regiLogg?.push('hjalten_avvapnar'); this.scen.regiLogg?.push('paraply_flyger');
+      return 1300;
+    }
+    let fran;
+    if (this.zorro && i === 1) {
+      // hoppet över svepet, och baronen snubblar
+      this.visaNamn('baronen_svep_vanster_02');
+      fran = this.hjalteFolj(['hjalte_hopp_hoger_01'], 100, 0);
+      this.hjaltePose('hjalte_hopp_hoger_02', fran); this.hjaltePose('hjalte_hopp_hoger_03', fran + 250);
+      this.ljud('stav_svisch', fran);
+      this.folj(['baronen_snubblar_vanster_01', 'baronen_snubblar_vanster_02', 'baronen_snubblar_vanster_03'], 150, fran + 250);
+      this.scen.regiLogg?.push('hjalten_hoppar'); this.scen.regiLogg?.push('baronen_snubblar');
+      fran += 250 + 450;
+    } else if (this.zorro && i === 0) {
+      // snurrparaden, och sedan bindningen
+      fran = this.hjalteFolj(['hjalte_snurrparad_hoger_01', 'hjalte_snurrparad_hoger_02', 'hjalte_snurrparad_hoger_03', 'hjalte_snurrparad_hoger_04'], 70, 0);
+      this.ljud('stav_svisch', 0);
+      this.hjaltePose('hjalte_parad_hoger_02', fran); this.sen(fran, () => this.visaNamn('baronen_slag_vanster_03'));
+      this.ljud('pling', fran);
+      this.scen.regiLogg?.push('hjalten_snurrparad');
+      fran += 250;
+    } else {
+      // bindningen: staven sveper paraplyet uppåt
+      this.hjaltePose('hjalte_parad_hoger_02', 0); this.visaNamn('baronen_slag_vanster_03');
+      this.ljud('pling', 0);
+      this.scen.regiLogg?.push('hjalten_binder');
+      fran = 250;
+    }
+    const slut = this.steg(dx, fran);
+    this.sen(slut + 50, () => this.tomgang());
+    this.slutLage = () => this.tomgang();
+    return slut + 150;
+  }
+
+  /** Paraplyet snurrar i en båge över baronen och faller (paraply_flyger_01–04, 60 ms per bild, ca 1 s). */
+  paraplyFlyger() {
+    const tex = this.scen.textures.exists('effekter') ? this.scen.textures.get('effekter') : null;
+    if (!tex?.has('paraply_flyger_01')) return;
+    const x0 = this.img.x - 16, y0 = this.fot - 20;
+    const p = this.scen.add.image(x0, y0, 'effekter', 'paraply_flyger_01').setOrigin(0.5, 0.5);
+    p.fot = this.fot + 2; this.scen.lagerFigurer.add(p); this.effekter.push(p);
+    let n = 0;
+    const snurr = this.scen.time.addEvent({ delay: 60, loop: true, callback: () => { if (p.active) { p.setFrame(`paraply_flyger_0${1 + (++n % 4)}`); this.scen.smutsig = true; } } });
+    this.timrar.push(snurr);
+    const t = { k: 0 };
+    this.scen.tweens.add({
+      targets: t, k: 1, duration: 1000, ease: 'Linear',
+      onUpdate: () => { if (!p.active) return; p.x = Math.round(x0 + 16 * t.k); p.y = Math.round(y0 - 48 * Math.sin(Math.PI * t.k) - 10 * t.k); this.scen.smutsig = true; },
+    });
+    this.effekter.push(/** @type {any} */ ({ destroy: () => this.scen.tweens.killTweensOf(t) }));
+  }
+
   /** Fel kort: han fintar och poserar, eller var tredje gång snubblar han och rättar hatten. Ofarligt. @returns {number} */
   fel() {
     this.stoppa();
@@ -299,6 +475,15 @@ export class BaronMark {
         ms = this.folj(['baronen_poserar_vanster_01', 'baronen_poserar_vanster_02', 'baronen_poserar_vanster_03'], 250) + 100;
         this.scen.regiLogg?.push('baronen_poserar');
       }
+      if (this.nya) {
+        // 147.3: sedan trycker han på, och hjälten backar och står i paraden
+        this.stoppaAndas();
+        const slut = this.steg(-STEG_FRAM, ms);
+        this.hjaltePose('hjalte_parad_hoger_01', slut);
+        this.sen(slut + 400, () => this.tomgang());
+        this.slutLage = () => this.tomgang();
+        return slut + 450;
+      }
       this.ga(this.x - STEG_FRAM, 300, 2 * BILD_MS);
       this.hjalteKliv(-STEG_FRAM, 300, 2 * BILD_MS + 50);
       this.sen(ms, () => this.tomgang());
@@ -314,6 +499,17 @@ export class BaronMark {
   /** Segern: paraplyet fäller ihop sig över honom (Stils bilder), eller vänds ut och in i gråbox. @returns {number} */
   vinst() {
     this.stoppa();
+    if (this.zorro) {
+      // 147.3: paraplyet faller ned över honom och fäller ihop sig, och hjälten står i segerposen
+      this.stoppaAndas();
+      this.folj(['paraplyet_faller_ihop_vanster_01', 'paraplyet_faller_ihop_vanster_02', 'paraplyet_faller_ihop_vanster_03'], 300, 0);
+      this.ljud('plopp', 600);
+      this.hjaltePose('hjalte_pose_hoger_01', 700);
+      this.slutLage = () => { this.visaNamn('paraplyet_faller_ihop_vanster_03'); this.scen.sattPose?.('hjalte_pose_hoger_01'); };
+      this.scen.regiLogg?.push('paraplyet_faller_ihop'); this.scen.regiLogg?.push('hjalten_segerpose');
+      this.scen.smutsig = true;
+      return 1300;
+    }
     if (this.sida) {
       // den sista paraden: hans utfall, hjälten parerar, och paraplyet fäller ihop sig över honom
       this.stoppaAndas();

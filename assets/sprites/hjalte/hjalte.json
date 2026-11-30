@@ -80,10 +80,130 @@
     "h": 24
    }
   },
-  "hjalte_blaser_hoger_01": {
+  "hjalte_avvapnar_hoger_01": {
    "frame": {
     "x": 0,
     "y": 100,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_avvapnar_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 100,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_avvapnar_hoger_03": {
+   "frame": {
+    "x": 66,
+    "y": 100,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_avvapnar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 141,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_avvapnar_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 141,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_avvapnar_vanster_03": {
+   "frame": {
+    "x": 66,
+    "y": 141,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_blaser_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 182,
     "w": 16,
     "h": 24
    },
@@ -103,7 +223,7 @@
   "hjalte_blaser_hoger_02": {
    "frame": {
     "x": 17,
-    "y": 100,
+    "y": 182,
     "w": 16,
     "h": 24
    },
@@ -123,7 +243,7 @@
   "hjalte_blaser_ner_01": {
    "frame": {
     "x": 0,
-    "y": 125,
+    "y": 207,
     "w": 16,
     "h": 24
    },
@@ -143,7 +263,7 @@
   "hjalte_blaser_ner_02": {
    "frame": {
     "x": 17,
-    "y": 125,
+    "y": 207,
     "w": 16,
     "h": 24
    },
@@ -163,7 +283,7 @@
   "hjalte_blaser_upp_01": {
    "frame": {
     "x": 0,
-    "y": 150,
+    "y": 232,
     "w": 16,
     "h": 24
    },
@@ -183,7 +303,7 @@
   "hjalte_blaser_upp_02": {
    "frame": {
     "x": 17,
-    "y": 150,
+    "y": 232,
     "w": 16,
     "h": 24
    },
@@ -203,7 +323,7 @@
   "hjalte_blaser_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 175,
+    "y": 257,
     "w": 16,
     "h": 24
    },
@@ -223,7 +343,7 @@
   "hjalte_blaser_vanster_02": {
    "frame": {
     "x": 17,
-    "y": 175,
+    "y": 257,
     "w": 16,
     "h": 24
    },
@@ -243,7 +363,7 @@
   "hjalte_bugar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 200,
+    "y": 282,
     "w": 32,
     "h": 40
    },
@@ -263,7 +383,7 @@
   "hjalte_bugar_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 200,
+    "y": 282,
     "w": 32,
     "h": 40
    },
@@ -283,7 +403,7 @@
   "hjalte_bugar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 241,
+    "y": 323,
     "w": 32,
     "h": 40
    },
@@ -303,7 +423,7 @@
   "hjalte_bugar_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 241,
+    "y": 323,
     "w": 32,
     "h": 40
    },
@@ -323,7 +443,7 @@
   "hjalte_fatolj_vanster": {
    "frame": {
     "x": 0,
-    "y": 282,
+    "y": 364,
     "w": 30,
     "h": 28
    },
@@ -343,7 +463,7 @@
   "hjalte_fira_ner_01": {
    "frame": {
     "x": 0,
-    "y": 311,
+    "y": 393,
     "w": 32,
     "h": 40
    },
@@ -363,7 +483,7 @@
   "hjalte_fira_ner_02": {
    "frame": {
     "x": 33,
-    "y": 311,
+    "y": 393,
     "w": 32,
     "h": 40
    },
@@ -383,7 +503,7 @@
   "hjalte_fira_ner_03": {
    "frame": {
     "x": 66,
-    "y": 311,
+    "y": 393,
     "w": 32,
     "h": 40
    },
@@ -403,7 +523,7 @@
   "hjalte_ga_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 352,
+    "y": 434,
     "w": 16,
     "h": 24
    },
@@ -423,7 +543,7 @@
   "hjalte_ga_hoger_02": {
    "frame": {
     "x": 17,
-    "y": 352,
+    "y": 434,
     "w": 16,
     "h": 24
    },
@@ -443,7 +563,7 @@
   "hjalte_ga_hoger_03": {
    "frame": {
     "x": 34,
-    "y": 352,
+    "y": 434,
     "w": 16,
     "h": 24
    },
@@ -463,7 +583,7 @@
   "hjalte_ga_hoger_04": {
    "frame": {
     "x": 51,
-    "y": 352,
+    "y": 434,
     "w": 16,
     "h": 24
    },
@@ -483,7 +603,7 @@
   "hjalte_ga_ner_01": {
    "frame": {
     "x": 0,
-    "y": 377,
+    "y": 459,
     "w": 16,
     "h": 24
    },
@@ -503,7 +623,7 @@
   "hjalte_ga_ner_02": {
    "frame": {
     "x": 17,
-    "y": 377,
+    "y": 459,
     "w": 16,
     "h": 24
    },
@@ -523,7 +643,7 @@
   "hjalte_ga_ner_03": {
    "frame": {
     "x": 34,
-    "y": 377,
+    "y": 459,
     "w": 16,
     "h": 24
    },
@@ -543,7 +663,7 @@
   "hjalte_ga_ner_04": {
    "frame": {
     "x": 51,
-    "y": 377,
+    "y": 459,
     "w": 16,
     "h": 24
    },
@@ -563,7 +683,7 @@
   "hjalte_ga_upp_01": {
    "frame": {
     "x": 0,
-    "y": 402,
+    "y": 484,
     "w": 16,
     "h": 24
    },
@@ -583,7 +703,7 @@
   "hjalte_ga_upp_02": {
    "frame": {
     "x": 17,
-    "y": 402,
+    "y": 484,
     "w": 16,
     "h": 24
    },
@@ -603,7 +723,7 @@
   "hjalte_ga_upp_03": {
    "frame": {
     "x": 34,
-    "y": 402,
+    "y": 484,
     "w": 16,
     "h": 24
    },
@@ -623,7 +743,7 @@
   "hjalte_ga_upp_04": {
    "frame": {
     "x": 51,
-    "y": 402,
+    "y": 484,
     "w": 16,
     "h": 24
    },
@@ -643,7 +763,7 @@
   "hjalte_ga_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 427,
+    "y": 509,
     "w": 16,
     "h": 24
    },
@@ -663,7 +783,7 @@
   "hjalte_ga_vanster_02": {
    "frame": {
     "x": 17,
-    "y": 427,
+    "y": 509,
     "w": 16,
     "h": 24
    },
@@ -683,7 +803,7 @@
   "hjalte_ga_vanster_03": {
    "frame": {
     "x": 34,
-    "y": 427,
+    "y": 509,
     "w": 16,
     "h": 24
    },
@@ -703,7 +823,7 @@
   "hjalte_ga_vanster_04": {
    "frame": {
     "x": 51,
-    "y": 427,
+    "y": 509,
     "w": 16,
     "h": 24
    },
@@ -723,7 +843,7 @@
   "hjalte_garde_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 452,
+    "y": 534,
     "w": 32,
     "h": 40
    },
@@ -743,7 +863,7 @@
   "hjalte_garde_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 452,
+    "y": 534,
     "w": 32,
     "h": 40
    },
@@ -763,7 +883,7 @@
   "hjalte_garde_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 493,
+    "y": 575,
     "w": 32,
     "h": 40
    },
@@ -783,7 +903,7 @@
   "hjalte_garde_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 493,
+    "y": 575,
     "w": 32,
     "h": 40
    },
@@ -803,7 +923,7 @@
   "hjalte_haller_upp_ner_01": {
    "frame": {
     "x": 0,
-    "y": 534,
+    "y": 616,
     "w": 24,
     "h": 32
    },
@@ -823,7 +943,7 @@
   "hjalte_halsar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 567,
+    "y": 649,
     "w": 32,
     "h": 40
    },
@@ -843,7 +963,7 @@
   "hjalte_halsar_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 567,
+    "y": 649,
     "w": 32,
     "h": 40
    },
@@ -863,7 +983,7 @@
   "hjalte_halsar_hoger_03": {
    "frame": {
     "x": 66,
-    "y": 567,
+    "y": 649,
     "w": 32,
     "h": 40
    },
@@ -883,7 +1003,7 @@
   "hjalte_halsar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 608,
+    "y": 690,
     "w": 32,
     "h": 40
    },
@@ -903,7 +1023,7 @@
   "hjalte_halsar_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 608,
+    "y": 690,
     "w": 32,
     "h": 40
    },
@@ -923,7 +1043,127 @@
   "hjalte_halsar_vanster_03": {
    "frame": {
     "x": 66,
-    "y": 608,
+    "y": 690,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 731,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 731,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_hoger_03": {
+   "frame": {
+    "x": 66,
+    "y": 731,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 772,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 772,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_hopp_vanster_03": {
+   "frame": {
+    "x": 66,
+    "y": 772,
     "w": 32,
     "h": 40
    },
@@ -943,7 +1183,7 @@
   "hjalte_hugg_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 649,
+    "y": 813,
     "w": 32,
     "h": 40
    },
@@ -963,7 +1203,7 @@
   "hjalte_hugg_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 649,
+    "y": 813,
     "w": 32,
     "h": 40
    },
@@ -983,7 +1223,7 @@
   "hjalte_hugg_hoger_03": {
    "frame": {
     "x": 66,
-    "y": 649,
+    "y": 813,
     "w": 32,
     "h": 40
    },
@@ -1003,7 +1243,7 @@
   "hjalte_hugg_ner_01": {
    "frame": {
     "x": 0,
-    "y": 690,
+    "y": 854,
     "w": 32,
     "h": 40
    },
@@ -1023,7 +1263,7 @@
   "hjalte_hugg_ner_02": {
    "frame": {
     "x": 33,
-    "y": 690,
+    "y": 854,
     "w": 32,
     "h": 40
    },
@@ -1043,7 +1283,7 @@
   "hjalte_hugg_ner_03": {
    "frame": {
     "x": 66,
-    "y": 690,
+    "y": 854,
     "w": 32,
     "h": 40
    },
@@ -1063,7 +1303,7 @@
   "hjalte_hugg_upp_01": {
    "frame": {
     "x": 0,
-    "y": 731,
+    "y": 895,
     "w": 32,
     "h": 40
    },
@@ -1083,7 +1323,7 @@
   "hjalte_hugg_upp_02": {
    "frame": {
     "x": 33,
-    "y": 731,
+    "y": 895,
     "w": 32,
     "h": 40
    },
@@ -1103,7 +1343,7 @@
   "hjalte_hugg_upp_03": {
    "frame": {
     "x": 66,
-    "y": 731,
+    "y": 895,
     "w": 32,
     "h": 40
    },
@@ -1123,7 +1363,7 @@
   "hjalte_hugg_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 772,
+    "y": 936,
     "w": 32,
     "h": 40
    },
@@ -1143,7 +1383,7 @@
   "hjalte_hugg_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 772,
+    "y": 936,
     "w": 32,
     "h": 40
    },
@@ -1163,7 +1403,7 @@
   "hjalte_hugg_vanster_03": {
    "frame": {
     "x": 66,
-    "y": 772,
+    "y": 936,
     "w": 32,
     "h": 40
    },
@@ -1183,7 +1423,7 @@
   "hjalte_kartbit_upp_01": {
    "frame": {
     "x": 0,
-    "y": 813,
+    "y": 977,
     "w": 32,
     "h": 40
    },
@@ -1203,7 +1443,7 @@
   "hjalte_klattra_upp_01": {
    "frame": {
     "x": 0,
-    "y": 854,
+    "y": 1018,
     "w": 16,
     "h": 24
    },
@@ -1223,7 +1463,7 @@
   "hjalte_klattra_upp_02": {
    "frame": {
     "x": 17,
-    "y": 854,
+    "y": 1018,
     "w": 16,
     "h": 24
    },
@@ -1243,7 +1483,7 @@
   "hjalte_klattrar_unge_upp_01": {
    "frame": {
     "x": 0,
-    "y": 879,
+    "y": 1043,
     "w": 24,
     "h": 44
    },
@@ -1263,7 +1503,7 @@
   "hjalte_klattrar_unge_upp_02": {
    "frame": {
     "x": 25,
-    "y": 879,
+    "y": 1043,
     "w": 24,
     "h": 44
    },
@@ -1283,7 +1523,7 @@
   "hjalte_kramar_unge_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 924,
+    "y": 1088,
     "w": 36,
     "h": 24
    },
@@ -1303,7 +1543,7 @@
   "hjalte_kramar_unge_hoger_02": {
    "frame": {
     "x": 37,
-    "y": 924,
+    "y": 1088,
     "w": 36,
     "h": 24
    },
@@ -1323,7 +1563,7 @@
   "hjalte_kramar_unge_ner_01": {
    "frame": {
     "x": 0,
-    "y": 949,
+    "y": 1113,
     "w": 24,
     "h": 28
    },
@@ -1343,7 +1583,7 @@
   "hjalte_kramar_unge_ner_02": {
    "frame": {
     "x": 25,
-    "y": 949,
+    "y": 1113,
     "w": 24,
     "h": 28
    },
@@ -1363,7 +1603,7 @@
   "hjalte_kramar_unge_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 978,
+    "y": 1142,
     "w": 36,
     "h": 24
    },
@@ -1383,7 +1623,7 @@
   "hjalte_kramar_unge_vanster_02": {
    "frame": {
     "x": 37,
-    "y": 978,
+    "y": 1142,
     "w": 36,
     "h": 24
    },
@@ -1403,7 +1643,7 @@
   "hjalte_lera_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1003,
+    "y": 1167,
     "w": 24,
     "h": 24
    },
@@ -1423,7 +1663,7 @@
   "hjalte_lera_ner_02": {
    "frame": {
     "x": 25,
-    "y": 1003,
+    "y": 1167,
     "w": 24,
     "h": 24
    },
@@ -1443,7 +1683,7 @@
   "hjalte_oron_unge_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1028,
+    "y": 1192,
     "w": 24,
     "h": 32
    },
@@ -1460,10 +1700,90 @@
     "h": 32
    }
   },
+  "hjalte_parad_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 1225,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_parad_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 1225,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_parad_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 1266,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_parad_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 1266,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
   "hjalte_parerar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1061,
+    "y": 1307,
     "w": 32,
     "h": 40
    },
@@ -1483,7 +1803,7 @@
   "hjalte_parerar_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 1061,
+    "y": 1307,
     "w": 32,
     "h": 40
    },
@@ -1503,7 +1823,7 @@
   "hjalte_parerar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1102,
+    "y": 1348,
     "w": 32,
     "h": 40
    },
@@ -1523,7 +1843,47 @@
   "hjalte_parerar_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 1102,
+    "y": 1348,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_pose_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 1389,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_pose_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 1430,
     "w": 32,
     "h": 40
    },
@@ -1543,7 +1903,7 @@
   "hjalte_sang_01": {
    "frame": {
     "x": 0,
-    "y": 1143,
+    "y": 1471,
     "w": 64,
     "h": 44
    },
@@ -1563,7 +1923,7 @@
   "hjalte_sang_02": {
    "frame": {
     "x": 65,
-    "y": 1143,
+    "y": 1471,
     "w": 64,
     "h": 44
    },
@@ -1583,7 +1943,7 @@
   "hjalte_sang_03": {
    "frame": {
     "x": 130,
-    "y": 1143,
+    "y": 1471,
     "w": 64,
     "h": 44
    },
@@ -1603,7 +1963,7 @@
   "hjalte_sang_04": {
    "frame": {
     "x": 195,
-    "y": 1143,
+    "y": 1471,
     "w": 64,
     "h": 44
    },
@@ -1623,7 +1983,7 @@
   "hjalte_sang_morgon_01": {
    "frame": {
     "x": 0,
-    "y": 1188,
+    "y": 1516,
     "w": 64,
     "h": 44
    },
@@ -1643,7 +2003,7 @@
   "hjalte_sang_morgon_02": {
    "frame": {
     "x": 65,
-    "y": 1188,
+    "y": 1516,
     "w": 64,
     "h": 44
    },
@@ -1663,7 +2023,7 @@
   "hjalte_sitter_flaska_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1233,
+    "y": 1561,
     "w": 16,
     "h": 24
    },
@@ -1683,7 +2043,7 @@
   "hjalte_sitter_flaska_ner_02": {
    "frame": {
     "x": 17,
-    "y": 1233,
+    "y": 1561,
     "w": 16,
     "h": 24
    },
@@ -1703,7 +2063,7 @@
   "hjalte_sitter_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1258,
+    "y": 1586,
     "w": 16,
     "h": 24
    },
@@ -1723,7 +2083,7 @@
   "hjalte_sjunker_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1283,
+    "y": 1611,
     "w": 24,
     "h": 24
    },
@@ -1743,7 +2103,7 @@
   "hjalte_sjunker_ner_02": {
    "frame": {
     "x": 25,
-    "y": 1283,
+    "y": 1611,
     "w": 24,
     "h": 24
    },
@@ -1763,7 +2123,7 @@
   "hjalte_sjunker_ner_03": {
    "frame": {
     "x": 50,
-    "y": 1283,
+    "y": 1611,
     "w": 24,
     "h": 24
    },
@@ -1780,10 +2140,330 @@
     "h": 24
    }
   },
+  "hjalte_snurrparad_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 1636,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 1636,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_hoger_03": {
+   "frame": {
+    "x": 66,
+    "y": 1636,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_hoger_04": {
+   "frame": {
+    "x": 99,
+    "y": 1636,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 1677,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 1677,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_vanster_03": {
+   "frame": {
+    "x": 66,
+    "y": 1677,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_snurrparad_vanster_04": {
+   "frame": {
+    "x": 99,
+    "y": 1677,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_bak_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 1718,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_bak_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 1718,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_bak_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 1759,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_bak_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 1759,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_fram_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 1800,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_fram_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 1800,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_fram_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 1841,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_steg_fram_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 1841,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
   "hjalte_stol_ner": {
    "frame": {
     "x": 0,
-    "y": 1308,
+    "y": 1882,
     "w": 16,
     "h": 26
    },
@@ -1803,7 +2483,7 @@
   "hjalte_svinga_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1335,
+    "y": 1909,
     "w": 32,
     "h": 40
    },
@@ -1823,7 +2503,7 @@
   "hjalte_svinga_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 1335,
+    "y": 1909,
     "w": 32,
     "h": 40
    },
@@ -1843,7 +2523,7 @@
   "hjalte_svinga_hoger_03": {
    "frame": {
     "x": 66,
-    "y": 1335,
+    "y": 1909,
     "w": 32,
     "h": 40
    },
@@ -1863,7 +2543,7 @@
   "hjalte_svinga_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1376,
+    "y": 1950,
     "w": 32,
     "h": 40
    },
@@ -1883,7 +2563,7 @@
   "hjalte_svinga_ner_02": {
    "frame": {
     "x": 33,
-    "y": 1376,
+    "y": 1950,
     "w": 32,
     "h": 40
    },
@@ -1903,7 +2583,7 @@
   "hjalte_svinga_ner_03": {
    "frame": {
     "x": 66,
-    "y": 1376,
+    "y": 1950,
     "w": 32,
     "h": 40
    },
@@ -1923,7 +2603,7 @@
   "hjalte_svinga_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1417,
+    "y": 1991,
     "w": 32,
     "h": 40
    },
@@ -1943,7 +2623,7 @@
   "hjalte_svinga_upp_02": {
    "frame": {
     "x": 33,
-    "y": 1417,
+    "y": 1991,
     "w": 32,
     "h": 40
    },
@@ -1963,7 +2643,7 @@
   "hjalte_svinga_upp_03": {
    "frame": {
     "x": 66,
-    "y": 1417,
+    "y": 1991,
     "w": 32,
     "h": 40
    },
@@ -1983,7 +2663,7 @@
   "hjalte_svinga_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1458,
+    "y": 2032,
     "w": 32,
     "h": 40
    },
@@ -2003,7 +2683,7 @@
   "hjalte_svinga_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 1458,
+    "y": 2032,
     "w": 32,
     "h": 40
    },
@@ -2023,7 +2703,7 @@
   "hjalte_svinga_vanster_03": {
    "frame": {
     "x": 66,
-    "y": 1458,
+    "y": 2032,
     "w": 32,
     "h": 40
    },
@@ -2043,7 +2723,7 @@
   "hjalte_trolla_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1499,
+    "y": 2073,
     "w": 32,
     "h": 40
    },
@@ -2063,7 +2743,7 @@
   "hjalte_trolla_ner_02": {
    "frame": {
     "x": 33,
-    "y": 1499,
+    "y": 2073,
     "w": 32,
     "h": 40
    },
@@ -2083,7 +2763,7 @@
   "hjalte_trolla_ner_03": {
    "frame": {
     "x": 66,
-    "y": 1499,
+    "y": 2073,
     "w": 32,
     "h": 40
    },
@@ -2103,7 +2783,7 @@
   "hjalte_trolla_ner_04": {
    "frame": {
     "x": 99,
-    "y": 1499,
+    "y": 2073,
     "w": 32,
     "h": 40
    },
@@ -2123,7 +2803,7 @@
   "hjalte_vinka_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1540,
+    "y": 2114,
     "w": 16,
     "h": 24
    },
@@ -2143,7 +2823,7 @@
   "hjalte_vinka_hoger_02": {
    "frame": {
     "x": 17,
-    "y": 1540,
+    "y": 2114,
     "w": 16,
     "h": 24
    },
@@ -2163,7 +2843,7 @@
   "hjalte_vinka_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1565,
+    "y": 2139,
     "w": 16,
     "h": 24
    },
@@ -2183,7 +2863,7 @@
   "hjalte_vinka_ner_02": {
    "frame": {
     "x": 17,
-    "y": 1565,
+    "y": 2139,
     "w": 16,
     "h": 24
    },
@@ -2203,7 +2883,7 @@
   "hjalte_vinka_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1590,
+    "y": 2164,
     "w": 16,
     "h": 24
    },
@@ -2223,7 +2903,7 @@
   "hjalte_vinka_upp_02": {
    "frame": {
     "x": 17,
-    "y": 1590,
+    "y": 2164,
     "w": 16,
     "h": 24
    },
@@ -2243,7 +2923,7 @@
   "hjalte_vinka_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1615,
+    "y": 2189,
     "w": 16,
     "h": 24
    },
@@ -2263,7 +2943,7 @@
   "hjalte_vinka_vanster_02": {
    "frame": {
     "x": 17,
-    "y": 1615,
+    "y": 2189,
     "w": 16,
     "h": 24
    },
@@ -2280,10 +2960,170 @@
     "h": 24
    }
   },
+  "hjalte_virvel_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 2214,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_hoger_02": {
+   "frame": {
+    "x": 33,
+    "y": 2214,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_hoger_03": {
+   "frame": {
+    "x": 66,
+    "y": 2214,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_hoger_04": {
+   "frame": {
+    "x": 99,
+    "y": 2214,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 2255,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_vanster_02": {
+   "frame": {
+    "x": 33,
+    "y": 2255,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_vanster_03": {
+   "frame": {
+    "x": 66,
+    "y": 2255,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
+  "hjalte_virvel_vanster_04": {
+   "frame": {
+    "x": 99,
+    "y": 2255,
+    "w": 32,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 40
+   }
+  },
   "kompass_rygg_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1640,
+    "y": 2296,
     "w": 16,
     "h": 24
    },
@@ -2303,7 +3143,7 @@
   "kompass_rygg_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1665,
+    "y": 2321,
     "w": 16,
     "h": 24
    },
@@ -2323,7 +3163,7 @@
   "kompass_rygg_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1690,
+    "y": 2346,
     "w": 16,
     "h": 24
    },
@@ -2343,7 +3183,7 @@
   "kompass_rygg_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1715,
+    "y": 2371,
     "w": 16,
     "h": 24
    },
@@ -2363,7 +3203,7 @@
   "ryggsack_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1740,
+    "y": 2396,
     "w": 16,
     "h": 24
    },
@@ -2383,7 +3223,7 @@
   "ryggsack_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1765,
+    "y": 2421,
     "w": 16,
     "h": 24
    },
@@ -2403,7 +3243,7 @@
   "ryggsack_rosa_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1790,
+    "y": 2446,
     "w": 16,
     "h": 24
    },
@@ -2423,7 +3263,7 @@
   "ryggsack_rosa_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1815,
+    "y": 2471,
     "w": 16,
     "h": 24
    },
@@ -2443,7 +3283,7 @@
   "ryggsack_rosa_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1840,
+    "y": 2496,
     "w": 16,
     "h": 24
    },
@@ -2463,7 +3303,7 @@
   "ryggsack_rosa_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1865,
+    "y": 2521,
     "w": 16,
     "h": 24
    },
@@ -2483,7 +3323,7 @@
   "ryggsack_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1890,
+    "y": 2546,
     "w": 16,
     "h": 24
    },
@@ -2503,7 +3343,7 @@
   "ryggsack_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1915,
+    "y": 2571,
     "w": 16,
     "h": 24
    },
@@ -2523,7 +3363,7 @@
   "taggkam_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1940,
+    "y": 2596,
     "w": 16,
     "h": 24
    },
@@ -2543,7 +3383,7 @@
   "taggkam_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1965,
+    "y": 2621,
     "w": 16,
     "h": 24
    },
@@ -2563,7 +3403,7 @@
   "taggkam_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1990,
+    "y": 2646,
     "w": 16,
     "h": 24
    },
@@ -2583,7 +3423,7 @@
   "taggkam_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 2015,
+    "y": 2671,
     "w": 16,
     "h": 24
    },
@@ -2606,7 +3446,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 260,
-   "h": 2040
+   "h": 2696
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

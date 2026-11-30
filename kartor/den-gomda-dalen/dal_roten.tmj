@@ -116,7 +116,22 @@
      "visible": true,
      "properties": [
       {
+       "name": "anim_ms",
+       "type": "int",
+       "value": 700
+      },
+      {
        "name": "bild",
+       "type": "string",
+       "value": "baronen_kal_sitter_01"
+      },
+      {
+       "name": "bild_anim",
+       "type": "string",
+       "value": "baronen_kal_sitter_01,baronen_kal_sitter_02"
+      },
+      {
+       "name": "bild_sedan",
        "type": "string",
        "value": "baronen_ga_ner_01"
       },

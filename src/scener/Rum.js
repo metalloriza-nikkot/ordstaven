@@ -79,6 +79,26 @@ const AGGET = {
 };
 
 /**
+ * 147.4: namnen på en bild utan saken, i den ordning de prövas. Stils namn för baronen utan hatt (LASMIG_146 §3):
+ * baronen_ga_<h>_0n → baronen_kal_ga_<h>_0n och baronen_stege_<läge>_hel_0n → baronen_stege_<läge>_kal_0n. Annars
+ * <bild>_utan_<sak>, som halmdockans. @param {string} bas @param {string} sak @returns {string[]}
+ */
+export function utanSakNamn(bas, sak) {
+  const ut = [];
+  if (sak === 'hatt') {
+    if (/^baronen_ga_/.test(bas)) ut.push(bas.replace(/^baronen_ga_/, 'baronen_kal_ga_'));
+    if (/^baronen_stege_\w+_hel_\d\d$/.test(bas)) ut.push(bas.replace(/_hel_(\d\d)$/, '_kal_$1'));
+  }
+  ut.push(`${bas}_utan_${sak}`);
+  return ut;
+}
+
+/** Tillbaka från en bild utan saken till den vanliga bildens namn (utanSakNamn baklänges). @param {string} n */
+export function medSakNamn(n) {
+  return n.replace(/^baronen_kal_ga_/, 'baronen_ga_').replace(/^(baronen_stege_\w+)_kal_(\d\d)$/, '$1_hel_$2').replace(/_utan_[a-z]+$/, '');
+}
+
+/**
  * Rutan runt det som syns i en bild (alfa > 0), i jämna pixlar så att halva storleken blir skarp.
  * @param {any} src bilden (HTMLImageElement) @returns {{ x: number, y: number, b: number, h: number }}
  */
@@ -921,6 +941,18 @@ export class Rum extends Phaser.Scene {
     const haller = !!helPose && /^hjalte_haller_upp_/.test(helPose);
     const px = haller ? -4 : helPose ? -8 : 0, py = haller ? -8 : helPose ? -16 : 0;
     if (this.kropp.x !== px || this.kropp.y !== py) { this.kropp.setPosition(px, py); this.smutsig = true; }
+    // 147.5: när han hoppar (hjalte_hopp_<h>_01–03, LASMIG_146b §1) står skuggan kvar på marken under fötterna. Högst
+    // upp (02, fötterna 8 px över marken) är den mindre och ljusare, så att han syns i luften och inte svävar
+    if (this.skugga) {
+      const hopp = /^hjalte_hopp_\w+_0(\d)$/.exec(helPose || '');
+      const luft = hopp?.[1] === '2';
+      const sx = luft ? 0.75 : 1, a = luft ? 0.6 : 1;
+      if (this.skugga.scaleX !== sx || this.skugga.alpha !== a) {
+        this.skugga.setScale(sx, 1).setAlpha(a).setPosition(luft ? 2 : 0, 0);
+        if (luft) this.regiLogg.push('skugga_under_hoppet');
+        this.smutsig = true;
+      }
+    }
     this.stav?.setVisible(!!this.harStav && !klattrar && !helPose && !blaser);
     if (this.stav && !helPose) {
       // svärdet i handen (16 × 32) ritas 8 pixlar högre än hjälten, eftersom klingan sticker upp (10b)
@@ -1328,7 +1360,7 @@ export class Rum extends Phaser.Scene {
       fotspar_syns: () => this.kameranVisar(['fotspar'], 'fotspar_syns'),
       skatans_bo: () => this.kameranVisar(['buske_skata'], 'skatans_bo'),
       baronen_pa_roten: () => this.kameranVisar(['baronen_rot', 'rot_under'], 'baronen_pa_roten'),
-      baronen_klattrar_ner: () => this.k5FigurFran('baronen_rot', 130, -82, 2000, 'baronen_klattrar_ner'),
+      baronen_klattrar_ner: () => this.k5FigurFran('baronen_rot', 130, -82, 2000, 'baronen_klattrar_ner', ['baronen_stege_klattrar_hel_01', 'baronen_stege_klattrar_hel_02']),
       kryper_under_roten: () => this.k5Kryper('rot_under'),
       baronen_gar_tillbaka: () => this.k5FigurGar('baronen_rot', -360, 80, 2600, true, 'baronen_gar_tillbaka'),
       en_stig_kvar: () => this.kameranVisar(['stig_d'], 'en_stig_kvar'),
@@ -5066,8 +5098,8 @@ export class Rum extends Phaser.Scene {
   }
 
   /**
-   * 146.8: figuren saknar en sak (baronen utan hatt) eller har den igen (sak null). Figurens atlas får bilderna
-   * <bild>_utan_<sak> under de vanliga namnen, så att all regi och fäktningen visar honom utan saken, och bilderna som
+   * 146.8 och 147.4: figuren saknar en sak (baronen utan hatt) eller har den igen (sak null). Figurens atlas får
+   * bilderna utan saken (utanSakNamn: Stils namn i LASMIG_146 §3, annars <bild>_utan_<sak>) under de vanliga namnen, så att all regi och fäktningen visar honom utan saken, och bilderna som
    * står i rummet byts direkt. Utan Stils bilder händer ingenting. @param {string} id figuren i kartan @param {string | null} sak
    */
   sattUtanSak(id, sak) {
@@ -5083,15 +5115,27 @@ export class Rum extends Phaser.Scene {
     for (const [n, f] of u.original) t.frames[n] = f;
     u.original.clear(); u.sak = null;
     if (sak) {
-      const slut = `_utan_${sak}`;
-      for (const n of Object.keys(t.frames)) if (n.endsWith(slut)) { const bas = n.slice(0, -slut.length); if (t.frames[bas]) { u.original.set(bas, t.frames[bas]); t.frames[bas] = t.frames[n]; } }
+      for (const bas of Object.keys(t.frames)) {
+        const ny = utanSakNamn(bas, sak).find((n) => n !== bas && t.frames[n]);
+        if (ny) { u.original.set(bas, t.frames[bas]); t.frames[bas] = t.frames[ny]; }
+      }
       if (u.original.size) u.sak = sak;
     }
+    const forraSak = t.__forraSak ?? null; t.__forraSak = sak;
     // bilderna i rummet ritas om med samma namn
     for (const img of [...this.ritade.values(), this.duellFig?.img].filter(Boolean)) {
       const i = /** @type {any} */ (img);
       if (i.texture?.key !== nyckel || !i.frame) continue;
-      i.setFrame(String(i.frame.name).replace(/_utan_[a-z]+$/, ''));
+      // ramen bakom bilden kan vara en bild utan saken: då heter den som Stils bild, och namnet räknas tillbaka
+      i.setFrame(medSakNamn(String(i.frame.name)));
+    }
+    // 147.4: han tar på sig hatten med Stils tre bilder (LASMIG_146 §3), nöjd, och står sedan som förut
+    const fig = /** @type {any} */ (this.ritade.get(id));
+    if (!sak && forraSak && fig?.active && fig.texture?.key === nyckel && t.frames['baronen_tar_pa_hatten_01']) {
+      const efter = String(fig.frame.name);
+      ['baronen_tar_pa_hatten_01', 'baronen_tar_pa_hatten_02', 'baronen_tar_pa_hatten_03'].forEach((n, i) => this.time.delayedCall(i * 350, () => { if (fig.active) { fig.setFrame(n); this.smutsig = true; } }));
+      this.time.delayedCall(3 * 350 + 500, () => { if (fig.active) { fig.setFrame(efter); this.smutsig = true; } });
+      this.regiLogg.push(`tar_pa_sig:${id}`);
     }
     this.smutsig = true;
   }
@@ -5923,10 +5967,17 @@ export class Rum extends Phaser.Scene {
    * Kapitel 5 i gråbox (139.8): figuren kommer dit den står nu, från dx, dy bort (baronen klättrar ned från roten).
    * @param {string} id @param {number} dx @param {number} dy @param {number} ms @param {string} namn @returns {number}
    */
-  k5FigurFran(id, dx, dy, ms, namn) {
+  k5FigurFran(id, dx, dy, ms, namn, ramar = null) {
     const r = /** @type {any} */ (this.ritade.get(id));
     if (!r) return 0;
     const slut = { x: r.x, y: r.y };
+    // 147.4: han klättrar med Stils bilder (utan hatt, när han saknar den), och står sedan som förut
+    const tex = r.texture?.key ? this.textures.get(r.texture.key) : null;
+    if (ramar && tex && ramar.every((n) => tex.has(n))) {
+      const forut = medSakNamn(String(r.frame.name)); let i = 0;
+      const ev = this.time.addEvent({ delay: 250, loop: true, callback: () => { r.setFrame(ramar[i++ % ramar.length]); this.smutsig = true; } });
+      this.time.delayedCall(ms, () => { ev.remove(); if (r.active) { r.setFrame(forut); this.smutsig = true; } });
+    }
     r.setPosition(slut.x + dx, slut.y + dy);
     this.regiFokus = { x: slut.x + dx / 2, y: slut.y + dy / 2 };
     this.tweens.add({ targets: r, x: slut.x, y: slut.y, duration: ms, onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); this.smutsig = true; } });

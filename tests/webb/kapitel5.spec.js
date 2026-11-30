@@ -169,7 +169,9 @@ test('kapitel 5 pass 1: molnkanten, skylten, fäktningen med ett eget svar på e
   // lev144 (144.6.2): en riktig fäktning från sidan. Hjälten hälsar, står i garde och parerar och anfaller aldrig;
   // baronen gör utfall, fintar, backar, och paraplyet fäller ihop sig. Efter bugningen hälsar hjälten igen
   const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join('\n');
-  for (const r of ['faktning_borjar', 'pose:hjalte_halsar_hoger_01', 'pose:hjalte_garde_hoger_01', 'pose:hjalte_parerar_hoger_01', 'baronen snurrar', 'baronen_backar', 'baronen_finte', 'paraplyet_faller_ihop', 'baronen_bugar']) expect(regi).toContain(r);
+  // 147.3 (lev146 och lev146b): slag mot parad med gnistan, Zorros snurr och jedins virvel, snurrparaden, hoppet över
+  // svepet, avväpningen och segerposen
+  for (const r of ['faktning_borjar', 'pose:hjalte_halsar_hoger_01', 'pose:hjalte_garde_hoger_01', 'pose:hjalte_parad_hoger_01', 'gnista', 'baronen_flourish', 'hjalten_virvel', 'baronen_slag', 'hjalten_snurrparad', 'baronen_svep', 'hjalten_hoppar', 'hjalten_avvapnar', 'paraply_flyger', 'baronen snurrar', 'baronen_backar', 'baronen_finte', 'paraplyet_faller_ihop', 'hjalten_segerpose', 'baronen_bugar']) expect(regi).toContain(r);
   expect(regi.match(/hjalten_halsar/g)?.length).toBeGreaterThanOrEqual(2);
   await expect(page.locator('.pass-slut')).toBeVisible();
 });
@@ -472,6 +474,7 @@ test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är g
   await starta(page, 'k5s03_roten', i, null, formler);
   await expect.poll(baronY, { timeout: 15000 }).not.toBeNull();
   expect(await baronY()).toBeLessThan(60);
+  await page.waitForTimeout(800); await page.screenshot({ path: 'test-results/kap5-147-roten-baronen-uppe.png' });
   // 146.8: han är utan hatt tills han får den
   const regi = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' | '));
   expect(await regi()).toContain('utan_sak:baronen_rot:hatt');

@@ -254,7 +254,7 @@ test('halmdockan i duellens testrum (91.5): ropar, blir förvirrad och tappar si
   expect(saker).toEqual(['halmdocka_sak_halmstra_01', 'halmdocka_sak_hatt_01', 'halmdocka_sak_knapp_01']);
 });
 
-test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vid rätt kort, fintar och tar ett steg fram vid fel, hjälten följer efter och backar (146.4), och paraplyet fäller ihop sig vid segern', async ({ page }) => {
+test('fäktningens ram (132.4, lev139, lev144 och lev146): baronen från sidan backar vid rätt kort, fintar och tar ett steg fram vid fel, hjälten följer efter och backar (146.4), paraplyet fäller ihop sig vid segern, och skuggan under hoppet (147.5)', async ({ page }) => {
   test.setTimeout(120000);
   // testrummets fixtur, med baronen som motståndare och fäktningens ram (kapitel 5)
   const prov = JSON.parse(readFileSync(new URL('../fixturer/testrum-duell-prov.json', import.meta.url), 'utf8'));
@@ -304,4 +304,8 @@ test('fäktningens ram (132.4, lev139 och lev144): baronen från sidan backar vi
   expect(await regi()).toContain('baronen_backar');
   await expect.poll(regi, { timeout: 10000 }).toContain('paraplyet_faller_ihop');
   await page.locator('canvas').first().screenshot({ path: 'test-results/faktning-segern.png' });
+  // 147.5: högst upp i hoppet står skuggan kvar på marken, mindre och ljusare
+  const skugga = (pose) => page.evaluate((pose) => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); r.sattPose(pose); return { sx: r.skugga.scaleX, a: r.skugga.alpha, synlig: r.skugga.visible, y: r.skugga.y }; }, pose);
+  expect(await skugga('hjalte_hopp_hoger_02')).toEqual({ sx: 0.75, a: 0.6, synlig: true, y: 0 });
+  expect(await skugga('hjalte_hopp_hoger_03')).toEqual({ sx: 1, a: 1, synlig: true, y: 0 });
 });

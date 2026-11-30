@@ -137,7 +137,10 @@ RUMMEN = {
             # roten: en vägg av svart bark, med hålet under och vägen upp på västra sidan
             vagg(380, 16, 200, 100), sak('roten_bark', 380, 16, 200, 100, dekor=True),
             # baronen sitter högst uppe på roten, och när STEGE har fått ned honom står han vid rotens fot (plats_sedan)
-            figur('baronen_rot', 470, 22, bild='baronen_ga_ner_01', skugga=True, sida='alla', talare='baronen', plats_sedan='340,104', sedan='k5_stege'),
+            # 147.4 (LASMIG_146 §3): uppe på roten sitter han kal och ropar (baronen_kal_sitter_01–02). Efter STEGE står han vid
+            # rotens fot i sin vanliga bild, som motorn byter mot den kala tills hatten är given (146.8)
+            figur('baronen_rot', 470, 22, bild='baronen_kal_sitter_01', bild_anim='baronen_kal_sitter_01,baronen_kal_sitter_02', anim_ms=700,
+                  bild_sedan='baronen_ga_ner_01', skugga=True, sida='alla', talare='baronen', plats_sedan='340,104', sedan='k5_stege'),
             sak('rot_upp', 366, 60, 14, 40, sida='vanster'),
             sak('rot_under', 452, 116, 36, 12, sida='under'),
             utg('gang_glantan', 458, 104, 24, 12, golv=True, riktning='upp', till='dal_glantan'),

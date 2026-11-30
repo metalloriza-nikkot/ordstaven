@@ -4087,13 +4087,33 @@ export function skapaSpel(d) {
     return false;
   }
 
+  /**
+   * 147.3: väntar medan figuren rör sig, högst ms. Ett tryck (handen, Mellanslag eller var som helst på skärmen)
+   * hoppar över, och då står figuren där rörelsen skulle sluta (fig.hoppaOver). @param {any} fig @param {number} ms
+   */
+  async function figurensTid(fig, ms) {
+    if (!ms) return;
+    let sluta = () => {};
+    const tryck = new Promise((klar) => {
+      const av = lyssnaHandling((/** @type {any} */ h) => { if (h.typ === 'interagera') klar('tryck'); });
+      const pek = () => klar('tryck');
+      // ett ögonblick efter starten, så att trycket på kortet som ledde hit inte räknas
+      const t = window.setTimeout(() => document.addEventListener('pointerdown', pek, true), 250);
+      sluta = () => { av(); window.clearTimeout(t); document.removeEventListener('pointerdown', pek, true); };
+    });
+    const hur = await Promise.race([vanta(tid(ms)).then(() => 'klar'), tryck]);
+    sluta();
+    if (hur === 'tryck') { fig?.hoppaOver?.(); logg.handelse('regi', 'fäktningen: ett tryck hoppade över'); }
+  }
+
   async function ordduell(p) {
     const d2 = skapaOrdduell(p);
     // motståndaren som figur (91.5, Stils halmdocka), om den har bilderna: då syns det som händer, och texten för den
     // vuxne visas inte. Annars (baronen i kapitel 3:s gråbox) står det som text
     const fig = rum.duellfigur?.(p.motstandare, p.ram) ?? null;
     const syns = (/** @type {any} */ h) => (fig && h ? { ...h, syns_redan: true } : h);
-    const medFigur = (/** @type {any} */ h, /** @type {number} */ ms) => Promise.all([reaktion(syns(h)), vanta(tid(ms))]);
+    // 147.3: figurens rörelser hoppas över med ett tryck (då står den där rörelsen skulle sluta), och texten läses som förut
+    const medFigur = (/** @type {any} */ h, /** @type {number} */ ms) => Promise.all([reaktion(syns(h)), figurensTid(fig, ms)]);
     // 106.5: duellens början, samma i varje duell (kapitel 3, finalen och testrummet). Har en mellanscen med
     // ordduell_start just spelat den, spelas den inte igen
     const startMs = rum.regi?.('ordduell_start') ?? 0;
@@ -4106,7 +4126,11 @@ export function skapaSpel(d) {
       const spar = { hjalp: false };
       // det han ropar om syns hela tiden: kameran visar det i rummet
       if (rum.ruta(u.pekar_pa)) rum.visaOmrade([u.pekar_pa]);
+      const rondNr = d2.s.logg.length;
+      if (fig) fig.rondNu = { i: rondNr, sista: d2.sista };
       if (d2.s.forsokIRond === 0) for (const x of u.ropar || []) { fig?.ropar(x.talare === p.motstandare); await replik(x); fig?.ropar(false); }
+      // 147.3 (LASMIG_146 §1): slaget mellan repliken och korten, högst ca 2 s, och ett tryck hoppar över
+      if (d2.s.forsokIRond === 0 && typeof fig?.slagRond === 'function') await figurensTid(fig, Math.min(2000, fig.slagRond(rondNr, d2.sista)));
       rum.frys(true);
       const val = await new Promise((klar) => {
         const k = knuffKlocka(p.knuff, () => ui.plattan.querySelectorAll('.duell-kort .kort').forEach((e) => e.classList.add('puls')), { spar: hjalpSpar, pekOmMs: () => 0 });

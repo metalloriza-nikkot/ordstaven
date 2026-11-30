@@ -775,5 +775,33 @@
   "signatur": false,
   "styrka_db": -9,
   "sekunder": 1.4
+ },
+ "klang": {
+  "grupp": "Kapitel 5",
+  "vad": "Fäktningen: paraplyets spets möter staven. Ett klart ting, ett torrt tok i trä och en fjäder som boingar efter (ca 0,7 s). Komiskt, inte farligt",
+  "signatur": false,
+  "styrka_db": -9,
+  "sekunder": 0.85
+ },
+ "stav_svisch": {
+  "grupp": "Kapitel 5",
+  "vad": "Fäktningen: staven sveper genom luften, ett luftigt svisch med ett ljust glittrande surr ovanpå (ca 0,45 s)",
+  "signatur": false,
+  "styrka_db": -12,
+  "sekunder": 0.65
+ },
+ "stav_virvel": {
+  "grupp": "Kapitel 5",
+  "vad": "Fäktningen: staven virvlar runt handen, ett surr som går upp och ned i tonhöjd i två varv (ca 0,9 s)",
+  "signatur": false,
+  "styrka_db": -13,
+  "sekunder": 1.12
+ },
+ "avvapning": {
+  "grupp": "Kapitel 5",
+  "vad": "Fäktningen: staven snärtar paraplyet ur baronens hand, ett klick och ett snurrande vissel som stiger (ca 1 s). Komiskt",
+  "signatur": false,
+  "styrka_db": -10,
+  "sekunder": 1.2
  }
 }
