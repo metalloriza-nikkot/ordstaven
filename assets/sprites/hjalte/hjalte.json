@@ -720,90 +720,10 @@
     "h": 24
    }
   },
-  "hjalte_garde_hoger_01": {
-   "frame": {
-    "x": 0,
-    "y": 452,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_garde_hoger_02": {
-   "frame": {
-    "x": 33,
-    "y": 452,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_garde_vanster_01": {
-   "frame": {
-    "x": 0,
-    "y": 493,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_garde_vanster_02": {
-   "frame": {
-    "x": 33,
-    "y": 493,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
   "hjalte_haller_upp_ner_01": {
    "frame": {
     "x": 0,
-    "y": 534,
+    "y": 452,
     "w": 24,
     "h": 32
    },
@@ -818,132 +738,12 @@
    "sourceSize": {
     "w": 24,
     "h": 32
-   }
-  },
-  "hjalte_halsar_hoger_01": {
-   "frame": {
-    "x": 0,
-    "y": 567,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_halsar_hoger_02": {
-   "frame": {
-    "x": 33,
-    "y": 567,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_halsar_hoger_03": {
-   "frame": {
-    "x": 66,
-    "y": 567,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_halsar_vanster_01": {
-   "frame": {
-    "x": 0,
-    "y": 608,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_halsar_vanster_02": {
-   "frame": {
-    "x": 33,
-    "y": 608,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
-   }
-  },
-  "hjalte_halsar_vanster_03": {
-   "frame": {
-    "x": 66,
-    "y": 608,
-    "w": 32,
-    "h": 40
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 40
-   },
-   "sourceSize": {
-    "w": 32,
-    "h": 40
    }
   },
   "hjalte_hugg_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 649,
+    "y": 485,
     "w": 32,
     "h": 40
    },
@@ -963,7 +763,7 @@
   "hjalte_hugg_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 649,
+    "y": 485,
     "w": 32,
     "h": 40
    },
@@ -983,7 +783,7 @@
   "hjalte_hugg_hoger_03": {
    "frame": {
     "x": 66,
-    "y": 649,
+    "y": 485,
     "w": 32,
     "h": 40
    },
@@ -1003,7 +803,7 @@
   "hjalte_hugg_ner_01": {
    "frame": {
     "x": 0,
-    "y": 690,
+    "y": 526,
     "w": 32,
     "h": 40
    },
@@ -1023,7 +823,7 @@
   "hjalte_hugg_ner_02": {
    "frame": {
     "x": 33,
-    "y": 690,
+    "y": 526,
     "w": 32,
     "h": 40
    },
@@ -1043,7 +843,7 @@
   "hjalte_hugg_ner_03": {
    "frame": {
     "x": 66,
-    "y": 690,
+    "y": 526,
     "w": 32,
     "h": 40
    },
@@ -1063,7 +863,7 @@
   "hjalte_hugg_upp_01": {
    "frame": {
     "x": 0,
-    "y": 731,
+    "y": 567,
     "w": 32,
     "h": 40
    },
@@ -1083,7 +883,7 @@
   "hjalte_hugg_upp_02": {
    "frame": {
     "x": 33,
-    "y": 731,
+    "y": 567,
     "w": 32,
     "h": 40
    },
@@ -1103,7 +903,7 @@
   "hjalte_hugg_upp_03": {
    "frame": {
     "x": 66,
-    "y": 731,
+    "y": 567,
     "w": 32,
     "h": 40
    },
@@ -1123,7 +923,7 @@
   "hjalte_hugg_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 772,
+    "y": 608,
     "w": 32,
     "h": 40
    },
@@ -1143,7 +943,7 @@
   "hjalte_hugg_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 772,
+    "y": 608,
     "w": 32,
     "h": 40
    },
@@ -1163,7 +963,7 @@
   "hjalte_hugg_vanster_03": {
    "frame": {
     "x": 66,
-    "y": 772,
+    "y": 608,
     "w": 32,
     "h": 40
    },
@@ -1183,7 +983,7 @@
   "hjalte_kartbit_upp_01": {
    "frame": {
     "x": 0,
-    "y": 813,
+    "y": 649,
     "w": 32,
     "h": 40
    },
@@ -1203,7 +1003,7 @@
   "hjalte_klattra_upp_01": {
    "frame": {
     "x": 0,
-    "y": 854,
+    "y": 690,
     "w": 16,
     "h": 24
    },
@@ -1223,7 +1023,7 @@
   "hjalte_klattra_upp_02": {
    "frame": {
     "x": 17,
-    "y": 854,
+    "y": 690,
     "w": 16,
     "h": 24
    },
@@ -1243,7 +1043,7 @@
   "hjalte_klattrar_unge_upp_01": {
    "frame": {
     "x": 0,
-    "y": 879,
+    "y": 715,
     "w": 24,
     "h": 44
    },
@@ -1263,7 +1063,7 @@
   "hjalte_klattrar_unge_upp_02": {
    "frame": {
     "x": 25,
-    "y": 879,
+    "y": 715,
     "w": 24,
     "h": 44
    },
@@ -1283,7 +1083,7 @@
   "hjalte_kramar_unge_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 924,
+    "y": 760,
     "w": 36,
     "h": 24
    },
@@ -1303,7 +1103,7 @@
   "hjalte_kramar_unge_hoger_02": {
    "frame": {
     "x": 37,
-    "y": 924,
+    "y": 760,
     "w": 36,
     "h": 24
    },
@@ -1323,7 +1123,7 @@
   "hjalte_kramar_unge_ner_01": {
    "frame": {
     "x": 0,
-    "y": 949,
+    "y": 785,
     "w": 24,
     "h": 28
    },
@@ -1343,7 +1143,7 @@
   "hjalte_kramar_unge_ner_02": {
    "frame": {
     "x": 25,
-    "y": 949,
+    "y": 785,
     "w": 24,
     "h": 28
    },
@@ -1363,7 +1163,7 @@
   "hjalte_kramar_unge_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 978,
+    "y": 814,
     "w": 36,
     "h": 24
    },
@@ -1383,7 +1183,7 @@
   "hjalte_kramar_unge_vanster_02": {
    "frame": {
     "x": 37,
-    "y": 978,
+    "y": 814,
     "w": 36,
     "h": 24
    },
@@ -1403,7 +1203,7 @@
   "hjalte_lera_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1003,
+    "y": 839,
     "w": 24,
     "h": 24
    },
@@ -1423,7 +1223,7 @@
   "hjalte_lera_ner_02": {
    "frame": {
     "x": 25,
-    "y": 1003,
+    "y": 839,
     "w": 24,
     "h": 24
    },
@@ -1443,7 +1243,7 @@
   "hjalte_oron_unge_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1028,
+    "y": 864,
     "w": 24,
     "h": 32
    },
@@ -1463,7 +1263,7 @@
   "hjalte_parerar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1061,
+    "y": 897,
     "w": 32,
     "h": 40
    },
@@ -1483,7 +1283,7 @@
   "hjalte_parerar_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 1061,
+    "y": 897,
     "w": 32,
     "h": 40
    },
@@ -1503,7 +1303,7 @@
   "hjalte_parerar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1102,
+    "y": 938,
     "w": 32,
     "h": 40
    },
@@ -1523,7 +1323,7 @@
   "hjalte_parerar_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 1102,
+    "y": 938,
     "w": 32,
     "h": 40
    },
@@ -1543,7 +1343,7 @@
   "hjalte_sang_01": {
    "frame": {
     "x": 0,
-    "y": 1143,
+    "y": 979,
     "w": 64,
     "h": 44
    },
@@ -1563,7 +1363,7 @@
   "hjalte_sang_02": {
    "frame": {
     "x": 65,
-    "y": 1143,
+    "y": 979,
     "w": 64,
     "h": 44
    },
@@ -1583,7 +1383,7 @@
   "hjalte_sang_03": {
    "frame": {
     "x": 130,
-    "y": 1143,
+    "y": 979,
     "w": 64,
     "h": 44
    },
@@ -1603,7 +1403,7 @@
   "hjalte_sang_04": {
    "frame": {
     "x": 195,
-    "y": 1143,
+    "y": 979,
     "w": 64,
     "h": 44
    },
@@ -1623,7 +1423,7 @@
   "hjalte_sang_morgon_01": {
    "frame": {
     "x": 0,
-    "y": 1188,
+    "y": 1024,
     "w": 64,
     "h": 44
    },
@@ -1643,7 +1443,7 @@
   "hjalte_sang_morgon_02": {
    "frame": {
     "x": 65,
-    "y": 1188,
+    "y": 1024,
     "w": 64,
     "h": 44
    },
@@ -1663,7 +1463,7 @@
   "hjalte_sitter_flaska_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1233,
+    "y": 1069,
     "w": 16,
     "h": 24
    },
@@ -1683,7 +1483,7 @@
   "hjalte_sitter_flaska_ner_02": {
    "frame": {
     "x": 17,
-    "y": 1233,
+    "y": 1069,
     "w": 16,
     "h": 24
    },
@@ -1703,7 +1503,7 @@
   "hjalte_sitter_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1258,
+    "y": 1094,
     "w": 16,
     "h": 24
    },
@@ -1723,7 +1523,7 @@
   "hjalte_sjunker_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1283,
+    "y": 1119,
     "w": 24,
     "h": 24
    },
@@ -1743,7 +1543,7 @@
   "hjalte_sjunker_ner_02": {
    "frame": {
     "x": 25,
-    "y": 1283,
+    "y": 1119,
     "w": 24,
     "h": 24
    },
@@ -1763,7 +1563,7 @@
   "hjalte_sjunker_ner_03": {
    "frame": {
     "x": 50,
-    "y": 1283,
+    "y": 1119,
     "w": 24,
     "h": 24
    },
@@ -1783,7 +1583,7 @@
   "hjalte_stol_ner": {
    "frame": {
     "x": 0,
-    "y": 1308,
+    "y": 1144,
     "w": 16,
     "h": 26
    },
@@ -1803,7 +1603,7 @@
   "hjalte_svinga_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1335,
+    "y": 1171,
     "w": 32,
     "h": 40
    },
@@ -1823,7 +1623,7 @@
   "hjalte_svinga_hoger_02": {
    "frame": {
     "x": 33,
-    "y": 1335,
+    "y": 1171,
     "w": 32,
     "h": 40
    },
@@ -1843,7 +1643,7 @@
   "hjalte_svinga_hoger_03": {
    "frame": {
     "x": 66,
-    "y": 1335,
+    "y": 1171,
     "w": 32,
     "h": 40
    },
@@ -1863,7 +1663,7 @@
   "hjalte_svinga_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1376,
+    "y": 1212,
     "w": 32,
     "h": 40
    },
@@ -1883,7 +1683,7 @@
   "hjalte_svinga_ner_02": {
    "frame": {
     "x": 33,
-    "y": 1376,
+    "y": 1212,
     "w": 32,
     "h": 40
    },
@@ -1903,7 +1703,7 @@
   "hjalte_svinga_ner_03": {
    "frame": {
     "x": 66,
-    "y": 1376,
+    "y": 1212,
     "w": 32,
     "h": 40
    },
@@ -1923,7 +1723,7 @@
   "hjalte_svinga_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1417,
+    "y": 1253,
     "w": 32,
     "h": 40
    },
@@ -1943,7 +1743,7 @@
   "hjalte_svinga_upp_02": {
    "frame": {
     "x": 33,
-    "y": 1417,
+    "y": 1253,
     "w": 32,
     "h": 40
    },
@@ -1963,7 +1763,7 @@
   "hjalte_svinga_upp_03": {
    "frame": {
     "x": 66,
-    "y": 1417,
+    "y": 1253,
     "w": 32,
     "h": 40
    },
@@ -1983,7 +1783,7 @@
   "hjalte_svinga_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1458,
+    "y": 1294,
     "w": 32,
     "h": 40
    },
@@ -2003,7 +1803,7 @@
   "hjalte_svinga_vanster_02": {
    "frame": {
     "x": 33,
-    "y": 1458,
+    "y": 1294,
     "w": 32,
     "h": 40
    },
@@ -2023,7 +1823,7 @@
   "hjalte_svinga_vanster_03": {
    "frame": {
     "x": 66,
-    "y": 1458,
+    "y": 1294,
     "w": 32,
     "h": 40
    },
@@ -2043,7 +1843,7 @@
   "hjalte_trolla_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1499,
+    "y": 1335,
     "w": 32,
     "h": 40
    },
@@ -2063,7 +1863,7 @@
   "hjalte_trolla_ner_02": {
    "frame": {
     "x": 33,
-    "y": 1499,
+    "y": 1335,
     "w": 32,
     "h": 40
    },
@@ -2083,7 +1883,7 @@
   "hjalte_trolla_ner_03": {
    "frame": {
     "x": 66,
-    "y": 1499,
+    "y": 1335,
     "w": 32,
     "h": 40
    },
@@ -2103,7 +1903,7 @@
   "hjalte_trolla_ner_04": {
    "frame": {
     "x": 99,
-    "y": 1499,
+    "y": 1335,
     "w": 32,
     "h": 40
    },
@@ -2123,7 +1923,7 @@
   "hjalte_vinka_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1540,
+    "y": 1376,
     "w": 16,
     "h": 24
    },
@@ -2143,7 +1943,7 @@
   "hjalte_vinka_hoger_02": {
    "frame": {
     "x": 17,
-    "y": 1540,
+    "y": 1376,
     "w": 16,
     "h": 24
    },
@@ -2163,7 +1963,7 @@
   "hjalte_vinka_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1565,
+    "y": 1401,
     "w": 16,
     "h": 24
    },
@@ -2183,7 +1983,7 @@
   "hjalte_vinka_ner_02": {
    "frame": {
     "x": 17,
-    "y": 1565,
+    "y": 1401,
     "w": 16,
     "h": 24
    },
@@ -2203,7 +2003,7 @@
   "hjalte_vinka_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1590,
+    "y": 1426,
     "w": 16,
     "h": 24
    },
@@ -2223,7 +2023,7 @@
   "hjalte_vinka_upp_02": {
    "frame": {
     "x": 17,
-    "y": 1590,
+    "y": 1426,
     "w": 16,
     "h": 24
    },
@@ -2243,7 +2043,7 @@
   "hjalte_vinka_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1615,
+    "y": 1451,
     "w": 16,
     "h": 24
    },
@@ -2263,7 +2063,7 @@
   "hjalte_vinka_vanster_02": {
    "frame": {
     "x": 17,
-    "y": 1615,
+    "y": 1451,
     "w": 16,
     "h": 24
    },
@@ -2283,7 +2083,7 @@
   "kompass_rygg_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1640,
+    "y": 1476,
     "w": 16,
     "h": 24
    },
@@ -2303,7 +2103,7 @@
   "kompass_rygg_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1665,
+    "y": 1501,
     "w": 16,
     "h": 24
    },
@@ -2323,7 +2123,7 @@
   "kompass_rygg_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1690,
+    "y": 1526,
     "w": 16,
     "h": 24
    },
@@ -2343,7 +2143,7 @@
   "kompass_rygg_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1715,
+    "y": 1551,
     "w": 16,
     "h": 24
    },
@@ -2363,7 +2163,7 @@
   "ryggsack_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1740,
+    "y": 1576,
     "w": 16,
     "h": 24
    },
@@ -2383,7 +2183,7 @@
   "ryggsack_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1765,
+    "y": 1601,
     "w": 16,
     "h": 24
    },
@@ -2403,7 +2203,7 @@
   "ryggsack_rosa_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1790,
+    "y": 1626,
     "w": 16,
     "h": 24
    },
@@ -2423,7 +2223,7 @@
   "ryggsack_rosa_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1815,
+    "y": 1651,
     "w": 16,
     "h": 24
    },
@@ -2443,7 +2243,7 @@
   "ryggsack_rosa_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1840,
+    "y": 1676,
     "w": 16,
     "h": 24
    },
@@ -2463,7 +2263,7 @@
   "ryggsack_rosa_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1865,
+    "y": 1701,
     "w": 16,
     "h": 24
    },
@@ -2483,7 +2283,7 @@
   "ryggsack_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1890,
+    "y": 1726,
     "w": 16,
     "h": 24
    },
@@ -2503,7 +2303,7 @@
   "ryggsack_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1915,
+    "y": 1751,
     "w": 16,
     "h": 24
    },
@@ -2523,7 +2323,7 @@
   "taggkam_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1940,
+    "y": 1776,
     "w": 16,
     "h": 24
    },
@@ -2543,7 +2343,7 @@
   "taggkam_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1965,
+    "y": 1801,
     "w": 16,
     "h": 24
    },
@@ -2563,7 +2363,7 @@
   "taggkam_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1990,
+    "y": 1826,
     "w": 16,
     "h": 24
    },
@@ -2583,7 +2383,7 @@
   "taggkam_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 2015,
+    "y": 1851,
     "w": 16,
     "h": 24
    },
@@ -2606,7 +2406,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 260,
-   "h": 2040
+   "h": 1876
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."
