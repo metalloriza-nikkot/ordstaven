@@ -175,7 +175,7 @@ export class BaronMark {
     const tex = this.scen.textures.exists('herr_skata') ? this.scen.textures.get('herr_skata') : null;
     if (!s || !tex?.has('herr_skata_domare_vanster_01')) return;
     // 144.3 (lev143): fötterna på brädans överkant, punkten regi_domare i kartan (556, 31), annars skyltens överkant
-    const p = this.scen.regiPunkter?.regi_domare;
+    const p = this.scen.regiPunkter?.domare ?? this.scen.regiPunkter?.regi_domare; // karta.js tar bort regi_ (148)
     this.skata = this.scen.add.image(Math.round(p?.x ?? s.x + s.b / 2), Math.round(p?.y ?? s.y), 'herr_skata', 'herr_skata_domare_vanster_01').setOrigin(0.5, 1);
     this.skata.fot = s.y + s.h + 1;
     this.scen.lagerFigurer.add(this.skata);
@@ -341,7 +341,11 @@ export class BaronMark {
    */
   hjalteKliv(dx, ms, vanta) {
     const p = this.scen.pos; if (!p) return;
-    const fran = this.hx; this.hx = Math.max(this.hxMin, Math.round(fran + dx));
+    const fran = this.hx; let till = Math.max(this.hxMin, Math.round(fran + dx));
+    // 148: aldrig in i en vägg (dimman öster om hällarna). Steget kortas tills han står fritt
+    const hinder = this.scen.hinder;
+    if (hinder?.fri) while (till !== fran && !hinder.fri({ x: till, y: p.y })) till += till > fran ? -1 : 1;
+    this.hx = till;
     if (this.hx === fran) return;
     const t = { x: fran }; this.hjalteTween = t;
     this.scen.tweens.add({ targets: t, x: this.hx, duration: ms, delay: vanta, ease: 'Sine.easeInOut', onUpdate: () => this.satHjalteX(t.x), onComplete: () => { if (this.hjalteTween === t) this.hjalteTween = null; } });
@@ -556,6 +560,9 @@ export class BaronMark {
   taBort() {
     this.stoppa();
     this.hjalteTween = null;
+    // 148: efter fäktningen står hjälten alltid fritt, så att han kan gå vidare
+    const p = this.scen.pos, h = this.scen.hinder;
+    if (p && h?.fri && !h.fri(p)) { const q = h.narmasteFria(p); this.satHjalteX(q.x); p.y = q.y; this.scen.placera?.(); this.scen.regiLogg?.push('hjalten_flyttad_ur_hinder'); }
     this.stoppaAndas(); this.scen.sattPose?.(null);
     this.paraply?.destroy(); this.paraply = null;
     if (this.skataLoop) this.scen.time.removeEvent(this.skataLoop); this.skataLoop = null;

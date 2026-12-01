@@ -3358,7 +3358,11 @@ export class Rum extends Phaser.Scene {
     const smuts = () => { this.smutsig = true; };
     const fig = /** @type {any} */ (this.duellFig);
     let mot;
+    // 148: står motståndaren redan i rummet (baronen på molnkanten före fäktningen), är det han. Kapitel 3:s luftskepp
+    // med repstegen kommer bara när han inte är här
+    const iRummet = [...this.ritade.entries()].find(([id, r]) => /^baronen(_|$)/.test(id) && /** @type {any} */ (r).visible && /** @type {any} */ (r).active);
     if (fig?.img?.active) mot = fig instanceof BaronStege ? { x: fig.img.x + 12, y: fig.img.y + 14 } : { x: fig.img.x, y: fig.img.y - 12 };
+    else if (iRummet) { const r = /** @type {any} */ (iRummet[1]); mot = { x: Math.round(r.x + (0.5 - (r.originX ?? 0)) * r.displayWidth), y: Math.round(r.y + (0.5 - (r.originY ?? 0)) * r.displayHeight) }; this.regiLogg.push(`ordduellen börjar hos ${iRummet[0]}`); }
     else if (harBaronStege(this)) { const b = /** @type {any} */ (this.duellfigur('baronen')); mot = { x: b.img.x + 12, y: b.img.y + 14 }; }
     else mot = this.duellGrabox();
     this.vand = { x: 0, y: -1 }; this.ritaHjalte();
@@ -3661,7 +3665,9 @@ export class Rum extends Phaser.Scene {
       this.duellGra?.destroy(); this.duellGra = null;
       // 143.6 (lev142): fäktningen står på hällarna väster om skylten. Hjälten ställs på regi_faktning, vänd åt höger,
       // och ungen ställer sig bakom honom, så att baronen backar mot domaren och aldrig in i dimman
-      const vid = this.regiPunkter?.regi_faktning;
+      // kartans regi_faktning heter faktning när kartan är läst (karta.js tar bort regi_). Läste koden fel namn, började
+      // fäktningen där hjälten stod hos baronen, och tre steg fram förde honom in i dimmans vägg (rättat 148)
+      const vid = this.regiPunkter?.faktning ?? this.regiPunkter?.regi_faktning;
       if (vid) {
         this.pos = { x: vid.x, y: vid.y }; this.vand = { x: 1, y: 0 };
         const u = this.hinder.narmasteFria({ x: vid.x - 22, y: vid.y + 2 });

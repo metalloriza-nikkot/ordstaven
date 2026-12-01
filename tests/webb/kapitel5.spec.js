@@ -494,3 +494,53 @@ test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är g
   for (let n = 0; n < 40 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) === 'bara'; n++) { await page.evaluate(gaMotSida, 'baronen_rot'); await page.waitForTimeout(400); }
   await expect.poll(regi, { timeout: 10000 }).toContain('utan_sak:baronen_rot:-');
 });
+
+test('148: fäktningen börjar på hällarna utan luftskepp, och efter den går han själv in i dimman', async ({ page }) => {
+  test.setTimeout(240000);
+  await starta(page, 'k5s01_molnkanten', 2);
+  const rum = () => page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); return { x: Math.round(r.pos.x), y: Math.round(r.pos.y), fri: r.hinder.fri(r.pos), stege: r.duellFig?.constructor?.name === 'BaronStege', regi: r.regiLogg.join(' | ') }; });
+  let felIRond2 = 0, rond = 0, startX = null, stege = false;
+  for (let i = 0; i < 400; i++) {
+    const st = await page.evaluate(() => window.__ORDSTAVEN.steg());
+    if ((await rum()).stege) stege = true;
+    if (st?.typ === 'ga_till' && st.mal === 'dimman_kant') break;
+    if (st?.typ === 'ga_till' && st.mal === 'baronen_molnkant') {
+      await page.evaluate(gaMotSida, 'baronen_molnkant'); await page.waitForTimeout(3000);
+      if (!(await page.locator('#plattan').isVisible())) await page.keyboard.press('Space');
+      await page.waitForTimeout(500); continue;
+    }
+    if (await page.locator('#plattan .duell-kort').isVisible()) {
+      if (startX === null) startX = (await rum()).x;
+      const kort = page.locator('#plattan .duell-kort .kort');
+      const texter = (await kort.allTextContents()).map(norm);
+      const u = pussel.get('k5_faktning').ronder.flatMap((r) => r.utfall).find((x) => x.alternativ.every((a) => texter.includes(norm(a.text))));
+      if (!u) { await page.waitForTimeout(300); continue; }
+      const ratt = texter.indexOf(norm(u.alternativ.find((a) => a.ratt).text));
+      // som den vuxne spelade: tre fel kort i rond 2, och ett tryck mitt i rörelsen som hoppar över den
+      if (rond === 1 && felIRond2 < 3) {
+        felIRond2++;
+        await kort.nth(ratt === 0 ? 1 : 0).click(); await page.waitForTimeout(600);
+        const c = await page.locator('canvas').first().boundingBox();
+        await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+        await page.waitForTimeout(2500); continue;
+      }
+      await kort.nth(ratt).click(); rond++;
+      await page.waitForTimeout(3000); continue;
+    }
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  const r = await rum();
+  // fäktningen började på hällarna (regi_faktning, x 470), och baronens luftskepp med repstegen kom aldrig
+  expect(startX).toBe(470);
+  expect(stege).toBe(false);
+  expect(r.regi).toContain('ordduellen börjar hos baronen_molnkant');
+  // han står fritt och går själv till dimmans kant med ett tryck där
+  expect(r.fri).toBe(true);
+  expect(r.x).toBeLessThan(560);
+  for (let n = 0; n < 8 && (await page.evaluate(() => window.__ORDSTAVEN.steg()))?.mal === 'dimman_kant'; n++) {
+    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); return window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); });
+    await page.mouse.click(p.x, p.y); await page.waitForTimeout(1500);
+  }
+  expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('[framme] dimman_kant');
+});
