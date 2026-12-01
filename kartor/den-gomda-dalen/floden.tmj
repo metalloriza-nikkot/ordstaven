@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 65,
+ "nextobjectid": 80,
  "properties": [
   {
    "name": "bild",
@@ -353,6 +353,307 @@
     },
     {
      "id": 17,
+     "name": "skeppare_stolpar",
+     "type": "sak",
+     "x": 356,
+     "y": 188,
+     "width": 46,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "skeppare_stolpar"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "skeppare_stolpar_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "malad_sten_1",
+     "type": "sak",
+     "x": 18,
+     "y": 99,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_1"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_1_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "name": "",
+     "type": "vagg",
+     "x": 19,
+     "y": 97,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 20,
+     "name": "malad_sten_2",
+     "type": "sak",
+     "x": 30,
+     "y": 103,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_2"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_2_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "name": "",
+     "type": "vagg",
+     "x": 31,
+     "y": 101,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 22,
+     "name": "malad_sten_3",
+     "type": "sak",
+     "x": 144,
+     "y": 23,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_3"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_3_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "name": "",
+     "type": "vagg",
+     "x": 145,
+     "y": 21,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 24,
+     "name": "malad_sten_4",
+     "type": "sak",
+     "x": 224,
+     "y": 21,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_4"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_4_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "name": "",
+     "type": "vagg",
+     "x": 225,
+     "y": 19,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 26,
+     "name": "malad_sten_5",
+     "type": "sak",
+     "x": 374,
+     "y": 27,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_5"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_5_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "",
+     "type": "vagg",
+     "x": 375,
+     "y": 25,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 28,
+     "name": "malad_sten_6",
+     "type": "sak",
+     "x": 374,
+     "y": 123,
+     "width": 12,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "malad_sten_6"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "malad_sten_6_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "name": "",
+     "type": "vagg",
+     "x": 375,
+     "y": 121,
+     "width": 10,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 30,
+     "name": "drivstock",
+     "type": "sak",
+     "x": 12,
+     "y": 85,
+     "width": 30,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "drivstock"
+      },
+      {
+       "name": "bild_kvall",
+       "type": "string",
+       "value": "drivstock_kvall"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 31,
+     "name": "",
+     "type": "vagg",
+     "x": 12,
+     "y": 82,
+     "width": 30,
+     "height": 5,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 32,
      "name": "regi_pramar",
      "type": "",
      "x": 215,
@@ -364,7 +665,7 @@
      "point": true
     },
     {
-     "id": 18,
+     "id": 33,
      "name": "regi_hjalte_k3s02_loftet",
      "type": "",
      "x": 520,
@@ -376,7 +677,7 @@
      "point": true
     },
     {
-     "id": 19,
+     "id": 34,
      "name": "regi_hjalte_k3s03_hornet",
      "type": "",
      "x": 566,
@@ -388,7 +689,7 @@
      "point": true
     },
     {
-     "id": 20,
+     "id": 35,
      "name": "regi_hjalte_k3s07_resan",
      "type": "",
      "x": 236,
@@ -400,7 +701,7 @@
      "point": true
     },
     {
-     "id": 21,
+     "id": 36,
      "name": "regi_skepparen_kvall",
      "type": "",
      "x": 566,
@@ -412,7 +713,7 @@
      "point": true
     },
     {
-     "id": 22,
+     "id": 37,
      "name": "regi_skepparen_on",
      "type": "",
      "x": 532,
@@ -424,7 +725,7 @@
      "point": true
     },
     {
-     "id": 23,
+     "id": 38,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -442,7 +743,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 39,
      "name": "",
      "type": "vagg",
      "x": 80,
@@ -460,7 +761,7 @@
      ]
     },
     {
-     "id": 25,
+     "id": 40,
      "name": "",
      "type": "vagg",
      "x": 340,
@@ -478,7 +779,7 @@
      ]
     },
     {
-     "id": 26,
+     "id": 41,
      "name": "",
      "type": "vagg",
      "x": 90,
@@ -496,7 +797,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 42,
      "name": "",
      "type": "vagg",
      "x": 166,
@@ -514,7 +815,7 @@
      ]
     },
     {
-     "id": 28,
+     "id": 43,
      "name": "",
      "type": "vagg",
      "x": 166,
@@ -532,7 +833,7 @@
      ]
     },
     {
-     "id": 29,
+     "id": 44,
      "name": "",
      "type": "vagg",
      "x": 250,
@@ -550,7 +851,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 45,
      "name": "",
      "type": "vagg",
      "x": 250,
@@ -568,7 +869,7 @@
      ]
     },
     {
-     "id": 31,
+     "id": 46,
      "name": "",
      "type": "vagg",
      "x": 344,
@@ -586,7 +887,7 @@
      ]
     },
     {
-     "id": 32,
+     "id": 47,
      "name": "",
      "type": "vagg",
      "x": 548,
@@ -604,7 +905,7 @@
      ]
     },
     {
-     "id": 33,
+     "id": 48,
      "name": "",
      "type": "vagg",
      "x": 592,
@@ -622,7 +923,7 @@
      ]
     },
     {
-     "id": 34,
+     "id": 49,
      "name": "",
      "type": "vagg",
      "x": 418,
@@ -640,7 +941,7 @@
      ]
     },
     {
-     "id": 35,
+     "id": 50,
      "name": "",
      "type": "vagg",
      "x": 440,
@@ -651,7 +952,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 51,
      "name": "",
      "type": "vagg",
      "x": 440,
@@ -662,7 +963,7 @@
      "visible": true
     },
     {
-     "id": 37,
+     "id": 52,
      "name": "",
      "type": "vagg",
      "x": 618,
@@ -673,7 +974,7 @@
      "visible": true
     },
     {
-     "id": 38,
+     "id": 53,
      "name": "",
      "type": "vagg",
      "x": 468,
@@ -684,7 +985,7 @@
      "visible": true
     },
     {
-     "id": 39,
+     "id": 54,
      "name": "",
      "type": "vagg",
      "x": 552,
@@ -695,7 +996,7 @@
      "visible": true
     },
     {
-     "id": 40,
+     "id": 55,
      "name": "",
      "type": "vagg",
      "x": 528,
@@ -706,7 +1007,7 @@
      "visible": true
     },
     {
-     "id": 41,
+     "id": 56,
      "name": "on_plats",
      "type": "sak",
      "x": 250,
@@ -734,7 +1035,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 57,
      "name": "hjul_plats",
      "type": "sak",
      "x": 433,
@@ -757,7 +1058,7 @@
      ]
     },
     {
-     "id": 43,
+     "id": 58,
      "name": "hornet_plats",
      "type": "sak",
      "x": 572,
@@ -780,7 +1081,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 59,
      "name": "on",
      "type": "sak",
      "x": 360,
@@ -813,7 +1114,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 60,
      "name": "pramarna",
      "type": "sak",
      "x": 92,
@@ -836,7 +1137,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 61,
      "name": "frukosthorn",
      "type": "sak",
      "x": 222,
@@ -859,7 +1160,7 @@
      ]
     },
     {
-     "id": 47,
+     "id": 62,
      "name": "flodman",
      "type": "figur",
      "x": 128,
@@ -897,7 +1198,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 63,
      "name": "flodbo_frukost",
      "type": "figur",
      "x": 188,
@@ -935,7 +1236,7 @@
      ]
     },
     {
-     "id": 49,
+     "id": 64,
      "name": "flodbo_skrattar",
      "type": "figur",
      "x": 276,
@@ -973,7 +1274,7 @@
      ]
     },
     {
-     "id": 50,
+     "id": 65,
      "name": "skepparen",
      "type": "figur",
      "x": 384,
@@ -1006,7 +1307,7 @@
      ]
     },
     {
-     "id": 51,
+     "id": 66,
      "name": "dorr_kvarn",
      "type": "utgang",
      "x": 528,
@@ -1039,7 +1340,7 @@
      ]
     },
     {
-     "id": 52,
+     "id": 67,
      "name": "hjul",
      "type": "sak",
      "x": 440,
@@ -1097,7 +1398,7 @@
      ]
     },
     {
-     "id": 53,
+     "id": 68,
      "name": "tang_hjul_1",
      "type": "sak",
      "x": 438,
@@ -1130,7 +1431,7 @@
      ]
     },
     {
-     "id": 54,
+     "id": 69,
      "name": "tang_hjul_2",
      "type": "sak",
      "x": 454,
@@ -1163,7 +1464,7 @@
      ]
     },
     {
-     "id": 55,
+     "id": 70,
      "name": "tang_hjul_3",
      "type": "sak",
      "x": 470,
@@ -1196,7 +1497,7 @@
      ]
     },
     {
-     "id": 56,
+     "id": 71,
      "name": "hornet",
      "type": "sak",
      "x": 578,
@@ -1244,7 +1545,7 @@
      ]
     },
     {
-     "id": 57,
+     "id": 72,
      "name": "sackhiss",
      "type": "sak",
      "x": 500,
@@ -1267,7 +1568,7 @@
      ]
     },
     {
-     "id": 58,
+     "id": 73,
      "name": "hornet_skrift",
      "type": "sak",
      "x": 572,
@@ -1290,7 +1591,7 @@
      ]
     },
     {
-     "id": 59,
+     "id": 74,
      "name": "brygga_kvarn",
      "type": "sak",
      "x": 548,
@@ -1313,7 +1614,7 @@
      ]
     },
     {
-     "id": 60,
+     "id": 75,
      "name": "planka_on",
      "type": "sak",
      "x": 560,
@@ -1336,7 +1637,7 @@
      ]
     },
     {
-     "id": 61,
+     "id": 76,
      "name": "skal_kvall",
      "type": "sak",
      "x": -20,
@@ -1384,7 +1685,7 @@
      ]
     },
     {
-     "id": 62,
+     "id": 77,
      "name": "flaska_i_handen",
      "type": "sak",
      "x": 242,
@@ -1407,7 +1708,7 @@
      ]
     },
     {
-     "id": 63,
+     "id": 78,
      "name": "fagel_150_132",
      "type": "omgivning",
      "x": 150,
@@ -1425,7 +1726,7 @@
      ]
     },
     {
-     "id": 64,
+     "id": 79,
      "name": "fagel_300_250",
      "type": "omgivning",
      "x": 300,

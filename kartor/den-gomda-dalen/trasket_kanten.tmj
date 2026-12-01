@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 24,
+ "nextobjectid": 28,
  "properties": [
   {
    "name": "bild",
@@ -254,6 +254,98 @@
     },
     {
      "id": 10,
+     "name": "vasstuva_1",
+     "type": "sak",
+     "x": 445,
+     "y": 28,
+     "width": 14,
+     "height": 4,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "vasstuva_1"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "name": "vasstuva_2",
+     "type": "sak",
+     "x": 441,
+     "y": 158,
+     "width": 14,
+     "height": 4,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "vasstuva_2"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "vasstuva_3",
+     "type": "sak",
+     "x": 559,
+     "y": 148,
+     "width": 14,
+     "height": 4,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "vasstuva_3"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "name": "vasstuva_4",
+     "type": "sak",
+     "x": 563,
+     "y": 28,
+     "width": 14,
+     "height": 4,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "vasstuva_4"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 14,
      "name": "",
      "type": "vagg",
      "x": 464,
@@ -271,7 +363,7 @@
      ]
     },
     {
-     "id": 11,
+     "id": 15,
      "name": "vattnet",
      "type": "sak",
      "x": 464,
@@ -294,7 +386,7 @@
      ]
     },
     {
-     "id": 12,
+     "id": 16,
      "name": "",
      "type": "vagg",
      "x": 464,
@@ -312,7 +404,7 @@
      ]
     },
     {
-     "id": 13,
+     "id": 17,
      "name": "overgang",
      "type": "sak",
      "x": 464,
@@ -345,7 +437,7 @@
      ]
     },
     {
-     "id": 14,
+     "id": 18,
      "name": "stig_byn",
      "type": "utgang",
      "x": 600,
@@ -378,7 +470,7 @@
      ]
     },
     {
-     "id": 15,
+     "id": 19,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -389,7 +481,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 20,
      "name": "",
      "type": "vagg",
      "x": 560,
@@ -400,7 +492,7 @@
      "visible": true
     },
     {
-     "id": 17,
+     "id": 21,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -411,7 +503,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 22,
      "name": "",
      "type": "vagg",
      "x": 128,
@@ -422,7 +514,7 @@
      "visible": true
     },
     {
-     "id": 19,
+     "id": 23,
      "name": "",
      "type": "vagg",
      "x": 248,
@@ -433,7 +525,7 @@
      "visible": true
     },
     {
-     "id": 20,
+     "id": 24,
      "name": "",
      "type": "vagg",
      "x": 296,
@@ -444,7 +536,7 @@
      "visible": true
     },
     {
-     "id": 21,
+     "id": 25,
      "name": "",
      "type": "vagg",
      "x": 432,
@@ -455,7 +547,7 @@
      "visible": true
     },
     {
-     "id": 22,
+     "id": 26,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -466,7 +558,7 @@
      "visible": true
     },
     {
-     "id": 23,
+     "id": 27,
      "name": "",
      "type": "vagg",
      "x": 560,

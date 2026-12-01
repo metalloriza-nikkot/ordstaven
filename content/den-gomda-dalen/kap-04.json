@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Berget",
-  "version": "0.14",
+  "version": "0.15",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 21 v0.5.2, manus 21 v0.3.1 och ritningarna 21b v0.2.1, godkända av den vuxne (beslut 118.1).",
@@ -34,7 +34,8 @@
   "andrat_v11": "2026-11-27 (beslut 135.7): gå-stegen. pa_vagen på HOPPA ÖVER VATTNET (\"Gå genom gången\"), LÄS VÄGGEN OCH HOPPA (\"Gå dit pilen visar\") och HITTA UT (\"Hitta en väg ut\"), där berättelsens instruktion i rummen före är en ledtråd, en fråga eller ingenting. Ankomsten nämner inte luftskeppet, som syns först efter valet vid gaffeln (133.2).",
   "andrat_v12": "2026-11-27 (beslut 137.3): han går själv till ljuset efter stig 3 (\"Gå till ljuset!\"), och först där slår ungen upp isen; han går själv till klippans fot (\"Gå till klippan!\") före skrivpusslet, och där visar ungen att det är för högt; grottans fem rum har musiken isgrottan, och tandgrottan har kvar speldosan. Fotavtryckets sida har redan ordet \"En stor fot\".",
   "andrat_v13": "2026-11-28 (beslut 140.2.2–140.2.3): baronen blir uppgiven när han har släppt stenen, och stenen landar i hålet på stenfältet, så att text och bild säger samma sak.",
-  "andrat_v14": "2026-11-28 (beslut 142.2): blocket dunsar ner i snön och ligger i drivan, utan hål, så att texten stämmer med bilden."
+  "andrat_v14": "2026-11-28 (beslut 142.2): blocket dunsar ner i snön och ligger i drivan, utan hål, så att texten stämmer med bilden.",
+  "andrat_v15": "2026-12-01 (beslut 149.2 och 149.4–149.6): gaffelns fråga med ledtråden och HITTA GROTTAN AV IS som är klart vid mynningen, ungen som visar isflaken och instruktionen utan ordet, och Farfar och GÅ MOT MOLNKANTEN efter skrinet."
  },
  "var_var_vi": [
   {
@@ -418,6 +419,18 @@
     {
      "typ": "pussel",
      "pussel_id": "k4_skyltarna"
+    },
+    {
+     "typ": "mellanscen",
+     "bild": "ungen_visar_flaken",
+     "beskrivning": "Vid isfallet ligger en kort rad med tre isflak, S, O och L. Ungen hoppar först på fel flak, det knakar, och den fnissar. Sedan hoppar den S, O och L och står på andra sidan."
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "{unge} hoppar på bokstäverna i sitt ord!",
+     "upplast": true,
+     "via": "radio"
     },
     {
      "typ": "pussel",
@@ -1024,6 +1037,13 @@
      "bild": "skata_harmar_molnkant"
     },
     {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Bit fem! Den visar vägen till molnkanten.",
+     "upplast": true,
+     "via": "radio"
+    },
+    {
      "typ": "ga_till",
      "mal": "stig_molnkanten"
     },
@@ -1071,7 +1091,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Vilken väg går dit?",
+    "text": "Vilken väg går till en grotta av is?",
     "upplast": true
    },
    "varianter": {
@@ -1139,13 +1159,13 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Hoppa på bokstäverna i ordet upp!",
+    "text": "Hoppa på bokstäverna i ordet på kortet!",
     "upplast": true
    },
    "knuff": {
     "efter_sek": 15
    },
-   "anteckning": "21b v0.2.1, stig 1. Gemener som liknar sina versaler, inga återvändsgränder. Ordet står på en gammal stolpe. 121.2: luftskeppet glider förbi högt ovanför medan han hoppar, så att han vet att något är på väg. Det är en regi i rummet och inget steg. 133.6: ordet UPP står på ett eget ordkort i molnet, som ordet i \"Var var vi?\", så att det syns som det ord han ska hoppa. Instruktionen säger \"i ordet upp\", eftersom \"som stavar upp\" kunde läsas som att stava upp något.",
+   "anteckning": "21b v0.2.1, stig 1. Gemener som liknar sina versaler, inga återvändsgränder. Ordet står på en gammal stolpe. 121.2: luftskeppet glider förbi högt ovanför medan han hoppar, så att han vet att något är på väg. Det är en regi i rummet och inget steg. 133.6: ordet UPP står på ett eget ordkort i molnet, som ordet i \"Var var vi?\", så att det syns som det ord han ska hoppa. Instruktionen säger \"i ordet upp\", eftersom \"som stavar upp\" kunde läsas som att stava upp något. 149.6.1: visa, prova, använd. Ungen visar på en övningsrad (S, O, L) och knakar en gång först, så att han ser att fel är ofarligt. Rösten läser inte upp ordet: UPP står på kortet, och han läser det själv.",
    "ordkort": true
   },
   {
@@ -1909,10 +1929,10 @@
    "pass": 1,
    "steg": [
     {
-     "text": "GÅ TILL GROTTAN",
+     "text": "HITTA GROTTAN AV IS",
      "klart": {
       "scen": "k4s01_foten",
-      "pussel": "k4_stig1"
+      "ga_till": "mynningen"
      },
      "knep": "Läs skyltarna!"
     },
@@ -1938,7 +1958,7 @@
      "pussel": "k4_stor_skold"
     }
    },
-   "anteckning": "Inget steg säger formelns namn (69.3)."
+   "anteckning": "Inget steg säger formelns namn (69.3). Det första steget har ledtråden i sig och är klart först vid mynningen, så att molnet inte visar LETA I SNÖN ovanför isfallet (149.2 och 149.4)."
   },
   {
    "id": "u4_gatan",
@@ -2042,12 +2062,19 @@
       "pussel": "k4_ladan"
      },
      "knep": "Läs locket!"
+    },
+    {
+     "text": "GÅ MOT MOLNKANTEN",
+     "klart": {
+      "scen": "k4s05_stenfaltet",
+      "ga_till": "stig_molnkanten"
+     }
     }
    ],
    "stampel": {
     "scen": "k4s05_stenfaltet",
     "efter": {
-     "pussel": "k4_ladan"
+     "ga_till": "stig_molnkanten"
     }
    }
   }

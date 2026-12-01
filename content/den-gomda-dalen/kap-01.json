@@ -22,7 +22,7 @@
  },
  "meta": {
   "namn": "Skogen",
-  "version": "0.7.17",
+  "version": "0.7.18",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 15-kapitel1-manus.md v0.18. Byggd på repots kap-01.json från 0.29.0.",
@@ -46,7 +46,8 @@
   "andrat_v0714": "2026-11-11 (beslut 76.6): återblicken säger att stegen räddade apan, inte SVÄRD. En rättelse av text som inte stämde (brief §4).",
   "andrat_v0715": "2026-11-18 (beslut 102.5–102.6): 9 repliker efter provläsningen, valda av spelaren. k1s01_brynet: Läs skylten vid stenarna! -> Där är en skylt till. Läs den! k1s02_lianerna: Jag gjorde en bild i trädet. Du skriver ordet. -> Gå till trädet! Jag ritade en bild där. k1s02_lianerna: Gå till trädet! Där finns formeln. -> Skriv vad bilden visar. Det är formeln! k1s06_present: Den kommer du att behöva. -> Spara nyckeln. Du kommer att behöva den. k1s09_luckorna: Bara dinos från dalen vet svaret. -> {unge} är från dalen. {unge} vet svaret! k1s09_luckorna: Vilken lucka passar {unge}? -> Vilken lucka stämmer med {unge}? k1s10_koden: Hem. Dit ska ni. -> Ordet var hem! Dit ska ni. k1s12_klaffen: Där gömmer sig baronen! -> Där väntar baronen! k1s13_slutet: Det var mamma! Långt borta. Men hon hör dig. -> Det var mamma, långt borta! Hon hörde {unge}. Lika många repliker, och inga id:n är ändrade.",
   "andrat_v0716": "2026-11-18 (beslut 105.3–105.5): skrivpusslen med ordkraft efter trappan i 104.3. k1_svard: Vad är det? Skriv ordet! -> En ny formel! Med den kan du hugga. Skriv den! k1_svard_igen: (ingen) -> Hugg bort lianen! Skriv en formel! Inga nya steg, och inga id:n är ändrade.",
-  "andrat_v0717": "2026-11-25 (beslut 125 och 127.5): stegen SKRIV EN FORMEL och KRAMA {UNGE}, hackspetten med en kram, Farfars knep, och buskarna och fossilet som hemligheter med samma lockelse som i kapitel 4."
+  "andrat_v0717": "2026-11-25 (beslut 125 och 127.5): stegen SKRIV EN FORMEL och KRAMA {UNGE}, hackspetten med en kram, Farfars knep, och buskarna och fossilet som hemligheter med samma lockelse som i kapitel 4.",
+  "andrat_v0718": "2026-12-01 (beslut 149.6.2): kramen lärs ut. Berättaren säger \"{unge} är ledsen.\", och Farfar \"{unge} vill ha en kram. Tryck på {unge}!\", och efter kramen jublar ungen och snurrar ett varv."
  },
  "var_var_vi": [
   {
@@ -997,7 +998,13 @@
     {
      "typ": "replik",
      "talare": "berattare",
-     "text": "{unge} är rädd.",
+     "text": "{unge} är ledsen.",
+     "upplast": true
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "{unge} vill ha en kram. Tryck på {unge}!",
      "upplast": true,
      "vantar_pa": "krama_ungen",
      "paminnelse": {
@@ -1007,11 +1014,12 @@
        "text": "Krama {unge}!",
        "upplast": true
       }
-     }
+     },
+     "via": "radio"
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten kramar ungen, och den trycker sig mot honom.",
+     "beskrivning": "Hjälten kramar ungen. Ungen jublar och snurrar ett varv.",
      "syns_redan": true
     },
     {

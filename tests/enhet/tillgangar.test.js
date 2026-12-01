@@ -273,6 +273,10 @@ describe('mellanscenernas bilder och bildkorten', () => {
           // kapitel 2:s gråbox (69.1): ritas med figurerna som finns och gråboxens former
           : GRABOX_REGI.has(st.bild) ? true
           : k.id === 'kap-05' && K5_I_GRABOX.has(st.bild) ? true
+          // 149.6.1: övningsraden ritas med stigens isflak och ungens hopp (spel.js, ovningsraden)
+          : st.bild === 'ungen_visar_flaken' ? true
+          // 149.7: ankomsten väntar på Stils sidovy och visar ingen text under tiden (spel.js, VANTAR_PA_STIL)
+          : st.bild === 'ankomst_trasket' ? true
           // 146.2: närbilderna i kapitel 5 är bildkort på läsplattan
           : ['prickarna', 'farfars_teckning'].includes(st.bild) ? existsSync(new URL(`assets/bildkort/${st.bild}.png`, rot))
           : K5_RITADE[st.bild] ? K5_RITADE[st.bild].every((r) => ramar.has(r))

@@ -30,7 +30,7 @@ import { ikon, uiBild } from './grans/ikoner.js';
 import { visaStartskarm, startBild } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
-import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb } from './karna/uppdrag.js';
+import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad } from './karna/uppdrag.js';
 import { skapaUppdragslapp, lappText, stampelPlats, visaStampel, LAPP_IHOP_MS } from './grans/uppdragslapp.js';
 
 const KNUFF_MS = 9000;
@@ -60,6 +60,8 @@ const vanta = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
  * Pusseltyper som räknas som läsval och följer läsvalens nivå (2.47, 87.4): hornet och ordduellen. Nivån sätts och
  * registreras som för P1, så att lärandet är ett och detsamma.
  */
+/** 149.3 och 149.7: nya mellanscener som väntar på Stils bilder. De visar ingen text för den vuxne, bara en kort stund. */
+const VANTAR_PA_STIL = new Set(['ankomst_trasket']);
 const LASNIVA_TYP = /** @type {Record<string, string>} */ ({ P29_tryck: 'P1_las_och_valj', P16_ordduell: 'P1_las_och_valj', P18_bokstavsstig: 'P1_las_och_valj' });
 
 /**
@@ -86,6 +88,10 @@ const SPOLA_HELA = '*';
 export function skapaSpel(d) {
   const { aventyr, kartor = {}, tillstand, sparning, logg, rost, ljud, ui, rum, layout, inmatning, tangentbord, bilder, snabb } = d;
   const AVENTYR = aventyr.id;
+  // 149.2: under en mellanscen, och när en sidovy eller slutbild täcker rummet, syns inga närlappar, ingen hand och
+  // inga ikoner från rummet. Textlagret döljer dem med en klass (style.css).
+  const uiRot = document.getElementById('ui');
+  rum.vidTackt = (/** @type {boolean} */ t) => { uiRot?.classList.toggle('rummet-tackt', t); if (t) ui.styrhjalp(null); };
   // Stils bilder i 9-slice för pausmenyns kort och INSTÄLLNINGAR (F4) som CSS-variabler
   satt9slice(document.documentElement);
   // när han spelade senast (F2): läses innan något sparas, eftersom varje sparning skriver en ny tid
@@ -766,7 +772,12 @@ export function skapaSpel(d) {
     if (r.upplast && r.talare && aventyr.talare[r.talare]) senaste.set(r.talare, r);
     if (r.talare && r.talare !== 'berattare' && r.via !== 'radio') rum.vandMotTalare?.(r.talare);
     rum.frys(false);
-    visaMoln(handlingsBild(r.vantar_pa), molnetsRad(r));
+    // 149.2: medan spelet väntar på kram eller ROPA står handlingen i molnet ("Krama {unge}!"), inte uppdragets steg
+    const ropa = r.vantar_pa === 'ropa';
+    const kram = r.vantar_pa === 'krama_ungen' || ropa;
+    const handling = kram ? (handlingensRad(r) ?? aventyr.gransnitt?.[r.vantar_pa] ?? null) : null;
+    visaMoln(handlingsBild(r.vantar_pa), kram ? (handling ? { talare: 'berattare', text: handling, upplast: true } : null) : molnetsRad(r));
+    if (kram) logg.handelse('moln', `väntar på ${r.vantar_pa}: ${handling ?? '(bara bilden)'}`);
     sag(r);
     const mal = { mata_ungen: '#hud-bar', nosen: '#hud-nos', radion: '#hud-radio' }[/** @type {string} */ (r.vantar_pa)];
     // nosen ska gå att tända medan instruktionen väntar (den kostar inget här)
@@ -774,9 +785,17 @@ export function skapaSpel(d) {
     // kramen (125.5, 127.5): ett tryck på ungen kramar den var den står. Står ungen en bit bort går hjälten själv
     // fram först, och Enter eller mellanslag bredvid ungen kramar den också
     // ROPA (129.5) är samma tryck på ungen, men ungen ropar i stället för att kramas
-    const ropa = r.vantar_pa === 'ropa';
-    const kram = r.vantar_pa === 'krama_ungen' || ropa;
     /** @type {(() => void) | null} */ let slutaKram = null;
+    // 149.6.2: kramens ikon ovanför ungen varje gång den behöver en kram. Den följer ungen och pulserar starkare
+    // efter ca 5 s utan att något händer (ingen tidspress, bara en påminnelse)
+    let ikonTimer = 0, ikonStark = false;
+    const ikonStart = performance.now();
+    const visaIkon = () => {
+      const u = rum.ungePunkt; if (!u) return;
+      if (!ikonStark && performance.now() - ikonStart >= tid(5000)) { ikonStark = true; logg.handelse('kram', 'ikonen ovanför ungen pulserar starkare'); }
+      ui.ikonOverUngen(`${ikon('kram', 'stor')}`, skarm(u.x, u.y - 14), ikonStark);
+    };
+    if (r.vantar_pa === 'krama_ungen' && uiBild('ikon_kram')) { visaIkon(); ikonTimer = window.setInterval(visaIkon, 120); logg.handelse('kram', 'ikonen ovanför ungen'); }
     if (kram) {
       rum.kramaUnge = () => {
         rum.kramaUnge = null;
@@ -814,6 +833,7 @@ export function skapaSpel(d) {
     await new Promise((klar) => vantarPaHandling.set(r.vantar_pa, () => klar(undefined)));
     clearTimeout(t);
     if (kram) { slutaKram?.(); rum.kramaUnge = null; }
+    if (ikonTimer) { clearInterval(ikonTimer); ui.ikonOverUngen(null); }
     ui.styrhjalp(null); visaMoln(null);
   }
 
@@ -1690,6 +1710,108 @@ export function skapaSpel(d) {
   }
 
   // ------------------------------------------------------------------ stegen
+  /**
+   * Övningsraden (149.6.1, visa, prova, använd): tre isflak med S, O och L bredvid stigen. Ungen hoppar först på fel
+   * flak, det knakar och den fnissar, och sedan hoppar den S, O och L och står på andra sidan. Bokstäverna står i
+   * textlagret som på stigen. Raden tas bort efteråt, och stigen ritas när pusslet börjar. Inget att trycka på.
+   * @returns {Promise<number>} hur länge den tog (ms), 0 = går inte (ingen stig i rummet eller ingen unge)
+   */
+  async function ovningsraden() {
+    const a = rum.ruta('stig_k4_stig1');
+    if (!a || !rum.unge.visible) return 0;
+    const g = skapaStig({ ord: 'sol', rutnat: ['s o l'] }).g;
+    // nedanför och till höger om stigen, i den öppna snön (inga granar framför), från vänster till höger
+    const lage = rum.visaStig(g, { x: a.x + a.b / 2 + 176, y: a.y + a.h / 2 + 118 }, false);
+    const start = performance.now();
+    const fokus = rum.regiFokus;
+    rum.regiFokus = { x: lage.strand.x + 40, y: lage.strand.y };
+    rum.frys(true);
+    const rita = () => {
+      const lista = [];
+      for (let r = 0; r < g.rader; r++) { const q = lage.flak(r, 0), pt = skarm(q.x, q.y); lista.push({ nyckel: `${r},0`, x: pt.x, y: pt.y, text: /** @type {string} */ (g.celler[r][0].bokstav), klass: '' }); }
+      ui.stigord(lista, () => {});
+    };
+    stigNu = rita; rita();
+    const fot = (/** @type {{ x: number, y: number }} */ q) => ({ x: q.x, y: q.y + 6 });
+    const hopp = (/** @type {{ x: number, y: number }} */ q, ms = 300) => new Promise((klar) => rum.ungeBage(q, tid(ms), 6, () => klar(null)));
+    try {
+      rum.ungePos = { x: lage.strand.x, y: lage.strand.y + 2 }; rum.placera();
+      await vanta(tid(500));
+      // fel flak först: O i stället för S. Det knakar, och ungen fnissar och hoppar tillbaka
+      await hopp(fot(lage.flak(1, 0)), 380);
+      rum.stigKnak(1, 0); ljud.spela('flak_knak');
+      await vanta(tid(450));
+      rum.ungeLage('fnissar', 'ner', 250, 3); ljud.spela('unge');
+      await vanta(tid(800));
+      await hopp({ x: lage.strand.x, y: lage.strand.y + 2 }, 320);
+      await vanta(tid(300));
+      // sedan hela ordet, och varje flak plingar
+      for (let r = 0; r < g.rader; r++) { await hopp(fot(lage.flak(r, 0))); ljud.spela('flak_ratt'); await vanta(tid(220)); }
+      await hopp({ x: lage.mal.x - 6, y: lage.mal.y + 8 }, 300);
+      rum.ungeReagerar(true);
+      await vanta(tid(700));
+      logg.handelse('mellanscen', 'ungen_visar_flaken: fel flak (knak och fniss), sedan S, O och L');
+      return Math.round(performance.now() - start);
+    } finally {
+      stigNu = null; ui.stigord([], () => {});
+      rum.rensaStig(); rum.regiFokus = fokus;
+    }
+  }
+
+  /** En mellanscen (det som händer utan att han gör något). @param {any} st */
+  async function mellanscen(st) {
+    // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter
+    // det också när steget är klart, så att det står kvar efter en omstart.
+    if (st.tillstand_efter && b.scen?.rum) { av.rumstillstand[b.scen.rum] = st.tillstand_efter; logg.handelse('rummet', `${b.scen.rum}: ${st.tillstand_efter}`); await visaScen(visadScen); }
+    if (st.ljud) ljud.spelaRad?.(st.ljud); // det som låter i mellanscenen (64.6), samtidigt som den börjar
+    // med bild händer det i rummet (Stils bilder), och beskrivningen behövs inte. Annars som i gråboxen.
+    // ungen på kartbiten (k1s11): i närbildens HTML, med nosen på mammas skugga
+    if (st.bild === 'kartbit_unge') {
+      const el = /** @type {HTMLElement | null} */ (ui.$('#narbild .karta-bitar'));
+      if (el && !ui.$('#narbild').hidden && laggUngenPaKartan(el)) { logg.handelse('narbild', 'ungen på kartbiten'); await vanta(tid(2600)); return; }
+    }
+    // närbilden på läsplattan (brevramen, Stil del 3): bilden efter hur många halvor som sitter i. Bara bilden,
+    // ingen text: texten på halvan står på läsplattan när han läser den
+    if (st.bild && NARBILDER[st.bild]) {
+      const f = NARBILDER[st.bild].foremal, arBara = (/** @type {any} */ x) => x.typ === 'bara' && x.till === f;
+      const iScenen = (b.scen.steg || []).slice(0, b.stegIndex).some(arBara);
+      const nb = narbildFor(st.bild, gjordaSteg(arBara), iScenen);
+      if (nb) {
+        for (const [i, id] of nb.bilder.entries()) {
+          logg.handelse('närbild', id);
+          ui.visaPlatta(`<div class="bok-bild narbild-kort" data-narbild="${id}">${bilder.html(id)}</div>`, 'narbild-platta');
+          await vanta(tid(i < nb.bilder.length - 1 ? BLOT_MS : NARBILD_MS));
+        }
+        ui.doljPlatta(); return;
+      }
+    }
+    // 149.6.1: ungen visar isflaken på en övningsrad (S, O, L) innan han hoppar själv
+    if (st.bild === 'ungen_visar_flaken') { const ms = await ovningsraden(); if (ms) return; }
+    // ungen springer till ett föremål och väntar där (67.2): den nosar mot det tills nästa mål är nått
+    const ungen = st.unge_till ? rum.ungePekar(st.unge_till) : false;
+    if (ungen) logg.handelse('mellanscen', `ungen springer till ${st.unge_till}`);
+    const regiMs = st.bild ? rum.regi(st.bild, st.unge_till) : 0;
+    // 2.65 (145.4): titeln och eftertexten i textlagret över slutbilden, tills äventyret är slut
+    if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) }); logg.handelse('eftertext', st.eftertext.titel); }
+    if (regiMs && st.bild === 'stav_ristas') {
+      // ordet som ristas står i textlagret ovanför närbilden (Stils tabell, rad 25): det senaste han fick på staven
+      const ord = (tillstand.spelare.hjalte.formler || []).at(-1) ?? '';
+      logg.handelse('mellanscen', `${st.bild} (${ord})`);
+      ui.visaPlatta(`<div class="formel-i-luften">${ui.esc(ord)}</div>`, 'formel-luft ristas');
+      await vanta(tid(regiMs)); ui.doljPlatta(); return;
+    }
+    if (regiMs && await regiMedText(st.bild, regiMs)) return;
+    if (regiMs) { logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs)); return; }
+    // 149.3: en ny mellanscen som Stil inte har ritat än visar ingen text för den vuxne. Den står på gråboxens lista
+    if (st.bild && VANTAR_PA_STIL.has(st.bild)) { logg.handelse('mellanscen', `${st.bild}: väntar på Stils bild`); rum.graboxSyns?.add(`väntar ${st.bild}`); await vanta(tid(600)); return; }
+    if (ungen) { await vanta(tid(UNGE_TILL_MS)); return; }
+    // det som händer syns redan (rummet, en animation eller nästa steg, beslut 65): ingen ruta, bara en stund
+    if (st.syns_redan) { logg.handelse('mellanscen', 'syns redan'); await vanta(tid(SYNS_REDAN_MS)); return; }
+    const ms = tid(Math.min(6000, 1800 + st.beskrivning.split(' ').length * 140));
+    logg.handelse('mellanscen', 'text för den vuxne'); // kontrollen räknar dem (138.5)
+    rum.graboxSyns?.add(`text ${b.kapitel.id}:${b.scen?.id}:${st.bild ?? '-'}`); // 149.3
+    await ui.visaRegi(st.beskrivning, ms); ui.doljRegi(); return;
+  }
   /** @param {any} st */
   async function utfor(st) {
     // 116 (den vuxnes logg på 0.101.2): mellanscenen för den vuxne fryser inte världen, så han kan ha öppnat en skylt
@@ -1714,52 +1836,8 @@ export function skapaSpel(d) {
         if (st.nar_nasta_last && !nastaKapitelLast(b.kapitel.id)) { logg.handelse('berättelse', 'repliken hoppas över (nästa kapitel är öppet)'); return; }
         return st.vantar_pa ? replikVantar(st) : st.vid === 'ungen' ? replikVidUngen(st) : replik(st);
       case 'mellanscen': {
-        // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter
-        // det också när steget är klart, så att det står kvar efter en omstart.
-        if (st.tillstand_efter && b.scen?.rum) { av.rumstillstand[b.scen.rum] = st.tillstand_efter; logg.handelse('rummet', `${b.scen.rum}: ${st.tillstand_efter}`); await visaScen(visadScen); }
-        if (st.ljud) ljud.spelaRad?.(st.ljud); // det som låter i mellanscenen (64.6), samtidigt som den börjar
-        // med bild händer det i rummet (Stils bilder), och beskrivningen behövs inte. Annars som i gråboxen.
-        // ungen på kartbiten (k1s11): i närbildens HTML, med nosen på mammas skugga
-        if (st.bild === 'kartbit_unge') {
-          const el = /** @type {HTMLElement | null} */ (ui.$('#narbild .karta-bitar'));
-          if (el && !ui.$('#narbild').hidden && laggUngenPaKartan(el)) { logg.handelse('narbild', 'ungen på kartbiten'); await vanta(tid(2600)); return; }
-        }
-        // närbilden på läsplattan (brevramen, Stil del 3): bilden efter hur många halvor som sitter i. Bara bilden,
-        // ingen text: texten på halvan står på läsplattan när han läser den
-        if (st.bild && NARBILDER[st.bild]) {
-          const f = NARBILDER[st.bild].foremal, arBara = (/** @type {any} */ x) => x.typ === 'bara' && x.till === f;
-          const iScenen = (b.scen.steg || []).slice(0, b.stegIndex).some(arBara);
-          const nb = narbildFor(st.bild, gjordaSteg(arBara), iScenen);
-          if (nb) {
-            for (const [i, id] of nb.bilder.entries()) {
-              logg.handelse('närbild', id);
-              ui.visaPlatta(`<div class="bok-bild narbild-kort" data-narbild="${id}">${bilder.html(id)}</div>`, 'narbild-platta');
-              await vanta(tid(i < nb.bilder.length - 1 ? BLOT_MS : NARBILD_MS));
-            }
-            ui.doljPlatta(); return;
-          }
-        }
-        // ungen springer till ett föremål och väntar där (67.2): den nosar mot det tills nästa mål är nått
-        const ungen = st.unge_till ? rum.ungePekar(st.unge_till) : false;
-        if (ungen) logg.handelse('mellanscen', `ungen springer till ${st.unge_till}`);
-        const regiMs = st.bild ? rum.regi(st.bild, st.unge_till) : 0;
-        // 2.65 (145.4): titeln och eftertexten i textlagret över slutbilden, tills äventyret är slut
-        if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) }); logg.handelse('eftertext', st.eftertext.titel); }
-        if (regiMs && st.bild === 'stav_ristas') {
-          // ordet som ristas står i textlagret ovanför närbilden (Stils tabell, rad 25): det senaste han fick på staven
-          const ord = (tillstand.spelare.hjalte.formler || []).at(-1) ?? '';
-          logg.handelse('mellanscen', `${st.bild} (${ord})`);
-          ui.visaPlatta(`<div class="formel-i-luften">${ui.esc(ord)}</div>`, 'formel-luft ristas');
-          await vanta(tid(regiMs)); ui.doljPlatta(); return;
-        }
-        if (regiMs && await regiMedText(st.bild, regiMs)) return;
-        if (regiMs) { logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs)); return; }
-        if (ungen) { await vanta(tid(UNGE_TILL_MS)); return; }
-        // det som händer syns redan (rummet, en animation eller nästa steg, beslut 65): ingen ruta, bara en stund
-        if (st.syns_redan) { logg.handelse('mellanscen', 'syns redan'); await vanta(tid(SYNS_REDAN_MS)); return; }
-        const ms = tid(Math.min(6000, 1800 + st.beskrivning.split(' ').length * 140));
-        logg.handelse('mellanscen', 'text för den vuxne'); // kontrollen räknar dem (138.5)
-        await ui.visaRegi(st.beskrivning, ms); ui.doljRegi(); return;
+        uiRot?.classList.add('mellanscen');
+        try { return await mellanscen(st); } finally { uiRot?.classList.remove('mellanscen'); }
       }
       case 'ljud': {
         // ett inspelat läte får låta klart innan nästa replik läses (högst 1,6 s, maxtiden)
@@ -5650,6 +5728,38 @@ export function skapaSpel(d) {
     lasSkylt(id) { const sk = skyltarIRummet().find((x) => x.id === id); if (sk) lasSkyltText(sk); return !!sk; },
     get stegIndex() { return b?.stegIndex ?? null; },
     lasmotor,
+    /**
+     * 149.3, för testet: visa varje rum i kapitlet i varje tillstånd med allt innehåll (också det dolda), och spela
+     * varje mellanscen med bild i sitt rum. Svarar med det som syntes i gråbox: föremål utan bild, former som en regi
+     * ritar, och mellanscener med en bild som ingen regi har (då visas texten för den vuxne).
+     * @returns {Promise<string[]>}
+     */
+    async provaGrabox() {
+      if (!b) return [];
+      const kod = String(/** @type {any} */ (rum).regiUtan) + String(rum.stilsRegi);
+      const regiFinns = (/** @type {string} */ n) => new RegExp(`(['"\`])${n}\\1|[{,\\s]${n}:`).test(kod) || /^(luftskepp_|farfar_|agg_|unge_(gaspar|fnissar|kryper_ihop|lyssnar|biter))/.test(n)
+        || rum.textures.exists(`sidovy_${n}_bakgrund`) || (rum.textures.exists(`sidovy_${n}_01`) && n.startsWith('slut_'));
+      rum.graboxSyns.clear();
+      const k = b.kapitel;
+      for (const r of k.rum || []) {
+        if (!kartor[r.id]) continue;
+        const ids = r.innehall.map((/** @type {any} */ x) => (typeof x === 'string' ? x : x.id));
+        for (const t of [null, ...(r.tillstand || [])]) {
+          rum.visa({ rum: r.id, tillstand: t, innehall: r.innehall, unge: true, nyttRum: true, karta: kartor[r.id], delar: delarIRummet(kartor[r.id]), visade: ids, kvar: [], bytta: [] });
+          await vanta(30);
+        }
+        for (const sc of k.scener.filter((/** @type {any} */ x) => x.rum === r.id)) for (const st of sc.steg) {
+          if (st.typ !== 'mellanscen' || !st.bild) continue;
+          rum.visa({ rum: r.id, tillstand: null, innehall: r.innehall, unge: true, nyttRum: true, karta: kartor[r.id], delar: delarIRummet(kartor[r.id]), visade: ids, kvar: [], bytta: [] });
+          rum.regi(st.bild, st.unge_till);
+          // texten för den vuxne visas när ingen regi har bilden (en regi som inte går i provets läge räknas inte)
+          if (VANTAR_PA_STIL.has(st.bild)) rum.graboxSyns.add(`väntar ${st.bild}`);
+          else if (!st.unge_till && !st.syns_redan && !NARBILDER[st.bild] && !['kartbit_unge', 'ungen_visar_flaken'].includes(st.bild) && !regiFinns(st.bild)) rum.graboxSyns.add(`text ${k.id}:${sc.id}:${st.bild}`);
+          rum.rensaRegi?.(); rum.rensaSidovy?.(); rum.doljSidovy?.();
+        }
+      }
+      return [...rum.graboxSyns].sort();
+    },
   };
 }
 

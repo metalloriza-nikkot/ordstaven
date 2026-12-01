@@ -352,6 +352,8 @@ test('kapitel 3 pass 3: fenan, kramen, tången med skalkanten mitt i, SKÖLD, or
   expect(loggen).toContain('[frivilligt] scen k3s05_skalkant klar, tillbaka till pussel');
   expect(loggen).toMatch(/\[val\] k3_duellen rond 1: fel/);
   for (const n of [1, 2, 3]) expect(loggen).toContain(`[rond] k3_duellen ${n}:`);
+  // 149.8: paraplyet träffar SKÖLD med gnistan och klang vid varje rätt kort (tre ronder)
+  expect(loggen.split('\n').filter((r) => r.includes('[regi] gnista och klang vid SKÖLD')).length).toBe(3);
   // 104.7: ringarna vid fenans och huvudets platser medan läsvalet pågår
   expect(loggen).toMatch(/\[ringar\] (?=.*under_fenan)(?=.*bakom_fenan)(?=.*under_huvudet)(?=.*bakom_huvudet)/);
   expect(loggen).toContain('[tryck] flaska_i_handen');

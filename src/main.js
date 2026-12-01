@@ -307,6 +307,8 @@ redo.then(() => { startKlar = true; window.clearTimeout(startVakt); window.remov
   gaMot: (x, y) => inmatning.sattGaTill(x, y),
   /** Spela en regi i rummet (Stils mellanscener) och få hur länge den tar (ms, 0 = går inte). @param {string} bild @param {string} [mal] */
   regi: (bild, mal) => rum.regi(bild, mal),
+  /** 149.3: det som syns i gråbox i kapitlet (spel.provaGrabox). */
+  provaGrabox: () => spelet.provaGrabox(),
   /** Hur djupt ungen har sjunkit i leran (69.1), 0 = inte fast */
   ungeDjup: () => (rum.ungeFast ? Math.round(rum.ungeFast.djup) : 0),
   /** Är ungen fast (i leran eller i vattnet)? */

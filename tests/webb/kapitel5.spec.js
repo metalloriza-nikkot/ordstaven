@@ -544,3 +544,25 @@ test('148: fäktningen börjar på hällarna utan luftskepp, och efter den går 
   }
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('[framme] dimman_kant');
 });
+
+test('149.1: efter en omstart vid gå-steget till dimman går han själv in i dimman', async ({ page }) => {
+  test.setTimeout(90000);
+  const sc = kap.scener.find((s) => s.id === 'k5s01_molnkanten');
+  const i = sc.steg.findIndex((st) => st.typ === 'ga_till' && st.mal === 'dimman_kant');
+  expect(i).toBeGreaterThan(0);
+  // sparningen står på gå-steget, som när den vuxne startade om spelet där (den vuxnes logg, 0.129.1)
+  await starta(page, 'k5s01_molnkanten', i);
+  // "Var var vi?" och omstartens repliker först
+  expect(await vidareTills(page, async () => (await page.evaluate(() => window.__ORDSTAVEN.steg()?.mal)) === 'dimman_kant' && !(await page.locator('#plattan').isVisible()))).toBe(true);
+  const r = await page.evaluate(() => { const q = window.__ORDSTAVEN.spel.scene.getScene('Rum'); return { fri: q.hinder.fri(q.pos), fryst: q.fryst }; });
+  expect(r.fri).toBe(true);
+  for (let n = 0; n < 8 && (await page.evaluate(() => window.__ORDSTAVEN.steg()))?.mal === 'dimman_kant'; n++) {
+    // efter omstarten står han vid rummets början, och dimman är en skärm bort: ett tryck mot den, som på marken
+    if (n === 0) { await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); window.__ORDSTAVEN.gaMot(o.x - 40, o.y + o.h / 2); }); await page.waitForTimeout(3000); continue; }
+    // sedan ett tryck på dimman, som den vuxne gör
+    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); return window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); });
+    await page.mouse.click(p.x, p.y); await page.waitForTimeout(1500);
+  }
+  const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
+  expect(logg).toContain('[framme] dimman_kant');
+});

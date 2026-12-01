@@ -183,9 +183,9 @@ RUMMEN = {
             sak('granar_foten_3', 366, 516, 36, 10, dekor=True), sak('granar_sjon', 446, 532, 24, 10, dekor=True),
             sak('granar_platan', 160, 238, 36, 10, dekor=True),
             # gaffeln: tre skyltar (orden står på läsplattan), ELDGROTTAN till vänster, ISGROTTAN i mitten och ISSJÖN
-            sak('skylt_eldgrottan', 168, 423, 22, 18, sida='under'),
-            sak('skylt_isgrottan', 201, 413, 22, 18, sida='under'),
-            sak('skylt_issjon', 221, 449, 22, 18, sida='under'),
+            sak('skylt_eldgrottan', 140, 421, 22, 18, sida='under'),  # 149.4: isär, så att lappen inte täcker en annan skylt
+            sak('skylt_isgrottan', 204, 409, 22, 18, sida='under'),
+            sak('skylt_issjon', 262, 445, 22, 18, sida='under'),
             # branten, med eldgrottans mynning vid foten, och isfallet där stig 1 går uppför (tre steg och två rader)
             vagg(0, 290, 276, 105), vagg(356, 290, 284, 105), vagg(80, 395, 56, 14),
             *stig('k4_stig1', (316, 345), 3, 2, upp=True, x0=276, x1=356, luftskepp=True),

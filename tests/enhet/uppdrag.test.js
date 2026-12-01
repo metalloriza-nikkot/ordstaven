@@ -119,3 +119,17 @@ describe('molnet säger alltid en uppgift (135.7)', () => {
     }
   });
 });
+
+describe('149.2: molnets rad medan spelet väntar på en handling', () => {
+  it('den sista meningen i repliken som börjar med ett verb', async () => {
+    const { handlingensRad } = await import('../../src/karna/uppdrag.js');
+    expect(handlingensRad({ text: '{unge} vill ha en kram. Tryck på {unge}!' })).toBe('Tryck på {unge}!');
+    expect(handlingensRad({ text: 'Krama {unge}!' })).toBe('Krama {unge}!');
+    expect(handlingensRad({ text: 'Läs sista raden på biten!' })).toBe('Läs sista raden på biten!');
+  });
+  it('annars påminnelsens replik, och annars inget', async () => {
+    const { handlingensRad } = await import('../../src/karna/uppdrag.js');
+    expect(handlingensRad({ text: '{unge} är rädd.', paminnelse: { replik: { text: 'Krama {unge}!' } } })).toBe('Krama {unge}!');
+    expect(handlingensRad({ text: '{unge} är rädd.' })).toBe(null);
+  });
+});

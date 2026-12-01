@@ -135,6 +135,10 @@ html, body {
 #etiketter { pointer-events: none !important; position: absolute; inset: 0; }
 /* berget på långt håll (126.6): textlagret i världen göms medan kameran visar hela rummet */
 #varldslager.fjarran { visibility: hidden; }
+/* 149.2: under en mellanscen och när en sidovy eller slutbild täcker rummet syns inget från rummet ovanpå:
+   inga närlappar, ingen hand, inga ikoner och ingen styrbild */
+#ui.mellanscen #varldslager > :not(#rop, #stigord), #ui.rummet-tackt #varldslager > :not(#rop, #stigord),
+#ui.mellanscen #styrhjalp, #ui.rummet-tackt #styrhjalp { visibility: hidden !important; }
 /* Världslagret: allt i textlagret som sitter på något i världen. Det flyttas med kameran (translate), och i ett
    område som är större än skärmen klipps det vid rummets kanter. */
 #varldslager { position: absolute; inset: 0; z-index: 4; pointer-events: none !important; }
@@ -603,6 +607,13 @@ html, body {
 #rop { position: absolute; transform: translate(-50%, calc(-100% - 10px)); z-index: 4; padding: 4px 14px; border-radius: 16px; background: #fff; color: var(--black); font-size: calc(36px * var(--t)); box-shadow: 0 3px 0 #c8bb9c; pointer-events: none; }
 #rop::after { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
 #rop.pop { animation: luft .25s ease; }
+/* 149.6.2: kramens ikon ovanför ungen medan spelet väntar på en kram. Den pulserar lugnt, och starkare efter ca 5 s */
+#ungeikon { position: absolute; transform: translate(-50%, -100%); z-index: 4; pointer-events: none; animation: ungeikon 1.6s ease-in-out infinite; }
+#ungeikon .ikon-px, #ungeikon img { display: block; }
+#ungeikon.stark { animation: ungeikon-stark .8s ease-in-out infinite; }
+@keyframes ungeikon { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+@keyframes ungeikon-stark { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.25; translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { #ungeikon, #ungeikon.stark { animation: none; } }
 .platta-oppen #rop { display: none; }
 /* radioramen glider in vid provsändningen */
 #hud-radio.glider-in { animation: radioin .7s cubic-bezier(.2, .9, .3, 1.2); }

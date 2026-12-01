@@ -248,6 +248,10 @@ export class Rum extends Phaser.Scene {
     this.ramTimrar = new Map();
     /** @type {string[]} luftskeppets lägen i den ordning de visades (för testerna) */
     this.regiLogg = [];
+    /** @type {Set<string>} 149.3: det som har syntes i gråbox (föremål utan bild, regiernas former), för testet och listan */
+    this.graboxSyns = new Set();
+    /** @type {string | null} regin som körs just nu (149.3), så att former den ritar kan räknas som gråbox */
+    this.regiNu = null;
     // kapitel 3 i gråbox (100.4): ungen är i floden (unge_simmar), sköldpaddans huvud och mjölet i hornet
     /** @type {boolean} */ this.k3UngeIVattnet = false;
     /** @type {any} */ this.k3Huvud = null;
@@ -330,6 +334,11 @@ export class Rum extends Phaser.Scene {
   }
 
   create() {
+    // 149.3: former (rutor, ellipser, cirklar, trianglar, grafik) som en regi ritar räknas som gråbox i listan
+    for (const f of /** @type {const} */ (['rectangle', 'ellipse', 'circle', 'triangle', 'polygon', 'graphics'])) {
+      const add = /** @type {any} */ (this.add), orig = add[f].bind(add);
+      add[f] = (/** @type {any[]} */ ...a) => { if (this.regiNu) this.graboxSyns.add(`regi ${this.regiNu}`); return orig(...a); };
+    }
     // rummets bild (inomhus) eller marken av rutor (utomhus), annars gråboxens golv
     this.golvBild = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setVisible(false);
     this.golv = this.add.graphics();
@@ -1243,6 +1252,11 @@ export class Rum extends Phaser.Scene {
    */
   regi(bild, mal) {
     if (!this.harRum || !bild) return 0;
+    this.regiNu = bild;
+    try { return this.regiUtan(bild, mal); } finally { this.regiNu = null; }
+  }
+  /** Regin utan räkningen av gråbox (149.3), se `regi`. @param {string} bild @param {string} [mal] @returns {number} */
+  regiUtan(bild, mal) {
     if (bild === 'hjalte_sang_morgon') return this.morgonISangen() ? 2400 : 0;
     if (bild === 'unge_sjunker') return this.ungeSjunker(mal);
     if (bild === 'unge_dras_upp') return this.ungeDrasUpp();
@@ -1364,6 +1378,8 @@ export class Rum extends Phaser.Scene {
       kryper_under_roten: () => this.k5Kryper('rot_under'),
       baronen_gar_tillbaka: () => this.k5FigurGar('baronen_rot', -360, 80, 2600, true, 'baronen_gar_tillbaka'),
       en_stig_kvar: () => this.kameranVisar(['stig_d'], 'en_stig_kvar'),
+      // 149.6.2: efter kramen jublar ungen och snurrar ett varv
+      ungen_jublar_snurrar: () => this.ungenJublarSnurrar(),
       ungen_ropar: () => { this.ungeRopar(); this.k4Logg('ungen_ropar'); return 1800; },
       bona_frost: () => this.kameranVisar(['bo_langhals', 'bo_taggrygg', 'bo_hornnos'], 'bona_frost'),
       fler_agg: () => this.kameranVisar(['agg_frost_5', 'agg_frost_6'], 'fler_agg'),
@@ -2744,6 +2760,7 @@ export class Rum extends Phaser.Scene {
    * stund runt hjälten och ungen (skold_tands_01–03).
    */
   skoldParerar() {
+    this.skoldGnista();
     const b = this.k3Bubbla;
     if (b?.active) { this.tweens.add({ targets: b, alpha: { from: 0.4, to: 1 }, duration: 250, onUpdate: () => { this.smutsig = true; } }); this.regiLogg.push('SKÖLD parerar'); return; }
     const m = this.mittMellan();
@@ -2752,6 +2769,22 @@ export class Rum extends Phaser.Scene {
     this.lagda.push(img);
     this.tweens.add({ targets: img, alpha: 0, duration: 250, delay: 400, onUpdate: () => { this.smutsig = true; }, onComplete: () => img.destroy() });
     this.regiLogg.push('SKÖLD parerar');
+  }
+
+  /**
+   * 149.8: paraplyet träffar SKÖLD, med den vita gnistan (efx_gnista_01–03, 80 ms per bild) där de möts och `klang`,
+   * som i fäktningen i kapitel 5. Mitt mellan hjälten och baronen, där SKÖLD tänds.
+   */
+  skoldGnista() {
+    const tex = this.textures.exists('effekter') ? this.textures.get('effekter') : null;
+    if (!tex?.has('efx_gnista_01')) return;
+    const m = this.mittMellan();
+    const g = this.add.image(Math.round(m.x), Math.round(m.y - 8), 'effekter', 'efx_gnista_01').setOrigin(0.5, 0.5).setDepth(5);
+    this.lagerLjust.add(g); this.lagda.push(g);
+    ['efx_gnista_02', 'efx_gnista_03'].forEach((n, i) => this.time.delayedCall(80 * (i + 1), () => { if (g.active) { g.setFrame(n); this.smutsig = true; } }));
+    this.time.delayedCall(240, () => { if (g.active) g.destroy(); this.smutsig = true; });
+    this.b?.ljud?.spela('klang');
+    this.regiLogg.push('gnista vid SKÖLD'); this.b.logg?.handelse('regi', 'gnista och klang vid SKÖLD');
   }
 
   skoldpaddaVisarBerget() {
@@ -4705,6 +4738,8 @@ export class Rum extends Phaser.Scene {
     const fyll = sidodorr ? 0x2b241e : objektFarg(o);
     const delar = this.delar[o.id];
     // rund (102.3): sköldpaddans skal i gråboxen är en ellips, mossgrönt med en mörk kant
+    // 149.3: ett synligt föremål i gråbox (utom en dörr i en sidovägg, som är en mörk öppning)
+    if (!delar && !sidodorr) this.graboxSyns.add(`föremål ${this.rumId}:${o.id}`);
     const r = o.rund
       ? this.add.ellipse(o.x + o.b / 2, o.y + o.h / 2, o.b, o.h, 0x6f8a4a, 1).setStrokeStyle(3, 0x4a3a28, 1)
       : this.add.rectangle(o.x, o.y, o.b, o.h, fyll, delar ? 0 : 1).setOrigin(0, 0).setStrokeStyle(1, sidodorr ? 0x3a3129 : FARG.sakKant, delar ? 0 : 1);
@@ -5021,6 +5056,21 @@ export class Rum extends Phaser.Scene {
   }
 
   /** Ungen hoppar av glädje (glad = true) eller rycker på axlarna (glad = false). @param {boolean} glad */
+  /** 149.6.2: ungen snurrar ett varv (tomgångens fyra håll, 120 ms vardera) och jublar sedan. @returns {number} ms */
+  ungenJublarSnurrar() {
+    if (!this.unge.visible || !this.ungeBild) return 0;
+    const hall = ['ner', 'vanster', 'upp', 'hoger', 'ner'], MS = 120;
+    hall.forEach((h, i) => this.time.delayedCall(i * MS, () => {
+      const nu = this.time.now;
+      this.ungeReaktion = { namn: 'tomgang', hall: h, start: nu, ms: MS, bilder: 1, slut: nu + MS };
+      this.placera(); this.smutsig = true;
+    }));
+    this.time.delayedCall(hall.length * MS, () => { this.ungeReagerar(true); this.b.ljud?.spela('unge'); });
+    this.b.ljud?.spela('snurr');
+    this.regiLogg.push('ungen_jublar_snurrar');
+    return hall.length * MS + 700;
+  }
+
   ungeReagerar(glad) {
     const u = this.unge; if (!u.visible) return;
     // med bilderna: glad hopp, eller lutar huvudet och tittar upp (fel svar). Ingen skakning (25.4)
@@ -7284,6 +7334,10 @@ export class Rum extends Phaser.Scene {
   /** @param {number} _t @param {number} dtMs */
   update(_t, dtMs) {
     const inm = this.b.inmatning;
+    // 149.2: när en sidovy eller en slutbild täcker rummet syns inget från rummet ovanpå (närlappar, handen, ikoner).
+    // Textlagret får veta det när det ändras.
+    const tackt = !!(this.sidovy?.visible || this.slutbild);
+    if (tackt !== this.varTackt) { this.varTackt = tackt; this.vidTackt?.(tackt); }
     if (this.harRum) this.tomgang();
     // flodfolkets sysslor, att de vinkar när han kommer nära, och rummets ljudslingor, två gånger i sekunden
     if (this.harRum && (this.livKlocka = (this.livKlocka || 0) + dtMs) >= 500) { this.livKlocka = 0; this.livTick(); }

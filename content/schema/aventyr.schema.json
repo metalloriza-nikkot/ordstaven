@@ -220,6 +220,16 @@
           "type": "string",
           "minLength": 1,
           "description": "Under startskärmens NYTT ÄVENTYR (2.27, F1)."
+        },
+        "krama_ungen": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Molnets rad medan spelet väntar på en kram, när repliken och påminnelsen saknar en mening med ett verb (149.2), t.ex. \"Krama {unge}!\"."
+        },
+        "ropa": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Molnets rad medan spelet väntar på ROPA, när repliken och påminnelsen saknar en mening med ett verb (149.2)."
         }
       }
     }

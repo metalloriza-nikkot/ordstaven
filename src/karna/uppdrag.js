@@ -133,6 +133,20 @@ export function borjarMedVerb(text) {
 }
 
 /**
+ * Molnets rad medan spelet väntar på en handling (149.2): handlingen själv, aldrig uppdragets nästa steg. Det är den
+ * sista meningen i repliken som börjar med ett verb ("Tryck på {unge}!"), annars påminnelsens replik om den gör det
+ * ("Krama {unge}!"), annars inget (bara handlingens bild).
+ * @param {any} r repliken som väntar @returns {string | null}
+ */
+export function handlingensRad(r) {
+  const meningar = (/** @type {string} */ t) => (t || '').match(/[^.!?]+[.!?]*/g)?.map((m) => m.trim()).filter(Boolean) ?? [];
+  const iRepliken = meningar(r?.text).filter(borjarMedVerb).at(-1);
+  if (iRepliken) return iRepliken;
+  const pam = r?.paminnelse?.replik?.text;
+  return pam ? (meningar(pam).filter(borjarMedVerb).at(-1) ?? null) : null;
+}
+
+/**
  * Vad molnet visar för bokens steg i ett rum (133.9 och 135.7): steget först i det rum där det görs. I rummen före
  * står stegets `pa_vagen` (ett gå-steg, GÅ GENOM GROTTAN) om datan har ett. Annars står berättelsens egen
  * instruktion, men bara om den börjar med ett verb (sort `instruktion`), och annars inget.

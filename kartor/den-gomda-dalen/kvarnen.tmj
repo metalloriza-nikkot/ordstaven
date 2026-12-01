@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 31,
+ "nextobjectid": 32,
  "properties": [
   {
    "name": "bild",
@@ -389,6 +389,29 @@
     },
     {
      "id": 21,
+     "name": "kvarn_axel",
+     "type": "sak",
+     "x": 92,
+     "y": 62,
+     "width": 24,
+     "height": 2,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "kvarn_axel"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 22,
      "name": "kvarnsten",
      "type": "sak",
      "x": 76,
@@ -421,7 +444,7 @@
      ]
     },
     {
-     "id": 22,
+     "id": 23,
      "name": "lucka_vatten",
      "type": "sak",
      "x": 48,
@@ -454,7 +477,7 @@
      ]
     },
     {
-     "id": 23,
+     "id": 24,
      "name": "lucka_dorr",
      "type": "sak",
      "x": 96,
@@ -477,7 +500,7 @@
      ]
     },
     {
-     "id": 24,
+     "id": 25,
      "name": "sackhiss",
      "type": "sak",
      "x": 256,
@@ -500,7 +523,7 @@
      ]
     },
     {
-     "id": 25,
+     "id": 26,
      "name": "sack_stor",
      "type": "sak",
      "x": 244,
@@ -518,7 +541,7 @@
      ]
     },
     {
-     "id": 26,
+     "id": 27,
      "name": "pa_stora",
      "type": "sak",
      "x": 249,
@@ -546,7 +569,7 @@
      ]
     },
     {
-     "id": 27,
+     "id": 28,
      "name": "vid_stora",
      "type": "sak",
      "x": 222,
@@ -574,7 +597,7 @@
      ]
     },
     {
-     "id": 28,
+     "id": 29,
      "name": "sack_liten",
      "type": "sak",
      "x": 162,
@@ -592,7 +615,7 @@
      ]
     },
     {
-     "id": 29,
+     "id": 30,
      "name": "pa_lilla",
      "type": "sak",
      "x": 163,
@@ -620,7 +643,7 @@
      ]
     },
     {
-     "id": 30,
+     "id": 31,
      "name": "vid_lilla",
      "type": "sak",
      "x": 142,

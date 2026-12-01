@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 14,
+ "nextobjectid": 15,
  "properties": [
   {
    "name": "bild",
@@ -95,6 +95,29 @@
     },
     {
      "id": 4,
+     "name": "bryggan_mast",
+     "type": "sak",
+     "x": 296,
+     "y": 89,
+     "width": 16,
+     "height": 4,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "bryggan_mast"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 5,
      "name": "",
      "type": "vagg",
      "x": 120,
@@ -112,7 +135,7 @@
      ]
     },
     {
-     "id": 5,
+     "id": 6,
      "name": "",
      "type": "vagg",
      "x": 120,
@@ -130,7 +153,7 @@
      ]
     },
     {
-     "id": 6,
+     "id": 7,
      "name": "brygga",
      "type": "sak",
      "x": 120,
@@ -153,7 +176,7 @@
      ]
     },
     {
-     "id": 7,
+     "id": 8,
      "name": "brev_halva_1",
      "type": "sak",
      "x": 256,
@@ -176,7 +199,7 @@
      ]
     },
     {
-     "id": 8,
+     "id": 9,
      "name": "fisk_hopp",
      "type": "sak",
      "x": 180,
@@ -199,7 +222,7 @@
      ]
     },
     {
-     "id": 9,
+     "id": 10,
      "name": "leran_brygga",
      "type": "sak",
      "x": 80,
@@ -227,7 +250,7 @@
      ]
     },
     {
-     "id": 10,
+     "id": 11,
      "name": "skylt_lera_brygga",
      "type": "sak",
      "x": 96,
@@ -250,7 +273,7 @@
      ]
     },
     {
-     "id": 11,
+     "id": 12,
      "name": "fagel_214_62",
      "type": "omgivning",
      "x": 214,
@@ -268,7 +291,7 @@
      ]
     },
     {
-     "id": 12,
+     "id": 13,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -279,7 +302,7 @@
      "visible": true
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "",
      "type": "vagg",
      "x": 0,

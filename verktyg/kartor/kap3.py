@@ -218,6 +218,12 @@ RUMMEN = {
             sak('kaj_tunnor', 598, 172, 30, 10, dekor=True, bild='kaj_tunnor', bild_kvall='kaj_tunnor_kvall'), vagg(600, 174, 28, 8),
             sak('brygga_stolpar', 90, 66, 246, 2, dekor=True, bild='brygga_stolpar', bild_kvall='brygga_stolpar_kvall'),
             sak('flod_tvattlina', 298, 49, 48, 4, dekor=True, bild='flod_tvattlina', bild_kvall='flod_tvattlina_kvall'),
+            # lev148 (149.10): skepparens stolpar (ingen vägg, vatten söder om dem), de målade stenarna och drivstocken med
+            # en vägg vid foten
+            sak('skeppare_stolpar', 356, 188, 46, 2, dekor=True, bild='skeppare_stolpar', bild_kvall='skeppare_stolpar_kvall'),
+            *[x for i, (sx, sy) in enumerate(((18, 99), (30, 103), (144, 23), (224, 21), (374, 27), (374, 123)), 1)
+              for x in (sak(f'malad_sten_{i}', sx, sy, 12, 2, dekor=True, bild=f'malad_sten_{i}', bild_kvall=f'malad_sten_{i}_kvall'), vagg(sx + 1, sy - 2, 10, 4))],
+            sak('drivstock', 12, 85, 30, 2, dekor=True, bild='drivstock', bild_kvall='drivstock_kvall'), vagg(12, 82, 30, 5),
             punkt('regi_pramar', 215, 84),
             punkt('regi_hjalte_k3s02_loftet', 520, 98),
             punkt('regi_hjalte_k3s03_hornet', 566, 98),
@@ -295,6 +301,8 @@ RUMMEN = {
             # sydost. Hissens schakt står i norra väggen
             *vatten_093('kvarnen'), vagg(32, 44, 16, 96),
             vagg(76, 54, 58, 36), vagg(288, 40, 32, 52), vagg(286, 136, 34, 38),
+            # lev148 (149.10): remmen från axeln till tratten är en hög bild (väggen är kvarnstenens)
+            sak('kvarn_axel', 92, 62, 24, 2, dekor=True, bild='kvarn_axel'),
             # kvarnstenen maler och axeln dunkar (103.3.4), i hela rummet
             bildplats('kvarnsten', 76, 54, 58, 36, ljud_slinga='kvarn_dunk', ljud_radie=420),
             sak('lucka_vatten', 48, 72, 20, 14, sida='hoger'),

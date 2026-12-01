@@ -36,6 +36,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
       <div id="skyltar"></div>
       <div id="stigord"></div>
       <div id="rop" hidden></div>
+      <div id="ungeikon" hidden></div>
       <div id="ordskylt" hidden></div>
       <div id="handknapp" hidden><button type="button" aria-label="Använd">${ikon('hand')}</button></div>
     </div>
@@ -723,6 +724,19 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     e.style.left = punkt.x + 'px'; e.style.top = punkt.y + 'px';
     e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
   }
+  /**
+   * Handlingens ikon ovanför ungen medan spelet väntar på den (149.6.2, kramen): samma ikon varje gång. `stark`
+   * pulserar starkare (efter ca 5 s utan att något händer). null döljer.
+   * @param {string | null} html @param {{ x: number, y: number }} [punkt] skärmpunkt ovanför ungen @param {boolean} [stark]
+   */
+  function ikonOverUngen(html, punkt, stark = false) {
+    const e = $('#ungeikon');
+    if (!html || !punkt) { e.hidden = true; e.innerHTML = ''; e.classList.remove('stark'); ankrade.delete(e); return; }
+    if (e.dataset.html !== html || e.hidden) { e.innerHTML = html; e.dataset.html = html; }
+    e.hidden = false; ankra(e);
+    e.style.left = Math.round(punkt.x) + 'px'; e.style.top = Math.round(punkt.y) + 'px';
+    e.classList.toggle('stark', stark);
+  }
   /** Skylten vid utgången hjälten står vid får handen. @param {string | null} objekt */
   function skyltNara(objekt) {
     for (const d of /** @type {NodeListOf<HTMLElement>} */ ($('#skyltar').querySelectorAll('.skylt'))) d.classList.toggle('nara', d.dataset.objekt === objekt);
@@ -897,7 +911,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     /** Visas handen, och med vilket tryck (109.2: skyltarnas hand går bara in när ingen annan hand syns). */
     handVisas: () => !hand.hidden,
     handTryckNu: () => handTryck,
-    ljudord, visaTanke, placeraTanke, pulseraTanke, tankeRyms, passaTanke, ordskylt, skyltar, stigord, rumsskyltar, skyltHjalte, sattDorrRutor, ordnaSkyltar, skyltStor, pulseraSkylt, skyltNara, ropa,
+    ljudord, visaTanke, placeraTanke, pulseraTanke, tankeRyms, passaTanke, ordskylt, skyltar, stigord, rumsskyltar, skyltHjalte, sattDorrRutor, ordnaSkyltar, skyltStor, pulseraSkylt, skyltNara, ropa, ikonOverUngen,
     ui, $, plattan, rader, esc, visaPlatta, doljPlatta, vidPapper, vantaFortsatt, visaRegi, doljRegi, visaFest, visaFynd,
     uppdateraHud, sattLappknapp, glimta, pulsera, ikonKnappar, visaSkarm, doljSkarm, iris, visaMeny, doljMeny, visaPausmeny, doljPausmeny, etiketter, sattNos, vaxlaNos, ljuda, arHelord,
     fanga, tandNos, markeraOrd,

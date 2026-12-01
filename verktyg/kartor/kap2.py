@@ -168,6 +168,8 @@ RUMMEN = {
             sak('trollslanda', 276, 44, 12, 10, sida='alla'),
             # 72.10: en fågel i vassen vid vattnet och en groda vid stranden
             liv('fagel', 430, 48, 12, 12), liv('groda', 444, 126, 10, 8),
+            # lev148 (149.10): vasstuvorna är höga bilder som sorteras efter foten, utan vägg (han går genom vass)
+            *[sak(f'vasstuva_{i}', x, y, 14, 4, dekor=True, bild=f'vasstuva_{i}') for i, (x, y) in enumerate(((445, 28), (441, 158), (559, 148), (563, 28)), 1)],
             vagg(464, 0, 96, 72, vatten=True),
             sak('vattnet', 464, 72, 96, 40, sida='vanster'),
             vagg(464, 112, 96, 80, vatten=True),
@@ -242,6 +244,9 @@ RUMMEN = {
             punkt('start', 48, 96),
             # 95.6: förtöjningsmasten i bryggans bild (mässingskulan). Luftskeppet är förtöjt här medan baronen är vid bryggan
             punkt('regi_mast', 303, 36),
+            # lev148 (149.10): masten är en hög bild som sorteras efter foten. Ingen vägg: foten står på bryggans
+            # norra kant, och en vägg där skulle ligga över stigen (kartkontrollen)
+            sak('bryggan_mast', 296, 89, 16, 4, dekor=True, bild='bryggan_mast'),
             vagg(120, 0, 200, 84, vatten=True), vagg(120, 112, 200, 80, vatten=True),
             sak('brygga', 120, 84, 200, 28, golv=True),
             sak('brev_halva_1', 256, 92, 10, 10, sida='alla'),
@@ -308,6 +313,8 @@ RUMMEN = {
             vagg(96, 16, 208, 64, vatten=True),
             figur('bo', 48, 80, sida='alla', talare='bo'),
             liv('fjaril', 170, 14, 48, 30), liv('fagel', 300, 96, 12, 12),
+            # lev148 (149.10, 138.6): trädet i dammen är en hög bild med en vägg vid foten
+            sak('dammen_trad', 290, 108, 20, 4, dekor=True, bild='dammen_trad'), vagg(294, 104, 12, 6),
             # Stils grodor (steg 5 del 1): <groda>_01 sitter, och _02 blåser upp strupen (KVACK)
             *[sak(g, *PLATS[p], 20, 16, sida='alla', bild=f'{g}_01') for g, p in (
                 ('groda_liten_gron', 'sten'), ('groda_liten_gul', 'vassen'), ('groda_stor_gron', 'under_bladet'), ('groda_stor_gul', 'nackrosbladet'),
