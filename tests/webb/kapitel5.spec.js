@@ -558,10 +558,18 @@ test('149.1: efter en omstart vid gå-steget till dimman går han själv in i di
   expect(r.fri).toBe(true);
   for (let n = 0; n < 8 && (await page.evaluate(() => window.__ORDSTAVEN.steg()))?.mal === 'dimman_kant'; n++) {
     // efter omstarten står han vid rummets början, och dimman är en skärm bort: ett tryck mot den, som på marken
-    if (n === 0) { await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); window.__ORDSTAVEN.gaMot(o.x - 40, o.y + o.h / 2); }); await page.waitForTimeout(3000); continue; }
-    // sedan ett tryck på dimman, som den vuxne gör
-    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); return window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); });
-    await page.mouse.click(p.x, p.y); await page.waitForTimeout(1500);
+    // ett tryck på dimman, som den vuxne gör, när den syns på skärmen (efter omstarten står han vid rummets början,
+    // en skärm bort, och då går han först närmare med ett tryck på marken). Sedan väntar testet tills han står still
+    const p = await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); const q = window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2); const c = document.querySelector('canvas')?.getBoundingClientRect(); return { ...q, syns: !!c && q.x > c.left + 4 && q.x < c.right - 4 && q.y > c.top + 4 && q.y < c.bottom - 4 }; });
+    if (p.syns) await page.mouse.click(p.x, p.y);
+    else await page.evaluate(() => { const o = window.__ORDSTAVEN.ruta('dimman_kant'); window.__ORDSTAVEN.gaMot(o.x - 40, o.y + o.h / 2); });
+    let fore = null;
+    for (let t = 0; t < 30; t++) {
+      await page.waitForTimeout(200);
+      const q = await page.evaluate(() => window.__ORDSTAVEN.position());
+      if (fore && Math.hypot(q.x - fore.x, q.y - fore.y) < 0.5) break;
+      fore = q;
+    }
   }
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   expect(logg).toContain('[framme] dimman_kant');

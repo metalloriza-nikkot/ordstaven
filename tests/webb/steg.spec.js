@@ -95,9 +95,10 @@ test('en instruktion väntar på handlingen: nästa replik först när ungen har
 
 test('kramen (125.5): rädd ungen väntar på en kram, ett tryck på ungen kramar den, och Enter bredvid ungen också', async ({ page }) => {
   test.setTimeout(60000);
-  const kramSteg = [R('{unge} är rädd.', 'berattare', { vantar_pa: 'krama_ungen' }), R('Tack.')];
+  // 149.2: molnet visar handlingen ("Krama {unge}!"), inte hela repliken
+  const kramSteg = [R('{unge} är rädd. Krama {unge}!', 'berattare', { vantar_pa: 'krama_ungen' }), R('Tack.')];
   await provscen(page, { id: 't_kram', pass: 1, rum: 'vinden', tillstand: 'natt_upplyst', steg: kramSteg });
-  await expect(page.locator('#tanke .instruktion')).toHaveText('KNOPP ÄR RÄDD.', { timeout: 8000 });
+  await expect(page.locator('#tanke .instruktion')).toHaveText('KRAMA KNOPP!', { timeout: 8000 });
   await page.waitForTimeout(1200);
   expect(await page.locator('#plattan .replik-ruta').count(), 'nästa replik väntar på kramen').toBe(0);
   // ett tryck på ungen kramar den
@@ -112,7 +113,7 @@ test('kramen (125.5): rädd ungen väntar på en kram, ett tryck på ungen krama
   expect(await page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' '))).toMatch(/kram (hoger|vanster)/);
   // Enter bredvid ungen kramar den också, och ett tryck på bären gör det inte
   await provscen(page, { id: 't_kram2', pass: 1, rum: 'vinden', tillstand: 'natt_upplyst', steg: [{ typ: 'ge_bar', antal: 2 }, ...kramSteg] });
-  await expect(page.locator('#tanke .instruktion')).toHaveText('KNOPP ÄR RÄDD.', { timeout: 8000 });
+  await expect(page.locator('#tanke .instruktion')).toHaveText('KRAMA KNOPP!', { timeout: 8000 });
   await page.click('#hud-bar');
   await page.waitForTimeout(800);
   expect(await page.locator('#plattan .replik-ruta').count(), 'ett bär är ingen kram').toBe(0);
@@ -123,8 +124,8 @@ test('kramen (125.5): rädd ungen väntar på en kram, ett tryck på ungen krama
 
 test('kramen: står ungen en bit bort går hjälten fram själv och kramar den (127.5)', async ({ page }) => {
   test.setTimeout(60000);
-  await provscen(page, { id: 't_kram3', pass: 1, rum: 'provskogen', steg: [R('{unge} är ledsen.', 'berattare', { vantar_pa: 'krama_ungen' }), R('Tack.')] }, undefined, { rum: { provskogen: { innehall: ['sten'] } } });
-  await expect(page.locator('#tanke .instruktion')).toHaveText('KNOPP ÄR LEDSEN.', { timeout: 8000 });
+  await provscen(page, { id: 't_kram3', pass: 1, rum: 'provskogen', steg: [R('{unge} är ledsen. Krama {unge}!', 'berattare', { vantar_pa: 'krama_ungen' }), R('Tack.')] }, undefined, { rum: { provskogen: { innehall: ['sten'] } } });
+  await expect(page.locator('#tanke .instruktion')).toHaveText('KRAMA KNOPP!', { timeout: 8000 });
   // ungen står kvar en bit bort (ungens mål håller den på platsen, som när den nosar vid något)
   const p = await page.evaluate(() => {
     const r = window.__ORDSTAVEN.spel.scene.getScene('Rum');
