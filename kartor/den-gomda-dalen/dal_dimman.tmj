@@ -562,6 +562,11 @@
      "visible": true,
      "properties": [
       {
+       "name": "bild",
+       "type": "string",
+       "value": "hatt_baronen"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "alla"

@@ -114,7 +114,8 @@ RUMMEN = {
             vagg(0, 0, 280, 20), vagg(340, 0, 300, 20),
             sak('fotspar', 300, 140, 40, 200, golv=True),
             sak('skylt_baronen_var_har', 268, 250, 14, 12, sida='alla'),
-            sak('hatt_baronen', 304, 96, 14, 10, sida='alla'),
+            # lev147: Stils hatt i gräset (14 × 10), samma bild som hjälten bär till baronen
+            sak('hatt_baronen', 304, 96, 14, 10, sida='alla', bild='hatt_baronen'),
             # Herr Skatas bo i en buske österut (hemligheten k5s02_gomman)
             vagg(560, 196, 44, 20), sak('buske_skata', 560, 196, 44, 20, sida='under', lockradie=110),
             # sakerna i boet ligger bredvid busken. 146.6: aldrig bakom trädet i söder (trad_560_280, kronan x 528–612 och

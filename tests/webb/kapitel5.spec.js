@@ -465,7 +465,7 @@ test('146.5: baronen går synligt hela vägen in i dimman och försvinner där',
   expect(maxX).toBeGreaterThan(590);
 });
 
-test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är gjord, också när han redan kan STEGE och efter en omstart, och han får Stils hatt', async ({ page }) => {
+test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är gjord, också när han redan kan STEGE och efter en omstart, och han bär Stils hatt (lev147)', async ({ page }) => {
   test.setTimeout(90000);
   const formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD', 'STEGE'];
   const baronY = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').ruta('baronen_rot')?.y ?? null);
@@ -484,8 +484,10 @@ test('146.7 och 146.8: baronen sitter uppe på roten utan hatt tills STEGE är g
   // han bär Stils hatt (bildkortet), inte filten, och när hatten är given har baronen den igen
   const b = kap.scener[3].steg.findIndex((st) => st.typ === 'bara');
   await starta(page, 'k5s03_roten', b, null, formler);
-  await vidareTills(page, async () => (await regi()).includes('bar:kort_hatten'));
-  expect(await regi()).toContain('bar:kort_hatten');
+  // lev147: Stils hatt i världens storlek (foremal/dal/hatt_baronen), inte bildkortet och inte filten
+  const buren = () => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').buren?.list?.[0]?.frame?.name ?? null);
+  await vidareTills(page, async () => (await buren()) === 'hatt_baronen');
+  expect(await buren()).toBe('hatt_baronen');
   await page.waitForTimeout(600); await page.screenshot({ path: 'test-results/kap5-146-hatten.png' });
   expect(await regi()).toContain('utan_sak:baronen_rot:hatt');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ), { timeout: 10000 }).toBe('bara');
