@@ -54,6 +54,25 @@ test('149.2 och 149.6.2: kramen i kapitel 1 står i molnet och som ikon ovanför
   expect(logg).toContain('[kram] ikonen ovanför ungen');
   expect(logg).toContain('[moln] väntar på krama_ungen: Tryck på {unge}!');
   expect(logg).toContain('hjälten kramar ungen');
+  // 150.2: efter kramen jublar ungen och snurrar ett varv
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' ')), { timeout: 10000 }).toContain('ungen_jublar_snurrar');
+});
+
+test('150.3: kapitel 5 börjar med ankomsten från sidan, och luftskeppet syns på håll', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    /** @type {any} */ (window).__sidovy = [];
+    const t = setInterval(() => {
+      const r = /** @type {any} */ (window).__ORDSTAVEN?.spel?.scene?.getScene('Rum');
+      if (r?.sidovy?.visible) for (const b of r.sidovy.list) if (b.texture?.key?.startsWith('sidovy_k5_ankomst')) { /** @type {any} */ (window).__sidovy.push(b.texture.key); clearInterval(t); }
+    }, 50);
+  });
+  await starta(page, 'kap-05', 'k5s01_molnkanten', 0);
+  await vidareTills(page, () => /** @type {any} */ (window).__sidovy?.length > 0);
+  await page.screenshot({ path: 'test-results/150-ankomst-molnkanten.png' });
+  expect(await page.evaluate(() => /** @type {any} */ (window).__sidovy[0])).toMatch(/^sidovy_k5_ankomst_bakgrund_0[12]$/);
+  expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).not.toMatch(/\[mellanscen\] text för den vuxne/);
 });
 
 test('149.2: under en mellanscen syns inga närlappar, ingen hand och inga ikoner från rummet', async ({ page }, info) => {

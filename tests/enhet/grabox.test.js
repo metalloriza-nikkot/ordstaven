@@ -4,16 +4,27 @@
 // i rummen (föremål, regier och mellanscener) prövas i webbtestet tests/webb/grabox.spec.js.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { reaktionerSomVisas } from '../../src/karna/mellanscen.js';
+import { reaktionerSomVisas, beskrivningarSomVisas } from '../../src/karna/mellanscen.js';
 
-/** Hur många det fanns kvar i 0.130.0 (Tekniks lista till Stil och Innehåll, 149.3). */
-const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 88, 'kap-03': 54, 'kap-04': 44, 'kap-05': 62 });
+/** Hur många det fanns kvar (149.3). 150.4.2 gav alla reaktioner och knuffar i kapitel 2–5 `syns_redan`. */
+const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 0, 'kap-04': 0, 'kap-05': 0 });
+/** Mellanscener utan bild som visar sin beskrivning (150.4): kvar i kapitel 2 och 3. Får bara krympa. */
+const MELLAN_KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 17, 'kap-03': 11, 'kap-04': 0, 'kap-05': 0 });
 
 describe('149.3: text för den vuxne i reaktionerna och knuffarna', () => {
   for (const [id, max] of Object.entries(KVAR)) {
     it(`${id}: högst ${max}, och listan får bara krympa`, () => {
       const k = JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${id}.json`, import.meta.url), 'utf8'));
       expect(reaktionerSomVisas(k).length).toBeLessThanOrEqual(max);
+    });
+  }
+});
+
+describe('150.4: mellanscener som visar texten för den vuxne', () => {
+  for (const [id, max] of Object.entries(MELLAN_KVAR)) {
+    it(`${id}: högst ${max}, och listan får bara krympa`, () => {
+      const k = JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${id}.json`, import.meta.url), 'utf8'));
+      expect(beskrivningarSomVisas(k).length).toBeLessThanOrEqual(max);
     });
   }
 });

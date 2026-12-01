@@ -1010,6 +1010,8 @@ html, body {
 .duell-sak .bild.emoji { font-size: calc(96px * var(--t)); }
 .duell-kort .kort.duell { min-width: calc(260px * var(--t)); }
 .duell-hjalp { font-style: italic; opacity: .8; }
+/* 150.4.2: duellens hjälp efter två fel utan text för den vuxne: rätt kort glimtar vitt (glimten är vit, 147) */
+.kort.duell.glimt { outline: 3px solid #fff; outline-offset: 3px; animation: puls .5s ease 3; }
 .sammansatt { white-space: nowrap; }
 .glipa { width: .12em; }
 .med-ruta.glimt { animation: puls .5s ease 3; }

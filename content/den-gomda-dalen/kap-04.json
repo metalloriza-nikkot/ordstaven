@@ -1114,7 +1114,8 @@
          "talare": "berattare",
          "text": "Där finns bara en frusen sjö. Ingen grotta.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1127,7 +1128,8 @@
          "talare": "berattare",
          "text": "Där ryker det. Det är för varmt!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1135,10 +1137,12 @@
    },
    "vid_ratt": {
     "handling": "stigen mot isgrottan glimtar",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "skylten ISGROTTAN glimtar"
+    "handling": "skylten ISGROTTAN glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
@@ -1192,11 +1196,13 @@
    ],
    "sak_vid": 3,
    "vid_ratt": {
-    "handling": "under snön syns en sten med Farfars kompassros"
+    "handling": "under snön syns en sten med Farfars kompassros",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "ungen nosar vid närmaste snöhög",
-    "efter_sek": 15
+    "efter_sek": 15,
+    "syns_redan": true
    },
    "anteckning": "Vila. Farfars sten hittas alltid som nummer tre (sak_vid)."
   },
@@ -1227,7 +1233,8 @@
       "talare": "berattare",
       "text": "Skölden är för liten!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR",
@@ -1236,7 +1243,8 @@
       "talare": "berattare",
       "text": "Stor vad?",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LJUS",
@@ -1245,7 +1253,8 @@
       "talare": "berattare",
       "text": "Snön hänger kvar!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SPRING",
@@ -1254,7 +1263,8 @@
       "talare": "berattare",
       "text": "Snön är för nära!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SNABB",
@@ -1263,7 +1273,8 @@
       "talare": "berattare",
       "text": "Snön är för nära!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1333,7 +1344,8 @@
    "vid_ratt": {
     "handling": "regnbågsljuset pulserar, och en jättebubbla välver sig över hjälten och ungen",
     "fest": "mellan",
-    "bild": "stor_skold_ras"
+    "bild": "stor_skold_ras",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1342,10 +1354,12 @@
      "text": "Pff! Vad skyddade er mot ankaret?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar"
+    "handling": "bilden i molnet glimtar",
+    "syns_redan": true
    },
    "anteckning": "Kapitlets nya formel, egenskap + ord (S4, 113.9). Det som måste hända sägs, och att formeln är ny (104.3). Han kan SKÖLD sedan kapitel 3 och får egenskapen. Svaret har två ord, och fälten har en glipa (2.52). Snön står stilla i luften tills han har skrivit, som ankaret, så ingen klocka räknar. 122.2: snön stannar i luften som en vägg tills han har skrivit, och ingen klocka räknar."
   },
@@ -1376,7 +1390,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "ELD",
@@ -1385,7 +1400,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR SKÖLD",
@@ -1394,7 +1410,8 @@
       "talare": "berattare",
       "text": "Det blev bara lite ljust.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1417,7 +1434,8 @@
    "vid_ratt": {
     "handling": "ljusbollen tänds, och stavens regnbågsljus bryts i isen. Hela grottan glittrar i alla färger.",
     "fest": "mellan",
-    "bild": "grottan_glittrar"
+    "bild": "grottan_glittrar",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1426,10 +1444,12 @@
      "text": "Pff! Hur lyste du upp vinden?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "stavens glimt blinkar"
+    "handling": "stavens glimt blinkar",
+    "syns_redan": true
    },
    "tillstand_efter": "ljus",
    "anteckning": "Den gamla formeln på huvudvägen (71.6). LYS, LYSA och LYSER godtas, som vid lyktorna (105.3). Mörkret är en färgtabell, och LJUS stänger av den (113.8)."
@@ -1456,11 +1476,13 @@
    ],
    "sak_vid": 3,
    "vid_ratt": {
-    "handling": "under den sista isklumpen glimmar något av mässing"
+    "handling": "under den sista isklumpen glimmar något av mässing",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "ungen nosar vid närmaste isklump",
-    "efter_sek": 15
+    "efter_sek": 15,
+    "syns_redan": true
    },
    "anteckning": "F1, vila (124.3): som snön i pass 1. Ett bär under var och en av de två första (126.8.2), och kompassen ligger alltid under den tredje (sak_vid)."
   },
@@ -1515,7 +1537,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "Farfars skrift på väggen glimtar"
+    "handling": "Farfars skrift på väggen glimtar",
+    "syns_redan": true
    },
    "anteckning": "Valvets stig (122.11 och 124.4): ordet kommer ur meningen på väggen, HOPPA INTE PÅ SKATA. HOPPA PÅ SKATT. Ett enda spår s, k, a, t i mittraden, och i sista kolumnen står t och a intill varandra. Där avgör INTE: den som har läst rätt hoppar på t, och den som hoppade över INTE hoppar på a, som knakar. Ingen återvändsgränd, så ingen kan hamna i skata av tur (granskning 11). Gärna Herr Skatas skratt när han hoppar på a. Hjälptrappan: efter ett fel glimtar väggen, efter två står SKATT i versaler."
   },
@@ -1545,7 +1568,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SPADE",
@@ -1554,7 +1578,8 @@
       "talare": "berattare",
       "text": "Isen är för hård!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1577,7 +1602,8 @@
    "vid_ratt": {
     "handling": "isblocket svävar, och han styr bort det. Under det syns avtrycket av en stor fot i isen, mycket större än ungens.",
     "fest": "liten",
-    "bild": "fotavtryck_stor"
+    "bild": "fotavtryck_stor",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1586,10 +1612,12 @@
      "text": "Pff! Hur lyfte du tavlan hos Tant Rosa?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "isblocket glimtar, och ungen skrapar vid det"
+    "handling": "isblocket glimtar, och ungen skrapar vid det",
+    "syns_redan": true
    },
    "anteckning": "Kapitlets frivilliga formel och hemlighet (08 §4, 116.5). Avtrycket är en vuxen av ungens art, och ingen säger vems."
   },
@@ -1622,7 +1650,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "ristningen glimtar"
+    "handling": "ristningen glimtar",
+    "syns_redan": true
    },
    "anteckning": "Stig 4 (121.3, 124.12.4 och 133.11), frivillig och svårast i kapitlet: ord ur en bild. Ordet står inte i text någonstans, bara som Farfars ristning av en tand, och han stavar det själv i gemener (a, n och d med egen form). 133.11: TAND svänger, t i nedersta raden, a i mitten, n överst och d i mitten, så att bara den som läser hittar vägen. Varje rätt bokstav finns en gång i sin kolumn: ett enda spår och ingen återvändsgränd (124.4, prövat med skriptet i pass 133). Den som läser fel hoppar på m under n, eller på e eller o, som knakar. Stigen slutar vid isväggen där tanden sitter. Hjälptrappan: efter ett fel glimtar ristningen, efter två står TAND i versaler."
   },
@@ -1660,7 +1689,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "gåtans vägg glimtar, och ungen viftar med klubbsvansen"
+    "handling": "gåtans vägg glimtar, och ungen viftar med klubbsvansen",
+    "syns_redan": true
    },
    "anteckning": "21b, stig 3, och 124.4. Ordet står inte i klartext: vagg_ut säger GÅ PÅ DET SOM SVANSEN HAR, och svaret står i gåtan, som han har på sin lapp. Ett enda spår: k, l (övre), u, b, b, a. Efter l står u och o intill varandra: den som tänker klo hoppar på o, som knakar. Klo når alltså inte fram, men ingen återvändsgränd går att nå för den som har läst klubba. Inget h, och en vak. Hjälptrappan (119.2): efter ett fel glimtar gåtans vägg och ungen viftar med klubbsvansen, efter två syns gata_3_igen vid stigen, efter tre står KLUBBA i versaler. Stigen går uppåt (upp). Ungen väntar på kanten och skuttar i spåret efteråt."
   },
@@ -1697,7 +1727,8 @@
       "talare": "berattare",
       "text": "Staven lyfter saker. Inte dig!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HOPPA",
@@ -1706,7 +1737,8 @@
       "talare": "berattare",
       "text": "Det är för högt att hoppa.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "KLÄTTRA",
@@ -1715,7 +1747,8 @@
       "talare": "berattare",
       "text": "Isen är för hal att klättra på.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SVÄRD",
@@ -1724,7 +1757,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1761,7 +1795,8 @@
    "vid_ratt": {
     "handling": "ordet blir det han skrev: en lång stege av trä växer upp längs klippan (STEGE), ett rep slingrar sig upp och fastnar i en sten på krönet (REP), eller trappsteg av is växer ut ur klippan ett efter ett (TRAPPA). Hjälten klättrar upp, och ungen kommer också upp, men flyger aldrig (Stil väljer hur, 122.4).",
     "fest": "mellan",
-    "ljud": "puff"
+    "ljud": "puff",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1770,10 +1805,12 @@
      "text": "Pff! Hur kom du över vattnet hos Rosa?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "klippans krön glimtar, och ungen tittar uppåt"
+    "handling": "klippans krön glimtar, och ungen tittar uppåt",
+    "syns_redan": true
    },
    "tillstand_efter": "dag",
    "anteckning": "122.4: instruktionen säger målet, inte problemet och inte ordet, som vid vattnet i kapitel 2. STEGE, REP och TRAPPA står inte på staven, så de är ord och inga formler (104.3), och inget ristas in. TRAPPA är godkänt (122.4). FLYG är ett rimligt ord: staven lyfter saker, inte honom själv. Dalens dinosaurier flyger inte, så ungen kommer upp utan att flyga. Hjälpen trappas (89): ledbilden efter ett försök, förebilden STEGE efter två. Stenarna och vilan står mellan klippan och lådan."
@@ -1807,7 +1844,8 @@
          "talare": "berattare",
          "text": "Mysigt varmt. Men inte den här.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1820,7 +1858,8 @@
          "talare": "berattare",
          "text": "Aj! Inte den här.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1833,7 +1872,8 @@
          "talare": "berattare",
          "text": "Brrr! Inte den här heller.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1846,7 +1886,8 @@
          "talare": "berattare",
          "text": "Här ligger baronens sten.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1861,10 +1902,12 @@
    "vid_ratt": {
     "handling": "stenen ångar, och i den syns avtrycket av en uråldrig svans med en klubba längst ut, ett fossil i sten",
     "fest": "mellan",
-    "bild": "fossil_svans"
+    "bild": "fossil_svans",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "gåtans tre rader glimtar i ett moln"
+    "handling": "gåtans tre rader glimtar i ett moln",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
@@ -1901,7 +1944,8 @@
     "handling": "VARM lyser. Låset klickar, och locket fjädrar upp. I lådan ligger kartbit fem.",
     "fest": "mellan",
     "ljud": "klick_las",
-    "bild": "ladan_oppnas"
+    "bild": "ladan_oppnas",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "låset rasslar, och bokstäverna studsar tillbaka",
@@ -1909,10 +1953,12 @@
      "talare": "berattare",
      "text": "Läs locket igen!",
      "upplast": true
-    }
+    },
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "gåtans rad STENEN ÄR VARM. glimtar i ett moln"
+    "handling": "gåtans rad STENEN ÄR VARM. glimtar i ett moln",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,

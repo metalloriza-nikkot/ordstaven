@@ -276,7 +276,9 @@ describe('mellanscenernas bilder och bildkorten', () => {
           // 149.6.1: övningsraden ritas med stigens isflak och ungens hopp (spel.js, ovningsraden)
           : st.bild === 'ungen_visar_flaken' ? true
           // 149.7: ankomsten väntar på Stils sidovy och visar ingen text under tiden (spel.js, VANTAR_PA_STIL)
-          : st.bild === 'ankomst_trasket' ? true
+          // 150.3: ankomsterna från sidan (lev149b) och snurret efter kramen (149.6.2) är regier i Rum
+          : ['ankomst_trasket', 'ankomst_molnkanten'].includes(st.bild) ? true
+          : st.bild === 'ungen_jublar_snurrar' ? true
           // 146.2: närbilderna i kapitel 5 är bildkort på läsplattan
           : ['prickarna', 'farfars_teckning'].includes(st.bild) ? existsSync(new URL(`assets/bildkort/${st.bild}.png`, rot))
           : K5_RITADE[st.bild] ? K5_RITADE[st.bild].every((r) => ramar.has(r))

@@ -1020,7 +1020,8 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Hjälten kramar ungen. Ungen jublar och snurrar ett varv.",
-     "syns_redan": true
+     "syns_redan": true,
+     "bild": "ungen_jublar_snurrar"
     },
     {
      "typ": "ljud",

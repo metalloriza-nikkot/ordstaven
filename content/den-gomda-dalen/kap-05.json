@@ -330,7 +330,7 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Hjälten och ungen kommer upp på molnkanten i morgonljuset. Under klippan ligger molnen som ett vitt hav. Vid en gammal mast är baronens orange luftskepp förtöjt. Längst bort står en skylt framför en grå, mörk dimma. Vid skylten väntar baronen redan med sitt paraply, och Herr Skata sitter på stolpen.",
-     "bild": "ankomst_molnkant"
+     "bild": "ankomst_molnkanten"
     },
     {
      "typ": "replik",
@@ -1275,13 +1275,15 @@
         {
          "text": "Du flög till skatan!",
          "vid_fel": {
-          "handling": "Herr Skata flaxar och skrattar på skylten, och baronen poserar ändå"
+          "handling": "Herr Skata flaxar och skrattar på skylten, och baronen poserar ändå",
+          "syns_redan": true
          }
         }
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1289,7 +1291,8 @@
          "talare": "baronen",
          "text": "Ha! Miss!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1329,7 +1332,8 @@
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1337,7 +1341,8 @@
          "talare": "baronen",
          "text": "Ha! Miss!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1383,7 +1388,8 @@
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen nickar nöjt, tittar upp på hatten och stelnar. baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1391,7 +1397,8 @@
          "talare": "baronen",
          "text": "Precis! … Vänta.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1431,7 +1438,8 @@
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen nickar nöjt, tittar ner på stövlarna och stelnar. baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1439,7 +1447,8 @@
          "talare": "baronen",
          "text": "Precis! … Vänta.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1485,7 +1494,8 @@
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1493,7 +1503,8 @@
          "talare": "baronen",
          "text": "Ha! Det kan jag!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1518,7 +1529,8 @@
            "talare": "baronen",
            "text": "Hm. Den passar mig!",
            "upplast": true
-          }
+          },
+          "syns_redan": true
          }
         },
         {
@@ -1529,13 +1541,15 @@
            "talare": "baronen",
            "text": "Skata! Släpp! Den är min!",
            "upplast": true
-          }
+          },
+          "syns_redan": true
          }
         }
        ],
        "vid_ratt": {
         "handling": "staven parerar med ett klingande pling, paraplyet studsar, och baronen backar ett steg mot skylten. Fjädern i hatten böjer sig.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
         "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
@@ -1543,7 +1557,8 @@
          "talare": "baronen",
          "text": "Ha! Fel!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1551,15 +1566,18 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar"
+    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "korten glimtar"
+    "handling": "korten glimtar",
+    "syns_redan": true
    },
    "vid_vinst": {
     "handling": "staven parerar en sista gång, och paraplyet fäller ihop sig över baronen med ett plopp, så att bara stövlarna syns. Herr Skata lyfter vingen på skylten som en domare.",
     "fest": "stor",
-    "bild": "paraplyet_faller_ihop"
+    "bild": "paraplyet_faller_ihop",
+    "syns_redan": true
    },
    "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3."
   },
@@ -1638,7 +1656,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "ELD",
@@ -1647,7 +1666,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SOL",
@@ -1656,7 +1676,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR SKÖLD",
@@ -1665,7 +1686,8 @@
       "talare": "berattare",
       "text": "Det blev bara lite ljust.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1688,7 +1710,8 @@
    "vid_ratt": {
     "handling": "ljusbollen tänds, diset lyser upp och glittrar, och man ser långt mellan träden",
     "fest": "mellan",
-    "bild": "dimman_tands"
+    "bild": "dimman_tands",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1697,10 +1720,12 @@
      "text": "Pff! Hur lyste du upp grottan?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "stavens glimt blinkar"
+    "handling": "stavens glimt blinkar",
+    "syns_redan": true
    },
    "tillstand_efter": "ljus",
    "anteckning": "Den gamla formeln på huvudvägen (manus 22). Diset är grått, inte svart (v0.2). LYS, LYSA och LYSER godtas. Ledbilden efter första försöket och förebilden efter två (89). Bilden dimman_tands är en regi som Teknik lägger till."
@@ -1727,11 +1752,13 @@
    ],
    "sak_vid": 3,
    "vid_ratt": {
-    "handling": "under den stora fjädern glimmar en medalj"
+    "handling": "under den stora fjädern glimmar en medalj",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "ungen nosar vid boet",
-    "efter_sek": 15
+    "efter_sek": 15,
+    "syns_redan": true
    },
    "anteckning": "Hemligheten i dimman, vila. Skeden glittrar och nyckeln klingar. Medaljen ligger alltid sist (sak_vid)."
   },
@@ -1761,7 +1788,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR SKÖLD",
@@ -1770,7 +1798,8 @@
       "talare": "berattare",
       "text": "Stenen ligger kvar!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1792,7 +1821,8 @@
    },
    "vid_ratt": {
     "handling": "stenen svävar, och han styr bort den. Under duken ligger ett gammalt papper i vaxduk.",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1801,10 +1831,12 @@
      "text": "Pff! Hur lyfte du isblocket?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "stenen glimtar, och ungen nosar vid duken"
+    "handling": "stenen glimtar, och ungen nosar vid duken",
+    "syns_redan": true
    },
    "anteckning": "Kapitlets frivilliga formel (76.3) och den andra hemligheten. En tung sten ligger på duken vid eldstaden, och FLYG lyfter den, som isblocket i kapitel 4. Avsteg från manus 22 v0.2 (där han lyfte duken): kapitlet behöver en frivillig formel, och gömman är redan passets vilouppgift."
   },
@@ -1841,7 +1873,8 @@
       "talare": "berattare",
       "text": "Staven lyfter saker. Inte baronen!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SKÖLD",
@@ -1850,7 +1883,8 @@
       "talare": "berattare",
       "text": "Bubblan hjälper honom inte ner.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HOPPA",
@@ -1859,7 +1893,8 @@
       "talare": "berattare",
       "text": "Det är för högt att hoppa!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SVÄRD",
@@ -1868,7 +1903,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1905,7 +1941,8 @@
    "vid_ratt": {
     "handling": "ordet blir det han skrev: en stege av trä växer upp längs roten (STEGE), ett rep slingrar sig upp till baronen (REP), eller trappsteg växer ut ur barken (TRAPPA). Baronen klättrar ner själv.",
     "fest": "mellan",
-    "ljud": "puff"
+    "ljud": "puff",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1914,10 +1951,12 @@
      "text": "Pff! Hur kom du upp på klippan?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och ungen tittar uppåt"
+    "handling": "bilden i molnet glimtar, och ungen tittar uppåt",
+    "syns_redan": true
    },
    "anteckning": "Spelarens val, ett ord som hjälper och ingen formel (104.3): inget ristas in. Som klippan i kapitel 4. Baronen klättrar ner själv. Regin baronen_klattrar_ner kommer efter."
   },
@@ -1952,7 +1991,8 @@
          "talare": "berattare",
          "text": "Där uppe satt ju baronen fast!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1971,10 +2011,12 @@
    "vid_ratt": {
     "handling": "hjälten och ungen kryper in under roten",
     "fest": "liten",
-    "bild": "kryper_under_roten"
+    "bild": "kryper_under_roten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "lappknappen glimtar"
+    "handling": "lappknappen glimtar",
+    "syns_redan": true
    },
    "anteckning": "Läsval i rummet med lägesord (L4). Svaret står på biten (KRYP UNDER DEN STORA ROTEN.), som han just har fått och kan öppna igen. Baronen sa UPP PÅ i pass 1, så den som bara minns honom väljer fel. Två platser, så hjälpen är en replik efter första felet. Regin kryper_under_roten kommer efter."
   },
@@ -2042,7 +2084,8 @@
    },
    "vid_ratt": {
     "handling": "staven drar ett streck av ljus över stigen",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
   },
@@ -2105,7 +2148,8 @@
    },
    "vid_ratt": {
     "handling": "staven drar ett streck av ljus över stigen",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
   },
@@ -2164,7 +2208,8 @@
    "vid_ratt": {
     "handling": "staven drar ett streck av ljus över stigen",
     "fest": "liten",
-    "bild": "en_stig_kvar"
+    "bild": "en_stig_kvar",
+    "syns_redan": true
    },
    "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
   },
@@ -2212,15 +2257,18 @@
    "vid_ratt": {
     "handling": "kortet flyger till ägget och lyser i stavens färger. Skalet spricker, en liten unge piper, och den vuxna hoppar av glädje.",
     "fest": "mellan",
-    "bild": "agg_klacks_langhals"
+    "bild": "agg_klacks_langhals",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "ägget nyser, och kortet hoppar tillbaka",
     "ljud": "nys",
-    "bild": "agget_nyser"
+    "bild": "agget_nyser",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "den som väntar vid boet tittar upp"
+    "handling": "den som väntar vid boet tittar upp",
+    "syns_redan": true
    },
    "anteckning": "Bo 1, ord (L2): långhalsen har en hals som syns långt. LÅNG är spärrat (NG), så kortet säger HALS. Varje bo har egna kort, så det sista går inte att lösa genom att utesluta."
   },
@@ -2268,15 +2316,18 @@
    "vid_ratt": {
     "handling": "kortet flyger till ägget och lyser i stavens färger. Skalet spricker, en liten unge piper, och den vuxna hoppar av glädje.",
     "fest": "mellan",
-    "bild": "agg_klacks_taggrygg"
+    "bild": "agg_klacks_taggrygg",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "ägget nyser, och kortet hoppar tillbaka",
     "ljud": "nys",
-    "bild": "agget_nyser"
+    "bild": "agget_nyser",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "den som väntar vid boet tittar upp"
+    "handling": "den som väntar vid boet tittar upp",
+    "syns_redan": true
    },
    "anteckning": "Bo 2, två egenskaper (L3): båda behövs, och varje fel kort har en av dem rätt."
   },
@@ -2324,15 +2375,18 @@
    "vid_ratt": {
     "handling": "kortet flyger till ägget och lyser i stavens färger. Skalet spricker, en liten unge piper, och den vuxna hoppar av glädje.",
     "fest": "mellan",
-    "bild": "agg_klacks_hornnos"
+    "bild": "agg_klacks_hornnos",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "ägget nyser, och kortet hoppar tillbaka",
     "ljud": "nys",
-    "bild": "agget_nyser"
+    "bild": "agget_nyser",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "den som väntar vid boet tittar upp"
+    "handling": "den som väntar vid boet tittar upp",
+    "syns_redan": true
    },
    "anteckning": "Bo 3, negation (L4): hornnosen har horn men inga taggar. INTE avgör, och HORN är fällan för den som bara läser slutet. LÅNG HALS är bytt mot TAGGAR, eftersom LÅNG är spärrat (NG)."
   },
@@ -2364,7 +2418,8 @@
       "talare": "berattare",
       "text": "Ljuset räcker inte till hela dalen!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR",
@@ -2373,7 +2428,8 @@
       "talare": "berattare",
       "text": "Stor vad?",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STOR SKÖLD",
@@ -2382,7 +2438,8 @@
       "talare": "berattare",
       "text": "Äggen behöver ljus, inte en sköld!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SOL",
@@ -2391,7 +2448,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men staven kan något bättre.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2434,7 +2492,8 @@
    "vid_ratt": {
     "handling": "regnbågsljuset pulserar ur staven, och en jättestor ljusboll stiger över dalen",
     "fest": "stor",
-    "bild": "stort_ljus_dalen"
+    "bild": "stort_ljus_dalen",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2443,10 +2502,12 @@
      "text": "Pff! Hur lyste du upp dimman?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar"
+    "handling": "bilden i molnet glimtar",
+    "syns_redan": true
    },
    "tillstand_efter": "farg",
    "anteckning": "Kapitlets nya formel, egenskap och ord (S4), med glipan mellan orden som STOR SKÖLD. Den förklaras innan han skriver (104.3). STORTLJUS, STORA LJUS, STOR LJUS och JÄTTELJUS godtas: klimax är ingen grammatiklektion. Regin stort_ljus_dalen kommer efter."
@@ -2479,7 +2540,8 @@
          "talare": "berattare",
          "text": "Ha ha! Försök igen.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -2487,7 +2549,8 @@
    },
    "vid_ratt": {
     "handling": "hjälten säger det högt, och ungen viftar så att hela svansen far åt alla håll",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "anteckning": "Avskedet (141.10.2). Hjälten är spelaren och har ingen röst, så han säger \"Jag kommer tillbaka snart!\" genom att läsa och välja det. Det felaktiga kortet är ett litet skämt om baronen, som är kort och ofarligt."
   }

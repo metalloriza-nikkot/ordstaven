@@ -905,7 +905,8 @@
       }
      ],
      "knuff": {
-      "handling": "ungen springer en bit mot närmaste gren som inte är klar och tittar tillbaka på hjälten"
+      "handling": "ungen springer en bit mot närmaste gren som inte är klar och tittar tillbaka på hjälten",
+      "syns_redan": true
      }
     }
    ],
@@ -1522,7 +1523,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men saxen är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "KNIV",
@@ -1531,7 +1533,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men kniven är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HUGG",
@@ -1540,7 +1543,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men med vad?",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LJUS",
@@ -1549,7 +1553,8 @@
       "talare": "berattare",
       "text": "Vassen lyser! Men den står kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "YXA",
@@ -1558,7 +1563,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men yxan är för tung.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1609,7 +1615,8 @@
    "vid_ratt": {
     "handling": "stavens ände blir ett svärd av guld",
     "fest": "mellan",
-    "ljud": "hugg"
+    "ljud": "hugg",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1618,10 +1625,12 @@
      "text": "Pff! Hur högg du lianerna i skogen?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och ungen nafsar på vassen"
+    "handling": "bilden i molnet glimtar, och ungen nafsar på vassen",
+    "syns_redan": true
    },
    "anteckning": "71.6: en formel han har lärt sig är ett verktyg resten av äventyret (brief §4, 08 §4). SVÄRD lärdes i kapitel 1 och kommer tillbaka här, där berättelsen behöver det: vassen stänger vägen ut ur skogen. Han skriver det själv på tangentbordet. Ledbilden efter första felet visar ett svärd i ett moln, aldrig ordet. Förebilden efter två fel (69.3). Felrepliken påminner om skogen och pekar inte på staven, eftersom ordet står där. SAX och KNIV är rimliga och för små, HUGG frågar med vad, och LJUS är en formel han kan som inte hjälper här (09 §5). 72.3: ungen biter i vassen och drar innan han skriver, som den bet i lianerna (en bild, inga ord). Sedan hugger han själv (k2_vassvaggen), och vassen faller först då. 76.2: YXA är rimligt, eftersom ett barn troligen skriver det här. 105.3 (trappan, steg 2): berättaren säger vad som måste hända (Hugg er igenom den!), och instruktionen ber om en formel. HUGG är ett rimligt ord med ett vänligt svar."
   },
@@ -1658,7 +1667,8 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nosar mot vassen där stigen går"
+    "handling": "ungen nosar mot vassen där stigen går",
+    "syns_redan": true
    },
    "tillstand_efter": "oppen",
    "anteckning": "75.3: vassväggen är ett fält av 15 tussar, en ruta var, i tre rader tvärs över stigen (väster till öster, fem tussar i varje rad från norr till söder, i den ordningen i innehall). Varje hugg fäller den närmaste tussen inom handens räckvidd, åt det håll han står. Inga missar och ingen tid. Pusslet är löst, och rummet går till oppen, när alla tussar som heter gang har fallit: en gång genom fältet, sex hugg (falt.klar_nar). Resten är frivilligt, och tre tussar har ett bär under sig (bar), som gräset i Zelda. Huggen växlar som i liangången. Den som hugger allt är klar på ca 20 s. Varför inte hugg allt: den sista tussen är svår att hitta för ett barn, och då blir leken en syssla. Uppdragets steg HUGG VASSEN är klart när gången är öppen. 105.3: behovet sägs före SVÄRD, så instruktionen här är kort.",
@@ -1705,7 +1715,8 @@
       "talare": "berattare",
       "text": "En båt! Men den är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SIMMA",
@@ -1714,7 +1725,8 @@
       "talare": "berattare",
       "text": "Brrr! Det är för kallt.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HOPPA",
@@ -1723,7 +1735,8 @@
       "talare": "berattare",
       "text": "Det är för långt att hoppa.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "VATTEN",
@@ -1732,7 +1745,8 @@
       "talare": "berattare",
       "text": "Ja, där är vattnet. Hur kommer ni över?",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1768,7 +1782,8 @@
    "vid_ratt": {
     "handling": "ordet blir det han skrev: en bro av trä växer fram planka för planka (BRO), en lång stege lägger sig över vattnet och hjälten kryper över medan ungen vinglar på pinnarna (STEGE), ett rep spänns mellan två pålar och hjälten balanserar medan ungen hänger efter i svansen (REP), eller en flotte av stockar guppar fram och ungen paddlar med svansen (FLOTTE)",
     "fest": "mellan",
-    "ljud": "puff"
+    "ljud": "puff",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1777,10 +1792,12 @@
      "text": "Pff! Skriv ett ord som hjälper.",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och ungen tittar från ena stranden till den andra"
+    "handling": "bilden i molnet glimtar, och ungen tittar från ena stranden till den andra",
+    "syns_redan": true
    },
    "anteckning": "Första gången han skriver ett bestämt ord på tangentbordet (S3). Fyra ord fungerar med olika utfall (verktygslådan, 08 §4), och inget av dem ristas in: formler stannar på staven, andra ord räcker en gång (brief §4). Rimliga ord får egna reaktioner och räknas aldrig som fel (09 §5, 63.3). Andra riktiga ord får vanligt_svar. Bara det som inte är ett ord får pff. Nära stavning (BOR, BROO) ger en pytteliten bro, bara för en myra, och STEG ett enda trappsteg som plumsar i vattnet. Förebilden BRO tänds efter två fel. Ordet han skrev sägs igen vid elden ({ord:k2_over}). 69.3: hjälpen trappas. Först bilden av vattnet (problemet), så att alla fyra ord fungerar. Efter första felet en bild av en bro i molnet (hjalp_bild), men ordet måste han komma på och stava själv. Efter två fel förebilden BRO, som täcks när han börjar skriva. Ingen bokstav ur svaret tänds före förebilden. 72.4: bilden visar problemet, inte bara vatten: hjälten och ungen på ena stranden, byn på den andra och en prickad båge över vattnet. Bågen passar BRO, STEGE, REP och FLOTTE. VATTEN är ett rimligt ord och får en replik som ställer frågan igen.",
    "ledbild": "tankebubbla_bro"
@@ -1820,7 +1837,8 @@
         "ljud": [
          "knack",
          "hackspett"
-        ]
+        ],
+        "syns_redan": true
        }
       },
       {
@@ -1837,7 +1855,8 @@
         "ljud": [
          "knack",
          "nys"
-        ]
+        ],
+        "syns_redan": true
        }
       },
       {
@@ -1854,7 +1873,8 @@
         "ljud": [
          "knack",
          "tut"
-        ]
+        ],
+        "syns_redan": true
        }
       }
      ]
@@ -1866,17 +1886,20 @@
      "knack",
      "dorr"
     ],
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "Farfars lista glimtar"
+    "handling": "Farfars lista glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "en dörr han redan har knackat på får en blomkruka framför sig och går inte att knacka på igen"
    },
    "efter_3_fel": {
-    "handling": "ungen springer till den rosa dörren och skrapar på den"
+    "handling": "ungen springer till den rosa dörren och skrapar på den",
+    "syns_redan": true
    },
    "anteckning": "77.4: läsvalet i pass 1, i världen. Fyra hus på torget, korsade två och två (litet eller stort, rosa eller blå dörr), så att rätt hus aldrig är det enda udda (76.3). Lästexten står på baksidan av Farfars lista (samma papper som packlistan i prologen), på två rader så att ingen rad har fler än åtta ord, och listan kan öppnas igen. Han går till en dörr och knackar. Fel dörr öppnas aldrig, och skämtet hörs bakom dörren, som dörrarna i prologen. Den stora rosa dörren har en jätte: felet säger att huset var för stort. Bara L3, som gäller alla (närmaste lägre variant). INTE används inte här, eftersom INTE görs tryggt först vid bryggan. Tant Rosa och brevramen är dolda tills pusslet är löst, så att inget i rummet visar svaret (63.6)."
   },
@@ -1906,7 +1929,8 @@
          "talare": "berattare",
          "text": "Vassen är hög och grön. Den stämmer!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1921,7 +1945,8 @@
          "upplast": true
         },
         "ljudord": "kvack",
-        "ljud": "kvack"
+        "ljud": "kvack",
+        "syns_redan": true
        }
       },
       {
@@ -1945,7 +1970,8 @@
          "talare": "berattare",
          "text": "Vassen är hög. Den stämmer!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1960,7 +1986,8 @@
          "upplast": true
         },
         "ljudord": "kvack",
-        "ljud": "kvack"
+        "ljud": "kvack",
+        "syns_redan": true
        }
       },
       {
@@ -1980,10 +2007,12 @@
      "upplast": true
     },
     "fest": "liten",
-    "ljud": "duns"
+    "ljud": "duns",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "alla tre skyltarna glimtar en gång"
+    "handling": "alla tre skyltarna glimtar en gång",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
@@ -2044,7 +2073,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men brevet flyter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SIMMA",
@@ -2053,7 +2083,8 @@
       "talare": "berattare",
       "text": "Brrr! Det är för kallt.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HOPPA",
@@ -2062,7 +2093,8 @@
       "talare": "berattare",
       "text": "Det är för långt att hoppa.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HIT",
@@ -2071,7 +2103,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men brevet flyter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "UPP",
@@ -2080,7 +2113,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men brevet flyter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2101,7 +2135,8 @@
    },
    "vid_ratt": {
     "handling": "FLYG lyser en sekund ovanför fjädern, och regnbågsljuset pulserar ur staven",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2110,10 +2145,12 @@
      "text": "Pff! Titta på fjädern.",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "fjädern i molnet glimtar"
+    "handling": "fjädern i molnet glimtar",
+    "syns_redan": true
    },
    "anteckning": "Ny formel utifrån en bild (08 §2, regel 1): Herr Skatas fjäder som svävar (63.8). Han har hittat halvan själv (71.2). Den flyter utom räckhåll (69.5), och FLYG får den att flyga till hans hand. FLYGER och FLYGA godtas, och staven ristar in FLYG (63.3). SVÄVA och SVÄVAR får nästan, men ingen bokstav (69.3). Förebilden kommer efter två fel och täcks när han skriver. Frågan är en uppmaning, så att svaret blir formeln. 72.6: ledbilden efter första felet är en fågel som flyger, aldrig ordet. 76.2: HIT och UPP är rimliga, eftersom ett barn troligen skriver det här. 105.3 (trappan, steg 1): instruktionen säger att det är en ny formel och vad den gör, och verbet flyga ger ordet utan att stava det. FLYGA godtas.",
    "ledbild": "tankebubbla_fagel"
@@ -2137,7 +2174,8 @@
        "ord": "Flyg",
        "ratt": true,
        "vid_valj": {
-        "reaktion": "stocken lyfter ur vattnet och flyger lätt tillbaka till stranden med ungen på"
+        "reaktion": "stocken lyfter ur vattnet och flyger lätt tillbaka till stranden med ungen på",
+        "syns_redan": true
        },
        "effekt": "stocken_flyger_till_stranden"
       },
@@ -2146,7 +2184,8 @@
        "ord": "Rep",
        "ratt": true,
        "vid_valj": {
-        "reaktion": "ett rep susar ut från staven, ungen biter tag i det, och hjälten drar in stocken"
+        "reaktion": "ett rep susar ut från staven, ungen biter tag i det, och hjälten drar in stocken",
+        "syns_redan": true
        },
        "effekt": "rep_till_ungen"
       },
@@ -2155,7 +2194,8 @@
        "ord": "Bro",
        "ratt": true,
        "vid_valj": {
-        "reaktion": "en bro av trä växer ut till stocken, och ungen springer i land"
+        "reaktion": "en bro av trä växer ut till stocken, och ungen springer i land",
+        "syns_redan": true
        },
        "effekt": "bro_till_stocken"
       },
@@ -2168,7 +2208,8 @@
          "talare": "berattare",
          "text": "Stocken lyser! Men den ligger kvar.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -2180,7 +2221,8 @@
          "talare": "berattare",
          "text": "Svärdet skär bara växter.",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -2188,10 +2230,12 @@
    },
    "vid_ratt": {
     "handling": "ordet lyser på staven, och ungen kommer i land på det sätt han valde",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen piper och tittar på staven"
+    "handling": "ungen piper och tittar på staven",
+    "syns_redan": true
    },
    "anteckning": "76.2 (A7): räddningen är ett läsval, inte ett skrivpussel. Han väljer bland stavens ord (LJUS, SVÄRD och FLYG) och REP och BRO, som bar honom över vattnet vid träskkanten. FLYG, REP och BRO räddar ungen, var och en på sitt sätt (vid_valj på det rätta alternativet). LJUS och SVÄRD får vänliga reaktioner. Staven verkar på stocken, aldrig på ungen (16). Nu har vassen ett läsval och ett skrivpussel, och FLYG skrivs två gånger i kapitlet. Ungen sitter tryggt på stocken, som har stannat, och ingen musik skyndar på (A9). Orden är enstaka, därför L2. Hette k2_bubblan (alias)."
   },
@@ -2233,7 +2277,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       },
       {
@@ -2248,7 +2293,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       },
       {
@@ -2263,7 +2309,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       }
      ]
@@ -2293,7 +2340,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       },
       {
@@ -2308,7 +2356,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       },
       {
@@ -2323,7 +2372,8 @@
          "upplast": true
         },
         "ljudord": "plask",
-        "ljud": "plums"
+        "ljud": "plums",
+        "syns_redan": true
        }
       }
      ]
@@ -2337,17 +2387,20 @@
      "upplast": true
     },
     "fest": "liten",
-    "ljud": "kvack"
+    "ljud": "kvack",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "lappen glimtar"
+    "handling": "lappen glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "de grodor han har prövat dyker ner i dammen"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig bredvid rätt groda och tittar på den"
+    "handling": "ungen sätter sig bredvid rätt groda och tittar på den",
+    "syns_redan": true
    },
    "anteckning": "Frivilligt. Bos egenritade SAKNAS-lapp (63.9). Teckningen är en krumelur som kan vara vilken groda som helst, så lappen måste läsas. Grodorna går i två par (63.4), så att ingen är den enda udda. L4 är kapitlets första läsval med INTE, med en egenskap till (09 §5). Felreaktionen säger det som är sant (63.6). Löser han L4 här, får han L4 i k2_tavlorna."
   },
@@ -2391,7 +2444,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       },
       {
@@ -2406,7 +2460,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       },
       {
@@ -2421,7 +2476,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       }
      ]
@@ -2456,7 +2512,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       },
       {
@@ -2471,7 +2528,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       },
       {
@@ -2486,7 +2544,8 @@
          "upplast": true
         },
         "ljudord": "atjo",
-        "ljud": "nys"
+        "ljud": "nys",
+        "syns_redan": true
        }
       }
      ]
@@ -2500,17 +2559,20 @@
      "upplast": true
     },
     "fest": "liten",
-    "ljud": "prassel"
+    "ljud": "prassel",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "brevet glimtar i ryggsäcken, och lappknappen öppnar det"
+    "handling": "brevet glimtar i ryggsäcken, och lappknappen öppnar det",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "de tavlor han har prövat hänger snett och går inte att välja igen"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig under rätt tavla och viftar med svansen"
+    "handling": "ungen sätter sig under rätt tavla och viftar med svansen",
+    "syns_redan": true
    },
    "anteckning": "INTE avgör här (63.6). Brevet har tre korta meningar, och den första har han läst vid bryggan: redan_last 1 visar den grå med en bock. Fyra tavlor i två par (63.4). Samma form i L3 och L4, bara den sista meningen skiljer sig. L4 kommer bara om han har löst k2_grodan i L4 (kraver, 63.6, 64.2), annars L3 oavsett nivå. Felreaktionen säger det som är sant om tavlan han valde. 76.4 (C2): L4 gäller också när nivån är L4 nu, inte bara efter grodan i L4."
   },
@@ -2552,7 +2614,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men tavlan sitter fast.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LJUS",
@@ -2561,7 +2624,8 @@
       "talare": "berattare",
       "text": "Tavlan lyser! Men den hänger kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SVÄRD",
@@ -2570,7 +2634,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "UPP",
@@ -2579,7 +2644,8 @@
       "talare": "berattare",
       "text": "Tavlan hänger redan uppe!",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2600,7 +2666,8 @@
    },
    "vid_ratt": {
     "handling": "ordet lyser på staven, och tavlan lyfter från väggen",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2609,10 +2676,12 @@
      "text": "Pff! Minns du brevet i vassen?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar"
+    "handling": "bilden i molnet glimtar",
+    "syns_redan": true
    },
    "anteckning": "FLYG en tredje gång (visa, gör tryggt, en gång till). Han kan formeln, och den står på staven. STEGE och NER är rimliga ord, och LJUS och SVÄRD (formler han kan) får vänliga reaktioner. Tavlan svävar ner själv (63.8). 72.6: ledbilden efter första felet är brevet som flög ur vattnet i vassen, samma som felrepliken påminner om. 76.2: LYFT, LYFTA och NER godtas, med samma effekt men utan att ristas in. Det berättelsen ber honom göra ska alltid fungera, och \"Lyft den med staven!\" är struken. FLYG är fortfarande formeln. UPP är rimligt. 105.3 (trappan, steg 2): resultatet sägs, och han väljer formeln. NER och LYFT godtas.",
    "ledbild": "tankebubbla_brev_flyger"
@@ -2644,7 +2713,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men först måste byn se stigen.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SOL",
@@ -2653,7 +2723,8 @@
       "talare": "berattare",
       "text": "Solen har gått ner. Det är kväll.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LAMPA",
@@ -2662,7 +2733,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men lampan är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "FLYG",
@@ -2671,7 +2743,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men det är lika mörkt.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SVÄRD",
@@ -2680,7 +2753,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "TÄND",
@@ -2689,7 +2763,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men vad ska du tända med?",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LYKTA",
@@ -2698,7 +2773,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men lyktorna är släckta.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2749,7 +2825,8 @@
    "vid_ratt": {
     "handling": "LJUS lyser på staven, och en ljusboll flyger ut och tänder lyktorna en i taget",
     "fest": "mellan",
-    "ljud": "glitter"
+    "ljud": "glitter",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2758,10 +2835,12 @@
      "text": "Pff! Minns du natten hos Farfar?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och ungen tittar upp mot lyktorna"
+    "handling": "bilden i molnet glimtar, och ungen tittar upp mot lyktorna",
+    "syns_redan": true
    },
    "anteckning": "71.6: en formel han har lärt sig är ett verktyg resten av äventyret (brief §4, 08 §4). LJUS lärdes i prologen och kommer tillbaka när det blir kväll, där berättelsen behöver det. Han skriver det själv på tangentbordet. LYS och LYSA godtas. JUS, LJU och LUS ger en liten ljusprick (nästan, LJ låter som J). Ledbilden efter första felet visar en ljusboll i ett moln, aldrig ordet. Förebilden efter två fel (69.3). Felrepliken påminner om prologen och säger inte ordet. ELD får en replik som planterar byns eld. 76.2: TÄND och LYKTA är rimliga, eftersom ett barn troligen skriver det här. 105.3 (trappan, steg 2): resultatet sägs. LYS, LYSA och LYSER godtas, så att lysa aldrig ger pff."
   },
@@ -2798,7 +2877,8 @@
          "text": "Precis! Det läste jag också!",
          "upplast": true
         },
-        "ljud": "baron"
+        "ljud": "baron",
+        "syns_redan": true
        }
       }
      ]
@@ -2807,10 +2887,12 @@
    "vid_ratt": {
     "handling": "ordet INTE lyser stort i guld över bryggan",
     "ljud": "glitter",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "brevet glimtar"
+    "handling": "brevet glimtar",
+    "syns_redan": true
    },
    "anteckning": "76.4 (B2): bryggans gren har en egen handling. Baronen hoppade över INTE. Spelaren läser Farfars halva och väljer den mening som står där, och felet är baronens: han nickar och gräver fortare. INTE lyser i guld när han har valt rätt (63.6). Bara L4, som gäller alla, så INTE avgör nu på huvudvägen (C2). Efter detta avgör INTE igen i grodan (frivillig) och i tavlorna."
   },
@@ -2840,7 +2922,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men taket är för högt.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "NER",
@@ -2849,7 +2932,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men draken sitter fast.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HIT",
@@ -2858,7 +2942,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men draken sitter fast.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LOSS",
@@ -2867,7 +2952,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men draken sitter fast.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "VIND",
@@ -2876,7 +2962,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men vinden är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "HOPPA",
@@ -2885,7 +2972,8 @@
       "talare": "berattare",
       "text": "Det är för högt att hoppa.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LJUS",
@@ -2894,7 +2982,8 @@
       "talare": "berattare",
       "text": "Draken lyser! Men den sitter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SVÄRD",
@@ -2903,7 +2992,8 @@
       "talare": "berattare",
       "text": "Svärdet skär bara växter.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2925,7 +3015,8 @@
    },
    "vid_ratt": {
     "handling": "FLYG lyser på staven. Draken lossnar från taket, flyger en sväng över byn och landar hos barnet",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2934,10 +3025,12 @@
      "text": "Pff! Minns du brevet i vassen?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och barnet drar i snöret"
+    "handling": "bilden i molnet glimtar, och barnet drar i snöret",
+    "syns_redan": true
    },
    "anteckning": "76.4 (B10): frivillig formel i byn, FLYG en gång till på ett nytt ställe. Hindret visar på sitt utseende vad som behövs: något högt uppe som ska flyga. Ledbilden är fågeln från vassen. 105.3 (trappan, steg 2): draken kan komma före tavlan, alltså FLYG andra gången, så behovet sägs."
   },
@@ -2961,7 +3054,8 @@
     "ved_3"
    ],
    "knuff": {
-    "handling": "ungen nosar vid närmaste pinne"
+    "handling": "ungen nosar vid närmaste pinne",
+    "syns_redan": true
    },
    "anteckning": "92.9: pinnarna plockas i den ordning han själv vill. Han går fram och tar varje pinne med handen (verb lyfta), och pusslet är klart när alla tre är tagna. Ingen sak_i_sista, så ingen pinne är den sista. Vila i budgeten. Pinnen han tar ska försvinna från marken, som fjädern (80.3)."
   }

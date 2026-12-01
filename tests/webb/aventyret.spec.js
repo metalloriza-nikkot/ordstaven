@@ -66,7 +66,9 @@ test('145.8: med alla kapitel öppna sparar kapitel 4 och går direkt in i kapit
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().aventyr['den-gomda-dalen'].kapitelId)).toBe('kap-05');
   // slutbilden från kapitel 4 står inte kvar över dalens första rum
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').rumId), { timeout: 15000 }).toBe('dal_molnkant');
-  expect(await page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').harSlutbild)).toBe(false);
+  // kapitel 4:s slutbild står inte kvar. Kapitel 5 börjar med sin ankomst från sidan (150.3), som använder samma
+  // bild över rummet en stund, så testet väntar tills den har gått
+  expect(await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); return !!r.sidovy?.visible && r.sidovy.list.some((b) => b.texture?.key?.startsWith('sidovy_k4_slut_bakgrund')); })).toBe(false);
   // ett nytt kapitel är ingen omstart: inget "Var var vi?" om molnkanten innan de har kommit dit
   const forsta = await page.locator('#plattan:not([hidden]) .replik-ruta .text').textContent({ timeout: 15000 });
   expect(forsta).not.toMatch(/VAR VAR VI/);

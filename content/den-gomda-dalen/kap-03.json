@@ -1017,7 +1017,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men tången håller fast hjulet.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LOSS",
@@ -1027,7 +1028,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men tången håller fast hjulet.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "STEGE",
@@ -1037,7 +1039,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men du kommer inte in uppifrån.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "LJUS",
@@ -1047,7 +1050,8 @@
       "talare": "berattare",
       "text": "Nu ser du tången bättre. Den sitter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "FLYG",
@@ -1057,7 +1061,8 @@
       "talare": "berattare",
       "text": "Tången fladdrar. Men den sitter kvar.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SAX",
@@ -1067,7 +1072,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men saxen är för liten.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -1117,7 +1123,8 @@
    },
    "vid_ratt": {
     "handling": "stavens ände blir ett svärd av guld",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -1126,10 +1133,12 @@
      "text": "Pff! Hur högg du vassen i träsket?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "bilden i molnet glimtar, och ungen nafsar i tången vid hjulet"
+    "handling": "bilden i molnet glimtar, och ungen nafsar i tången vid hjulet",
+    "syns_redan": true
    },
    "anteckning": "Manus 19 v0.4.1, k3_hjulet (förut k3_tangen vid ön). 71.6: den gamla formeln gör det den alltid gör, kapar växter, och ingen säger vilken formel som passar (spelarens initiativ). Hugget som i kapitel 2 (77.1): tre tussar. Ledbilden efter första försöket, förebilden efter två (69.3, 89.3). Sedan hugger han själv de tre tussarna (k3_tangen_hjul, vila). Kedjan hjul → hiss → horn säger skepparen före pusslet (99.2.2). 105.3 (trappan, steg 2): kapitlets första skrivpussel, så behovet sägs före. HUGG är ett rimligt ord."
   },
@@ -1160,7 +1169,8 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nafsar i närmaste tuss"
+    "handling": "ungen nafsar i närmaste tuss",
+    "syns_redan": true
    },
    "anteckning": "Vila efter SVÄRD, som vassväggen i kapitel 2 (77.1): han hugger själv tre tussar tång runt hjulet, en i taget, och under en ligger ett bär. Rummet floden byter till tillståndet hjul. 105.3: behovet sägs före SVÄRD, så instruktionen här är kort."
   },
@@ -1197,7 +1207,8 @@
          "talare": "berattare",
          "text": "Det var luckan vid dörren!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1205,17 +1216,20 @@
    },
    "vid_ratt": {
     "handling": "vattnet forsar in i rännan, och kugghjulen i taket börjar snurra",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "raden på tavlan glimtar"
+    "handling": "raden på tavlan glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "luckan han har prövat stängs"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig vid luckan vid vattnet"
+    "handling": "ungen sätter sig vid luckan vid vattnet",
+    "syns_redan": true
    },
    "anteckning": "Manus 19 v0.4.1, kvarnens tavla rad 1 (ur 19b, 82.3: läsval i rummet med samma skylt, ingen ny mekanik). VID avgör, och båda luckorna syns på skärmen. Raden läses aldrig upp, och nosen fungerar som vanligt. Samma ord i instruktionen som vid hornet: GÖR SOM DET STÅR (99.2.3)."
   },
@@ -1257,7 +1271,8 @@
          "talare": "berattare",
          "text": "Hissen åkte utan dig!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1271,7 +1286,8 @@
          "talare": "berattare",
          "text": "Den säcken var för liten!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1285,7 +1301,8 @@
          "talare": "berattare",
          "text": "Den säcken var för liten!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1293,17 +1310,20 @@
    },
    "vid_ratt": {
     "handling": "säckhissen lyfter hjälten och ungen upp genom hålet i taket",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "raden på tavlan glimtar"
+    "handling": "raden på tavlan glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "platserna han har prövat tonas ut"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig på den stora säcken"
+    "handling": "ungen sätter sig på den stora säcken",
+    "syns_redan": true
    },
    "anteckning": "Manus 19 v0.4.1, kvarnens tavla rad 2. PÅ mot VID och STOR mot LITEN, korsade två och två: PÅ ensamt eller STORA ensamt ger två platser. Rad 1 står grå med en bock (redan_last). Raden med UNDER TRAPPAN ur 19b är struken, eftersom UNDER avgör vid fenan."
   },
@@ -1337,7 +1357,8 @@
       "text": "Skuggan stannade. Det var för få tut!",
       "upplast": true
      },
-     "bild": "skuggan_stiger"
+     "bild": "skuggan_stiger",
+     "syns_redan": true
     },
     "2": {
      "reaktion": "skuggan stiger en bit och stannar under vattnet",
@@ -1347,7 +1368,8 @@
       "text": "Skuggan stannade. Det var för få tut!",
       "upplast": true
      },
-     "bild": "skuggan_stiger"
+     "bild": "skuggan_stiger",
+     "syns_redan": true
     },
     "3": {
      "reaktion": "flodfolket springer fram med sina tallrikar en gång till och tittar sig omkring",
@@ -1357,7 +1379,8 @@
       "text": "Nej, nej! Tre tut är frukost!",
       "upplast": true
      },
-     "bild": "tallrikar"
+     "bild": "tallrikar",
+     "syns_redan": true
     },
     "4": {
      "reaktion": "skuggan stiger en bit och stannar under vattnet",
@@ -1367,7 +1390,8 @@
       "text": "Skuggan stannade. Det var för få tut!",
       "upplast": true
      },
-     "bild": "skuggan_stiger"
+     "bild": "skuggan_stiger",
+     "syns_redan": true
     },
     "6+": {
      "reaktion": "skuggan dyker",
@@ -1377,15 +1401,18 @@
       "text": "Oj, för många! Skuggan dök.",
       "upplast": true
      },
-     "bild": "skuggan_dyker"
+     "bild": "skuggan_dyker",
+     "syns_redan": true
     }
    },
    "vid_ratt": {
     "handling": "fem djupa, långa tut rullar ut över floden. Det ekar.",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "texten på hornet glimtar"
+    "handling": "texten på hornet glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
@@ -1393,7 +1420,8 @@
    },
    "anteckning": "Manus 19 v0.4.1, k3_hornet (17/11: fem tut, beslut 99). P29_tryck: varje tryck på hornet är ett tut, och när det har varit tyst i tystnad_sek räknas tuten. Ingen klocka går innan första trycket. Det första tutet i pass 1 var ett enda tryck utan pussel (k3s02_loftet), som väckte skuggan och blåste bort mjölet så att texten syns. Fem är ett nytt antal, så det går inte att träffa rätt av en slump. Tre tut är frukost (visas först i k3s01). vid_antal har en nyckel per antal och 6+ för för många, tills Teknik säger om intervall går (99.6). Räknas som läsval i budgeten.",
    "efter_3_fel": {
-    "handling": "ungen stampar fem gånger med foten"
+    "handling": "ungen stampar fem gånger med foten",
+    "syns_redan": true
    },
    "skylt": "hornet_skrift"
   },
@@ -1422,11 +1450,13 @@
    ],
    "sak_vid": 4,
    "vid_ratt": {
-    "handling": "under mossan glimtar ett hörn av mässing med kompassrosen"
+    "handling": "under mossan glimtar ett hörn av mässing med kompassrosen",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "ungen nosar vid närmaste tuva som inte är lyft",
-    "efter_sek": 15
+    "efter_sek": 15,
+    "syns_redan": true
    },
    "anteckning": "Vila, leta med handen (Teknik 16:55, fråga 5). Hjälten lyfter på mossan och använder inte staven, eftersom han står på något levande (16 §3). Under tuvorna finns en snigel, ett bär, ingenting och en liten fisk som sprattlar ner i vattnet. Posten skylt (den fjärde i innehall) hittas alltid som nummer fyra, oavsett vilken tuva han lyfter (sak_vid), så att han letar lite men aldrig behöver lyfta alla fem. Ungen nosar i närheten, men det är hjälten som hittar (84.4)."
   },
@@ -1471,17 +1501,20 @@
    },
    "vid_ratt": {
     "handling": "staven glimtar på SKÖLD-delen av skylten",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "SKÖLD-delen av skylten glimtar"
+    "handling": "SKÖLD-delen av skylten glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "ett av de felaktiga korten tas bort"
    },
    "efter_3_fel": {
-    "handling": "bokstäverna i SKÖLD lyser en i taget"
+    "handling": "bokstäverna i SKÖLD lyser en i taget",
+    "syns_redan": true
    },
    "anteckning": "86.4.1: skylten läses i två steg, och ingen bild av en sköldpadda visas förrän båda delarna är lästa. Läsplattan visar hela skylten med sprickan som ett smalt mellanrum. SKÖLD lyser och PADDA är mörk, och nosen läser bara den del som lyser. Tre bildkort som alla börjar på S, och SKO börjar som SKÖLD. Felen är utan ord. Vid rätt glimtar staven på SKÖLD (planterar formeln). Bildkorten (sköld, sko, sol) frågar Teknik om (fråga 2 i manuset)."
   },
@@ -1530,17 +1563,20 @@
    },
    "vid_ratt": {
     "handling": "båda delarna lyser ihop, SKÖLD PADDA, och det blir tyst en stund. Sedan rycker det i hela ön.",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "PADDA-delen av skylten glimtar"
+    "handling": "PADDA-delen av skylten glimtar",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "ett av de felaktiga korten tas bort"
    },
    "efter_3_fel": {
-    "handling": "bokstäverna i PADDA lyser en i taget"
+    "handling": "bokstäverna i PADDA lyser en i taget",
+    "syns_redan": true
    },
    "anteckning": "86.4.1, steg 2: SKÖLD står grå med en bock (redan_last), och PADDA lyser. Tre bildkort som alla börjar på P, och PANNA börjar som PADDA och är lika lång. Efter rätt lyfter sköldpaddan huvudet (k3s02). Läsningen ger överraskningen (85.1)."
   },
@@ -1566,7 +1602,8 @@
    ],
    "verb": "svinga",
    "knuff": {
-    "handling": "ungen tittar på närmaste klump med snäckor"
+    "handling": "ungen tittar på närmaste klump med snäckor",
+    "syns_redan": true
    },
    "anteckning": "Vila före chiffret (ledningen 13/11), på ön i pass 2 (manus 19 v0.4.1). Snäckorna sitter på skylten, som är Farfars sak av mässing, så staven rör aldrig sköldpaddan (16 §3). Varje klump han knackar bort visar två eller tre tecken, och under en ligger ett bär. 106.9: instruktionen säger vad han gör och vad det ger, innan han står vid den första klumpen."
   },
@@ -1649,7 +1686,8 @@
    "svar_lyser_sek": 2,
    "vid_ratt": {
     "handling": "de två orden lyser i guld: UNDER FENAN",
-    "fest": "mellan"
+    "fest": "mellan",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "rutan skakar lite, och bokstaven faller bort",
@@ -1657,14 +1695,16 @@
    },
    "knuff": {
     "handling": "rutan han står vid glimtar",
-    "efter_sek": 25
+    "efter_sek": 25,
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "tecknet och dess bokstav lyser på nyckeln"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter nosen på rätt tecken på nyckeln"
+    "handling": "ungen sätter nosen på rätt tecken på nyckeln",
+    "syns_redan": true
    },
    "anteckning": "Manus 19, Chiffret, med Tekniks lage: meddelande (87.4). Ett meddelande som ska läsas, inte ett lås (granskning 8, fynd 8): UNDER FENAN, två ord och tio tecken, med ett mellanslag mellan orden i tecken. Låset, bygeln och lådan ritas inte. En ruta i taget, och han skriver på tangentbordet (elva brickor tar för stor plats). Räknas som skrivuppgift i budgeten (87.6). Nyckeln är kapitel 3:s egen med elva tecken, hel från början och blandad: ordningen ovan är den som gäller, och inga två tecken som står bredvid varandra i meddelandet står bredvid varandra på nyckeln (13/11). De fem nya tecknen är vag, fisk, droppe, krabba och fjaril. Rätt bokstav står kvar direkt, och nästa tecken markeras. Spelet ber honom inte skriva i äventyrsboken (13/11). Ingen tidspress: det är passets stora uppgift, med vila före (mossan och snäckorna), och pass 2 slutar när det är löst. Loggen per tecken: tid, antal fel och om hjälpen användes. 90.7: knuffen glimtar rutan han står vid, aldrig nyckeln, tidigast efter ca 25 s, och varje tangent startar om klockan (89.3)."
   },
@@ -1701,7 +1741,8 @@
          "talare": "berattare",
          "text": "Bakom fenan satt en krabba!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1715,7 +1756,8 @@
          "talare": "berattare",
          "text": "Under huvudet fanns bara hakan!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       },
       {
@@ -1729,7 +1771,8 @@
          "talare": "berattare",
          "text": "Bakom huvudet satt en snigel!",
          "upplast": true
-        }
+        },
+        "syns_redan": true
        }
       }
      ]
@@ -1737,17 +1780,20 @@
    },
    "vid_ratt": {
     "handling": "sköldpaddan lyfter fenan långsamt. Under den hänger tjock tång, och något av mässing glänser.",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "fenan rör sig lite"
+    "handling": "fenan rör sig lite",
+    "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
     "andring": "UNDER lyser i molnet"
    },
    "efter_3_fel": {
-    "handling": "fenan lyfter sig en bit"
+    "handling": "fenan lyfter sig en bit",
+    "syns_redan": true
    },
    "anteckning": "Lägesord om sköldpaddan (85.1, fynd 7), L5: två avkodade ord som måste läsas ihop. UNDER ensamt ger två platser, och FENAN ensamt ger två. Felet säger var han var. Lästexten är det han själv skrev i chiffret."
   },
@@ -1773,10 +1819,12 @@
    "sak_i_sista": "flaska",
    "vid_ratt": {
     "handling": "under den sista tussen ligger Farfars flaska av mässing med kompassrosen. Hjälten håller upp den, den glimtar, och i närbilden syns kartbiten genom glaset.",
-    "bild": "flaskan_hittad"
+    "bild": "flaskan_hittad",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nosar vid närmaste tuss"
+    "handling": "ungen nosar vid närmaste tuss",
+    "syns_redan": true
    },
    "anteckning": "Vila, leta med handen (fråga 5). Tre tussar tång under fenan: en räka, ingenting, och Farfars flaska i den sista (sak_i_sista). Han tar flaskan själv."
   },
@@ -1858,13 +1906,16 @@
     "handling": "regnbågsljuset pulserar ur staven, och en stor bubbla växer runt hjälten och ungen. Ankaret slår i bubblan, studsar och borrar ner sig i sanden bredvid. Bubblan står kvar.",
     "fest": "mellan",
     "ljudord": "boing",
-    "bild": "skold_ankaret"
+    "bild": "skold_ankaret",
+    "syns_redan": true
    },
    "vid_fel": {
-    "reaktion": "en bubbla som är för liten spricker"
+    "reaktion": "en bubbla som är för liten spricker",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "förebilden tänds igen"
+    "handling": "förebilden tänds igen",
+    "syns_redan": true
    },
    "anteckning": "Den nya formeln (06 §5). Förebilden är skylten: SKÖLD-delen visas från början och täcks när första brickan läggs (titta–täck, 08 §2), eftersom SK låter som sj-ljud och LD inte hörs. Brickor i bokstavsordning, med distraktorerna J (sj-ljudet stavas ibland SJ), O (Ö och O) och T (D och T i slutet) ur hans förväxlingar (76.2). SJÖLD får förklaringen och förebilden tänds igen med SK markerat. Ankaret står stilla i luften medan han skriver. Bubblan står kvar hela duellen och rör aldrig baronen (86.4.2). 105.3 (trappan, steg 1): namnet och vad formeln gör."
   },
@@ -1911,10 +1962,12 @@
        ],
        "vid_ratt": {
         "handling": "baronen petar med paraplyet, SKÖLD parerar, och paraplyet vänds ut och in. Han blir förvirrad och tappar en medalj, som plumsar i floden. Han klättrar själv ett steg upp, sur.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
-        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack."
+        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
+        "syns_redan": true
        }
       }
      ]
@@ -1943,10 +1996,12 @@
        ],
        "vid_ratt": {
         "handling": "baronen petar igen, SKÖLD parerar, och paraplyet vänds ut och in. Fjädern i hans hatt böjer sig. Han klättrar själv ett steg upp, sur.",
-        "fest": "liten"
+        "fest": "liten",
+        "syns_redan": true
        },
        "vid_fel": {
-        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack."
+        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
+        "syns_redan": true
        }
       }
      ]
@@ -1979,10 +2034,12 @@
         }
        ],
        "vid_ratt": {
-        "handling": "baronen petar en sista gång, SKÖLD parerar, och han blir så förvirrad att han tappar greppet själv."
+        "handling": "baronen petar en sista gång, SKÖLD parerar, och han blir så förvirrad att han tappar greppet själv.",
+        "syns_redan": true
        },
        "vid_fel": {
-        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack."
+        "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
+        "syns_redan": true
        }
       }
      ]
@@ -1990,14 +2047,17 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen håller för hjältens öron med tassarna (läs, lyssna inte)"
+    "handling": "ungen håller för hjältens öron med tassarna (läs, lyssna inte)",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "korten glimtar"
+    "handling": "korten glimtar",
+    "syns_redan": true
    },
    "vid_vinst": {
     "handling": "baronen hänger i paraplyet som i en fallskärm medan repstegen rullar upp sig, ända upp i gondolen, och han landar på huvudet. Medaljerna regnar ner i floden.",
-    "fest": "stor"
+    "fest": "stor",
+    "syns_redan": true
    },
    "anteckning": "Ordduellen, övning (manus 19, Tekniks P16_ordduell, 87.4). Reglerna ligger utanför Phaser, så att testrummet kör samma kod med halmdockan (61.1). Det baronen ropar om syns hela tiden: sköldpaddan ligger där (pekar_pa), och det han ser är sanningen. Korten läses aldrig upp. Regeln sägs av Farfar före rond 1. Bubblan från k3_skold (skrivs i steget före, skold) står kvar hela duellen och rör aldrig baronen (86.4.2): vid rätt kort blir han förvirrad, något trillar av honom och han klättrar själv ett steg upp. Vid fel klättrar han ett steg ned. Herr Skata (harmare) ropar efter med en egen pratbubbla. I rond 3 delar strecket i sköld|padda ordet för nosen, och det rätta kortet är det längre (78.6). Vinsten är hjältens sista kort (granskning 8, fynd 1). Räknas som läsval i budgeten. 106.5: baronen utmanar, ORDDUELL! (ordduell_start), och sedan Farfars regel direkt före första kortet. Segern är ordduell_seger och \"Du vann ordduellen!\". 110.4 (paraplyet, 109.7): baronen petar med ett paraply en gång per kort. Vid rätt kort parerar SKÖLD och paraplyet vänds ut och in, och vid fel klättrar han ned mot flaskan. Bubblan rör aldrig baronen, bara paraplyet."
   },
@@ -2027,7 +2087,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men lampan slocknade.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     },
     {
      "ord": "SOL",
@@ -2036,7 +2097,8 @@
       "talare": "berattare",
       "text": "Bra ord! Men solen når inte in.",
       "upplast": true
-     }
+     },
+     "syns_redan": true
     }
    ],
    "vanligt_svar": {
@@ -2057,7 +2119,8 @@
    },
    "vid_ratt": {
     "handling": "ljusbollen glider in under skalets kant",
-    "fest": "liten"
+    "fest": "liten",
+    "syns_redan": true
    },
    "vid_fel": {
     "reaktion": "staven fräser, pff",
@@ -2066,10 +2129,12 @@
      "text": "Pff! Hur lyste du upp vinden?",
      "upplast": true
     },
-    "ljud": "fras"
+    "ljud": "fras",
+    "syns_redan": true
    },
    "knuff": {
-    "handling": "mörkret under kanten glimtar till"
+    "handling": "mörkret under kanten glimtar till",
+    "syns_redan": true
    },
    "anteckning": "Kapitlets frivilliga formel (08 §4). Mörker visar att LJUS passar, och ingen säger vilken formel (spelarens initiativ). 105.3 (trappan, steg 3): tredje gången med LJUS och inte kapitlets första, så initiativet står kvar."
   }

@@ -3015,6 +3015,10 @@
             },
             "handling": {
               "type": "string"
+            },
+            "syns_redan": {
+              "type": "boolean",
+              "description": "2.66 (150.4.2): det som händer syns redan, så rutan med texten för den vuxne visas inte (som i reaktionerna, 67.3)."
             }
           }
         },
@@ -3095,6 +3099,10 @@
             },
             "handling": {
               "type": "string"
+            },
+            "syns_redan": {
+              "type": "boolean",
+              "description": "2.66 (150.4.2): det som händer syns redan, så rutan med texten för den vuxne visas inte (som i reaktionerna, 67.3)."
             }
           }
         },

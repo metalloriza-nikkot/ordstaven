@@ -61,7 +61,7 @@ const vanta = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
  * registreras som för P1, så att lärandet är ett och detsamma.
  */
 /** 149.3 och 149.7: nya mellanscener som väntar på Stils bilder. De visar ingen text för den vuxne, bara en kort stund. */
-const VANTAR_PA_STIL = new Set(['ankomst_trasket']);
+const VANTAR_PA_STIL = new Set(/** @type {string[]} */ ([]));
 const LASNIVA_TYP = /** @type {Record<string, string>} */ ({ P29_tryck: 'P1_las_och_valj', P16_ordduell: 'P1_las_och_valj', P18_bokstavsstig: 'P1_las_och_valj' });
 
 /**
@@ -4213,8 +4213,12 @@ export function skapaSpel(d) {
       const val = await new Promise((klar) => {
         const k = knuffKlocka(p.knuff, () => ui.plattan.querySelectorAll('.duell-kort .kort').forEach((e) => e.classList.add('puls')), { spar: hjalpSpar, pekOmMs: () => 0 });
         const bild = bilder.html(u.pekar_pa);
-        const hjalp = d2.hjalp && p.hjalp ? `<div class="duell-hjalp vuxen">${ui.esc(p.hjalp.handling)}</div>` : '';
-        ui.visaPlatta(`<div class="pussel-ruta duell-ruta">${bild ? `<div class="fraga duell-sak">${bild}</div>` : ''}<div class="kortrad duell-kort">${d2.kort.map((a, i) => `<button type="button" class="kort duell" data-i="${i}"><span class="kort-etikett">${ui.rader(a.text, varden(), 'kort-ord')}</span></button>`).join('')}</div>${hjalp}</div>`, 'pussel P16_ordduell');
+        // hjälpen efter två fel: ungen viskar, och rätt kort glimtar. Med syns_redan (150.4.2) visas ingen text för den
+        // vuxne, bara glimten på kortet och ungens pip
+        const hjalpText = d2.hjalp && p.hjalp && !p.hjalp.syns_redan;
+        const hjalp = hjalpText ? `<div class="duell-hjalp vuxen">${ui.esc(p.hjalp.handling)}</div>` : '';
+        const glimt = (/** @type {any} */ a) => (d2.hjalp && p.hjalp?.syns_redan && a.ratt ? ' glimt' : '');
+        ui.visaPlatta(`<div class="pussel-ruta duell-ruta">${bild ? `<div class="fraga duell-sak">${bild}</div>` : ''}<div class="kortrad duell-kort">${d2.kort.map((a, i) => `<button type="button" class="kort duell${glimt(a)}" data-i="${i}"><span class="kort-etikett">${ui.rader(a.text, varden(), 'kort-ord')}</span></button>`).join('')}</div>${hjalp}</div>`, 'pussel P16_ordduell');
         tillatNos({ hjalp: 'ett_ord' }, spar);
         for (const e of ui.plattan.querySelectorAll('.duell-kort .kort')) e.addEventListener('click', () => { k.stopp(); klar(Number(/** @type {HTMLElement} */ (e).dataset.i)); });
       });
@@ -4224,7 +4228,10 @@ export function skapaSpel(d) {
       if (res.resultat === 'fel') {
         felljud(res.reaktion);
         if (fig) await medFigur(res.reaktion, fig.fel()); else await reaktion(res.reaktion);
-        if (res.hjalpNu && p.hjalp) { logg.handelse('hjälp', `${p.id}: ${p.hjalp.handling}`); await ui.visaRegi(p.hjalp.handling, tid(1800)); ui.doljRegi(); }
+        if (res.hjalpNu && p.hjalp) {
+          logg.handelse('hjälp', `${p.id}: ${p.hjalp.handling}`);
+          if (p.hjalp.syns_redan) { ljud.spela('unge_pip'); rum.ungeLage?.('fnissar', 'ner', 250, 2); await vanta(tid(700)); } else { await ui.visaRegi(p.hjalp.handling, tid(1800)); ui.doljRegi(); }
+        }
         continue;
       }
       // ronden är klar: ett läsval på sin nivå
