@@ -1760,6 +1760,8 @@ export function skapaSpel(d) {
 
   /** En mellanscen (det som händer utan att han gör något). @param {any} st */
   async function mellanscen(st) {
+    // en sidovy som laddas när kapitlet börjar (ankomsten i kapitlets första steg, 150.3) hinner komma först
+    if (st.bild && /^ankomst_/.test(st.bild)) await rum.sidovyernaLaddade?.();
     // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter
     // det också när steget är klart, så att det står kvar efter en omstart.
     if (st.tillstand_efter && b.scen?.rum) { av.rumstillstand[b.scen.rum] = st.tillstand_efter; logg.handelse('rummet', `${b.scen.rum}: ${st.tillstand_efter}`); await visaScen(visadScen); }

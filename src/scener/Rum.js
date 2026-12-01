@@ -3589,6 +3589,15 @@ export class Rum extends Phaser.Scene {
   get harSlutbild() { return !!this.slutbild; }
 
   /** Kapitlets mellanscener: deras sidovyer som laddas senare (epilogen) laddas nu. @param {string[]} bilder */
+  /**
+   * Väntar tills sidovyerna som laddas senare har kommit (högst ms), så att en ankomst i kapitlets första steg har sina
+   * bilder (150.3). @param {number} [ms] @returns {Promise<void>}
+   */
+  sidovyernaLaddade(ms = 3000) {
+    if (!this.load.isLoading()) return Promise.resolve();
+    return new Promise((klar) => { const t = window.setTimeout(klar, ms); this.load.once('complete', () => { window.clearTimeout(t); klar(); }); });
+  }
+
   forbered(bilder) {
     const n = laddaSidovyer(this, bilder);
     if (n) this.regiLogg.push(`laddar ${n} sidovyer`);
