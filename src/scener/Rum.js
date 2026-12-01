@@ -1373,7 +1373,7 @@ export class Rum extends Phaser.Scene {
       // vandrar åt höger medan kameran glider. Vid molnkanten stannar de före masten, så att luftskeppet syns på håll
       ankomst_trasket: () => this.slutbildFranSidan({ bak: ['sidovy_k2_ankomst_bakgrund_01', 'sidovy_k2_ankomst_bakgrund_02'],
         figur: ['sidovy_k4_slut_vandrar_01', 'sidovy_k4_slut_vandrar_02'], figurY: 105, fran: 40, till: 420, figurMs: 250 }),
-      ankomst_molnkanten: () => this.slutbildFranSidan({ bak: ['sidovy_k5_ankomst_bakgrund_01', 'sidovy_k5_ankomst_bakgrund_02'],
+      ankomst_fran_berget: () => this.slutbildFranSidan({ bak: ['sidovy_k5_ankomst_bakgrund_01', 'sidovy_k5_ankomst_bakgrund_02'],
         figur: ['sidovy_k4_slut_vandrar_01', 'sidovy_k4_slut_vandrar_02'], figurY: 105, fran: 40, till: 470, figurMs: 250 }),
       baronen_bugar: () => this.k5Bugar('baronen_molnkant'),
       baronen_in_i_dimman: () => this.k5BaronenInIDimman(),

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.16",
+  "version": "0.7.17",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -44,7 +44,8 @@
   "andrat_v0713": "2026-11-18 (beslut 105.3–105.5): skrivpusslen med ordkraft efter trappan i 104.3. k2s01_kanten: Vassen är för tät. Ni kommer inte fram! -> Vassen är för tät. Hugg er igenom den! k2_svard: Skriv ett ord från din stav! -> Skriv en formel från din stav! k2_vassvaggen: Hugg dig igenom vassen! -> Hugg nu! k2s01_kanten: Hur kommer ni över vattnet? -> Ni måste ta er över vattnet! k2_flyg: Säg åt brevet vad det ska göra! -> En ny formel! Få brevhalvan att flyga hit! k2_lyft: Säg åt tavlan vad den ska göra! -> Tavlan måste ner! Skriv en formel! k2_draken: Skriv ett ord som hjälper draken! -> Draken måste flyga igen! Skriv en formel! k2_lyktorna: Det är mörkt. Skriv ett ord som hjälper! -> Lyktorna måste lysa! Skriv en formel! Inga nya steg, och inga id:n är ändrade.",
   "andrat_v0714": "2026-11-25 (beslut 125 och 127.5): stegen KOM ÖVER VATTNET, HÄMTA HALVAN VID BRYGGAN, HÄMTA HALVAN I VASSEN och LYS UPP LYKTORNA, Farfars knep, och draken och dammen som hemligheter.",
   "andrat_v0715": "2026-11-25 (beslut 128.10.3, rättelse i ett fryst kapitel, en replik mot en): fröet för baronens bit i k2s04: Herr Skata hittade den i molnen, och Farfar säger att det är hans sista bit.",
-  "andrat_v0716": "2026-12-01 (beslut 149.7): kapitlet börjar med ankomsten från kapitel 1, en sidovy där de vandrar mot träsket (ankomst_trasket)."
+  "andrat_v0716": "2026-12-01 (beslut 149.7): kapitlet börjar med ankomsten från kapitel 1, en sidovy där de vandrar mot träsket (ankomst_trasket).",
+  "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta."
  },
  "var_var_vi": [
   {
@@ -905,8 +906,7 @@
       }
      ],
      "knuff": {
-      "handling": "ungen springer en bit mot närmaste gren som inte är klar och tittar tillbaka på hjälten",
-      "syns_redan": true
+      "handling": "ungen springer en bit mot närmaste gren som inte är klar och tittar tillbaka på hjälten"
      }
     }
    ],
@@ -1667,8 +1667,7 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nosar mot vassen där stigen går",
-    "syns_redan": true
+    "handling": "ungen nosar mot vassen där stigen går"
    },
    "tillstand_efter": "oppen",
    "anteckning": "75.3: vassväggen är ett fält av 15 tussar, en ruta var, i tre rader tvärs över stigen (väster till öster, fem tussar i varje rad från norr till söder, i den ordningen i innehall). Varje hugg fäller den närmaste tussen inom handens räckvidd, åt det håll han står. Inga missar och ingen tid. Pusslet är löst, och rummet går till oppen, när alla tussar som heter gang har fallit: en gång genom fältet, sex hugg (falt.klar_nar). Resten är frivilligt, och tre tussar har ett bär under sig (bar), som gräset i Zelda. Huggen växlar som i liangången. Den som hugger allt är klar på ca 20 s. Varför inte hugg allt: den sista tussen är svår att hitta för ett barn, och då blir leken en syssla. Uppdragets steg HUGG VASSEN är klart när gången är öppen. 105.3: behovet sägs före SVÄRD, så instruktionen här är kort.",
@@ -1898,8 +1897,7 @@
     "andring": "en dörr han redan har knackat på får en blomkruka framför sig och går inte att knacka på igen"
    },
    "efter_3_fel": {
-    "handling": "ungen springer till den rosa dörren och skrapar på den",
-    "syns_redan": true
+    "handling": "ungen springer till den rosa dörren och skrapar på den"
    },
    "anteckning": "77.4: läsvalet i pass 1, i världen. Fyra hus på torget, korsade två och två (litet eller stort, rosa eller blå dörr), så att rätt hus aldrig är det enda udda (76.3). Lästexten står på baksidan av Farfars lista (samma papper som packlistan i prologen), på två rader så att ingen rad har fler än åtta ord, och listan kan öppnas igen. Han går till en dörr och knackar. Fel dörr öppnas aldrig, och skämtet hörs bakom dörren, som dörrarna i prologen. Den stora rosa dörren har en jätte: felet säger att huset var för stort. Bara L3, som gäller alla (närmaste lägre variant). INTE används inte här, eftersom INTE görs tryggt först vid bryggan. Tant Rosa och brevramen är dolda tills pusslet är löst, så att inget i rummet visar svaret (63.6)."
   },
@@ -2399,8 +2397,7 @@
     "andring": "de grodor han har prövat dyker ner i dammen"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig bredvid rätt groda och tittar på den",
-    "syns_redan": true
+    "handling": "ungen sätter sig bredvid rätt groda och tittar på den"
    },
    "anteckning": "Frivilligt. Bos egenritade SAKNAS-lapp (63.9). Teckningen är en krumelur som kan vara vilken groda som helst, så lappen måste läsas. Grodorna går i två par (63.4), så att ingen är den enda udda. L4 är kapitlets första läsval med INTE, med en egenskap till (09 §5). Felreaktionen säger det som är sant (63.6). Löser han L4 här, får han L4 i k2_tavlorna."
   },
@@ -2571,8 +2568,7 @@
     "andring": "de tavlor han har prövat hänger snett och går inte att välja igen"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig under rätt tavla och viftar med svansen",
-    "syns_redan": true
+    "handling": "ungen sätter sig under rätt tavla och viftar med svansen"
    },
    "anteckning": "INTE avgör här (63.6). Brevet har tre korta meningar, och den första har han läst vid bryggan: redan_last 1 visar den grå med en bock. Fyra tavlor i två par (63.4). Samma form i L3 och L4, bara den sista meningen skiljer sig. L4 kommer bara om han har löst k2_grodan i L4 (kraver, 63.6, 64.2), annars L3 oavsett nivå. Felreaktionen säger det som är sant om tavlan han valde. 76.4 (C2): L4 gäller också när nivån är L4 nu, inte bara efter grodan i L4."
   },
@@ -3054,8 +3050,7 @@
     "ved_3"
    ],
    "knuff": {
-    "handling": "ungen nosar vid närmaste pinne",
-    "syns_redan": true
+    "handling": "ungen nosar vid närmaste pinne"
    },
    "anteckning": "92.9: pinnarna plockas i den ordning han själv vill. Han går fram och tar varje pinne med handen (verb lyfta), och pusslet är klart när alla tre är tagna. Ingen sak_i_sista, så ingen pinne är den sista. Vila i budgeten. Pinnen han tar ska försvinna från marken, som fjädern (80.3)."
   }

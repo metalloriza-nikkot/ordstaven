@@ -1,7 +1,7 @@
 # Innehållsschema – kapitel i format 2
 
 Version 2.66 (2026-12-01). Ägs av teknikspåret.
-2.66 (beslut 150.4.2): **`syns_redan` också på duellens `hjalp` och bokstavsstigens `knuff`.** Med `syns_redan` visar duellens hjälp ingen text, utan rätt kort glimtar vitt och ungen piper. Ett tillägg, filer i 2.65 gäller fortfarande. Mellanscenernas bilder `ankomst_trasket` och `ankomst_molnkanten` är ankomsterna från sidan (lev149b), och `ungen_jublar_snurrar` är snurret efter kramen.
+2.66 (beslut 150.4.2): **`syns_redan` också på duellens `hjalp` och bokstavsstigens `knuff`.** Med `syns_redan` visar duellens hjälp ingen text, utan rätt kort glimtar vitt och ungen piper. Ett tillägg, filer i 2.65 gäller fortfarande. Mellanscenernas bilder `ankomst_trasket` och `ankomst_fran_berget` är ankomsterna från sidan (lev149b), och `ungen_jublar_snurrar` är snurret efter kramen.
 2.65 (beslut 145.8): **hela äventyret i ett svep.** Ett tillägg, filer i 2.64 gäller fortfarande.
 - **`nar_nasta_last: true`** på en replik i kapitlets sista scen: repliken sägs bara när nästa kapitel är låst (`kapitel_last`), som "Fortsättning följer.". Är nästa kapitel öppet, hoppas den över, sparpunkten frågar som efter vilket pass som helst, och nästa kapitel börjar direkt med sin ankomst. Teknik har satt fältet på "Fortsättning följer." i kapitel 1–4 (bara formatet, ingen text). Kontrollen säger till om fältet står någon annanstans.
 - **Ett nytt kapitel är ingen omstart:** dess första scen spelar inte sin `vid_omstart`, också när sparningen stod i kapitlet före.

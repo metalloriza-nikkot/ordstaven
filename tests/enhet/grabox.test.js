@@ -6,8 +6,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { reaktionerSomVisas, beskrivningarSomVisas } from '../../src/karna/mellanscen.js';
 
-/** Hur många det fanns kvar (149.3). 150.4.2 gav alla reaktioner och knuffar i kapitel 2–5 `syns_redan`. */
-const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 0, 'kap-04': 0, 'kap-05': 0 });
+/**
+ * Hur många det fanns kvar (149.3). Innehålls skript 150 gav reaktionerna och knuffarna i kapitel 2–5 `syns_redan`.
+ * Kvar är duellens hjälp (kapitel 3 och 5) och stigens tre knuffar (kapitel 4), som schemat inte tillät förrän 2.66.
+ */
+const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 1, 'kap-04': 3, 'kap-05': 1 });
 /** Mellanscener utan bild som visar sin beskrivning (150.4): kvar i kapitel 2 och 3. Får bara krympa. */
 const MELLAN_KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 17, 'kap-03': 11, 'kap-04': 0, 'kap-05': 0 });
 

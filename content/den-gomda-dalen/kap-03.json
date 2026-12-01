@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -31,7 +31,8 @@
   "andrat_v035": "2026-11-19 (beslut 109.6, 109.9 och 109.10): baronens utmaning säger vad som står på spel (\"Vinner jag, tar jag flaskan! Jag utmanar dig!\"), Farfars sista replik är \"Sköldpaddan tar er till berget. Trevlig resa!\", och slutbildens text följer 109.10. Inga nya steg.",
   "andrat_v036": "2026-11-19 (beslut 110.4): bild ankaret_faller och skold_ankaret, och texten för den vuxne i duellen följer paraplyet (109.7). Ingen uppläst text är ändrad, och inga nya steg.",
   "andrat_v037": "2026-11-20 (beslut 113.3–113.4): Farfars replik när flaskan är hittad, bild flaskan_hittad och baronen_kommer. Budgeten ligger på taket: fem passiva steg och tre repliker före SKÖLD.",
-  "andrat_v038": "2026-11-25 (beslut 125 och 127.5): stegen ÅK UPP TILL HORNET och BLÅS I HORNET, kramen som krama_ungen utan promenaden, Farfars knep, och skalkanten som hemlighet."
+  "andrat_v038": "2026-11-25 (beslut 125 och 127.5): stegen ÅK UPP TILL HORNET och BLÅS I HORNET, kramen som krama_ungen utan promenaden, Farfars knep, och skalkanten som hemlighet.",
+  "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta."
  },
  "var_var_vi": [
   {
@@ -1169,8 +1170,7 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nafsar i närmaste tuss",
-    "syns_redan": true
+    "handling": "ungen nafsar i närmaste tuss"
    },
    "anteckning": "Vila efter SVÄRD, som vassväggen i kapitel 2 (77.1): han hugger själv tre tussar tång runt hjulet, en i taget, och under en ligger ett bär. Rummet floden byter till tillståndet hjul. 105.3: behovet sägs före SVÄRD, så instruktionen här är kort."
   },
@@ -1228,8 +1228,7 @@
     "andring": "luckan han har prövat stängs"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig vid luckan vid vattnet",
-    "syns_redan": true
+    "handling": "ungen sätter sig vid luckan vid vattnet"
    },
    "anteckning": "Manus 19 v0.4.1, kvarnens tavla rad 1 (ur 19b, 82.3: läsval i rummet med samma skylt, ingen ny mekanik). VID avgör, och båda luckorna syns på skärmen. Raden läses aldrig upp, och nosen fungerar som vanligt. Samma ord i instruktionen som vid hornet: GÖR SOM DET STÅR (99.2.3)."
   },
@@ -1322,8 +1321,7 @@
     "andring": "platserna han har prövat tonas ut"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter sig på den stora säcken",
-    "syns_redan": true
+    "handling": "ungen sätter sig på den stora säcken"
    },
    "anteckning": "Manus 19 v0.4.1, kvarnens tavla rad 2. PÅ mot VID och STOR mot LITEN, korsade två och två: PÅ ensamt eller STORA ensamt ger två platser. Rad 1 står grå med en bock (redan_last). Raden med UNDER TRAPPAN ur 19b är struken, eftersom UNDER avgör vid fenan."
   },
@@ -1420,8 +1418,7 @@
    },
    "anteckning": "Manus 19 v0.4.1, k3_hornet (17/11: fem tut, beslut 99). P29_tryck: varje tryck på hornet är ett tut, och när det har varit tyst i tystnad_sek räknas tuten. Ingen klocka går innan första trycket. Det första tutet i pass 1 var ett enda tryck utan pussel (k3s02_loftet), som väckte skuggan och blåste bort mjölet så att texten syns. Fem är ett nytt antal, så det går inte att träffa rätt av en slump. Tre tut är frukost (visas först i k3s01). vid_antal har en nyckel per antal och 6+ för för många, tills Teknik säger om intervall går (99.6). Räknas som läsval i budgeten.",
    "efter_3_fel": {
-    "handling": "ungen stampar fem gånger med foten",
-    "syns_redan": true
+    "handling": "ungen stampar fem gånger med foten"
    },
    "skylt": "hornet_skrift"
   },
@@ -1455,8 +1452,7 @@
    },
    "knuff": {
     "handling": "ungen nosar vid närmaste tuva som inte är lyft",
-    "efter_sek": 15,
-    "syns_redan": true
+    "efter_sek": 15
    },
    "anteckning": "Vila, leta med handen (Teknik 16:55, fråga 5). Hjälten lyfter på mossan och använder inte staven, eftersom han står på något levande (16 §3). Under tuvorna finns en snigel, ett bär, ingenting och en liten fisk som sprattlar ner i vattnet. Posten skylt (den fjärde i innehall) hittas alltid som nummer fyra, oavsett vilken tuva han lyfter (sak_vid), så att han letar lite men aldrig behöver lyfta alla fem. Ungen nosar i närheten, men det är hjälten som hittar (84.4)."
   },
@@ -1513,8 +1509,7 @@
     "andring": "ett av de felaktiga korten tas bort"
    },
    "efter_3_fel": {
-    "handling": "bokstäverna i SKÖLD lyser en i taget",
-    "syns_redan": true
+    "handling": "bokstäverna i SKÖLD lyser en i taget"
    },
    "anteckning": "86.4.1: skylten läses i två steg, och ingen bild av en sköldpadda visas förrän båda delarna är lästa. Läsplattan visar hela skylten med sprickan som ett smalt mellanrum. SKÖLD lyser och PADDA är mörk, och nosen läser bara den del som lyser. Tre bildkort som alla börjar på S, och SKO börjar som SKÖLD. Felen är utan ord. Vid rätt glimtar staven på SKÖLD (planterar formeln). Bildkorten (sköld, sko, sol) frågar Teknik om (fråga 2 i manuset)."
   },
@@ -1575,8 +1570,7 @@
     "andring": "ett av de felaktiga korten tas bort"
    },
    "efter_3_fel": {
-    "handling": "bokstäverna i PADDA lyser en i taget",
-    "syns_redan": true
+    "handling": "bokstäverna i PADDA lyser en i taget"
    },
    "anteckning": "86.4.1, steg 2: SKÖLD står grå med en bock (redan_last), och PADDA lyser. Tre bildkort som alla börjar på P, och PANNA börjar som PADDA och är lika lång. Efter rätt lyfter sköldpaddan huvudet (k3s02). Läsningen ger överraskningen (85.1)."
   },
@@ -1602,8 +1596,7 @@
    ],
    "verb": "svinga",
    "knuff": {
-    "handling": "ungen tittar på närmaste klump med snäckor",
-    "syns_redan": true
+    "handling": "ungen tittar på närmaste klump med snäckor"
    },
    "anteckning": "Vila före chiffret (ledningen 13/11), på ön i pass 2 (manus 19 v0.4.1). Snäckorna sitter på skylten, som är Farfars sak av mässing, så staven rör aldrig sköldpaddan (16 §3). Varje klump han knackar bort visar två eller tre tecken, och under en ligger ett bär. 106.9: instruktionen säger vad han gör och vad det ger, innan han står vid den första klumpen."
   },
@@ -1703,8 +1696,7 @@
     "andring": "tecknet och dess bokstav lyser på nyckeln"
    },
    "efter_3_fel": {
-    "handling": "ungen sätter nosen på rätt tecken på nyckeln",
-    "syns_redan": true
+    "handling": "ungen sätter nosen på rätt tecken på nyckeln"
    },
    "anteckning": "Manus 19, Chiffret, med Tekniks lage: meddelande (87.4). Ett meddelande som ska läsas, inte ett lås (granskning 8, fynd 8): UNDER FENAN, två ord och tio tecken, med ett mellanslag mellan orden i tecken. Låset, bygeln och lådan ritas inte. En ruta i taget, och han skriver på tangentbordet (elva brickor tar för stor plats). Räknas som skrivuppgift i budgeten (87.6). Nyckeln är kapitel 3:s egen med elva tecken, hel från början och blandad: ordningen ovan är den som gäller, och inga två tecken som står bredvid varandra i meddelandet står bredvid varandra på nyckeln (13/11). De fem nya tecknen är vag, fisk, droppe, krabba och fjaril. Rätt bokstav står kvar direkt, och nästa tecken markeras. Spelet ber honom inte skriva i äventyrsboken (13/11). Ingen tidspress: det är passets stora uppgift, med vila före (mossan och snäckorna), och pass 2 slutar när det är löst. Loggen per tecken: tid, antal fel och om hjälpen användes. 90.7: knuffen glimtar rutan han står vid, aldrig nyckeln, tidigast efter ca 25 s, och varje tangent startar om klockan (89.3)."
   },
@@ -1792,8 +1784,7 @@
     "andring": "UNDER lyser i molnet"
    },
    "efter_3_fel": {
-    "handling": "fenan lyfter sig en bit",
-    "syns_redan": true
+    "handling": "fenan lyfter sig en bit"
    },
    "anteckning": "Lägesord om sköldpaddan (85.1, fynd 7), L5: två avkodade ord som måste läsas ihop. UNDER ensamt ger två platser, och FENAN ensamt ger två. Felet säger var han var. Lästexten är det han själv skrev i chiffret."
   },
@@ -1823,8 +1814,7 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "ungen nosar vid närmaste tuss",
-    "syns_redan": true
+    "handling": "ungen nosar vid närmaste tuss"
    },
    "anteckning": "Vila, leta med handen (fråga 5). Tre tussar tång under fenan: en räka, ingenting, och Farfars flaska i den sista (sak_i_sista). Han tar flaskan själv."
   },
@@ -2047,8 +2037,7 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen håller för hjältens öron med tassarna (läs, lyssna inte)",
-    "syns_redan": true
+    "handling": "ungen håller för hjältens öron med tassarna (läs, lyssna inte)"
    },
    "knuff": {
     "handling": "korten glimtar",

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.9",
+  "version": "0.10",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -29,7 +29,8 @@
   "andrat_v06": "2026-11-29 (beslut 144.5): efter STORT LJUS står två passiva steg och graden innan han ger mamma radion. Ungen som leker är en del av lövets mellanscen, och Farfars skäl för radion kommer efteråt.",
   "andrat_v07": "2026-11-30 (beslut 145.2): mästarprovets fråga i molnet är \"Läs raden. Vilken stig är fel?\" på alla tre raderna, i stället för \"Vilken stig stämmer inte?\". Raderna på lappen står kvar.",
   "andrat_v08": "2026-11-30 (beslut 146.1, 146.3 och 146.5, schema 2.65): eftertexten i fältet eftertext, mötet börjar hos baronen med luftskeppet i ankomsten och skylten frivillig, och baronen syns gå hela vägen in i dimman före gå-steget.",
-  "andrat_v09": "2026-11-30 (beslut 147.2): biten på marken vid fäktningen är dold, eftersom baronen håller upp biten själv och inget steg använder den."
+  "andrat_v09": "2026-11-30 (beslut 147.2): biten på marken vid fäktningen är dold, eftersom baronen håller upp biten själv och inget steg använder den.",
+  "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen."
  },
  "var_var_vi": [
   {
@@ -329,8 +330,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten och ungen kommer upp på molnkanten i morgonljuset. Under klippan ligger molnen som ett vitt hav. Vid en gammal mast är baronens orange luftskepp förtöjt. Längst bort står en skylt framför en grå, mörk dimma. Vid skylten väntar baronen redan med sitt paraply, och Herr Skata sitter på stolpen.",
-     "bild": "ankomst_molnkanten"
+     "beskrivning": "Sidovy en tidig morgon: hjälten och ungen kommer ner från berget ut på molnkanten. Molnhavet ligger nedanför, och baronens orange luftskepp är förtöjt vid masten långt bort. Sedan rummet: vid skylten framför den grå dimman väntar baronen med sitt paraply, och Herr Skata sitter på stolpen.",
+     "bild": "ankomst_fran_berget"
     },
     {
      "typ": "replik",
@@ -1276,6 +1277,11 @@
          "text": "Du flög till skatan!",
          "vid_fel": {
           "handling": "Herr Skata flaxar och skrattar på skylten, och baronen poserar ändå",
+          "replik": {
+           "talare": "baronen",
+           "text": "Skata! Det är inte roligt!",
+           "upplast": true
+          },
           "syns_redan": true
          }
         }
@@ -1566,8 +1572,7 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar",
-    "syns_redan": true
+    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar"
    },
    "knuff": {
     "handling": "korten glimtar",
@@ -1757,8 +1762,7 @@
    },
    "knuff": {
     "handling": "ungen nosar vid boet",
-    "efter_sek": 15,
-    "syns_redan": true
+    "efter_sek": 15
    },
    "anteckning": "Hemligheten i dimman, vila. Skeden glittrar och nyckeln klingar. Medaljen ligger alltid sist (sak_vid)."
   },

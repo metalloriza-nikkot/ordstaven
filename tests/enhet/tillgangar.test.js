@@ -277,7 +277,7 @@ describe('mellanscenernas bilder och bildkorten', () => {
           : st.bild === 'ungen_visar_flaken' ? true
           // 149.7: ankomsten väntar på Stils sidovy och visar ingen text under tiden (spel.js, VANTAR_PA_STIL)
           // 150.3: ankomsterna från sidan (lev149b) och snurret efter kramen (149.6.2) är regier i Rum
-          : ['ankomst_trasket', 'ankomst_molnkanten'].includes(st.bild) ? true
+          : ['ankomst_trasket', 'ankomst_fran_berget'].includes(st.bild) ? true
           : st.bild === 'ungen_jublar_snurrar' ? true
           // 146.2: närbilderna i kapitel 5 är bildkort på läsplattan
           : ['prickarna', 'farfars_teckning'].includes(st.bild) ? existsSync(new URL(`assets/bildkort/${st.bild}.png`, rot))
