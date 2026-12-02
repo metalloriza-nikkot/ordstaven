@@ -401,7 +401,11 @@ test('145.4: STORT LJUS och dalen som vaknar med Stils bilder, och epilogen med 
   for (let i = 0; i < 200 && !sett.has('slut_staven'); i++) {
     const r = await regi().catch(() => '');
     for (const m of r.match(/epilogen: slut_\w+/g) || []) visade.add(m);
-    if (!titel) titel = await page.locator('#eftertext .titel').textContent({ timeout: 100 }).catch(() => null);
+    if (!titel) {
+      titel = await page.locator('#eftertext .titel').textContent({ timeout: 100 }).catch(() => null);
+      // titeln syns över slutbilden (153: den doldes med rummets ikoner sedan 149.2)
+      if (titel) await expect(page.locator('#eftertext .titel')).toBeVisible();
+    }
     const b = r.match(/epilogen: (slut_\w+)/g)?.at(-1)?.replace('epilogen: ', '');
     if (b && !sett.has(b)) { sett.add(b); await page.waitForTimeout(700); await page.screenshot({ path: `test-results/kap5-145-${b}.png` }); }
     await vidare(); await page.waitForTimeout(300);

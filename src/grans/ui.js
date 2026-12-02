@@ -894,14 +894,23 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     fjarrvy(pa) { $('#varldslager').classList.toggle('fjarran', !!pa); },
     /**
      * Titeln och eftertexten över slutbilden (145.4, 2.65): titeln på den gula skylten och raderna på underlägget, i
-     * rummets ruta. Den tonar fram. null tar bort den. @param {{ titel: string, rader: string[] } | null} e HTML-rader
+     * rummets ruta. Den tonar fram. null tar bort den. Med `kort` är det ett kort i eftertexterna (153.4).
+     * @param {{ titel: string, rader: string[], kort?: boolean, figur?: boolean } | null} e HTML-rader
      */
     eftertext(e) {
       $('#eftertext')?.remove();
       if (!e) return;
       const d = document.createElement('div');
-      d.id = 'eftertext'; d.setAttribute('aria-hidden', 'true');
-      d.innerHTML = `<div class="titel">${e.titel}</div><div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>`;
+      d.id = 'eftertext';
+      if (e.kort) {
+        // ett kort i eftertexterna (153.4): figuren står i världen på det mörka kortet, och namnet och raderna under
+        // den här, eller mitt på när kortet inte har någon figur. ▶ går vidare, som läsplattan
+        d.className = `eftertext-kort${e.figur ? ' med-figur' : ''}`;
+        d.innerHTML = `<div class="kort-text">${e.titel ? `<div class="titel">${e.titel}</div>` : ''}${e.rader.length ? `<div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>` : ''}</div><button type="button" class="vidare" aria-label="Vidare">▶</button>`;
+      } else {
+        d.setAttribute('aria-hidden', 'true');
+        d.innerHTML = `<div class="titel">${e.titel}</div><div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>`;
+      }
       varldslager.appendChild(d);
     },
     glid, tona,

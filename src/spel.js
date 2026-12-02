@@ -14,7 +14,7 @@ import { aventyrFor, spelareAttVisa } from './karna/sparning.js';
 import { varVarVi, senastSpelad } from './karna/varvarvi.js';
 import { musikFor } from './karna/musik.js';
 import { ljudLista } from './karna/ljudid.js';
-import { SYNS_REDAN_MS, UNGE_TILL_MS, visarRegi, NARBILDER, narbildFor, NARBILD_MS, BLOT_MS, BILD_PA_KORTET } from './karna/mellanscen.js';
+import { SYNS_REDAN_MS, EFTERTEXT_KORT_MS, UNGE_TILL_MS, visarRegi, NARBILDER, narbildFor, NARBILD_MS, BLOT_MS, BILD_PA_KORTET } from './karna/mellanscen.js';
 import { bubblaFor, bubblaText, BUBBLA_MS } from './karna/bubblor.js';
 import { sparaPassbild, aterstallLarande, forstaIPasset } from './karna/larandebild.js';
 import { pekningOmMs, skapaHjalpSpar, knufftidMs } from './karna/hjalp.js';
@@ -1775,8 +1775,28 @@ export function skapaSpel(d) {
     }
   }
 
+  /**
+   * Ett kort i eftertexterna (153.4, schema 2.67): en mellanscen utan bild men med `eftertext`. Kortet är mörkt över
+   * hela skärmen, med figuren (`eftertext.figur`) i sin grundställning mitt på och namnet under i textlagret. Inget
+   * läses upp: namnen är hans egen läsning. Kortet står kvar tills han trycker, och nästa kort ersätter det. Är nästa
+   * steg en replik eller ett ljud (baronen efter eftertexterna), väntar kortet inte: repliken på kortet är trycket.
+   * @param {any} st
+   */
+  async function eftertextKort(st) {
+    const e = st.eftertext, figur = e.figur ? String(e.figur) : null;
+    const harFigur = !!(figur && rum.eftertextKort?.(figur));
+    if (!figur) rum.eftertextKort?.(null, true);
+    ui.eftertext({ kort: true, figur: harFigur, titel: e.titel ? ui.rader(e.titel, varden(), 'rad') : '', rader: (e.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) });
+    logg.handelse('eftertext', `kort: ${figur ?? '-'}${e.titel ? ` ${e.titel}` : ''}`);
+    const nasta = (b.scen?.steg || [])[b.stegIndex + 1];
+    if (nasta && (nasta.typ === 'replik' || nasta.typ === 'ljud')) { ui.$('#eftertext .vidare')?.setAttribute('hidden', ''); await vanta(tid(EFTERTEXT_KORT_MS)); return; }
+    const knapp = /** @type {HTMLElement} */ (ui.$('#eftertext .vidare'));
+    await ui.vantaFortsatt(knapp, lyssnaHandling);
+  }
+
   /** En mellanscen (det som händer utan att han gör något). @param {any} st */
   async function mellanscen(st) {
+    if (st.eftertext && !st.bild) { await eftertextKort(st); return; }
     // en sidovy som laddas när kapitlet börjar (ankomsten i kapitlets första steg, 150.3) hinner komma först
     if (st.bild && /^ankomst_|^skoldpadda_simmar$/.test(st.bild)) await rum.sidovyernaLaddade?.();
     // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter

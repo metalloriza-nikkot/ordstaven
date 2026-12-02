@@ -255,6 +255,8 @@ export function lasKarta(tmj) {
       // anim_paus (128.4) = "min-max" ms: efter ett varv står tomgången stilla så länge (orgelns blänk). Då får ett
       // varv gå fortare än golvets gräns, så länge bytena i snitt är högst fyra per sekund
       if (egen.anim_paus) { const [lo, hi] = String(egen.anim_paus).split('-').map((t) => Math.max(0, tal(t, 0))); ut.animPaus = [lo, Math.max(lo, hi ?? lo)]; }
+      // bild_anim_sedan (153.3) = tomgången efter att `sedan` har hänt (vattnet som forsar in, kvarnstenen som snurrar)
+      if (egen.bild_anim_sedan) { ut.bildAnimSedan = String(egen.bild_anim_sedan).split(',').map((t) => t.trim()).filter(Boolean); ut.animMs = Math.max(ut.animPaus ? 100 : 250, tal(egen.anim_ms, 500)); }
       if (egen.bild_anim) { ut.bildAnim = String(egen.bild_anim).split(',').map((t) => t.trim()).filter(Boolean); ut.animMs = Math.max(ut.animPaus ? 100 : 250, tal(egen.anim_ms, 500)); }
       // anim_i (103.2) = tomgången går bara i de tillstånden (hjulet står stilla på morgonen)
       if (egen.anim_i) ut.animI = String(egen.anim_i).split(',').map((t) => t.trim()).filter(Boolean);

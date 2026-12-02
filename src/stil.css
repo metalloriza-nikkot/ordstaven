@@ -137,7 +137,7 @@ html, body {
 #varldslager.fjarran { visibility: hidden; }
 /* 149.2: under en mellanscen och när en sidovy eller slutbild täcker rummet syns inget från rummet ovanpå:
    inga närlappar, ingen hand, inga ikoner och ingen styrbild */
-#ui.mellanscen #varldslager > :not(#rop, #stigord), #ui.rummet-tackt #varldslager > :not(#rop, #stigord),
+#ui.mellanscen #varldslager > :not(#rop, #stigord, #eftertext), #ui.rummet-tackt #varldslager > :not(#rop, #stigord, #eftertext),
 #ui.mellanscen #styrhjalp, #ui.rummet-tackt #styrhjalp { visibility: hidden !important; }
 /* Världslagret: allt i textlagret som sitter på något i världen. Det flyttas med kameran (translate), och i ett
    område som är större än skärmen klipps det vid rummets kanter. */
@@ -1103,3 +1103,12 @@ html, body {
 #eftertext .rader { position: absolute; left: 14%; top: 34%; width: 72%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--rum-hojd) * 0.05); color: #f6efd2; font-size: calc(var(--rum-hojd) * 0.07); text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 #eftertext .rader > div:first-child { font-size: calc(var(--rum-hojd) * 0.085); font-weight: 600; }
 @keyframes eftertext-in { from { opacity: 0; } to { opacity: 1; } }
+/* 153.4: ett kort i eftertexterna. Det mörka kortet och figuren ritas i världen (Rum.eftertextKort), och här står namnet
+   under figuren, eller titeln och raderna mitt på när kortet inte har någon figur. Stort, i Lexend och med hög kontrast. */
+#eftertext.eftertext-kort { animation-duration: 0.6s; pointer-events: auto; }
+#eftertext.eftertext-kort .kort-text { position: absolute; left: 6%; width: 88%; top: 30%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--rum-hojd) * 0.045); text-align: center; color: #f6efd2; }
+#eftertext.eftertext-kort.med-figur .kort-text { top: 73%; }
+#eftertext.eftertext-kort .titel { position: static; width: auto; height: auto; color: #f6efd2; font-size: calc(var(--rum-hojd) * 0.11); font-weight: 700; letter-spacing: 0.05em; white-space: normal; }
+#eftertext.eftertext-kort .rader { position: static; width: auto; font-size: calc(var(--rum-hojd) * 0.065); gap: calc(var(--rum-hojd) * 0.03); }
+#eftertext.eftertext-kort .rader > div:first-child { font-size: inherit; font-weight: 400; }
+#eftertext.eftertext-kort .vidare { position: absolute; right: 3%; bottom: 4%; font-size: calc(var(--rum-hojd) * 0.07); min-width: calc(var(--rum-hojd) * 0.14); min-height: calc(var(--rum-hojd) * 0.14); border-radius: 50%; border: 2px solid #f6efd2; background: rgba(246, 239, 210, 0.12); color: #f6efd2; cursor: pointer; }

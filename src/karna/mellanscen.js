@@ -10,7 +10,7 @@
  * Att varje `bild` finns prövar ett eget test (tillgangar.test.js).
  * @param {any} st ett steg
  */
-export const visarBeskrivning = (st) => !!st && st.typ === 'mellanscen' && !!st.beskrivning && !st.bild && !st.unge_till && !st.syns_redan;
+export const visarBeskrivning = (st) => !!st && st.typ === 'mellanscen' && !!st.beskrivning && !st.bild && !st.unge_till && !st.syns_redan && !st.eftertext; // ett kort i eftertexterna (153.4) visar kortet
 
 /** Hur länge berättelsen väntar när ungen springer till ett föremål (`unge_till`, 67.2): den springer vidare själv. */
 export const UNGE_TILL_MS = 1000;
@@ -62,6 +62,8 @@ export function aventyretsBeskrivningar(aventyr) {
 
 /** Hur länge berättelsen väntar vid en mellanscen som redan syns (ms), så att det hinner synas. */
 export const SYNS_REDAN_MS = 800;
+/** Ett kort i eftertexterna som en replik följer (153.4): det står en stund innan repliken kommer ovanpå. */
+export const EFTERTEXT_KORT_MS = 900;
 
 // Reaktionerna och knuffarna (beslut 67.3): samma regel som för mellanscenerna. En reaktion (`vid_ratt`, `vid_fel`,
 // `vid_valj`, ett rimligt ord, en låst utgång) och en knuff visar sin `handling` eller `reaktion` i samma ruta, för
@@ -151,3 +153,13 @@ export function narbildFor(bild, gjorda, iScenen) {
   return { bilder: iScenen && n.blot.includes(id) ? [`${id}_blot`, id] : [id] };
 }
 
+
+/**
+ * Eftertexternas figurer (153.4): figurens id i datan (`eftertext.figur`) och bilden i dess grundställning, ur de
+ * atlaser som finns. Det är bara vilken bild som visar figuren, ingen text.
+ */
+export const KORT_FIGUR = /** @type {Record<string, string>} */ ({
+  farfar: 'farfar_morgon_ner_01', apa: 'apa_vinka_01', tant_rosa: 'tant_rosa_ner_01', bo: 'bo_ner_01',
+  baronen: 'baronen_ga_ner_01', herr_skata: 'herr_skata_sitta_hoger_01', skepparen: 'skepparen_ner_01',
+  skoldpadda: 'skoldpadda_huvud_vatten_01', mamma: 'mamma_ner_01', unge: 'unge1_glad_ner_01', hjalte: 'hjalte_ga_ner_01',
+});

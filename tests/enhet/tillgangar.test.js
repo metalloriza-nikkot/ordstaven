@@ -208,6 +208,8 @@ describe('mellanscenernas bilder och bildkorten', () => {
     buske_prasslar: [...ramar].filter((r) => r.endsWith('_prassel_01')).slice(0, 1),
     // 152.3: fjädern i vassen svävar före FLYG (Stils fjäder i foremal/trask)
     fjadern_svavar: ['fjader'],
+    // 153.3 (lev152): baronen i leran håller upp sin kartbit
+    baronen_lera_visar_biten: ['baronen_lera_visar_biten_01', 'baronen_lera_visar_biten_02'],
   });
   const GRABOX_REGI = new Set([
     // 138.5: kameran visar det som finns i rummet och det glittrar, och ungen vid klippans fot (figurerna som finns)

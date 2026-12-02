@@ -672,8 +672,13 @@
               "required": [
                 "titel"
               ],
-              "description": "2.65 (145.4): titeln och eftertexten i textlagret över slutbilden (slut_staven): titeln på den gula skylten och raderna under den, på underlägget. Visas i versaler genom text.js och läses inte upp.",
+              "description": "2.65 (145.4): titeln och eftertexten i textlagret över slutbilden (slut_staven): titeln på den gula skylten och raderna under den, på underlägget. Visas i versaler genom text.js och läses inte upp. 2.67 (153.4): på en mellanscen utan bild är det ett kort i eftertexterna: mörkt över hela skärmen, med figuren (figur) mitt på och titeln som namnet under, eller titeln och raderna mitt på utan figur. Kortet står kvar tills han trycker, och nästa kort ersätter det. Är nästa steg en replik eller ett ljud, väntar kortet inte på trycket.",
               "properties": {
+                "figur": {
+                  "type": "string",
+                  "enum": ["farfar", "apa", "tant_rosa", "bo", "baronen", "herr_skata", "skepparen", "skoldpadda", "mamma", "unge", "hjalte"],
+                  "description": "2.67 (153.4): figuren på kortet i eftertexterna, i sin grundställning med de bilder som finns. Bara på en mellanscen utan bild."
+                },
                 "titel": {
                   "type": "string",
                   "minLength": 1

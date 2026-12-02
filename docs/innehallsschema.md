@@ -1,6 +1,12 @@
 # Innehållsschema – kapitel i format 2
 
-Version 2.66 (2026-12-01). Ägs av teknikspåret.
+Version 2.67 (2026-12-02). Ägs av teknikspåret.
+2.67 (beslut 153.4): **`eftertext.figur`** gör en mellanscen utan bild till ett kort i eftertexterna. Kortet är mörkt över hela skärmen, med figuren i sin grundställning mitt på (de bilder som finns) och `titel` som namnet under, i textlagret. Utan `figur` står `titel` och `rader` mitt på (FAR & SON PRODUKTION, TACK, SLUT). Inget läses upp. Kortet står kvar tills han trycker (▶ eller mellanslag), och nästa kort ersätter det. Är nästa steg en replik eller ett ljud väntar kortet inte, och repliken står ovanpå kortet (baronen efter eftertexterna). `{hjalte}` och `{unge}` ger namnen. Figurerna: `farfar`, `apa`, `tant_rosa`, `bo`, `baronen`, `herr_skata`, `skepparen`, `skoldpadda`, `mamma`, `unge` och `hjalte`. Exempel:
+```
+{"typ": "mellanscen", "beskrivning": "Rollistan: baronen.", "eftertext": {"figur": "baronen", "titel": "Baronen"}}
+{"typ": "mellanscen", "beskrivning": "Rollistan: hjälten.", "eftertext": {"figur": "hjalte", "titel": "{hjalte}"}}
+{"typ": "mellanscen", "beskrivning": "Vilka som gjorde spelet.", "eftertext": {"titel": "Far & son produktion", "rader": ["…"]}}
+```
 0.133.0 (beslut 152.3): schemat är oförändrat. **Formelns effekt `tavlan_svavar_ner`** (k2_lyft) är en regi: tavlan han valde i läsvalet i rummet (det rätta alternativets `objekt`, ur lärandets historik) lyfter, svävar ett varv och landar på soffan. **Mellanscenens bild `fjadern_svavar`** är en regi: Herr Skatas fjäder glimtar vid ryggsäcken, svävar upp, vajar i luften och dalar ned i hjältens hand (Stils `fjader`). Den är till för fjädern i vassen före k2_flyg, i stället för `syns_redan`.
 2.66 (beslut 150.4.2): **`syns_redan` också på duellens `hjalp` och bokstavsstigens `knuff`.** Med `syns_redan` visar duellens hjälp ingen text, utan rätt kort glimtar vitt och ungen piper. Ett tillägg, filer i 2.65 gäller fortfarande. Mellanscenernas bilder `ankomst_trasket` och `ankomst_fran_berget` är ankomsterna från sidan (lev149b), och `ungen_jublar_snurrar` är snurret efter kramen.
 2.65 (beslut 145.8): **hela äventyret i ett svep.** Ett tillägg, filer i 2.64 gäller fortfarande.

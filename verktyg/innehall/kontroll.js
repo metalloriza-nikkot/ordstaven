@@ -786,6 +786,10 @@ export function kontrollera({ aventyr, kapitel, ordlistor, kartor }) {
     // Mellanscenernas text för den vuxne (beslut 65): ett klart kapitel (meta.klart) visar ingen beskrivning.
     // Varje mellanscen har en bild (Stils animation) eller syns_redan. Kontrollen skriver ut hur många som är kvar.
     const kvar = beskrivningarSomVisas(k);
+    // 2.67 (153.4): figuren på ett kort i eftertexterna står bara på en mellanscen utan bild (kortet ersätter bilden)
+    for (const s of k.scener || []) (s.steg || []).forEach((st, i) => {
+      if (st?.eftertext?.figur && st.bild) fel.push(var_(`${s.id} steg ${i}: eftertext.figur står på en mellanscen med bild (${st.bild}). Ett kort i eftertexterna har ingen bild.`));
+    });
     const klart = k.meta?.klart === true;
     // Reaktionerna och knuffarna (beslut 67.3): samma regel. Varje text i rutan har syns_redan, eller en bild som visar det.
     const reaktioner = reaktionerSomVisas(k);

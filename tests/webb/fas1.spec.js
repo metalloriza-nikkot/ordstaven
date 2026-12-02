@@ -1,7 +1,7 @@
 // Grunden: skalan är hel, texten är Lexend, hjälten går med piltangenter och tryck,
 // spelet startar offline och minns var det var.
 import { test, expect } from './hjalp/klocka.js';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 
 mkdirSync('tests/skarmdumpar', { recursive: true });
 
@@ -460,7 +460,9 @@ test('mellanscenens text är en regianvisning: liten, i vanlig skrift, aldrig p�
   const kap5 = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-05.json', import.meta.url), 'utf8'));
   const scen = kap5.scener.findIndex((x) => x.id === 'k5s08_slutet');
   const steg = scen < 0 ? -1 : kap5.scener[scen].steg.findIndex((x) => x.typ === 'mellanscen' && ['slut_apan', 'slut_floden'].includes(x.bild) && !x.syns_redan);
-  test.skip(steg < 0, 'ingen mellanscen visar text för den vuxne längre (151.6)');
+  // 153.3: lev152 har ritat floden och apan, och då visar ingen mellanscen text för den vuxne längre
+  const ritade = ['slut_apan', 'slut_floden'].every((b) => existsSync(new URL(`../../assets/sidovyer/${b}_01.png`, import.meta.url)));
+  test.skip(steg < 0 || ritade, 'ingen mellanscen visar text för den vuxne längre (151.6, 153.3)');
   await starta(page, '?snabb&ny&kapitel=kap-05');
   await page.evaluate(({ scen, steg }) => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];

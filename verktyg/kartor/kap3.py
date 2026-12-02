@@ -48,7 +48,9 @@ FOREMALSBILDER = {
     'planka_on': {'bild': 'planka_on'},
     'flaska_i_handen': {'bild': 'flaska'},
     'tavla_kvarn': {'bild': 'tavla_kvarn'},
-    'lucka_vatten': {'bild': 'lucka_stangd', 'bild_sedan': 'lucka_oppen', 'sedan': 'k3_kvarn_1'},
+    # lev152 (153.3): när han har läst rätt forsar vattnet in genom luckan (bild_anim_sedan)
+    'lucka_vatten': {'bild': 'lucka_stangd', 'bild_sedan': 'lucka_forsar_01', 'sedan': 'k3_kvarn_1',
+                     'bild_anim_sedan': 'lucka_forsar_01,lucka_forsar_02,lucka_forsar_03,lucka_forsar_04', 'anim_ms': 250},
     'lucka_dorr': {'bild': 'lucka_stangd'},
     'sack_stor': {'bild': 'sack_stor'},
     'sack_liten': {'bild': 'sack_liten'},
@@ -304,7 +306,10 @@ RUMMEN = {
             # lev148 (149.10): remmen från axeln till tratten är en hög bild (väggen är kvarnstenens)
             sak('kvarn_axel', 92, 62, 24, 2, dekor=True, bild='kvarn_axel'),
             # kvarnstenen maler och axeln dunkar (103.3.4), i hela rummet
-            bildplats('kvarnsten', 76, 54, 58, 36, ljud_slinga='kvarn_dunk', ljud_radie=420),
+            # lev152 (153.3): löparstenen snurrar när kvarnen går (k3_kvarn_1). Före det är den en del av rummets bild
+            bildplats('kvarnsten', 76, 54, 58, 36, ljud_slinga='kvarn_dunk', ljud_radie=420, sedan='k3_kvarn_1',
+                      bild_sedan='kvarnsten_snurrar_01', anim_ms=250,
+                      bild_anim_sedan='kvarnsten_snurrar_01,kvarnsten_snurrar_02,kvarnsten_snurrar_03,kvarnsten_snurrar_04'),
             sak('lucka_vatten', 48, 72, 20, 14, sida='hoger'),
             sak('lucka_dorr', 96, 152, 20, 14, sida='alla'),
             sak('sackhiss', 256, 48, 28, 40, sida='vanster'),
