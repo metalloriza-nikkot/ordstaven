@@ -546,7 +546,8 @@ test('kartbiten från tavlan (92.7): den har sin bild, dalar ned nära hjälten 
   const O = (f, a) => page.evaluate(f, a);
   const sc = kap2.scener.find((s) => s.id === 'k2s08_huset');
   const visa = sc.steg.findIndex((st) => st.typ === 'visa_foremal' && st.foremal === 'kartbit_3');
-  await sparadI(page, 'kap-02', 'k2s08_huset', visa, { rumstillstand: {}, lappar: ['k2_tavlorna'] });
+  await sparadI(page, 'kap-02', 'k2s08_huset', visa - 1, { rumstillstand: {}, lappar: ['k2_tavlorna'] });
+  await O(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); r.pos = { x: 200, y: 112 }; r.placera(); });
   const hjalten = await O(() => window.__ORDSTAVEN.position());
   for (let i = 0; i < 60 && !(await O(() => window.__ORDSTAVEN.flyttad('kartbit_3'))); i++) {
     for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').all()) await v.click({ timeout: 300 }).catch(() => {});
