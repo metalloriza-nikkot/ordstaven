@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.11",
+  "version": "0.12",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -31,7 +31,8 @@
   "andrat_v08": "2026-11-30 (beslut 146.1, 146.3 och 146.5, schema 2.65): eftertexten i fältet eftertext, mötet börjar hos baronen med luftskeppet i ankomsten och skylten frivillig, och baronen syns gå hela vägen in i dimman före gå-steget.",
   "andrat_v09": "2026-11-30 (beslut 147.2): biten på marken vid fäktningen är dold, eftersom baronen håller upp biten själv och inget steg använder den.",
   "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen.",
-  "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp."
+  "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp.",
+  "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv."
  },
  "var_var_vi": [
   {
@@ -1113,7 +1114,7 @@
     "text": "Var var vi? Äventyret är slut.",
     "upplast": true
    },
-   "anteckning": "Epilogen (141.10.3): \"Tänk vad ordkraft kan göra!\" och fem bilder av dem han har hjälpt med ordkraft, ett tryck för varje, med raden under uppläst: byn, apan, floden, baronen i skolan och dalen som är vaken. Sedan läsrummet, där hjälten sitter bredvid Farfar, och eftertexten (141.10.4): titeln med \"Far & son produktion\" i textlagret, och \"Och så var sagan slut.\" Inga namn. Slutbilderna är undantagna från taket för passiva steg (128.10.2). Musiken slutet spelar genom alla. Den sista sparpunkten avslutar äventyret och leder till startskärmen. Reserven (141.12): tre bilder i stället för fem, och då stryks floden och apan först.",
+   "anteckning": "Epilogen (141.10.3): \"Tänk vad ordkraft kan göra!\" och fem bilder av dem han har hjälpt med ordkraft, ett tryck för varje, med raden under uppläst: byn, apan, floden, baronen i skolan och dalen som är vaken. Sedan läsrummet, där hjälten sitter bredvid Farfar, och eftertexten (141.10.4): titeln med \"Far & son produktion\" i textlagret, och \"Och så var sagan slut.\" Inga namn. Slutbilderna är undantagna från taket för passiva steg (128.10.2). Musiken slutet spelar genom alla. Den sista sparpunkten avslutar äventyret och leder till startskärmen. Reserven (141.12): tre bilder i stället för fem, och då stryks floden och apan först. Läsrummet (152.4): Farfar visar den nya bilden i boken och ber honom läsa raden under. Raden \"{unge} är hemma.\" läses inte upp: han läser den själv och trycker när han är klar. Det är spelets sista läsning i ett sammanhang.",
    "steg": [
     {
      "typ": "replik",
@@ -1192,6 +1193,30 @@
      "typ": "mellanscen",
      "beskrivning": "Farfars läsrum. Hjälten sitter bredvid Farfar under läslampan. Farfar slår upp sin gamla bok. Bredvid hans bild av den lilla dinon finns en ny: hjälten, ungen och mamma under Ordträdet. Lövet ligger på sidan.",
      "bild": "slut_lasrummet"
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Titta! En ny bild i min gamla bok.",
+     "upplast": true
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Läs vad som står under bilden!",
+     "upplast": true
+    },
+    {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "{unge} är hemma.",
+     "upplast": false
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Du läste hela vägen hem.",
+     "upplast": true
     },
     {
      "typ": "mellanscen",
