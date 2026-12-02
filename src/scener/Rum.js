@@ -746,7 +746,7 @@ export class Rum extends Phaser.Scene {
 
   /** Höga bilder (trädkronor) och figurerna i ordning efter fötterna: den som står längre ned ritas framför. */
   sorteraFigurer() {
-    if (!this.hogaBilder.size && !this.farfarRegi?.active) return;
+    if (!this.hogaBilder.size && !this.farfarRegi?.active && !this.tavlaSomSvavar?.active) return;
     const fot = (/** @type {any} */ g) => (g === this.hjalte ? this.pos.y : g === this.unge ? this.ungePos.y : g.fot ?? g.y + (g.height || 0));
     const lista = /** @type {any[]} */ (this.lagerFigurer.list);
     const fore = lista.slice();
@@ -1308,6 +1308,9 @@ export class Rum extends Phaser.Scene {
       tant_rosa_nar_inte: () => this.tantRosaNarInte(),
       elden_tands: () => this.eldenTands(),
       draken_flyger_ner_till_barnet: () => this.drakenFlygerNer(),
+      // 152.3: tavlan han valde lyfter, svävar ett varv i rummet och landar på soffan, och fjädern i vassen svävar
+      tavlan_svavar_ner: () => this.tavlanSvavar(mal),
+      fjadern_svavar: () => this.fjadernSvavar(),
       byborna_jublar: () => this.byborJublar(),
       bryggan_avslojad: () => this.brygganAvslojad(),
       // kapitel 5 (132.4): mästarprovet, en fel stig
@@ -2350,6 +2353,87 @@ export class Rum extends Phaser.Scene {
     } });
     this.regiLogg.push('draken flyger ned till barnet');
     return 2200;
+  }
+
+  /**
+   * 152.3: tavlan som lyfter (k2_lyft, formelns effekt). Tavlan han valde (`mal`, det rätta valet i rummet) lossnar
+   * från väggen, svävar ett varv i rummet och landar på soffan, där den ligger kvar. Stils bild av tavlan, och i
+   * gråboxen en ram. Kartbiten bakom den dalar ned efteråt (visa_foremal, landar_nara). @param {string} [mal]
+   * @returns {number}
+   */
+  tavlanSvavar(mal) {
+    const o = (mal && this.ruta(mal)) || this.objekt.find((x) => x.id.startsWith('tavla_') && this.ruta(x.id));
+    if (!o) return 0;
+    const soffa = this.ruta('soffa');
+    // tavlan på väggen döljs, också när rummet ritas om (kartbiten som dalar ned), tills han går ut ur huset
+    this.dolda.add(o.id);
+    const r = /** @type {any} */ (this.ritade.get(o.id)); if (r) r.setVisible?.(false);
+    this.tavlaSomSvavar?.destroy();
+    const fb = foremalsbild(this, o.bild || o.id);
+    const t0 = { x: o.x + o.b / 2, y: o.y + o.h / 2 };
+    /** @type {any} */ const tavla = fb ? this.add.image(t0.x, t0.y, fb.nyckel, fb.ram).setOrigin(0.5, 0.5)
+      : this.add.rectangle(t0.x, t0.y, o.b - 4, o.h - 4, 0xb89a6a).setStrokeStyle(2, 0x6a4a2a).setOrigin(0.5, 0.5);
+    this.lagerLuft.add(tavla);
+    this.tavlaSomSvavar = tavla;
+    const mitt = { x: Math.round(RUM.bredd / 2), y: Math.round(RUM.hojd * 0.45) };
+    const land = soffa ? { x: Math.round(soffa.x + soffa.b / 2), y: Math.round(soffa.y + 4) } : { x: t0.x, y: Math.round(RUM.hojd * 0.6) };
+    const R = { x: 64, y: 30 };
+    const t = { p: 0 };
+    // 1: lossnar och gungar på spiken, 2: ut mot mitten, 3: ett varv runt rummet, 4: dalar ned på soffan
+    this.tweens.add({ targets: tavla, angle: { from: -8, to: 8 }, duration: 110, yoyo: true, repeat: 2, onUpdate: () => { this.smutsig = true; } });
+    this.tweens.add({ targets: t, p: 1, delay: 450, duration: 2700, ease: 'Linear', onUpdate: () => {
+      if (!tavla.active) return;
+      const p = t.p;
+      let x, y;
+      if (p < 0.2) { const q = Math.sin((p / 0.2) * Math.PI / 2); const start = { x: mitt.x, y: mitt.y - R.y }; x = t0.x + (start.x - t0.x) * q; y = t0.y + (start.y - t0.y) * q; }
+      else if (p < 0.75) { const v = ((p - 0.2) / 0.55) * Math.PI * 2 - Math.PI / 2; x = mitt.x + Math.cos(v) * R.x; y = mitt.y + Math.sin(v) * R.y; }
+      else { const q = (p - 0.75) / 0.25; const e = 1 - (1 - q) * (1 - q); const start = { x: mitt.x, y: mitt.y - R.y }; x = start.x + (land.x - start.x) * e; y = start.y + (land.y - start.y) * e; }
+      tavla.setPosition(Math.round(x), Math.round(y + Math.sin(p * 18) * 2));
+      tavla.setAngle(p < 0.95 ? Math.sin(p * 12) * 10 : 0);
+      this.smutsig = true;
+    }, onComplete: () => {
+      // tavlan ligger kvar på soffan i figurernas lager, och den tas bort när han går ut
+      if (!tavla.active) return;
+      tavla.setPosition(land.x, land.y).setAngle(0);
+      // den ligger på sitsen: sorteras strax framför soffan (fotens rad), och bakom hjälten när han står framför
+      tavla.fot = soffa ? soffa.y + soffa.h + 1 : land.y + 12;
+      this.lagerLuft.remove(tavla); this.lagerFigurer.add(tavla); this.sorteraFigurer();
+      this.smutsig = true;
+    } });
+    this.regiLogg.push(`tavlan svävar ner (${o.id})`);
+    return 3300;
+  }
+
+  /**
+   * 152.3: fjädern i vassen (k2s05, före k2_flyg). Herr Skatas fjäder glimtar vid ryggsäcken, ungen blåser på den,
+   * och den svävar upp, vajar en stund i luften och dalar ned i hjältens hand. Det är ledtråden till FLYG, så den
+   * syns i rummet och står aldrig som text. Stils `fjader` (foremal/trask), annars gråboxens streck. @returns {number}
+   */
+  fjadernSvavar() {
+    if (!this.harRum) return 0;
+    const ff = this.regiram('fjader');
+    const fran = { x: Math.round(this.pos.x - 4), y: Math.round(this.pos.y - 14) };
+    const hand = { x: Math.round(this.pos.x + 8), y: Math.round(this.pos.y - 12) };
+    // glimten vid ryggsäcken
+    const glimt = this.add.rectangle(fran.x, fran.y, 3, 3, 0xffffff).setOrigin(0.5, 0.5); this.lagerLuft.add(glimt);
+    this.tweens.add({ targets: glimt, alpha: 0, scale: 2, duration: 400, onUpdate: () => { this.smutsig = true; }, onComplete: () => glimt.destroy() });
+    if (this.unge.visible) this.ungeLage('fnissar_mun', this.ungeHallFor('fnissar_mun'), 250, 2);
+    /** @type {any} */ const fjader = ff ? this.add.image(fran.x, fran.y, ff.nyckel, ff.ram).setOrigin(0.5, 0.5) : this.add.rectangle(fran.x, fran.y, 2, 6, 0x1e1e24).setOrigin(0.5, 0.5);
+    fjader.setAlpha(0); this.lagerLuft.add(fjader);
+    const t = { p: 0 };
+    this.tweens.add({ targets: fjader, alpha: 1, delay: 250, duration: 200 });
+    this.tweens.add({ targets: t, p: 1, delay: 300, duration: 2600, ease: 'Linear', onUpdate: () => {
+      if (!fjader.active) return;
+      const p = t.p;
+      // upp ca 34 px, en stund i luften där den vajar, och sedan ned i handen
+      const hojd = p < 0.35 ? Math.sin((p / 0.35) * Math.PI / 2) * 34 : p < 0.7 ? 34 + Math.sin((p - 0.35) * 18) * 3 : 34 * (1 - (p - 0.7) / 0.3);
+      const bas = p < 0.7 ? fran.x : fran.x + (hand.x - fran.x) * ((p - 0.7) / 0.3);
+      fjader.setPosition(Math.round(bas + Math.sin(p * 11) * 8), Math.round((p < 0.7 ? fran.y : fran.y + (hand.y - fran.y) * ((p - 0.7) / 0.3)) - hojd));
+      fjader.setAngle(Math.sin(p * 11) * 35);
+      this.smutsig = true;
+    }, onComplete: () => { this.tweens.add({ targets: fjader, alpha: 0, duration: 250, onComplete: () => fjader.destroy() }); this.smutsig = true; } });
+    this.regiLogg.push('fjädern svävar');
+    return 3200;
   }
 
   /** Elden tänds på udden, gnistor stiger, och byborna runt elden skuttar och jublar (71.5). @returns {number} */
@@ -4569,7 +4653,7 @@ export class Rum extends Phaser.Scene {
     let viaHissen = false;
     if (v.nyttRum || !this.harRum) { this.rumsbild = (this.harRum && v.karta?.bild) || null; this.falt = faltFor(this.rumsbild); this.mark = (this.harRum && v.karta?.mark) || null; this.rumId = v.rum; this.markObjekt = v.karta?.objekt || []; }
     this.visaUnge = v.unge;
-    if (v.nyttRum) { for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
+    if (v.nyttRum) { this.tavlaSomSvavar?.destroy(); this.tavlaSomSvavar = null; for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
     this.tillstand = v.tillstand;
     // figurerna på kvällen (84.2): bilderna byggs första gången, sedan byts bara atlasens källa
     sattKvall(this, this.harRum && v.tillstand === 'kvall' ? KVALL_TABELL : null);

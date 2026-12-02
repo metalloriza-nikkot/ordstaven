@@ -206,6 +206,8 @@ describe('mellanscenernas bilder och bildkorten', () => {
     farfar_skriver: ['farfar_fatolj_skriver_01'], farfar_gaspar: ['farfar_fatolj_gaspar_01'], apa_suckar: ['apa_sucka_01'],
     ekorre_knacker: ['ekorre_skaka_hoger_01', 'ekorre_skaka_vanster_01'], ugglor_vrider: ['uggla_vrid_01'], stav_ristas: ['efx_stav_ristas_08'],
     buske_prasslar: [...ramar].filter((r) => r.endsWith('_prassel_01')).slice(0, 1),
+    // 152.3: fjädern i vassen svävar före FLYG (Stils fjäder i foremal/trask)
+    fjadern_svavar: ['fjader'],
   });
   const GRABOX_REGI = new Set([
     // 138.5: kameran visar det som finns i rummet och det glittrar, och ungen vid klippans fot (figurerna som finns)

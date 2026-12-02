@@ -1197,6 +1197,23 @@ export function skapaSpel(d) {
     }
     return [];
   }
+  /**
+   * Det han senast valde rätt i rummet (152.3): ett läsval i rummet som är löst, och dess rätta alternativ som står i
+   * rummet (tavlan han valde, som sedan lyfter med k2_lyft). Varianten tas ur lärandets historik, så att det stämmer
+   * också efter en omstart. @returns {string | undefined}
+   */
+  function rattIRummet() {
+    const hist = tillstand.spelare.larande?.historik || [];
+    let bast = /** @type {{ nar: number, id: string } | null} */ (null);
+    for (const p of b?.kapitel?.pussel || []) {
+      if (!p.i_rummet || !p.varianter) continue;
+      const h = [...hist].reverse().find((/** @type {any} */ x) => x.pussel_id === p.id);
+      const v = h ? p.varianter[h.niva] : null;
+      const a = v?.alternativ?.find((/** @type {any} */ x) => x.ratt);
+      if (a?.objekt && rum.ruta(a.objekt) && (!bast || (h.nar ?? 0) >= bast.nar)) bast = { nar: h.nar ?? 0, id: a.objekt };
+    }
+    return bast?.id;
+  }
   /** Det han har tagit med sig hittills i kapitlet (stegen som är gjorda, 95.7). @returns {Array<[string, boolean]>} */
   function tagetIKapitlet() {
     const sc = b?.kapitel?.scener || [], ut = /** @type {Array<[string, boolean]>} */ ([]);
@@ -3508,7 +3525,7 @@ export function skapaSpel(d) {
         await vanta(kolla ? 1000 : tid(1000)); ui.doljPlatta();
         ordkraft(b.ord);
         // formelns effekt som regi i rummet (Teknik 34): då visar reaktionen inte sin text för den vuxne
-        const effektMs = b.formel.effekt ? rum.regi(b.formel.effekt) : 0;
+        const effektMs = b.formel.effekt ? rum.regi(b.formel.effekt, rattIRummet()) : 0;
         if (effektMs) { logg.handelse('formel', `${p.id}: ${b.formel.effekt}`); await vanta(tid(effektMs)); }
         await reaktion(effektMs && p.vid_ratt ? { ...p.vid_ratt, syns_redan: true } : p.vid_ratt);
         logg.handelse('formel', `${p.id}: klar ${spar.forebild ? 'med' : 'utan'} förebild`, { forsok: steg + 1, ...nosadeIPusslet(spar) });
