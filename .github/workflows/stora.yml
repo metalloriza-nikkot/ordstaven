@@ -3,14 +3,18 @@ name: Stora kontrollen
 # Run workflow, eller `gh workflow run stora.yml`), och varje natt om något har pushats sedan förra natten.
 # Sex delar som körs samtidigt, delade efter profil så att de tar ungefär lika lång tid. Publicerar inget: det gör den snabba kontrollen (pages.yml).
 # Tester som ibland faller (taggen @ostadig, docs/testmatris.md) körs för sig och stoppar inget.
+# 151.4: en push till en teknikgren eller en rättelsegren kör den också. Regeln för main godtar bara kontroller från
+# en push, inte från en körning för hand, så det är så en gren får sina sju gröna kontroller före framspolningen.
 on:
+  push:
+    branches: ['teknik-*', 'rattelse-*']
   workflow_dispatch:
   schedule:
     - cron: '17 2 * * *' # 03:17 svensk vintertid
 permissions:
   contents: read
 concurrency:
-  group: stora
+  group: stora-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   behovs:
