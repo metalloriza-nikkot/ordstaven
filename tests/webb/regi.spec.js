@@ -565,6 +565,7 @@ test('kartbiten från tavlan (92.7): den har sin bild, dalar ned nära hjälten 
     if (p && i % 4 === 0) await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(250);
   }
+  if ((await O(() => window.__ORDSTAVEN.scen())) !== 'k2s09_kartbiten') console.log('DIAG', JSON.stringify(await O(() => ({ pos: window.__ORDSTAVEN.position(), kb: window.__ORDSTAVEN.objekt('kartbit_3'), ruta: window.__ORDSTAVEN.ruta('kartbit_3'), fryst: window.__ORDSTAVEN.fryst(), steg: window.__ORDSTAVEN.steg(), logg: window.__ORDSTAVEN.logg().split('\n').slice(-40).join('\n') }))));
   expect(await O(() => window.__ORDSTAVEN.scen())).toBe('k2s09_kartbiten');
 });
 

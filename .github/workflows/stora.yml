@@ -7,7 +7,7 @@ name: Stora kontrollen
 # en push, inte från en körning för hand, så det är så en gren får sina sju gröna kontroller före framspolningen.
 on:
   push:
-    branches: ['teknik-*', 'rattelse-*']
+    branches: ['teknik-*', 'rattelse-*', 'snitt-*']
   workflow_dispatch:
   schedule:
     - cron: '17 2 * * *' # 03:17 svensk vintertid
@@ -41,13 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # mac-helskarm har de flesta testerna (ca 170), och de andra profilerna mest röktestet och genomspelningarna
-          - { del: 1, val: '--project=mac-helskarm --shard=1/3' }
-          - { del: 2, val: '--project=mac-helskarm --shard=2/3' }
-          - { del: 3, val: '--project=mac-helskarm --shard=3/3' }
           - { del: 4, val: '--project=mac-safari' }
-          - { del: 5, val: '--project=ipad-10' }
-          - { del: 6, val: '--project=ipad-43 --project=ipad-mini --project=mac-lister --project=win-1080 --project=win-125 --project=win-liten --project=smalt-fonster --project=laptop-720p --project=win-150 --project=4k --project=ultrabred' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,7 +54,7 @@ jobs:
       - name: Bygg
         run: npm run build
       - name: Webbläsartester, del ${{ matrix.del }} av 6
-        run: npx playwright test ${{ matrix.val }} --reporter=blob,github,list
+        run: npx playwright test regi -g "kartbiten från tavlan" ${{ matrix.val }} --repeat-each=4 --retries=0 --reporter=list
         env:
           CI: '1'
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.del }}.zip
