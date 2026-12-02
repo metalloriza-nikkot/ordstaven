@@ -1,7 +1,7 @@
 // Grunden: skalan är hel, texten är Lexend, hjälten går med piltangenter och tryck,
 // spelet startar offline och minns var det var.
 import { test, expect } from './hjalp/klocka.js';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 mkdirSync('tests/skarmdumpar', { recursive: true });
 
@@ -455,16 +455,20 @@ test('formeln: en bokstavstangent lägger motsvarande bricka (LJUS på datorn)',
 
 test('mellanscenens text är en regianvisning: liten, i vanlig skrift, aldrig på läsplattan', async ({ page }, info) => {
   test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
-  // prologen och kapitel 1 har inga rutor kvar (68.9), så rutan prövas i kapitel 2:s gråbox: Tant Rosas hus (k2s08)
-  // börjar med en (k2s01 har en regi sedan beslut 71, och kvällen har syns_redan sedan 72)
-  await starta(page, '?snabb&ny&kapitel=kap-02');
-  await page.evaluate(() => {
+  // 151.6: kapitel 2–4 har inga rutor kvar. Den sista är epilogens apa och flod i kapitel 5, som väntar på Stil.
+  // När de är ritade eller strukna finns ingen ruta i spelet, och då hoppas testet över
+  const kap5 = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-05.json', import.meta.url), 'utf8'));
+  const scen = kap5.scener.findIndex((x) => x.id === 'k5s08_slutet');
+  const steg = scen < 0 ? -1 : kap5.scener[scen].steg.findIndex((x) => x.typ === 'mellanscen' && ['slut_apan', 'slut_floden'].includes(x.bild) && !x.syns_redan);
+  test.skip(steg < 0, 'ingen mellanscen visar text för den vuxne längre (151.6)');
+  await starta(page, '?snabb&ny&kapitel=kap-05');
+  await page.evaluate(({ scen, steg }) => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
-    Object.assign(av, { kapitelId: 'kap-02', scen: 7, scenId: 'k2s08_huset', startad: false }); delete av.steg;
+    Object.assign(av, { kapitelId: 'kap-05', scen, scenId: 'k5s08_slutet', steg, startad: true, pass: 3 });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     localStorage.setItem('ordstaven_spar', JSON.stringify(t));
-  });
-  await starta(page, '?snabb&kapitel=kap-02');
+  }, { scen, steg });
+  await starta(page, '?snabb&kapitel=kap-05');
   // fånga regirutan när den visas (i snabbläget syns den bara ett ögonblick)
   await page.evaluate(() => {
     const e = document.querySelector('#regi');
