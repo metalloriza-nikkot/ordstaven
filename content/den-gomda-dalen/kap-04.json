@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Berget",
-  "version": "0.16",
+  "version": "0.17",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 21 v0.5.2, manus 21 v0.3.1 och ritningarna 21b v0.2.1, godkända av den vuxne (beslut 118.1).",
@@ -36,7 +36,8 @@
   "andrat_v13": "2026-11-28 (beslut 140.2.2–140.2.3): baronen blir uppgiven när han har släppt stenen, och stenen landar i hålet på stenfältet, så att text och bild säger samma sak.",
   "andrat_v14": "2026-11-28 (beslut 142.2): blocket dunsar ner i snön och ligger i drivan, utan hål, så att texten stämmer med bilden.",
   "andrat_v15": "2026-12-01 (beslut 149.2 och 149.4–149.6): gaffelns fråga med ledtråden och HITTA GROTTAN AV IS som är klart vid mynningen, ungen som visar isflaken och instruktionen utan ordet, och Farfar och GÅ MOT MOLNKANTEN efter skrinet.",
-  "andrat_v016": "2026-12-01 (beslut 150.4.2): syns_redan på 41 reaktioner och knuffar som visade text för den vuxne i en ruta."
+  "andrat_v016": "2026-12-01 (beslut 150.4.2): syns_redan på 41 reaktioner och knuffar som visade text för den vuxne i en ruta.",
+  "andrat_v017": "2026-12-02 (beslut 151.2): syns_redan på knuffen i k4_stig_valv, k4_stig4 och k4_stig3."
  },
  "var_var_vi": [
   {
@@ -1536,7 +1537,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "Farfars skrift på väggen glimtar"
+    "handling": "Farfars skrift på väggen glimtar",
+    "syns_redan": true
    },
    "anteckning": "Valvets stig (122.11 och 124.4): ordet kommer ur meningen på väggen, HOPPA INTE PÅ SKATA. HOPPA PÅ SKATT. Ett enda spår s, k, a, t i mittraden, och i sista kolumnen står t och a intill varandra. Där avgör INTE: den som har läst rätt hoppar på t, och den som hoppade över INTE hoppar på a, som knakar. Ingen återvändsgränd, så ingen kan hamna i skata av tur (granskning 11). Gärna Herr Skatas skratt när han hoppar på a. Hjälptrappan: efter ett fel glimtar väggen, efter två står SKATT i versaler."
   },
@@ -1648,7 +1650,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "ristningen glimtar"
+    "handling": "ristningen glimtar",
+    "syns_redan": true
    },
    "anteckning": "Stig 4 (121.3, 124.12.4 och 133.11), frivillig och svårast i kapitlet: ord ur en bild. Ordet står inte i text någonstans, bara som Farfars ristning av en tand, och han stavar det själv i gemener (a, n och d med egen form). 133.11: TAND svänger, t i nedersta raden, a i mitten, n överst och d i mitten, så att bara den som läser hittar vägen. Varje rätt bokstav finns en gång i sin kolumn: ett enda spår och ingen återvändsgränd (124.4, prövat med skriptet i pass 133). Den som läser fel hoppar på m under n, eller på e eller o, som knakar. Stigen slutar vid isväggen där tanden sitter. Hjälptrappan: efter ett fel glimtar ristningen, efter två står TAND i versaler."
   },
@@ -1686,7 +1689,8 @@
    },
    "knuff": {
     "efter_sek": 15,
-    "handling": "gåtans vägg glimtar, och ungen viftar med klubbsvansen"
+    "handling": "gåtans vägg glimtar, och ungen viftar med klubbsvansen",
+    "syns_redan": true
    },
    "anteckning": "21b, stig 3, och 124.4. Ordet står inte i klartext: vagg_ut säger GÅ PÅ DET SOM SVANSEN HAR, och svaret står i gåtan, som han har på sin lapp. Ett enda spår: k, l (övre), u, b, b, a. Efter l står u och o intill varandra: den som tänker klo hoppar på o, som knakar. Klo når alltså inte fram, men ingen återvändsgränd går att nå för den som har läst klubba. Inget h, och en vak. Hjälptrappan (119.2): efter ett fel glimtar gåtans vägg och ungen viftar med klubbsvansen, efter två syns gata_3_igen vid stigen, efter tre står KLUBBA i versaler. Stigen går uppåt (upp). Ungen väntar på kanten och skuttar i spåret efteråt."
   },

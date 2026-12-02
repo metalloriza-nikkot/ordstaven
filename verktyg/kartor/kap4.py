@@ -30,7 +30,8 @@ I_BILDEN = {
     # stigen: bryggan, skyltstolparna (orden står på läsplattan), snöhögarna, Farfars sten och mynningen
     # (skyltarna är egna höga bilder sedan lev137, 138.3)
     'stig_floden',
-    *(f'snohog_{i}' for i in range(1, 5)), 'sten_farfar', 'mynningen',
+    # snöhögarna är egna föremål sedan lev149 (149.3): rummets bild är utan dem
+    'sten_farfar', 'mynningen',
     # grottan
     'vagg_gemener', 'vagg_valvet', 'gata_1', 'gata_2', 'gata_3', 'ishylla', 'tand_genom_isen',
     'vagg_ut', 'gata_3_igen', 'ljussken_sprickan',
@@ -72,6 +73,8 @@ FOREMALSBILDER = {
     'ristning_tand': {'bild': 'ristning_tand'},
     # F1 (LASMIG_124 och 126): tre isklumpar att lyfta, och Farfars kompass under den sista, som glimtar
     **{f'isklump_{i}': {'bild': f'isklump_0{i}', 'bild_hugg': 'isklump_lyft', 'bild_kvar': 'isklump_skugga'} for i in (1, 2, 3)},
+    # lev149 (149.3): snöhögarna brister när han lyfter, och en låg vall står kvar
+    **{f'snohog_{i}': {'bild': f'snohog_{i}', 'bild_hugg': 'snohog_hugg_01,snohog_hugg_02', 'bild_kvar': 'snohog_kvar'} for i in range(1, 5)},
     'farfars_kompass': {'bild': 'farfars_kompass', 'bild_anim': 'farfars_kompass,farfars_kompass_glimt', 'anim_ms': 500},
     # F1:s varma ljus från sprickan i taket ligger ovanför mörkret, så att det syns och lockar från gången
     'f1_ljus': {'bild': 'f1_ljus_01', 'bild_anim': 'f1_ljus_01,f1_ljus_02', 'anim_ms': 400, 'lyser': True},

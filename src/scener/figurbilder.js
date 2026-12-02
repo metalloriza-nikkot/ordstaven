@@ -39,12 +39,12 @@ const UTAN = new Set(['skugga', 'stav', 'effekter']);
 export const FIGUR_ATLAS = [...FORST, ...Object.keys(ramar).filter((f) => f.includes('/sprites/')).map(namn).filter((n) => !FORST.includes(n) && !UTAN.has(n)).sort()];
 
 /** Sidovyer som laddas senare, när ett kapitel behöver dem (epilogen). @param {string} n */
-const SENARE = (n) => /^slut_/.test(n) || /^k\d_ankomst_bakgrund_/.test(n);
+const SENARE = (n) => /^slut_/.test(n) || /^k\d_ankomst_bakgrund_/.test(n) || /^flod_simmar_/.test(n);
 /**
  * Mellanscenernas bilder vars sidovyer har andra filnamn (150.3, lev149b): ankomsterna från sidan laddas bara i sitt
  * kapitel, så att Safari och golvdatorn inte bär dem från start (samma skäl som epilogen, 145.4).
  */
-const SIDOVY_FOR_BILD = /** @type {Record<string, string>} */ ({ ankomst_trasket: 'k2_ankomst_bakgrund', ankomst_fran_berget: 'k5_ankomst_bakgrund' });
+const SIDOVY_FOR_BILD = /** @type {Record<string, string>} */ ({ ankomst_trasket: 'k2_ankomst_bakgrund', ankomst_fran_berget: 'k5_ankomst_bakgrund', skoldpadda_simmar: 'flod_simmar' });
 
 /**
  * Ladda sidovyerna som hör till mellanscenernas bilder (`<bild>_01`, `<bild>_02` …) och som inte laddades från start.

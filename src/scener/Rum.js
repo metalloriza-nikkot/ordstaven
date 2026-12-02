@@ -114,13 +114,21 @@ function synligRam(src) {
   return { x: x0, y: y0, b: Math.min(c.width - x0, jamn(x1 - x0 + 1)), h: Math.min(c.height - y0, jamn(y1 - y0 + 1)) };
 }
 
+/**
+ * En osynlig ruta (i_bilden, ankare, rutlagret): fyllningen är genomskinlig. tomt() och slagen() gör den aldrig grå
+ * (lev149 §2: dörrarna i byn, kvarnen, fenan och roten). @param {any} r @returns {boolean}
+ */
+function osynligRuta(r) { return r?.type === 'Rectangle' && r.fillAlpha === 0 && !r.isStroked; }
+
 export class Rum extends Phaser.Scene {
   /**
    * @param {{ inmatning: ReturnType<typeof import('../karna/inmatning.js').skapaInmatning>,
    *           logg: { handelse(t: string, m: string, d?: any): void },
    *           vidAndring?: () => void, mjukvara?: boolean, sammanhang?: () => { scen?: string | null, steg?: string | null, pussel?: string | null, platta?: boolean },
    *           vidKamera?: (k: import('../karna/skalning.js').Kamera, stor: boolean) => void, plattaOppen?: () => boolean,
-   *           ljud?: { spela(id: string): number, stycke(namn: string): Promise<number>, slinga(id: string, niva: number | null): void } }} b
+   *           ljud?: { spela(id: string): number, stycke(namn: string): Promise<number>, slinga(id: string, niva: number | null): void },
+   *           vidFjarrvy?: (pa: boolean) => void, paPlattan?: (bild: string) => boolean }} b
+   * paPlattan = regins bild visas på läsplattan (Stils kartbit eller bildkort, 151.3), och rummet ritar ingen gråbox
    * ljud = regiernas ljud, kapitel 3:s stycken och rummets ljudslingor (103.3.4–103.3.5)
    * plattaOppen = läsplattan är öppen (golvdatorn: världen bakom den ritas i lugn takt)
    * mjukvara = världen ritas med canvas utan grafikkort (golvdatorn): en bildruta ritas bara när något har ändrats
@@ -195,6 +203,7 @@ export class Rum extends Phaser.Scene {
     /** hur många gånger vasstopparna har kommit fram vid hjältens fötter (för testerna) */ this.vassSedd = 0;
     /** @type {any[]} lyktornas bilder längs lyktor_udden */ this.lyktBilder = [];
     /** @type {Set<number>} lyktorna som LJUS har tänt (tills rummet byts) */ this.lyktorTanda = new Set();
+    /** @type {string | null} hornets bild som läsplattan ska visa (lev150) */ this.hornNarbild = null;
     /** @type {{ x: number, y: number }[]} lampor som lyser när rummet är mörkt */
     this.lampor = [];
     /** @type {number | null} hur mörkt rummet är på natten (kartans morker) */
@@ -479,6 +488,16 @@ export class Rum extends Phaser.Scene {
    */
   utUrFelStig() {
     const p = { x: Math.round(this.pos.x), y: Math.round(this.pos.y - 10) };
+    // lev149 §4: Stils dimvirvel (efx_dimvirvel_01–04, 32 × 24) i slinga, ca 120 ms per bild, där han gick in
+    const virvel = ['efx_dimvirvel_01', 'efx_dimvirvel_02', 'efx_dimvirvel_03', 'efx_dimvirvel_04'];
+    const v0 = this.regibild([...virvel, ...virvel], p.x, p.y + 12, 120, this.lagerLjust);
+    if (v0) {
+      this.lagda.push(v0);
+      this.tweens.add({ targets: v0, alpha: 0, delay: 700, duration: 260, onUpdate: () => { this.smutsig = true; }, onComplete: () => v0.destroy() });
+      this.time.delayedCall(1000, () => { if (this.unge.visible) this.ungeLage('nysa', 'ner', 300, 2); this.b.ljud?.spela('nys'); });
+      this.regiLogg.push('ut_ur_fel_stig');
+      return 1800;
+    }
     const g = this.add.graphics({ x: p.x, y: p.y }); this.lagerLjust.add(g); this.lagda.push(g);
     const t = { k: 0 };
     this.tweens.add({ targets: t, k: 1, duration: 900, onUpdate: () => {
@@ -1683,18 +1702,19 @@ export class Rum extends Phaser.Scene {
     const papper = 0xf4ecd8, kant = 0x8a7a5a;
     // Stils bilder (del 3, 13/11): dragkampen mellan baronen och Herr Skata, och RITS. Utan dem: gråboxens brev
     const stils = ['luftskepp_river_brevet_01', 'luftskepp_brevet_rivet'].every((r) => this.textures.get('baronen').has(r));
-    const brev = this.add.rectangle(under().x, under().y, 10, 7, papper).setStrokeStyle(1, kant).setOrigin(0.5, 0).setVisible(!stils);
-    this.lagerLuft.add(brev);
+    // lev150: gråboxens brev skapas bara utan Stils bilder (förut fanns det osynligt också med dem)
+    const brev = stils ? null : this.add.rectangle(under().x, under().y, 10, 7, papper).setStrokeStyle(1, kant).setOrigin(0.5, 0);
+    if (brev) this.lagerLuft.add(brev);
     if (stils) l.tider.push(this.time.delayedCall(1900, () => { if (this.luft !== l) return; l.glider = false; this.luftskepp('river_brevet'); }));
-    const folj = this.time.addEvent({ delay: 40, loop: true, callback: () => { if (!brev.active) return; const u = under(); brev.setPosition(u.x + (l.rycker ? (Math.floor(this.time.now / 90) % 2 ? 1 : -1) : 0), u.y); this.smutsig = true; } });
+    const folj = this.time.addEvent({ delay: 40, loop: true, callback: () => { if (!brev?.active) return; const u = under(); brev.setPosition(u.x + (l.rycker ? (Math.floor(this.time.now / 90) % 2 ? 1 : -1) : 0), u.y); this.smutsig = true; } });
     l.tider.push(folj);
     const mitt = (/** @type {string} */ id, /** @type {{ x: number, y: number }} */ annars) => { const o = this.ruta(id); return o ? { x: o.x + o.b / 2, y: o.y + o.h / 2 } : annars; };
     this.time.delayedCall(2000, () => { l.rycker = true; });
     this.time.delayedCall(2700, () => {
-      if (!brev.active) return;
+      if (brev && !brev.active) return;
       l.rycker = false; folj.remove();
-      const p = { x: brev.x, y: brev.y };
-      brev.destroy();
+      const p = brev ? { x: brev.x, y: brev.y } : under();
+      brev?.destroy();
       // två halvor, åt var sitt håll, och de fladdrar
       const flyg = (/** @type {number} */ dx, /** @type {{ x: number, y: number }} */ mot, /** @type {number} */ ms) => {
         const h = this.add.rectangle(p.x + dx, p.y, 5, 7, papper).setStrokeStyle(1, kant).setOrigin(0.5, 0);
@@ -1730,7 +1750,9 @@ export class Rum extends Phaser.Scene {
       const syns = this.ruta('fjader');
       if (syns) { syns.x = flytt.x; syns.y = flytt.y; }
       const fj = landning;
-      const fjader = this.add.rectangle(p.x, p.y, 2, 6, 0x1e1e24).setOrigin(0.5, 0.5);
+      // lev150: Stils fjäder (fjader i foremal/trask), annars gråboxens svarta streck
+      const ff = this.regiram('fjader');
+      /** @type {any} */ const fjader = ff ? this.add.image(p.x, p.y, ff.nyckel, ff.ram).setOrigin(0.5, 0.5) : this.add.rectangle(p.x, p.y, 2, 6, 0x1e1e24).setOrigin(0.5, 0.5);
       this.lagerLuft.add(fjader);
       const t2 = { p: 0 };
       this.tweens.add({ targets: t2, p: 1, duration: 1800, onUpdate: () => { if (!fjader.active) return; fjader.setPosition(Math.round(p.x + (fj.x - p.x) * t2.p + Math.sin(t2.p * 9) * 6), Math.round(p.y + (fj.y - p.y) * t2.p)); fjader.setAngle(Math.sin(t2.p * 9) * 40); this.smutsig = true; }, onComplete: () => { this.tweens.add({ targets: fjader, alpha: 0, duration: 300, onComplete: () => fjader.destroy() }); } });
@@ -1746,10 +1768,30 @@ export class Rum extends Phaser.Scene {
     return 4700;
   }
 
+  /**
+   * Det som bär en bubbla (lev150): en tom container när Stils bubblor finns (bilden läggs bredvid den), annars en
+   * grafik som gråboxens ring ritas i. @returns {any}
+   */
+  bubbelBarare() {
+    return this.regiram('efx_bubbla_2') && this.regiram('efx_bubbla_3') && this.regiram('efx_bubbla_6') ? this.add.container(0, 0) : this.add.graphics();
+  }
+
   /** En bubbla (gråbox): en ring med lite blått i och en glans. @param {any} g @param {number} x @param {number} y @param {number} r */
   ritaBubbla(g, x, y, r) {
-    g.clear();
+    g.clear?.();
+    // lev150: Stils bubblor (efx_bubbla_2, _3 och _6) med mitten där ringens mitt var, närmaste storlek
+    const namn = r <= 0 ? null : `efx_bubbla_${r <= 2 ? 2 : r <= 4 ? 3 : 6}`, fb = namn ? this.regiram(namn) : null;
+    if (g.bubbelBild && (!fb || g.bubbelBild.frame?.name !== fb.ram)) { g.bubbelBild.destroy(); g.bubbelBild = null; }
     if (r <= 0) return;
+    if (fb) {
+      if (!g.bubbelBild) {
+        g.bubbelBild = this.add.image(x, y, fb.nyckel, fb.ram).setOrigin(0.5, 0.5);
+        (g.parentContainer ?? this.lagerLjust).add(g.bubbelBild);
+        g.once('destroy', () => { g.bubbelBild?.destroy(); g.bubbelBild = null; });
+      }
+      g.bubbelBild.setPosition(x, y).setAlpha(g.alpha);
+      return;
+    }
     g.fillStyle(0xbfe3f5, 0.28).fillCircle(x, y, r);
     g.lineStyle(1, 0xf2fbff, 0.9).strokeCircle(x, y, r);
     g.fillStyle(0xffffff, 0.9).fillRect(Math.round(x - r * 0.5), Math.round(y - r * 0.6), 2, 2);
@@ -1764,10 +1806,10 @@ export class Rum extends Phaser.Scene {
     if (!o) return 0;
     this.blomBubblor?.remove();
     const blas = () => {
-      const g = this.add.graphics(); this.lagerLjust.add(g);
+      const g = this.bubbelBarare(); this.lagerLjust.add(g);
       const x0 = o.x + 4 + Math.random() * (o.b - 8), y0 = o.y + 2, r = 2 + Math.round(Math.random()), hojd = 24 + Math.random() * 28, fas = Math.random() * 6;
       const t = { p: 0 };
-      this.tweens.add({ targets: t, p: 1, duration: 2600, onUpdate: () => { if (!g.active) return; this.ritaBubbla(g, Math.round(x0 + Math.sin(fas + t.p * 7) * 5), Math.round(y0 - hojd * t.p), r); g.setAlpha(t.p < 0.8 ? 1 : (1 - t.p) * 5); this.smutsig = true; }, onComplete: () => g.destroy() });
+      this.tweens.add({ targets: t, p: 1, duration: 2600, onUpdate: () => { if (!g.active) return; this.ritaBubbla(g, Math.round(x0 + Math.sin(fas + t.p * 7) * 5), Math.round(y0 - hojd * t.p), r); g.setAlpha(t.p < 0.8 ? 1 : (1 - t.p) * 5); /** @type {any} */ (g).bubbelBild?.setAlpha(g.alpha); this.smutsig = true; }, onComplete: () => g.destroy() });
     };
     blas();
     this.blomBubblor = this.time.addEvent({ delay: 500, loop: true, callback: blas });
@@ -1797,8 +1839,13 @@ export class Rum extends Phaser.Scene {
     const o = this.ruta('brev_halva_vatten');
     if (!o) return 0;
     this.gomForemal('brev_halva_vatten', true);
-    const h = this.add.rectangle(o.x + o.b / 2, o.y + o.h / 2, 6, 8, 0xe9e1cc).setStrokeStyle(1, 0x7a8a9a).setOrigin(0.5, 0.5);
+    // lev150: Stils blöta brevhalva (brev_halva_blot_01–02) som fladdrar, annars gråboxens papper
+    const blot = [this.regiram('brev_halva_blot_01'), this.regiram('brev_halva_blot_02')];
+    /** @type {any} */ const h = blot.every(Boolean)
+      ? this.add.image(o.x + o.b / 2, o.y + o.h / 2, /** @type {any} */ (blot[0]).nyckel, /** @type {any} */ (blot[0]).ram).setOrigin(0.5, 0.5)
+      : this.add.rectangle(o.x + o.b / 2, o.y + o.h / 2, 6, 8, 0xe9e1cc).setStrokeStyle(1, 0x7a8a9a).setOrigin(0.5, 0.5);
     this.lagerLuft.add(h);
+    if (blot.every(Boolean)) { let i = 0; const fl = this.time.addEvent({ delay: 150, loop: true, callback: () => { if (!h.active) { fl.remove(); return; } i = 1 - i; const f = /** @type {any} */ (blot[i]); h.setTexture(f.nyckel, f.ram); this.smutsig = true; } }); }
     const fran = { x: h.x, y: h.y }, till = { x: this.pos.x + 7, y: this.pos.y - FIGUR.hojd + 14 };
     const t = { p: 0 };
     this.tweens.add({
@@ -1818,8 +1865,8 @@ export class Rum extends Phaser.Scene {
   ritaUngeBubbla() {
     const sv = this.ungeSvavar;
     if (!sv) return;
-    if (!sv.r) { if (sv.g.active) sv.g.clear(); return; }
-    if (!sv.g.active) { sv.g = this.add.graphics(); this.lagerLjust.add(sv.g); }
+    if (!sv.r) { if (sv.g?.active) this.ritaBubbla(sv.g, 0, 0, 0); return; }
+    if (!sv.g?.active) { sv.g = this.bubbelBarare(); this.lagerLjust.add(sv.g); }
     this.ritaBubbla(sv.g, Math.round(this.ungePos.x), Math.round(this.ungePos.y - 11 - (this.ungeLyft || 0)), Math.round(sv.r));
   }
 
@@ -1834,8 +1881,8 @@ export class Rum extends Phaser.Scene {
   /** Ungen hålls på en plats av regin (stocken): ungeSvavar utan bubbla. @param {number} x @param {number} y @param {number} [lyft] */
   hallUngen(x, y, lyft = 3) {
     if (this.ungeSvavar) this.ungeSvavar.g?.destroy();
-    const sv = { x, y, foljer: false, styrd: true, r: 0, lyft, g: this.add.graphics() };
-    this.lagerLjust.add(sv.g);
+    // lev150: ingen grafik förrän en bubbla behövs (ritaUngeBubbla skapar den), så att inget tomt ligger i rummet
+    const sv = { x, y, foljer: false, styrd: true, r: 0, lyft, g: /** @type {any} */ (null) };
     this.ungeSvavar = sv;
     return sv;
   }
@@ -1976,7 +2023,7 @@ export class Rum extends Phaser.Scene {
     if (!o || !this.unge.visible || !this.ungeBild) return 0;
     const pa = { x: o.x + o.b / 2, y: o.y + o.h / 2 + 2 };
     // den stora bubblan svävar ut över vattnet, framför ungen
-    const g = this.add.graphics(); this.lagerLjust.add(g);
+    const g = this.bubbelBarare(); this.lagerLjust.add(g);
     const b0 = { x: this.ungePos.x, y: this.ungePos.y - 16 }, b1 = { x: pa.x + 4, y: pa.y - 22 }, tb = { p: 0 };
     this.tweens.add({ targets: tb, p: 1, duration: 900, onUpdate: () => { if (g.active) this.ritaBubbla(g, Math.round(b0.x + (b1.x - b0.x) * tb.p), Math.round(b0.y + (b1.y - b0.y) * tb.p + Math.sin(tb.p * 8) * 2), 6); this.smutsig = true; } });
     this.hallUngen(this.ungePos.x, this.ungePos.y);
@@ -2101,7 +2148,10 @@ export class Rum extends Phaser.Scene {
     for (let i = 0; i < n; i++) this.time.delayedCall(140 * i, () => {
       if (!g.active) return;
       const p = (i + 0.5) / n, x = fran.x + (till.x - fran.x) * p, y = fran.y + (till.y - fran.y) * p;
-      if (vad === 'bro') g.fillStyle(0x9a7a4e, 1).fillRect(Math.round(x - 3), Math.round(y - 5), 6, 10);
+      // lev149 §4: Stils planka (bro_planka, 8 × 10) på samma platser, annars gråboxens bruna ruta
+      const planka = vad === 'bro' ? this.regiram('bro_planka') : null;
+      if (planka) { const im = this.add.image(Math.round(x), Math.round(y + 5), planka.nyckel, planka.ram).setOrigin(0.5, 1); this.lagerObjekt.add(im); this.lagda.push(im); }
+      else if (vad === 'bro') g.fillStyle(0x9a7a4e, 1).fillRect(Math.round(x - 3), Math.round(y - 5), 6, 10);
       else { g.fillStyle(0xb08a58, 1).fillRect(Math.round(x - 1), Math.round(y - 5), 2, 10); g.lineStyle(1, 0xb08a58, 1).lineBetween(Math.round(x - 4), Math.round(y - 5), Math.round(x + 4), Math.round(y - 5)).lineBetween(Math.round(x - 4), Math.round(y + 5), Math.round(x + 4), Math.round(y + 5)); }
       this.smutsig = true;
     });
@@ -2404,6 +2454,14 @@ export class Rum extends Phaser.Scene {
   kartbit3On() {
     const k = this.kamera, mx = Math.round(k.x + RUM.bredd / 2), my = Math.round(k.y + RUM.hojd / 2);
     const smuts = () => { this.smutsig = true; };
+    // lev149 §4: Stils kartbit 3 står på läsplattan (spel.js), och här kommer bara de tomma ringarna på vattnet
+    if (this.b.paPlattan?.('kartbit3_on')) {
+      const v = { x: mx, y: Math.round(Math.min(this.storlek.hojd - 28, k.y + RUM.hojd - 32)) };
+      this.k3Ring(v.x, v.y, 3, 24, 0xf2fbff, 900, 2500);
+      this.k3Ring(v.x, v.y, 3, 24, 0xf2fbff, 900, 2950);
+      this.regiLogg.push('kartbit 3 visar ön');
+      return 3900;
+    }
     const c = this.add.container(mx, my).setAlpha(0); this.lagerLuft.add(c);
     const g = this.add.graphics();
     g.fillStyle(0xe8d9b0, 1).fillRect(-66, -42, 132, 84).lineStyle(1, 0x8a6a48, 1).strokeRect(-66, -42, 132, 84);
@@ -2515,8 +2573,8 @@ export class Rum extends Phaser.Scene {
     const c = this.add.container(x, y0); this.lagerLuft.add(c); this.k3Huvud = c;
     // Stils huvud ur vattnet (skoldpadda_huvud_vatten_01–02, 44 × 40) om det finns, annars gråboxens ellips
     const vatten = ['skoldpadda_huvud_vatten_01', 'skoldpadda_huvud_vatten_02'].map((r) => foremalsbild(this, r));
-    const g = this.add.graphics();
-    const ogon = this.add.graphics();
+    // lev150: gråboxens huvud och ögon skapas bara i gråboxens gren
+    /** @type {any} */ let ogon = null;
     if (vatten.every(Boolean)) {
       // Stils läge (LASMIG, 106.3): övre vänstra hörnet i (−40, 64) vid skalets västra kant, aldrig på gräset.
       // Halva huvudet syns i bild. Det stiger de sista 16 px ur vattnet och växlar mellan bilderna med krusningarna.
@@ -2532,6 +2590,7 @@ export class Rum extends Phaser.Scene {
       this.regiLogg.push('sköldpaddans huvud');
       return 3400;
     } else {
+      const g = this.add.graphics(); ogon = this.add.graphics();
       g.fillStyle(0x6b7a4a, 1).fillEllipse(0, 0, 46, 30).fillStyle(0x4f5c36, 1).fillEllipse(-10, -7, 12, 6).fillEllipse(11, 5, 9, 5);
       ogon.fillStyle(0x111111, 1).fillCircle(-9, -5, 2).fillCircle(9, -5, 2);
       c.add([g, ogon]);
@@ -2555,6 +2614,13 @@ export class Rum extends Phaser.Scene {
     if (!s) return 0;
     if (sn.length) { s.b = Math.max(...sn.map((o) => o.x + o.b)) - s.x; s.h = Math.max(...sn.map((o) => o.y + o.h)) - s.y; }
     const y = Math.round(s.y + s.h + 4);
+    // lev149 §4: Stils bildkort med tecknen står på läsplattan (spel.js), och kameran visar snäckorna under tiden
+    if (this.b.paPlattan?.('skylt_tecken')) {
+      this.regiFokus = { x: s.x + s.b / 2, y };
+      this.time.delayedCall(1800, () => { this.regiFokus = null; });
+      this.regiLogg.push('Farfars tecken');
+      return 1900;
+    }
     const platser = [0, 7, 13, 19, 25, 31, 40, 46, 52, 58, 64], x0 = Math.round(s.x + s.b / 2 - 34);
     const g = this.add.graphics(); this.lagerLjust.add(g);
     const t = { n: 0 };
@@ -2935,6 +3001,18 @@ export class Rum extends Phaser.Scene {
     return true;
   }
 
+  /**
+   * Hornets bild för läsplattan (lev150): Stils horn från sidan som en bild-URL, och bildens storlek. Null om regin
+   * inte nyss visade hornet. @returns {{ url: string, b: number, h: number } | null}
+   */
+  hornetsBild() {
+    const namn = this.hornNarbild; this.hornNarbild = null;
+    const fb = namn ? foremalsbild(this, namn) : null; if (!fb) return null;
+    const ram = this.textures.getFrame(fb.nyckel, fb.ram);
+    const url = this.textures.getBase64(fb.nyckel, fb.ram);
+    return url ? { url, b: ram.cutWidth, h: ram.cutHeight } : null;
+  }
+
   /** Kameran tillbaka till hjälten efter repliken. */
   visaForemalSlut() { this.regiFokus = null; }
 
@@ -2948,6 +3026,13 @@ export class Rum extends Phaser.Scene {
     this.regiFokus = { x: h.x + h.b / 2, y: h.y + 20 };
     const namn = this.tillstand === 'rent' || this.tillstand === 'on' || this.tillstand === 'kvall' ? 'hornet_rent' : 'hornet_mjol';
     const fb = foremalsbild(this, namn);
+    // lev150: Stils horn visas på läsplattan (spel.js hämtar bilden med hornetsBild), och rummet ritar ingen ram
+    if (fb) {
+      this.hornNarbild = namn;
+      this.time.delayedCall(1800, () => { this.regiFokus = null; });
+      this.regiLogg.push('hornet i närbild');
+      return 1900;
+    }
     const cx = Math.round(Math.min(this.storlek.bredd - 54, h.x + h.b / 2)), y1 = Math.round(h.y - 6);
     const c = this.add.container(0, 0).setAlpha(0); this.lagerLuft.add(c);
     const bild = fb ? this.add.image(cx, y1 - 4, fb.nyckel, fb.ram).setOrigin(0.5, 1) : null;
@@ -3277,7 +3362,9 @@ export class Rum extends Phaser.Scene {
       this.tweens.add({ targets: d, y: ly - 2, duration: 500, delay: 2000 + i * 150, yoyo: true, repeat: 4, onUpdate: smuts });
     }
     [k.x + 248, k.x + 276].forEach((mx, i) => {
-      const m = this.add.circle(Math.round(mx), Math.round(k.y + 34), 5 - i, 0xf4f1e8).setAlpha(0); this.lagerLuft.add(m);
+      // lev150: Stils två månar (efx_mane_stor och efx_mane_liten), med mitten där cirkelns mitt var
+      const mf = this.regiram(i ? 'efx_mane_liten' : 'efx_mane_stor');
+      /** @type {any} */ const m = (mf ? this.add.image(Math.round(mx), Math.round(k.y + 34), mf.nyckel, mf.ram).setOrigin(0.5, 0.5) : this.add.circle(Math.round(mx), Math.round(k.y + 34), 5 - i, 0xf4f1e8)).setAlpha(0); this.lagerLuft.add(m);
       this.tweens.add({ targets: m, y: Math.round(k.y + 16 - i * 4), alpha: 1, duration: 1600, delay: 3600 + i * 400, onUpdate: smuts });
     });
     this.regiLogg.push('kvällen på floden');
@@ -3332,10 +3419,17 @@ export class Rum extends Phaser.Scene {
     this.rensaSidovy();
     const k = this.kamera, c = this.sidovy, B = RUM.bredd, H = RUM.hojd;
     c.setPosition(k.x, k.y).setVisible(true).setAlpha(0);
-    const vatten = this.add.graphics();
-    vatten.fillStyle(0x4f86b0, 1).fillRect(0, 0, B, H).fillStyle(0x6f9fc8, 1);
-    for (let i = 0; i < 9; i++) vatten.fillRect((i * 53) % B, 14 + i * 20, 22, 1);
-    c.add(vatten);
+    // lev150: Stils flod uppifrån (flod_simmar_01–02, 320 × 192), växlar var 400:e ms. Annars gråboxens blå ruta
+    const flod = ['sidovy_flod_simmar_01', 'sidovy_flod_simmar_02'];
+    if (flod.every((n) => this.textures.exists(n))) {
+      const fl = this.add.image(0, 0, flod[0]).setOrigin(0, 0); c.add(fl);
+      let fn = 0; const ft = this.time.addEvent({ delay: 400, loop: true, callback: () => { if (!fl.active) { ft.remove(); return; } fn = 1 - fn; fl.setTexture(flod[fn]); smuts(); } });
+    } else {
+      const vatten = this.add.graphics();
+      vatten.fillStyle(0x4f86b0, 1).fillRect(0, 0, B, H).fillStyle(0x6f9fc8, 1);
+      for (let i = 0; i < 9; i++) vatten.fillRect((i * 53) % B, 14 + i * 20, 22, 1);
+      c.add(vatten);
+    }
     const skal = this.add.container(Math.round(B / 2 + 30), Math.round(H / 2 + 6));
     const fb = foremalsbild(this, 'skoldpadda_simmar_01'), fb2 = foremalsbild(this, 'skoldpadda_simmar_02');
     if (fb) {
@@ -4475,7 +4569,7 @@ export class Rum extends Phaser.Scene {
     let viaHissen = false;
     if (v.nyttRum || !this.harRum) { this.rumsbild = (this.harRum && v.karta?.bild) || null; this.falt = faltFor(this.rumsbild); this.mark = (this.harRum && v.karta?.mark) || null; this.rumId = v.rum; this.markObjekt = v.karta?.objekt || []; }
     this.visaUnge = v.unge;
-    if (v.nyttRum) { for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
+    if (v.nyttRum) { for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
     this.tillstand = v.tillstand;
     // figurerna på kvällen (84.2): bilderna byggs första gången, sedan byts bara atlasens källa
     sattKvall(this, this.harRum && v.tillstand === 'kvall' ? KVALL_TABELL : null);
@@ -5431,7 +5525,20 @@ export class Rum extends Phaser.Scene {
   ankomstBerget() {
     const topp = this.k4Punkt('toppen'); if (!topp) return 0;
     const smuts = () => { this.smutsig = true; };
+    // lev150: Stils rökpuffar (efx_rok_01–03, 14 × 14) som växer och glesnar på vägen upp, annars gråboxens cirklar
+    const rok = ['efx_rok_01', 'efx_rok_02', 'efx_rok_03'].map((n) => this.regiram(n));
     for (let i = 0; i < 3; i++) {
+      if (rok.every(Boolean)) {
+        const r0 = /** @type {any} */ (rok[0]);
+        const im = this.add.image(topp.x - 20 + i * 10, topp.y + 18, r0.nyckel, r0.ram).setOrigin(0.5, 0.5);
+        this.lagerLuft.add(im); this.lagda.push(im);
+        this.tweens.add({ targets: im, y: topp.y - 2, alpha: 0.5, duration: 1800, delay: i * 500, repeat: -1, onUpdate: (tw) => {
+          const f = /** @type {any} */ (rok[Math.min(2, Math.floor(tw.progress * 3))]);
+          if (im.frame.name !== f.ram) im.setTexture(f.nyckel, f.ram);
+          smuts();
+        } });
+        continue;
+      }
       const g = this.add.graphics({ x: topp.x - 20 + i * 10, y: topp.y + 18 }); g.fillStyle(0x9a9a9a, 0.8).fillCircle(0, 0, 5);
       this.lagerLuft.add(g); this.lagda.push(g);
       this.tweens.add({ targets: g, y: topp.y - 2, alpha: 0.2, duration: 1800, delay: i * 500, repeat: -1, onUpdate: smuts });
@@ -5819,6 +5926,15 @@ export class Rum extends Phaser.Scene {
   gatanIBoken() {
     const smuts = () => { this.smutsig = true; };
     const p = { x: Math.round(this.pos.x), y: Math.round(this.pos.y - 34) };
+    // lev149 §4: Stils bok där pennan skriver en rad i taget (efx_bok_skriver_01–03, 22 × 16), mitt 34 px över fötterna
+    const bok = this.regibild(['efx_bok_skriver_01', 'efx_bok_skriver_02', 'efx_bok_skriver_03'], p.x, p.y + 8, 350, this.lagerLjust);
+    if (bok) {
+      this.lagda.push(bok);
+      for (let i = 0; i < 3; i++) this.time.delayedCall(250 + i * 350, () => this.regiLjud('penndrag'));
+      this.time.delayedCall(1500, () => this.tweens.add({ targets: bok, alpha: 0, duration: 300, onUpdate: smuts, onComplete: () => bok.destroy() }));
+      this.k4Logg('gatan_i_boken');
+      return 1900;
+    }
     const g = this.add.graphics({ x: p.x, y: p.y });
     g.fillStyle(0x6b4a2b, 1).fillRect(-10, -7, 20, 14).fillStyle(0xf5ecd7, 1).fillRect(-9, -6, 8, 12).fillRect(1, -6, 8, 12);
     this.lagerLjust.add(g); this.lagda.push(g);
@@ -6656,10 +6772,17 @@ export class Rum extends Phaser.Scene {
   /** Den speciella stenen ångar, och svansen med klubban syns som ett fossil i den. Avtrycket står kvar. @returns {number} */
   fossilSvans() {
     const o = this.ruta('sten_klubba'); if (!o) return 0;
-    const g = this.add.graphics({ x: o.x + o.b / 2, y: o.y + o.h / 2 });
-    g.lineStyle(2, 0x4a3f36, 1).beginPath(); g.moveTo(-10, 2); g.lineTo(-2, 0); g.lineTo(4, -2); g.strokePath();
-    g.fillStyle(0x4a3f36, 1).fillCircle(7, -3, 3);
-    this.lagerObjekt.add(g); this.lagda.push(g);
+    // lev149 §4: Stils sten där klubbsvansen lyser i guld (01, sedan 02 som står kvar), annars gråboxens streck
+    const sten = /** @type {any} */ (this.ritade.get('sten_klubba')), f1 = this.regiram('sten_klubbsvans_ratt_01'), f2 = this.regiram('sten_klubbsvans_ratt_02');
+    if (sten?.setTexture && f1 && f2) {
+      sten.setTexture(f1.nyckel, f1.ram); this.smutsig = true;
+      this.time.delayedCall(250, () => { if (sten.active) { sten.setTexture(f2.nyckel, f2.ram); this.smutsig = true; } });
+    } else {
+      const g = this.add.graphics({ x: o.x + o.b / 2, y: o.y + o.h / 2 });
+      g.lineStyle(2, 0x4a3f36, 1).beginPath(); g.moveTo(-10, 2); g.lineTo(-2, 0); g.lineTo(4, -2); g.strokePath();
+      g.fillStyle(0x4a3f36, 1).fillCircle(7, -3, 3);
+      this.lagerObjekt.add(g); this.lagda.push(g);
+    }
     this.k4Glitter({ x: o.x + o.b / 2, y: o.y }, 14);
     this.k4Logg('fossil_svans');
     return 1600;
@@ -6689,6 +6812,8 @@ export class Rum extends Phaser.Scene {
 
   /** Kartbit fem i gråbox: ett papper mitt i bilden där vägen från berget går upp till molnkanten, som lyser. @returns {number} */
   kartbit5Molnkant() {
+    // lev149 §4: Stils kartbit 5 står på läsplattan (spel.js)
+    if (this.b.paPlattan?.('kartbit5_molnkant')) { this.k4Logg('kartbit5_molnkant'); return 3600; }
     const k = this.kamera, cx = Math.round(k.x + RUM.bredd / 2), cy = Math.round(k.y + RUM.hojd / 2);
     const g = this.add.graphics();
     g.fillStyle(0xeadcb4, 1).fillRect(cx - 40, cy - 30, 80, 60).lineStyle(1, 0x8a6a3a, 1).strokeRect(cx - 40, cy - 30, 80, 60);
@@ -6920,7 +7045,7 @@ export class Rum extends Phaser.Scene {
   }
 
   /** Visa att ett föremål är öppnat och tomt. @param {string} id */
-  tomt(id) { this.smutsig = true; const r = this.ritade.get(id); if (r) { r.setFillStyle?.(0x6f6a62); r.setAlpha(0.6); } this.markera(id, false); }
+  tomt(id) { this.smutsig = true; const r = this.ritade.get(id); if (r && !osynligRuta(r)) { r.setFillStyle?.(0x6f6a62); r.setAlpha(0.6); } this.markera(id, false); }
 
   /** Visa att en kruka är slagen. @param {string} id */
   /**
@@ -7049,6 +7174,8 @@ export class Rum extends Phaser.Scene {
 
   slagen(id) {
     this.smutsig = true; const r = this.ritade.get(id); if (!r) return;
+    // en osynlig ruta (i_bilden, 149.3 och lev149): ingen grå ruta, reaktionen visar redan vad som hände
+    if (osynligRuta(r)) return;
     if (r.setFillStyle) { r.setFillStyle(0x5a554e); r.setSize(18, 8); r.y += 10; return; }
     // en lövhög (5d): löven yr och högen sjunker ihop (bild_hugg, sedan bild_kvar, ca 80 ms var), och den står kvar
     const o = this.ruta(id);

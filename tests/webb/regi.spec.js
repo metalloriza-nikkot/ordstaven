@@ -426,7 +426,11 @@ test('draken på taket (76.4): frivilligt efter FLYG, draken flyger ned till bar
   await vantaPaRegi(page, 'draken flyger ned till barnet');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/regi-draken-nere.png' });
-  await expect.poll(() => O(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.lager?.hjalmdekor), { timeout: 15000 }).toBe('drakvimpel');
+  // 151.2: berättaren säger "Draken flyger igen!" före gåvan, och den repliken klickas förbi
+  await expect.poll(async () => {
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    return O(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.lager?.hjalmdekor);
+  }, { timeout: 15000 }).toBe('drakvimpel');
   // drakvimpeln i Stils bild på hjälmen (del 3b), och barnet håller draken (bild_sedan)
   await expect.poll(() => O(() => window.__ORDSTAVEN.gavobilder().dekor), { timeout: 10000 }).toMatch(/^drakvimpel_(ner|upp|hoger|vanster)_01$/);
   await page.screenshot({ path: 'test-results/regi-drakvimpeln.png' });

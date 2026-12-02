@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.10",
+  "version": "0.11",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -30,7 +30,8 @@
   "andrat_v07": "2026-11-30 (beslut 145.2): mästarprovets fråga i molnet är \"Läs raden. Vilken stig är fel?\" på alla tre raderna, i stället för \"Vilken stig stämmer inte?\". Raderna på lappen står kvar.",
   "andrat_v08": "2026-11-30 (beslut 146.1, 146.3 och 146.5, schema 2.65): eftertexten i fältet eftertext, mötet börjar hos baronen med luftskeppet i ankomsten och skylten frivillig, och baronen syns gå hela vägen in i dimman före gå-steget.",
   "andrat_v09": "2026-11-30 (beslut 147.2): biten på marken vid fäktningen är dold, eftersom baronen håller upp biten själv och inget steg använder den.",
-  "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen."
+  "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen.",
+  "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp."
  },
  "var_var_vi": [
   {
@@ -1572,7 +1573,8 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar"
+    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "korten glimtar",

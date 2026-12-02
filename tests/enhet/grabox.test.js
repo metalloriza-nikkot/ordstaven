@@ -10,9 +10,9 @@ import { reaktionerSomVisas, beskrivningarSomVisas } from '../../src/karna/mella
  * Hur många det fanns kvar (149.3). Innehålls skript 150 gav reaktionerna och knuffarna i kapitel 2–5 `syns_redan`.
  * Kvar är duellens hjälp (kapitel 3 och 5) och stigens tre knuffar (kapitel 4), som schemat inte tillät förrän 2.66.
  */
-const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 1, 'kap-04': 3, 'kap-05': 1 });
+const KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 0, 'kap-04': 0, 'kap-05': 0 }); // 151.2: tom
 /** Mellanscener utan bild som visar sin beskrivning (150.4): kvar i kapitel 2 och 3. Får bara krympa. */
-const MELLAN_KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 17, 'kap-03': 11, 'kap-04': 0, 'kap-05': 0 });
+const MELLAN_KVAR = /** @type {Record<string, number>} */ ({ 'kap-00': 0, 'kap-01': 0, 'kap-02': 0, 'kap-03': 0, 'kap-04': 0, 'kap-05': 0 }); // 151.2: tom
 
 describe('149.3: text för den vuxne i reaktionerna och knuffarna', () => {
   for (const [id, max] of Object.entries(KVAR)) {

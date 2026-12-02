@@ -29,7 +29,11 @@ RUMSBILDER_EGNA = {'dal_dalen': ROT / 'assets' / 'rum' / 'dalen'}
 # 144.3 (lev143): det som är målat i rummens bild ritas inte i gråbox
 I_BILDEN = {'moln_havet', 'dimman_ost', 'roten_bark', 'vattnet', 'fotspar', 'rot_upp', 'rot_under', 'glantan_mitt', 'dimman_kant',
             *(f'stig_{b}' for b in 'abcd'),
-            *(f'{t}_{b}{i}' for t in ('stor_sten', 'blommor_bla', 'blommor_gul') for b in 'abcd' for i in (1, 2))}
+            *(f'{t}_{b}{i}' for t in ('stor_sten', 'blommor_bla', 'blommor_gul') for b in 'abcd' for i in (1, 2)),
+            # lev149 §3: lägret och ristningen är målade i rotens bild
+            'lagret', 'ristning_lagret',
+            # lev150: skrytkorten visas bara på läsplattan, och rutorna i rummet ska aldrig synas
+            'bubbla_skolan', 'spindel_baronen', 'hatten_platt', 'stovlarna_pol', 'bit_baronen_upp', 'bit_upp_och_ner'}
 TRAD = ((580, 60), (90, 90), (380, 90), (520, 150), (240, 160), (120, 200), (420, 230), (560, 280), (80, 300),
         (200, 320), (470, 330))
 # de höga bilderna (LASMIG_143 §2): foten på föremålets nederkant mitt, och en bild per tillstånd
@@ -44,6 +48,7 @@ FOREMALSBILDER = {
     # 145.5: föremålen ur lev139 och lev143 som fanns i atlasen men inte i kartan
     'lovet': {'bild': 'lov_regnbage'}, 'bit_marken': {'bild': 'bit_marken'}, 'bit_baronen': {'bild': 'bit_marken'},
     'duken': {'bild': 'duken'}, 'sten_duken': {'bild': 'sten_duken'}, 'medalj_baronen': {'bild': 'medalj_baronen'},
+    'farfars_teckning': {'bild': 'farfars_teckning'},  # lev149 §3
     'skatbo_sked': {'bild': 'skatbo_sked'}, 'skatbo_nyckel': {'bild': 'skatbo_nyckel'}, 'skatbo_fjader': {'bild': 'skatbo_fjader'},
 }
 

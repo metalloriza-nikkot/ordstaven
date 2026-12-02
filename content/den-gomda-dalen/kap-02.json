@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.17",
+  "version": "0.7.18",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -45,7 +45,8 @@
   "andrat_v0714": "2026-11-25 (beslut 125 och 127.5): stegen KOM ÖVER VATTNET, HÄMTA HALVAN VID BRYGGAN, HÄMTA HALVAN I VASSEN och LYS UPP LYKTORNA, Farfars knep, och draken och dammen som hemligheter.",
   "andrat_v0715": "2026-11-25 (beslut 128.10.3, rättelse i ett fryst kapitel, en replik mot en): fröet för baronens bit i k2s04: Herr Skata hittade den i molnen, och Farfar säger att det är hans sista bit.",
   "andrat_v0716": "2026-12-01 (beslut 149.7): kapitlet börjar med ankomsten från kapitel 1, en sidovy där de vandrar mot träsket (ankomst_trasket).",
-  "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta."
+  "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta.",
+  "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\"."
  },
  "var_var_vi": [
   {
@@ -384,15 +385,23 @@
      "steg": [
       {
        "typ": "mellanscen",
-       "beskrivning": "Barnets drake sitter fast på ett tak. Barnet drar i snöret, men draken sitter kvar."
+       "beskrivning": "Barnets drake sitter fast på ett tak. Barnet drar i snöret, men draken sitter kvar.",
+       "syns_redan": true
       },
       {
        "typ": "pussel",
        "pussel_id": "k2_draken"
       },
       {
+       "typ": "replik",
+       "talare": "berattare",
+       "text": "Draken flyger igen!",
+       "upplast": true
+      },
+      {
        "typ": "mellanscen",
-       "beskrivning": "Barnet springer med draken och jublar. Sedan knyter det en liten vimpel från draksvansen på hjältens hjälm."
+       "beskrivning": "Barnet springer med draken och jublar. Sedan knyter det en liten vimpel från draksvansen på hjältens hjälm.",
+       "syns_redan": true
       },
       {
        "typ": "ge_sak",
@@ -441,7 +450,8 @@
       },
       {
        "typ": "mellanscen",
-       "beskrivning": "En fisk hoppar högt över bryggan och plaskar ner igen."
+       "beskrivning": "En fisk hoppar högt över bryggan och plaskar ner igen.",
+       "syns_redan": true
       }
      ],
      "anteckning": "Småfigur. Kan strykas utan att något annat ändras."
@@ -747,11 +757,13 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Brevet går mitt itu. Baronens brevhalva stannar i hans hand, och luftskeppet sjunker mot bryggan.",
-     "ljud": "baron"
+     "ljud": "baron",
+     "syns_redan": true
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Den andra brevhalvan fladdrar ner mot vassen och landar i vattnet. En svartvit fjäder från Herr Skata dalar ner."
+     "beskrivning": "Den andra brevhalvan fladdrar ner mot vassen och landar i vattnet. En svartvit fjäder från Herr Skata dalar ner.",
+     "syns_redan": true
     },
     {
      "typ": "ljud",
@@ -781,7 +793,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten stoppar fjädern i ryggsäcken."
+     "beskrivning": "Hjälten stoppar fjädern i ryggsäcken.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -849,7 +862,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten står på torget. Baronen har landat vid bryggan och spärrat vägarna med tre orange rep med sin tropikhjälm: stigen till vassen, stigen förbi brunnen och bryggan. Vid varje rep står en orange skylt."
+     "beskrivning": "Hjälten står på torget. Baronen har landat vid bryggan och spärrat vägarna med tre orange rep med sin tropikhjälm: stigen till vassen, stigen förbi brunnen och bryggan. Vid varje rep står en orange skylt.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -957,7 +971,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Baronen viftar med sin brevhalva. Den glider ur handen och seglar upp på bryggan."
+     "beskrivning": "Baronen viftar med sin brevhalva. Den glider ur handen och seglar upp på bryggan.",
+     "syns_redan": true
     },
     {
      "typ": "visa_foremal",
@@ -991,7 +1006,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Baronen håller upp en gammal kartbit med en kompassros i mässing. Sedan vill han upp i luftskeppet, men han sitter fast. Herr Skata nafsar tag i hans hjälm och drar."
+     "beskrivning": "Baronen håller upp en gammal kartbit med en kompassros i mässing. Sedan vill han upp i luftskeppet, men han sitter fast. Herr Skata nafsar tag i hans hjälm och drar.",
+     "syns_redan": true
     },
     {
      "typ": "ljud",
@@ -1070,7 +1086,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Fjädern glimtar i ryggsäcken. Hjälten tar fram den, ungen blåser på den, och fjädern svävar en stund i luften innan den landar i hans hand."
+     "beskrivning": "Fjädern glimtar i ryggsäcken. Hjälten tar fram den, ungen blåser på den, och fjädern svävar en stund i luften innan den landar i hans hand.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
@@ -1168,7 +1185,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "En liten damm med näckrosblad. En pojke i för stora stövlar står vid kanten och ser ledsen ut. Han håller en lapp som han har ritat själv."
+     "beskrivning": "En liten damm med näckrosblad. En pojke i för stora stövlar står vid kanten och ser ledsen ut. Han håller en lapp som han har ritat själv.",
+     "syns_redan": true
     },
     {
      "typ": "prata",
@@ -1225,7 +1243,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Ungen springer mot stigen till byn och tittar tillbaka på hjälten."
+     "beskrivning": "Ungen springer mot stigen till byn och tittar tillbaka på hjälten.",
+     "syns_redan": true
     }
    ],
    "anteckning": "Kapitlets frivilliga uppdrag (35.4). Bo glimtar, och uppdraget står inte på lappen. Draget hit (58.5, 63.9) står i lockar: när hjälten går förbi stig_dammen hoppar grodorna ut, och ungen väntar vid stigen. Det kommer igen varje gång han går förbi, tills han har varit här, aldrig medan en replik eller ett läsval pågår, och grodorna landar aldrig på torget medan skyltarna är ett läsval. Ungens knuff efter 15 s pekar bara på huvudvägen (39.4). L4 här är kapitlets första läsval med INTE, och klarar han det får han L4 i huset (k2_tavlorna). 72.11: Bos tack är en ny dräktfärg i grodgrönt, som hjälten tar på direkt och ser att den syns. Gåvorna i ett kapitel är av olika slag, och kapitel 2 upprepar inte kapitel 1:s hjälmdekor och ryggsäck.",
@@ -1255,7 +1274,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Dörren öppnas."
+     "beskrivning": "Dörren öppnas.",
+     "syns_redan": true
     },
     {
      "typ": "ga_till",
@@ -1276,7 +1296,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Ett litet rum med spis, gungstol och fiskenät i taket. Högt uppe på väggen, långt över Tant Rosas huvud, hänger fyra tavlor: två stora och två små, två runda och två fyrkantiga."
+     "beskrivning": "Ett litet rum med spis, gungstol och fiskenät i taket. Högt uppe på väggen, långt över Tant Rosas huvud, hänger fyra tavlor: två stora och två små, två runda och två fyrkantiga.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -1322,11 +1343,18 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Tavlan lyfter från väggen, svävar ett varv i rummet och landar mjukt på soffan. Bakom den satt en gammal kartbit fastnålad, och den dalar ner på golvet."
+     "beskrivning": "Tavlan lyfter från väggen, svävar ett varv i rummet och landar mjukt på soffan. Bakom den satt en gammal kartbit fastnålad, och den dalar ner på golvet.",
+     "syns_redan": true
     },
     {
      "typ": "visa_foremal",
      "foremal": "kartbit_3"
+    },
+    {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "Kartbiten satt bakom tavlan!",
+     "upplast": true
     },
     {
      "typ": "replik",
@@ -1369,7 +1397,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Ungen sätter tassen på floden på kartan och gör simtag i luften."
+     "beskrivning": "Ungen sätter tassen på floden på kartan och gör simtag i luften.",
+     "syns_redan": true
     },
     {
      "typ": "ge_sak",
@@ -1467,7 +1496,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Guldet i stavens inristningar lyser starkare. Ungen lyfter huvudet och tittar mot dalen bortom träsket. Långt borta hörs ett svagt rop."
+     "beskrivning": "Guldet i stavens inristningar lyser starkare. Ungen lyfter huvudet och tittar mot dalen bortom träsket. Långt borta hörs ett svagt rop.",
+     "syns_redan": true
     },
     {
      "typ": "ljud",

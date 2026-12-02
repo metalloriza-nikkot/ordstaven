@@ -1920,10 +1920,150 @@
     "h": 90
    }
   },
-  "snomassa_01": {
+  "snohog_1": {
    "frame": {
     "x": 0,
     "y": 2117,
+    "w": 26,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 18
+   }
+  },
+  "snohog_2": {
+   "frame": {
+    "x": 27,
+    "y": 2117,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snohog_3": {
+   "frame": {
+    "x": 54,
+    "y": 2117,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snohog_4": {
+   "frame": {
+    "x": 81,
+    "y": 2117,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snohog_hugg_01": {
+   "frame": {
+    "x": 0,
+    "y": 2138,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snohog_hugg_02": {
+   "frame": {
+    "x": 27,
+    "y": 2138,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snohog_kvar": {
+   "frame": {
+    "x": 0,
+    "y": 2159,
+    "w": 26,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 20
+   }
+  },
+  "snomassa_01": {
+   "frame": {
+    "x": 0,
+    "y": 2180,
     "w": 96,
     "h": 48
    },
@@ -1943,7 +2083,7 @@
   "snomassa_02": {
    "frame": {
     "x": 97,
-    "y": 2117,
+    "y": 2180,
     "w": 96,
     "h": 48
    },
@@ -1963,7 +2103,7 @@
   "snomassa_rasar_01": {
    "frame": {
     "x": 0,
-    "y": 2166,
+    "y": 2229,
     "w": 96,
     "h": 56
    },
@@ -1983,7 +2123,7 @@
   "snomassa_rasar_02": {
    "frame": {
     "x": 97,
-    "y": 2166,
+    "y": 2229,
     "w": 96,
     "h": 56
    },
@@ -2003,7 +2143,7 @@
   "snomoln_01": {
    "frame": {
     "x": 0,
-    "y": 2223,
+    "y": 2286,
     "w": 48,
     "h": 24
    },
@@ -2023,7 +2163,7 @@
   "snomoln_02": {
    "frame": {
     "x": 49,
-    "y": 2223,
+    "y": 2286,
     "w": 48,
     "h": 24
    },
@@ -2043,7 +2183,7 @@
   "sten_hal": {
    "frame": {
     "x": 0,
-    "y": 2248,
+    "y": 2311,
     "w": 40,
     "h": 32
    },
@@ -2063,7 +2203,47 @@
   "sten_kall_klubbsvans": {
    "frame": {
     "x": 0,
-    "y": 2281,
+    "y": 2344,
+    "w": 40,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 32
+   }
+  },
+  "sten_klubbsvans_ratt_01": {
+   "frame": {
+    "x": 0,
+    "y": 2377,
+    "w": 40,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 32
+   }
+  },
+  "sten_klubbsvans_ratt_02": {
+   "frame": {
+    "x": 41,
+    "y": 2377,
     "w": 40,
     "h": 32
    },
@@ -2083,7 +2263,7 @@
   "sten_varm_klubbsvans_01": {
    "frame": {
     "x": 0,
-    "y": 2314,
+    "y": 2410,
     "w": 40,
     "h": 32
    },
@@ -2103,7 +2283,7 @@
   "sten_varm_klubbsvans_02": {
    "frame": {
     "x": 41,
-    "y": 2314,
+    "y": 2410,
     "w": 40,
     "h": 32
    },
@@ -2123,7 +2303,7 @@
   "sten_varm_slat_01": {
    "frame": {
     "x": 0,
-    "y": 2347,
+    "y": 2443,
     "w": 40,
     "h": 32
    },
@@ -2143,7 +2323,7 @@
   "sten_varm_slat_02": {
    "frame": {
     "x": 41,
-    "y": 2347,
+    "y": 2443,
     "w": 40,
     "h": 32
    },
@@ -2163,7 +2343,7 @@
   "sten_varm_taggsvans_01": {
    "frame": {
     "x": 0,
-    "y": 2380,
+    "y": 2476,
     "w": 40,
     "h": 32
    },
@@ -2183,7 +2363,7 @@
   "sten_varm_taggsvans_02": {
    "frame": {
     "x": 41,
-    "y": 2380,
+    "y": 2476,
     "w": 40,
     "h": 32
    },
@@ -2203,7 +2383,7 @@
   "tand_gloria_01": {
    "frame": {
     "x": 0,
-    "y": 2413,
+    "y": 2509,
     "w": 36,
     "h": 24
    },
@@ -2223,7 +2403,7 @@
   "tand_gloria_02": {
    "frame": {
     "x": 37,
-    "y": 2413,
+    "y": 2509,
     "w": 36,
     "h": 24
    },
@@ -2243,7 +2423,7 @@
   "tand_gloria_03": {
    "frame": {
     "x": 74,
-    "y": 2413,
+    "y": 2509,
     "w": 36,
     "h": 24
    },
@@ -2263,7 +2443,7 @@
   "tand_golv": {
    "frame": {
     "x": 0,
-    "y": 2438,
+    "y": 2534,
     "w": 16,
     "h": 10
    },
@@ -2283,7 +2463,7 @@
   "tand_isen_01": {
    "frame": {
     "x": 0,
-    "y": 2449,
+    "y": 2545,
     "w": 24,
     "h": 16
    },
@@ -2303,7 +2483,7 @@
   "tand_isen_02": {
    "frame": {
     "x": 25,
-    "y": 2449,
+    "y": 2545,
     "w": 24,
     "h": 16
    },
@@ -2323,7 +2503,7 @@
   "tavla_farfar": {
    "frame": {
     "x": 0,
-    "y": 2466,
+    "y": 2562,
     "w": 24,
     "h": 22
    },
@@ -2343,7 +2523,7 @@
   "vak_01": {
    "frame": {
     "x": 0,
-    "y": 2489,
+    "y": 2585,
     "w": 32,
     "h": 24
    },
@@ -2363,7 +2543,7 @@
   "vak_02": {
    "frame": {
     "x": 33,
-    "y": 2489,
+    "y": 2585,
     "w": 32,
     "h": 24
    },
@@ -2383,7 +2563,7 @@
   "valv_ljus_01": {
    "frame": {
     "x": 0,
-    "y": 2514,
+    "y": 2610,
     "w": 640,
     "h": 40
    },
@@ -2403,7 +2583,7 @@
   "valv_ljus_02": {
    "frame": {
     "x": 0,
-    "y": 2555,
+    "y": 2651,
     "w": 640,
     "h": 40
    },
@@ -2423,7 +2603,7 @@
   "vante": {
    "frame": {
     "x": 0,
-    "y": 2596,
+    "y": 2692,
     "w": 16,
     "h": 12
    },
@@ -2443,7 +2623,7 @@
   "vante_kartbit": {
    "frame": {
     "x": 17,
-    "y": 2596,
+    "y": 2692,
     "w": 16,
     "h": 12
    },
@@ -2466,7 +2646,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 641,
-   "h": 2609
+   "h": 2705
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

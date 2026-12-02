@@ -1,51 +1,10 @@
 {
  "kap-00": [],
- "kap-01": [
-  "regi stav_ristas"
- ],
- "kap-02": [
-  "regi bubblor_fran_blommorna",
-  "regi halvan_flyger_till_handen",
-  "regi luftskepp_river_brevet",
-  "regi under_bryggan",
-  "regi unge_hoppar_i_land",
-  "regi unge_hoppar_pa_stocken"
- ],
- "kap-03": [
-  "regi frukost",
-  "regi kartbit3_on",
-  "regi loftet_horn",
-  "regi ordduell_start",
-  "regi resan_kvall",
-  "regi sackhiss_ner",
-  "regi skoldpadda_huvud",
-  "regi skoldpadda_simmar",
-  "regi skuggan_lyssnar",
-  "regi skylt_tecken",
-  "regi unge_simmar"
- ],
- "kap-04": [
-  "regi ankomst_berget",
-  "regi baronen_kikare_berg",
-  "regi blocket_driva",
-  "regi blocket_lyfts",
-  "regi gatan_i_boken",
-  "regi grottan_glittrar",
-  "regi kartbit5_molnkant",
-  "regi mynningen_stangs",
-  "regi ungens_ogon"
- ],
+ "kap-01": [],
+ "kap-02": [],
+ "kap-03": [],
+ "kap-04": [],
  "kap-05": [
-  "föremål dal_molnkant:bit_baronen_upp",
-  "föremål dal_molnkant:bit_upp_och_ner",
-  "föremål dal_molnkant:bubbla_skolan",
-  "föremål dal_molnkant:hatten_platt",
-  "föremål dal_molnkant:spindel_baronen",
-  "föremål dal_molnkant:stovlarna_pol",
-  "föremål dal_roten:farfars_teckning",
-  "föremål dal_roten:lagret",
-  "föremål dal_roten:ristning_lagret",
-  "regi ordduell_start",
   "text kap-05:k5s08_slutet:slut_apan",
   "text kap-05:k5s08_slutet:slut_floden"
  ]

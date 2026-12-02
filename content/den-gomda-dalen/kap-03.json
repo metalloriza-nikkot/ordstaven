@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -32,7 +32,8 @@
   "andrat_v036": "2026-11-19 (beslut 110.4): bild ankaret_faller och skold_ankaret, och texten för den vuxne i duellen följer paraplyet (109.7). Ingen uppläst text är ändrad, och inga nya steg.",
   "andrat_v037": "2026-11-20 (beslut 113.3–113.4): Farfars replik när flaskan är hittad, bild flaskan_hittad och baronen_kommer. Budgeten ligger på taket: fem passiva steg och tre repliker före SKÖLD.",
   "andrat_v038": "2026-11-25 (beslut 125 och 127.5): stegen ÅK UPP TILL HORNET och BLÅS I HORNET, kramen som krama_ungen utan promenaden, Farfars knep, och skalkanten som hemlighet.",
-  "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta."
+  "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta.",
+  "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\"."
  },
  "var_var_vi": [
   {
@@ -465,11 +466,18 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Det är dammigt och fullt av mjöl. På väggen hänger en gammal målad tavla med två rader. Säckhissen står still vid hålet i taket."
+     "beskrivning": "Det är dammigt och fullt av mjöl. På väggen hänger en gammal målad tavla med två rader. Säckhissen står still vid hålet i taket.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
      "pussel_id": "k3_kvarn_1"
+    },
+    {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "Nu går kvarnen!",
+     "upplast": true
     },
     {
      "typ": "pussel",
@@ -549,7 +557,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Mjölet är borta från hornet. På mässingen, där mjölet satt, syns målade bokstäver."
+     "beskrivning": "Mjölet är borta från hornet. På mässingen, där mjölet satt, syns målade bokstäver.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -626,7 +635,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Ön gungar till när han kliver upp. Gräs, tjock mossa och ett litet träd. Ungen springer runt och nosar i gräset."
+     "beskrivning": "Ön gungar till när han kliver upp. Gräs, tjock mossa och ett litet träd. Ungen springer runt och nosar i gräset.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
@@ -638,7 +648,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Under mossan sitter en skylt av mässing med Farfars kompassros. Ett långt ord står på den, med en spricka i mitten. Under ordet sitter fyra klumpar med snäckor."
+     "beskrivning": "Under mossan sitter en skylt av mässing med Farfars kompassros. Ett långt ord står på den, med en spricka i mitten. Under ordet sitter fyra klumpar med snäckor.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
@@ -668,7 +679,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Under ordet på skylten sitter snäckorna kvar."
+     "beskrivning": "Under ordet på skylten sitter snäckorna kvar.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
@@ -719,7 +731,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Sköldpaddan lyfter huvudet och ropar, djupt och länge, som hornet. Ungen spetsar öronen och tittar åt alla håll. Inget svar. Ungen sätter sig och hänger med huvudet."
+     "beskrivning": "Sköldpaddan lyfter huvudet och ropar, djupt och länge, som hornet. Ungen spetsar öronen och tittar åt alla håll. Inget svar. Ungen sätter sig och hänger med huvudet.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -772,7 +785,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Under skalets bakre kant är det kolsvart. Där går inte att se något."
+     "beskrivning": "Under skalets bakre kant är det kolsvart. Där går inte att se något.",
+     "syns_redan": true
     },
     {
      "typ": "pussel",
@@ -780,7 +794,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Ljusbollen glider in under kanten. Där är skalet målat, mycket gammalt: en stor dinosaurie med klubbsvans, tre små människor med ett horn, och fem streck bredvid hornet."
+     "beskrivning": "Ljusbollen glider in under kanten. Där är skalet målat, mycket gammalt: en stor dinosaurie med klubbsvans, tre små människor med ett horn, och fem streck bredvid hornet.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -876,7 +891,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Sköldpaddan lyfter huvudet och tittar på hjälten. Den nickar långsamt och lägger fenan framför honom som en trappa."
+     "beskrivning": "Sköldpaddan lyfter huvudet och tittar på hjälten. Den nickar långsamt och lägger fenan framför honom som en trappa.",
+     "syns_redan": true
     },
     {
      "typ": "visa_foremal",
@@ -908,7 +924,8 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Sköldpaddan glider ut på floden och simmar nedströms. Hjälten sitter på skalet med flaskan i händerna."
+     "beskrivning": "Sköldpaddan glider ut på floden och simmar nedströms. Hjälten sitter på skalet med flaskan i händerna.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -938,7 +955,8 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "De glider förbi marknaden. Flodfolket sätter ut sina ljusbåtar på vattnet. Uppe på kvarnens avsats står skepparen vid det stora hornet och vinkar."
+     "beskrivning": "De glider förbi marknaden. Flodfolket sätter ut sina ljusbåtar på vattnet. Uppe på kvarnens avsats står skepparen vid det stora hornet och vinkar.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
@@ -2037,7 +2055,8 @@
    ],
    "hjalp": {
     "efter_fel": 2,
-    "handling": "ungen håller för hjältens öron med tassarna (läs, lyssna inte)"
+    "handling": "ungen viskar i hjältens öra, och rätt kort glimtar",
+    "syns_redan": true
    },
    "knuff": {
     "handling": "korten glimtar",

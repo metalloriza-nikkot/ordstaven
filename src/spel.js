@@ -1761,7 +1761,7 @@ export function skapaSpel(d) {
   /** En mellanscen (det som händer utan att han gör något). @param {any} st */
   async function mellanscen(st) {
     // en sidovy som laddas när kapitlet börjar (ankomsten i kapitlets första steg, 150.3) hinner komma först
-    if (st.bild && /^ankomst_/.test(st.bild)) await rum.sidovyernaLaddade?.();
+    if (st.bild && /^ankomst_|^skoldpadda_simmar$/.test(st.bild)) await rum.sidovyernaLaddade?.();
     // rummets tillstånd byts när mellanscenen börjar (2.47: ön stiger, och rummet blir on). Berättelsen sätter
     // det också när steget är klart, så att det står kvar efter en omstart.
     if (st.tillstand_efter && b.scen?.rum) { av.rumstillstand[b.scen.rum] = st.tillstand_efter; logg.handelse('rummet', `${b.scen.rum}: ${st.tillstand_efter}`); await visaScen(visadScen); }
@@ -4147,6 +4147,34 @@ export function skapaSpel(d) {
       // ringen kring berget som ryker (kartbit 4 är 120 × 50, berget ca (104, 24))
       if (html) ui.visaPlatta(`<div class="bok-bild narbild-kort kartbit4">${html.slice(0, -'</span>'.length)}<span class="berg-ring" aria-hidden="true"></span></span></div>`, 'narbild-platta');
       await vanta(tid(ms)); if (html) ui.doljPlatta();
+      return true;
+    }
+    // lev149 §4 (151.3): kartbit 3 och 5 i närbild som kartbit 4, med ringen där Stil säger. Kartbit 3 står ca 2 s, och
+    // sedan syns floden med de tomma ringarna (rummets regi)
+    if ((bild === 'kartbit3_on' || bild === 'kartbit5_molnkant') && rum.b?.paPlattan?.(bild)) {
+      logg.handelse('mellanscen', bild);
+      const n = bild === 'kartbit3_on' ? 3 : 5, ring = n === 3 ? 'left:19%;top:22%' : 'left:62%;top:94%';
+      const html = kartbitarHtml([n], { hojd: layout.skala.cssHojd * 0.6, bredd: layout.skala.cssBredd * 0.8 });
+      if (html) ui.visaPlatta(`<div class="bok-bild narbild-kort kartbit-nara" data-kartbit="${n}">${html.slice(0, -'</span>'.length)}<span class="kartbit-ring" style="${ring}" aria-hidden="true"></span></span></div>`, 'narbild-platta');
+      const plattan = n === 3 ? Math.min(ms, 2100) : ms;
+      await vanta(tid(plattan)); if (html) ui.doljPlatta();
+      if (ms > plattan) await vanta(tid(ms - plattan));
+      return true;
+    }
+    // lev149 §4: Farfars tecken under snäckorna som Stils bildkort på läsplattan
+    if (bild === 'skylt_tecken' && bilder.harKort('skylt_tecken')) {
+      logg.handelse('närbild', bild);
+      ui.visaPlatta(`<div class="bok-bild narbild-kort tecken-nara">${bilder.html('skylt_tecken')}</div>`, 'narbild-platta');
+      await vanta(tid(Math.max(ms, 1800))); ui.doljPlatta();
+      return true;
+    }
+    // lev150: hornet i närbild på läsplattan, Stils horn från sidan i dubbel storlek (heltal, aldrig suddig)
+    if (bild === 'loftet_horn') {
+      const h = rum.hornetsBild?.();
+      if (!h) return false;
+      logg.handelse('närbild', bild);
+      ui.visaPlatta(`<div class="bok-bild narbild-kort horn-nara"><img class="bild bildkort" data-bild="hornet" src="${h.url}" alt="" draggable="false" style="width:calc(${h.b * 2} * var(--vpx));height:calc(${h.h * 2} * var(--vpx))"></div>`, 'narbild-platta');
+      await vanta(tid(Math.max(ms, 1800))); ui.doljPlatta();
       return true;
     }
     if (bild === 'resan_slut') {

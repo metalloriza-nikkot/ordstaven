@@ -646,9 +646,19 @@
      "visible": true,
      "properties": [
       {
-       "name": "i_bilden",
-       "type": "bool",
-       "value": true
+       "name": "bild",
+       "type": "string",
+       "value": "snohog_1"
+      },
+      {
+       "name": "bild_hugg",
+       "type": "string",
+       "value": "snohog_hugg_01,snohog_hugg_02"
+      },
+      {
+       "name": "bild_kvar",
+       "type": "string",
+       "value": "snohog_kvar"
       },
       {
        "name": "sida",
@@ -669,9 +679,19 @@
      "visible": true,
      "properties": [
       {
-       "name": "i_bilden",
-       "type": "bool",
-       "value": true
+       "name": "bild",
+       "type": "string",
+       "value": "snohog_2"
+      },
+      {
+       "name": "bild_hugg",
+       "type": "string",
+       "value": "snohog_hugg_01,snohog_hugg_02"
+      },
+      {
+       "name": "bild_kvar",
+       "type": "string",
+       "value": "snohog_kvar"
       },
       {
        "name": "sida",
@@ -692,9 +712,19 @@
      "visible": true,
      "properties": [
       {
-       "name": "i_bilden",
-       "type": "bool",
-       "value": true
+       "name": "bild",
+       "type": "string",
+       "value": "snohog_3"
+      },
+      {
+       "name": "bild_hugg",
+       "type": "string",
+       "value": "snohog_hugg_01,snohog_hugg_02"
+      },
+      {
+       "name": "bild_kvar",
+       "type": "string",
+       "value": "snohog_kvar"
       },
       {
        "name": "sida",
@@ -715,9 +745,19 @@
      "visible": true,
      "properties": [
       {
-       "name": "i_bilden",
-       "type": "bool",
-       "value": true
+       "name": "bild",
+       "type": "string",
+       "value": "snohog_4"
+      },
+      {
+       "name": "bild_hugg",
+       "type": "string",
+       "value": "snohog_hugg_01,snohog_hugg_02"
+      },
+      {
+       "name": "bild_kvar",
+       "type": "string",
+       "value": "snohog_kvar"
       },
       {
        "name": "sida",

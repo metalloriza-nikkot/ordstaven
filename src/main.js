@@ -42,6 +42,7 @@ import { skapaRost } from './grans/rost.js';
 import { skapaLjud, MUSIK } from './grans/ljud.js';
 import { skapaUi } from './grans/ui.js';
 import { skapaBilder } from './grans/bilder.js';
+import { kartbitarHtml } from './grans/kartbitar.js';
 import { skapaTangentbord } from './grans/tangentbord.js';
 import { bevakaBildrutor } from './grans/prestanda.js';
 import { Rum } from './scener/Rum.js';
@@ -176,7 +177,9 @@ const canvasLage = parametrar.has('canvas') || canvasSparad || !webglFinns;
 const rum = new Rum({ inmatning, logg, mjukvara: canvasLage,
   // var berättelsen står (142.5): loggen skriver scenen och steget när han trycker på en piltangent medan världen står still
   sammanhang: () => { try { return { scen: spelet?.scen ?? null, steg: spelet?.steg?.typ ?? null, pussel: spelet?.steg?.pussel_id ?? null, platta: !ui.plattan.hidden }; } catch { return {}; } }, vidKamera: (k, stor) => ui.kamera(k, layout.skala.cssSkala, stor), vidFjarrvy: (pa) => ui.fjarrvy(pa), plattaOppen: () => !ui.plattan.hidden,
-  ljud: { spela: (id) => ljud.spela(id), stycke: (n) => ljud.stycke(n), slinga: (id, n) => ljud.effektSlinga(id, n) } });
+  ljud: { spela: (id) => ljud.spela(id), stycke: (n) => ljud.stycke(n), slinga: (id, n) => ljud.effektSlinga(id, n) },
+  // 151.3 (lev149, lev150): visas regins bild på läsplattan (Stils kartbit eller bildkort)? Då ritar rummet ingen gråbox
+  paPlattan: (bild) => bild === 'kartbit3_on' ? !!kartbitarHtml([3], { hojd: 100 }) : bild === 'kartbit5_molnkant' ? !!kartbitarHtml([5], { hojd: 100 }) : bild === 'skylt_tecken' ? bilder.harKort('skylt_tecken') : false });
 const spel = new Phaser.Game({
   // ?canvas tvingar canvas-ritningen (som när datorn saknar WebGL), för att kunna testa den
   type: canvasLage ? Phaser.CANVAS : Phaser.AUTO,
