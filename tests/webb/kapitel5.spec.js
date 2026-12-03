@@ -197,7 +197,8 @@ test('kapitel 5 pass 2: dimman, LJUS, spåren, roten med STEGE, mästarprovet oc
 });
 
 test('kapitel 5 pass 3: mamma, kramen, radion, bona, STORT LJUS, avskedet och slutbilderna', async ({ page }) => {
-  test.setTimeout(300000);
+  // 155: eftertexternas femton kort med ett tryck var gör passet längre (5 min räckte inte i den stora kontrollens fönster)
+  test.setTimeout(540000);
   await starta(page, 'k5s05_dalen');
   // loggen före slutet (efter den sista bilden laddas sidan om till startskärmen)
   let logg = '';
