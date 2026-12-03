@@ -30,7 +30,7 @@ import { ikon, uiBild } from './grans/ikoner.js';
 import { visaStartskarm, startBild } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
-import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad } from './karna/uppdrag.js';
+import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet } from './karna/uppdrag.js';
 import { skapaUppdragslapp, lappText, stampelPlats, visaStampel, LAPP_IHOP_MS } from './grans/uppdragslapp.js';
 
 const KNUFF_MS = 9000;
@@ -542,6 +542,8 @@ export function skapaSpel(d) {
     if (visar) rum.visaForemalSlut?.();
   }
 
+  /** @type {WeakSet<any>} berättarens instruktioner som står direkt i molnet utan läsplatta (155.2) */
+  const direktIMolnet = new WeakSet();
   /** @type {Map<string, any>} senaste upplästa repliken per talare i scenen: ett tryck på figuren upprepar den */
   const senaste = new Map();
   /** @type {string | null} */
@@ -558,6 +560,9 @@ export function skapaSpel(d) {
    * instruktionen i ett pussel står kvar som de är (de ställs inte här). @param {any} instr @returns {any}
    */
   const molnetsRad = (instr) => {
+    // 155.2: en instruktion som står direkt i molnet står där med sina egna ord, också medan ett uppdrag pågår.
+    // Annars hör han en mening och läser en annan
+    if (instr && direktIMolnet.has(instr)) return instr;
     const l = radioNu();
     if (!l?.nu) return instr;
     // 133.9: steget står i molnet först i det rum där det görs. I rummen före står gå-steget (pa_vagen), och utan
@@ -1876,6 +1881,14 @@ export function skapaSpel(d) {
         if (st.kapitelrubrik) ljud.spela('kapitel'); // kapitelrubriken: en kort fanfar (10c)
         // 145.8 (schema 2.65): "Fortsättning följer." sägs bara när nästa kapitel är låst. Är det öppet, går han direkt in i det
         if (st.nar_nasta_last && !nastaKapitelLast(b.kapitel.id)) { logg.handelse('berättelse', 'repliken hoppas över (nästa kapitel är öppet)'); return; }
+        // 155.2: berättarens instruktion före ett gå-steg står direkt i molnet, utan läsplatta. Den läses upp som förut,
+        // och han kan gå med en gång (förut väntade han på ▶ fast han redan visste vart han skulle)
+        if (b.scen?.steg?.[b.stegIndex] === st && instruktionIMolnet(st, b.scen.steg[b.stegIndex + 1])) {
+          direktIMolnet.add(st); senaste.set(st.talare, st);
+          logg.handelse('moln', `instruktionen direkt i molnet: "${st.text}"`);
+          sag(st);
+          return;
+        }
         return st.vantar_pa ? replikVantar(st) : st.vid === 'ungen' ? replikVidUngen(st) : replik(st);
       case 'mellanscen': {
         uiRot?.classList.add('mellanscen');

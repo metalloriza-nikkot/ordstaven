@@ -133,6 +133,20 @@ export function borjarMedVerb(text) {
 }
 
 /**
+ * 155.2: berättarens instruktion före ett gå-steg står direkt i molnet, utan läsplatta. Det gäller en replik av
+ * berättaren som läses upp, är en enda mening, börjar med ett verb och står direkt före `ga_till`. Figurernas repliker,
+ * och en replik som väntar på något, visar något eller är en kapitelrubrik, står kvar på läsplattan.
+ * @param {any} r repliken @param {any} nasta steget efter den @returns {boolean}
+ */
+export function instruktionIMolnet(r, nasta) {
+  if (r?.typ !== 'replik' || nasta?.typ !== 'ga_till') return false;
+  if (r.talare !== 'berattare' || !r.upplast || r.vantar_pa || r.vid || r.visar || r.kapitelrubrik || r.via) return false;
+  const text = String(r.text || '').trim();
+  const meningar = text.match(/[^.!?]+[.!?]*/g)?.map((m) => m.trim()).filter(Boolean) ?? [];
+  return meningar.length === 1 && borjarMedVerb(text);
+}
+
+/**
  * Molnets rad medan spelet väntar på en handling (149.2): handlingen själv, aldrig uppdragets nästa steg. Det är den
  * sista meningen i repliken som börjar med ett verb ("Tryck på {unge}!"), annars påminnelsens replik om den gör det
  * ("Krama {unge}!"), annars inget (bara handlingens bild).

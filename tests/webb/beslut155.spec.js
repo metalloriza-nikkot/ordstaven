@@ -97,3 +97,33 @@ test('154.1.5: dalens ägg spricker och ungar hoppar ut efter STORT LJUS', async
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'test-results/beslut155-aggen-klacks.png' });
 });
+
+/** Startar vid instruktionen och prövar att den står i molnet direkt, utan läsplatta, och att han kan gå. */
+async function instruktionenIMolnet(page, kapitelId, scenId, text, formler) {
+  const sc = kap(kapitelId).scener.find((s) => s.id === scenId);
+  const i = sc.steg.findIndex((st) => st.typ === 'replik' && st.text === text);
+  expect(sc.steg[i + 1].typ).toBe('ga_till');
+  // ett steg före, så att instruktionen kommer i sin ordning
+  await starta(page, kapitelId, scenId, i, formler);
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.logg().includes('[moln] instruktionen direkt i molnet'))).toBe(true);
+  const versal = text.replace('{unge}', 'KNOPP').toLocaleUpperCase('sv-SE');
+  await expect(page.locator('#tanke .instruktion')).toHaveText(versal, { timeout: 5000 });
+  // ingen läsplatta med instruktionen, och världen står inte still: han kan gå direkt
+  await expect(page.locator('#plattan:not([hidden]) .replik-ruta')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__ORDSTAVEN.fryst())).toBe(false);
+  expect(await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)).toBe('ga_till');
+}
+
+test('155.2: "Gå ut i hallen!" i prologen står direkt i molnet, och han kan gå', async ({ page }) => {
+  test.setTimeout(60000);
+  await instruktionenIMolnet(page, 'kap-00', 's01_natten', 'Gå ut i hallen!', []);
+  await page.screenshot({ path: 'test-results/beslut155-molnet-prologen.png' });
+});
+
+test('155.2: medan ett uppdrag pågår står instruktionens egna ord i molnet ("Gå till vattnet!" i kapitel 2)', async ({ page }) => {
+  test.setTimeout(60000);
+  await instruktionenIMolnet(page, 'kap-02', 'k2s01_kanten', 'Gå till vattnet!', ['LJUS', 'SVÄRD']);
+  // ett uppdrag pågår (lappen i träsket), och molnet har ändå berättarens ord, inte uppdragets steg
+  expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toMatch(/\[lappen\] nytt: u2_/);
+  await page.screenshot({ path: 'test-results/beslut155-molnet-uppdraget.png' });
+});
