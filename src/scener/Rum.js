@@ -1440,7 +1440,9 @@ export class Rum extends Phaser.Scene {
       dimman_glesnar: () => this.k5DalenVaknar('dimman_glesnar'),
       in_mot_vralet: () => { this.k4Logg('in_mot_vralet'); this.ungeLage('glad', 'ner', 140, 1); return this.ungeGarTill({ x: this.ungePos.x, y: Math.max(24, this.ungePos.y - 90) }) || 600; },
       ungen_vander: () => this.k5UngenVander(),
-      avsked_kram: () => { const ms = this.kramar(); this.k4Logg('avsked_kram'); return ms; },
+      // 154: kramen vid avskedet kommer direkt efter krama_ungen. Står den kramen kvar, får den bara stå lite längre,
+      // och kramen ger aldrig 0 (då visade mellanscenen sin text för den vuxne)
+      avsked_kram: () => { const ms = this.kramBild?.active ? 1200 : this.kramar(); this.k4Logg('avsked_kram'); return Math.max(ms, 1200); },
       mamma_nosar: () => this.k5Mamma('mamma_nosar', [['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2]], 300),
       mamma_och_ungen: () => this.k5MammaOchUngen(),
       mamma_kanner_igen: () => this.k5MammaKannerIgen(),
@@ -6471,11 +6473,15 @@ export class Rum extends Phaser.Scene {
   k5DalenVaknar(namn = 'dalen_vaknar') {
     const TONA = 1500;
     const farg = this.rumsbild ? `rum_${this.rumsbild}` : null;
-    if (!farg || !this.textures.exists(farg) || !this.golvBild.visible || this.golvBild.texture.key === farg) return 0;
+    if (!farg || !this.textures.exists(farg) || !this.golvBild.visible) return 0;
     const smuts = () => { this.smutsig = true; };
-    const over = this.add.image(0, 0, farg).setOrigin(0, 0).setAlpha(0);
-    this.children.moveAbove(over, this.golvBild); this.lagda.push(over);
-    this.tweens.add({ targets: over, alpha: 1, duration: TONA, onUpdate: smuts });
+    // 154: har rummet redan bytt tillstånd (klar, farg) när regin kommer, tonar rummet inte igen, men resten av regin
+    // (trädet, ljusbollen, äggen och kameran) spelas. Förut gav det 0 och mellanscenens text för den vuxne
+    if (this.golvBild.texture.key !== farg) {
+      const over = this.add.image(0, 0, farg).setOrigin(0, 0).setAlpha(0);
+      this.children.moveAbove(over, this.golvBild); this.lagda.push(over);
+      this.tweens.add({ targets: over, alpha: 1, duration: TONA, onUpdate: smuts });
+    }
     // Ordträdet: samma tona med trädets färgbild ovanpå frosten
     const t = /** @type {any} */ (this.ritade.get('ordtradet'));
     const o = this.objekt.find((x) => x.id === 'ordtradet');
@@ -6510,6 +6516,12 @@ export class Rum extends Phaser.Scene {
    * 02 vickar den med två glimtar. Läsplattan med framsidan kommer direkt efter. @returns {number}
    */
   k5BaronenVisarBiten(lage = 'visar_biten') {
+    // 154 (den vuxnes genomspelning på 0.134.0): efter fäktningen står fäktningens baron kvar och rummets baron är
+    // dold, så regin hittade ingen baron och mellanscenen visade sin text. Rummets baron tar över där han står
+    if (lage === 'visar_biten' && this.duellFig instanceof BaronMark) {
+      this.duellFig.taBort(); this.duellFig = null;
+      const r = /** @type {any} */ (this.ritade.get('baronen_molnkant')); if (r) r.setVisible(true).setAlpha(1);
+    }
     const id = [...this.ritade.keys()].find((k) => k.startsWith('baronen') && /** @type {any} */ (this.ritade.get(k))?.visible);
     if (!id || !this.textures.get('baronen').has(`baronen_${lage}_01`)) return 0;
     this.k4Logg(`baronen_${lage}`);

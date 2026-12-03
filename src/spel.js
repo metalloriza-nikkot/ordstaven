@@ -1843,6 +1843,9 @@ export function skapaSpel(d) {
     if (regiMs) { logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs)); return; }
     // 149.3: en ny mellanscen som Stil inte har ritat än visar ingen text för den vuxne. Den står på gråboxens lista
     if (st.bild && VANTAR_PA_STIL.has(st.bild)) { logg.handelse('mellanscen', `${st.bild}: väntar på Stils bild`); rum.graboxSyns?.add(`väntar ${st.bild}`); await vanta(tid(600)); return; }
+    // 154: en mellanscen med bild visar aldrig sin text för den vuxne, inte heller när regin inte gav något (den vuxnes
+    // genomspelning på 0.134.0 hade fyra sådana i kapitel 5). Den står kort, och gråboxens test räknar den
+    if (st.bild && !regiMs && !ungen) { logg.handelse('mellanscen', `${st.bild}: regin gav inget`); rum.graboxSyns?.add(`tom ${b.kapitel.id}:${b.scen?.id}:${st.bild}`); await vanta(tid(600)); return; }
     if (ungen) { await vanta(tid(UNGE_TILL_MS)); return; }
     // det som händer syns redan (rummet, en animation eller nästa steg, beslut 65): ingen ruta, bara en stund
     if (st.syns_redan) { logg.handelse('mellanscen', 'syns redan'); await vanta(tid(SYNS_REDAN_MS)); return; }

@@ -166,6 +166,8 @@ test('kapitel 5 pass 1: molnkanten, skylten, fäktningen med ett eget svar på e
   if (egna) expect(rondFel.length).toBe(2);
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   expect(logg).toMatch(/k5_faktning/);
+  // 154: varje mellanscen med bild spelar sin regi, och ingen visar text för den vuxne (den vuxnes genomspelning på 0.134.0)
+  expect(logg).not.toMatch(/text för den vuxne|regin gav inget/);
   // lev144 (144.6.2): en riktig fäktning från sidan. Hjälten hälsar, står i garde och parerar och anfaller aldrig;
   // baronen gör utfall, fintar, backar, och paraplyet fäller ihop sig. Efter bugningen hälsar hjälten igen
   const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join('\n');
@@ -184,6 +186,8 @@ test('kapitel 5 pass 2: dimman, LJUS, spåren, roten med STEGE, mästarprovet oc
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   writeFileSync('test-results/kap5-pass2-logg.txt', logg);
   for (const id of ['k5_ljus', 'k5_stege', 'k5_roten', 'k5_rad1', 'k5_rad2', 'k5_rad3', 'k5_gomman', 'k5_lagret']) expect(logg, id).toContain(id);
+  // 154: varje mellanscen med bild spelar sin regi, och ingen visar text för den vuxne (den vuxnes genomspelning på 0.134.0)
+  expect(logg).not.toMatch(/text för den vuxne|regin gav inget/);
   // diset före LJUS (grått, inte svart), och gläntans vita dimma
   const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join(' ');
   expect(regi).toContain('dimman');
@@ -200,6 +204,8 @@ test('kapitel 5 pass 3: mamma, kramen, radion, bona, STORT LJUS, avskedet och sl
   clearInterval(samla);
   expect(scener).toEqual(expect.arrayContaining(['k5s05_dalen', 'k5s06_aggen', 'k5s07_avskedet', 'k5s08_slutet']));
   for (const id of ['k5_bo1', 'k5_bo2', 'k5_bo3', 'k5_stort_ljus']) expect(logg, id).toContain(id);
+  // 154: varje mellanscen med bild spelar sin regi, och ingen visar text för den vuxne (den vuxnes genomspelning på 0.134.0)
+  expect(logg).not.toMatch(/text för den vuxne|regin gav inget/);
   // 139.8: efter äventyrets sista bild kommer startskärmen, inte frågan om att fortsätta. Loggen samlas var 500:e ms,
   // så raden om slutet hinner ibland försvinna med omladdningen (ultrabred i den stora kontrollen): startskärmen avgör
   await expect(page.locator('.start-knapp')).toBeVisible({ timeout: 15000 });
