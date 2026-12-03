@@ -210,6 +210,7 @@ describe('mellanscenernas bilder och bildkorten', () => {
     fjadern_svavar: ['fjader'],
     // 153.3 (lev152): baronen i leran håller upp sin kartbit
     baronen_lera_visar_biten: ['baronen_lera_visar_biten_01', 'baronen_lera_visar_biten_02'],
+    ungen_springer_till_mamma: ['mamma_hoppar_vanster_01', 'mamma_hoppar_vanster_02', 'mamma_hoppar_vanster_03', 'mamma_hoppar_hoger_01'], // 154.5.1
   });
   const GRABOX_REGI = new Set([
     // 138.5: kameran visar det som finns i rummet och det glittrar, och ungen vid klippans fot (figurerna som finns)

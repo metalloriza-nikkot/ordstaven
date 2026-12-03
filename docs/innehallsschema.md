@@ -1,6 +1,7 @@
 # Innehållsschema – kapitel i format 2
 
-Version 2.67 (2026-12-02). Ägs av teknikspåret.
+Version 2.68 (2026-12-03). Ägs av teknikspåret.
+2.68 (beslut 154.2): **`pekar_pa`** på ett alternativ i ett läsval i rummet (en skylt med `objekt`) är det skylten talar om. Medan han läser skylten får det den vita ringen och är i bild, och skylten står där den inte täcker varken sig själv eller det den talar om. Exempel: `{"id": "skylt_brunnen", "ord": "Brunnen är rund och full.", "objekt": "skylt_brunnen", "pekar_pa": "brunnen"}`. Samma regi `ungen_springer_till_mamma` (154.5.1) finns i motorn: ungen springer i förväg och mamma hoppar emot den.
 2.67 (beslut 153.4): **`eftertext.figur`** gör en mellanscen utan bild till ett kort i eftertexterna. Kortet är mörkt över hela skärmen, med figuren i sin grundställning mitt på (de bilder som finns) och `titel` som namnet under, i textlagret. Utan `figur` står `titel` och `rader` mitt på (FAR & SON PRODUKTION, TACK, SLUT). Inget läses upp. Kortet står kvar tills han trycker (▶ eller mellanslag), och nästa kort ersätter det. Är nästa steg en replik eller ett ljud väntar kortet inte, och repliken står ovanpå kortet (baronen efter eftertexterna). `{hjalte}` och `{unge}` ger namnen. Figurerna: `farfar`, `apa`, `tant_rosa`, `bo`, `baronen`, `herr_skata`, `skepparen`, `skoldpadda`, `mamma`, `unge` och `hjalte`. Exempel:
 ```
 {"typ": "mellanscen", "beskrivning": "Rollistan: baronen.", "eftertext": {"figur": "baronen", "titel": "Baronen"}}

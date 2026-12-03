@@ -452,10 +452,11 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   }
   function pulseraTanke() { const t = $('#tanke'); t.classList.remove('puls'); void t.offsetWidth; t.classList.add('puls'); }
   /**
-   * @typedef {{ lage?: 'over' | 'pa' | 'vanster' | 'hoger', under?: number, rumTopp: number, rumBotten?: number, ram?: { vanster: number, hoger: number }, objekt?: string }} Plats
+   * @typedef {{ lage?: 'over' | 'pa' | 'vanster' | 'hoger', under?: number, rumTopp: number, rumBotten?: number, ram?: { vanster: number, hoger: number }, objekt?: string, undvik?: { left: number, top: number, right: number, bottom: number }[] }} Plats
    * Var lappen eller handen ställs i förhållande till punkten: över (vänds under om den inte ryms nära taket),
    * på (mitt på föremålet), vanster eller hoger (bredvid, vid sidoväggen). ram = rummets kanter på skärmen.
    * objekt = föremålets id (data-objekt), så att det syns vilket föremål lappen eller handen hör till.
+   * undvik = rutor på skärmen som lappen inte får täcka (154.2: skylten och det den talar om).
    */
   /** Täcker elementet någon av knapparna i HUD (som syns)? @param {HTMLElement} e */
   function tackerKnapp(e) {
@@ -507,6 +508,34 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
         }
       }
     }
+    if (lage === 'over' && plats?.undvik?.length) undvikRutor(e, punkt, plats);
+  }
+
+  /**
+   * 154.2: lappen får inte täcka det den talar om. Täcker den någon ruta i plats.undvik prövas ovanför och under,
+   * rakt över punkten och vid sidan av rutorna, och den första platsen som är inne i rummet och fri vinner. Ryms den
+   * ingenstans står den kvar där den stod. @param {HTMLElement} e @param {{ x: number, y: number }} punkt @param {Plats} plats
+   */
+  function undvikRutor(e, punkt, plats) {
+    const rutor = plats.undvik || [];
+    const krockar = () => { const r = e.getBoundingClientRect(); return rutor.some((q) => r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom); };
+    if (!krockar()) return;
+    const fore = { left: e.style.left, top: e.style.top, under: e.classList.contains('under') };
+    const vanster = Math.min(...rutor.map((q) => q.left)), hoger = Math.max(...rutor.map((q) => q.right));
+    const inne = () => {
+      const r = e.getBoundingClientRect();
+      return r.top >= plats.rumTopp && (plats.rumBotten === undefined || r.bottom <= plats.rumBotten) && (!plats.ram || (r.left >= plats.ram.vanster && r.right <= plats.ram.hoger));
+    };
+    for (const under of [fore.under, !fore.under]) {
+      for (const sida of [0, -1, 1]) {
+        e.classList.toggle('under', under);
+        e.style.top = (under ? (plats.under ?? punkt.y) : punkt.y) + 'px';
+        e.style.left = fore.left;
+        if (sida) { const r = e.getBoundingClientRect(); e.style.left = parseFloat(fore.left) + (sida < 0 ? vanster - 4 - r.right : hoger + 4 - r.left) + 'px'; }
+        if (inne() && !krockar() && !tackerKnapp(e)) return;
+      }
+    }
+    e.classList.toggle('under', fore.under); e.style.left = fore.left; e.style.top = fore.top;
   }
 
   /**

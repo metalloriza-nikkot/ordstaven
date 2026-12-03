@@ -1677,6 +1677,10 @@
                 "$ref": "#/$defs/id",
                 "description": "Föremålet i rummet där alternativet ligger (bara med i_rummet)."
               },
+              "pekar_pa": {
+                "$ref": "#/$defs/id",
+                "description": "2.68 (154.2): det skylten (objekt) talar om. Medan han läser skylten får det den vita ringen och syns i bild, och skylten öppnas där den inte täcker varken skylten eller det den talar om."
+              },
               "effekt": {
                 "$ref": "#/$defs/id",
                 "description": "Ett rätt alternativ som gör något i rummet (2.43): regins namn, som en formels effekt."

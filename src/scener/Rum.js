@@ -256,6 +256,8 @@ export class Rum extends Phaser.Scene {
     this.dolda = new Set();
     /** @type {Set<string>} figurer som har gått ut ur rummet i en regi (gattUr), tills han lämnar rummet */
     this.borta = new Set();
+    /** @type {Map<string, { x: number, y: number }>} figurer som har flyttat i en regi (mamma, 154.5.1), tills han lämnar rummet */
+    this.flyttade = new Map();
     /** @type {Map<string, string>} föremål som regin har gett en annan bild (ägget), tills rummet byts */
     this.ramFor = new Map();
     /** @type {Map<string, Phaser.Time.TimerEvent>} bilder som byts i en slinga (ägget som lyser) */
@@ -558,6 +560,7 @@ export class Rum extends Phaser.Scene {
       // ungen står sedan där bilden visar den
       this.ungePos.x = vx + (hall === 'hoger' ? 26 : 10); this.ungePos.y = this.pos.y;
       this.time.delayedCall(600, () => { if (img.active) { img.setTexture(tex, k1.ram); this.b.ljud?.spela('unge'); this.smutsig = true; } });
+      this.kramSlut = this.time.now + 1800;
       this.time.delayedCall(1800, () => { img.destroy(); this.kramBild = null; this.hjalte.setVisible(true); this.unge.setVisible(this.harRum && this.visaUnge); this.placera?.(); this.smutsig = true; });
       this.regiLogg.push(`kram ${hall}`);
       return 1800;
@@ -1455,6 +1458,7 @@ export class Rum extends Phaser.Scene {
       avsked_kram: () => { const ms = this.kramBild?.active ? 1200 : this.kramar(); this.k4Logg('avsked_kram'); return Math.max(ms, 1200); },
       mamma_nosar: () => this.k5Mamma('mamma_nosar', [['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2], ['nosar', 1], ['nosar', 2]], 300),
       mamma_och_ungen: () => this.k5MammaOchUngen(),
+      ungen_springer_till_mamma: () => this.k5UngenTillMamma(),
       mamma_kanner_igen: () => this.k5MammaKannerIgen(),
       paraplyet_faller_ihop: () => { this.k4Logg('paraplyet_faller_ihop'); return 800; },
     });
@@ -4477,6 +4481,27 @@ export class Rum extends Phaser.Scene {
     const stege = fortojt ? { x: fortojt.img.x + STEGE.x, y: fortojt.img.y + STEGE.nedre } : { x: b.x + b.b - 12, y: b.y - 40 };
     const gondol = fortojt ? { x: fortojt.img.x + STEGE.x, y: fortojt.img.y + STEGE.ovre } : stege;
     const GA = 600, KLATTRA = 700, LYFT = 1400;
+    // 154.6: Herr Skata drar upp honom. Hon flyger till honom, tar tag i tropikhjälmen och flaxar, och han lossnar ur
+    // leran (slurp) innan han går till stegen. Hjälten gör det inte: att rädda baronen är sparat till kapitel 5
+    const DRA = skata && baron && this.textures.get('herr_skata').has('herr_skata_flyga_hoger_01') ? 1700 : 0;
+    if (DRA && skata && baron) {
+      const flaxa = (/** @type {number} */ i) => { if (skata.active) { skata.setFrame(`herr_skata_flyga_${skata.x <= baron.x ? 'hoger' : 'vanster'}_0${(i % 2) + 1}`); this.smutsig = true; } };
+      let f = 0;
+      const vingar = this.time.addEvent({ delay: 250, loop: true, callback: () => flaxa(f++) });
+      flaxa(0);
+      // hjälmens kant: baronen i leran syns ca 20 px över foten (bilden har luft ovanför), och hon griper med fötterna
+      const hatt = { x: baron.x, y: Math.round(baron.y - 17) };
+      this.tweens.add({ targets: skata, x: hatt.x, y: hatt.y, duration: 600, ease: 'Sine.easeInOut', onUpdate: () => { skata.x = Math.round(skata.x); skata.y = Math.round(skata.y); this.smutsig = true; } });
+      // hon drar, och han kommer upp ur leran med en bit i taget
+      const y0 = baron.y;
+      this.tweens.add({ targets: [baron, skata], y: '-=6', delay: 650, duration: 900, ease: 'Sine.easeOut', onUpdate: () => { baron.y = Math.round(baron.y); skata.y = Math.round(skata.y); this.smutsig = true; },
+        onComplete: () => { baron.y = y0; /** @type {any} */ (baron).fot = y0; this.smutsig = true; } });
+      this.time.delayedCall(1300, () => { this.b.ljud?.spela('slurp'); /** @type {any} */ (baron).iLeran = false; baron.setCrop(); });
+      this.time.delayedCall(DRA, () => vingar.remove());
+      this.regiLogg.push('Herr Skata drar upp baronen ur leran');
+      this.b.logg?.handelse('regi', 'Herr Skata drar upp baronen ur leran');
+    }
+    const resten = () => {
     if (baron) {
       /** @type {any} */ (baron).iLeran = false; baron.setCrop();
       const ram = (/** @type {string} */ r) => { if (baron.active && this.textures.get('baronen').has(r)) { baron.setFrame(r); this.smutsig = true; } };
@@ -4507,12 +4532,14 @@ export class Rum extends Phaser.Scene {
         onComplete: () => { skata.destroy(); if (fortojt && this.luft === fortojt && this.textures.get('baronen').has('luftskepp_skata_landar')) { fortojt.img.setTexture('baronen', 'luftskepp_skata_landar'); this.smutsig = true; } else if (!fortojt) this.smutsig = true; },
       });
     }
+    };
+    if (DRA) this.time.delayedCall(DRA, resten); else resten();
     // bryggFig står kvar tills figurerna är borta (de tas bort när de har klättrat upp eller flugit dit)
     this.regiLogg.push('baronen lyfter från bryggan');
-    if (!fortojt) return 1500;
+    if (!fortojt) return 1500 + DRA;
     // repet till masten släpps, och skeppet lyfter snett uppåt åt höger ut ur bild
     const img = fortojt.img;
-    fortojt.tider.push(this.time.delayedCall(GA + KLATTRA + 100, () => {
+    fortojt.tider.push(this.time.delayedCall(DRA + GA + KLATTRA + 100, () => {
       if (this.luft !== fortojt) return;
       fortojt.rep?.destroy(); fortojt.rep = null;
       this.regiLogg.push('luftskeppet lossnar från masten');
@@ -4523,7 +4550,7 @@ export class Rum extends Phaser.Scene {
         onComplete: () => this.luftskeppBort(fortojt),
       });
     }));
-    return GA + KLATTRA + 100 + LYFT + 100;
+    return DRA + GA + KLATTRA + 100 + LYFT + 100;
   }
 
   /**
@@ -4730,7 +4757,7 @@ export class Rum extends Phaser.Scene {
     let viaHissen = false;
     if (v.nyttRum || !this.harRum) { this.rumsbild = (this.harRum && v.karta?.bild) || null; this.falt = faltFor(this.rumsbild); this.mark = (this.harRum && v.karta?.mark) || null; this.rumId = v.rum; this.markObjekt = v.karta?.objekt || []; }
     this.visaUnge = v.unge;
-    if (v.nyttRum) { this.eftertextKort(null); this.dalUngar = []; this.tavlaSomSvavar?.destroy(); this.tavlaSomSvavar = null; for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.borta.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
+    if (v.nyttRum) { this.eftertextKort(null); this.dalUngar = []; this.tavlaSomSvavar?.destroy(); this.tavlaSomSvavar = null; for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.borta.clear(); this.flyttade.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
     this.tillstand = v.tillstand;
     // figurerna på kvällen (84.2): bilderna byggs första gången, sedan byts bara atlasens källa
     sattKvall(this, this.harRum && v.tillstand === 'kvall' ? KVALL_TABELL : null);
@@ -4760,6 +4787,7 @@ export class Rum extends Phaser.Scene {
       if (v.nyttRum) { this.flyttade.clear(); this.kvarDelar.clear(); }
       this.objekt = this.harRum ? rumsObjekt(v.innehall, v.tillstand, v.karta, v.visade).filter((o) => !this.borta.has(o.id)) : [];
       for (const o of this.objekt) { const f = this.flyttade.get(o.id); if (f) { o.x = f.x; o.y = f.y; } }
+      for (const o of this.objekt) { const f = this.flyttade.get(o.id); if (f) { o.x = f.x; o.y = f.y; } }
       // plats_sedan (139.8): baronen står vid rotens fot när han har klättrat ned
       for (const o of this.objekt) if (o.platsSedan && this.bytta.has(o.id)) { o.x = o.platsSedan.x; o.y = o.platsSedan.y; }
       // tussarna som står kvar efter fältet (75.3) ersätter det hela föremålet, också i ett annat tillstånd
@@ -4773,6 +4801,7 @@ export class Rum extends Phaser.Scene {
       this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear();
       this.sysslaNu = null; // sysslorna startas igen med de nya bilderna (livTick)
       this.ringarNu = null; this.ringSlinga?.remove(); this.ringSlinga = null; this.lagerRingar.removeAll(true);
+      this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
       this.delar = { ...(v.delar || {}) };
       for (const o of [...this.objekt.filter((x) => x.sort === 'yta'), ...this.objekt.filter((x) => x.sort !== 'yta')]) this.ritaObjekt(o);
       for (const id of this.dolda) /** @type {any} */ (this.ritade.get(id))?.setVisible?.(false);
@@ -4865,6 +4894,27 @@ export class Rum extends Phaser.Scene {
     let i = 0;
     this.ringSlinga = this.time.addEvent({ delay: 600, loop: true, callback: () => { i = 1 - i; const fb = /** @type {any} */ (ramar[i]); for (const b of bilder) if (b.active) b.setTexture(fb.nyckel, fb.ram); this.smutsig = true; } });
     this.b.logg?.handelse('ringar', nyckel);
+  }
+
+  /**
+   * 154.2: det en skylt talar om (`pekar_pa`) får samma vita ring som platserna i ett läsval medan han läser skylten,
+   * så att han kan jämföra skylten med världen. Ringen står ovanpå de andra ringarna. null tar bort den.
+   * @param {string | null} id
+   */
+  pekarRing(id) {
+    if ((this.pekarRingNu?.id ?? null) === id) return;
+    this.pekarRingNu?.bild?.destroy(); this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
+    const o = id ? /** @type {any} */ (this.ruta(id)) : null;
+    const ramar = ['plats_ring_01', 'plats_ring_02'].map((r) => foremalsbild(this, r));
+    if (!o || !ramar.every(Boolean)) { this.smutsig = true; return; }
+    const fb = /** @type {any} */ (ramar[0]);
+    const bild = this.add.image(Math.round(o.x + o.b / 2), Math.round(o.y + o.h / 2), fb.nyckel, fb.ram);
+    this.lagerRingar.add(bild);
+    let i = 0;
+    const slinga = this.time.addEvent({ delay: 600, loop: true, callback: () => { i = 1 - i; const f = /** @type {any} */ (ramar[i]); if (bild.active) bild.setTexture(f.nyckel, f.ram); this.smutsig = true; } });
+    this.pekarRingNu = { id, bild, slinga };
+    this.b.logg?.handelse('ringar', `skylten pekar på ${id}`);
+    this.smutsig = true;
   }
 
   /** Hjälten står vid ett föremål som går att använda: ljus ram och locket på glänt. @param {string | null} id */
@@ -6389,6 +6439,46 @@ export class Rum extends Phaser.Scene {
     if (!bilder.length) return 0;
     this.k4Logg(namn);
     return this.regiRamar('mamma', bilder, steg);
+  }
+
+  /**
+   * Ungen springer till mamma, och mamma kommer emot (154.5.1, Stils lev132): ungen springer i förväg, och mamma hoppar
+   * en bit emot den (mamma_hoppar_<h>_01–03), tills de möts. Hjälten står kvar och går fram själv sedan. Mamma står kvar
+   * där de möttes, också när rummet ritas om, tills han lämnar rummet. @returns {number}
+   */
+  k5UngenTillMamma() {
+    // kramen före står kvar en stund (ungen är dold i kramens bild): ungen springer när kramen är slut
+    if (this.kramBild?.active) {
+      const kvar = Math.max(200, (this.kramSlut ?? this.time.now) - this.time.now + 100);
+      this.time.delayedCall(kvar, () => this.k5UngenTillMamma());
+      return kvar + 2600;
+    }
+    const m = this.objekt.find((x) => x.id === 'mamma');
+    const r = /** @type {any} */ (this.ritade.get('mamma'));
+    if (!m || !r?.active || !this.unge.visible) return 0;
+    const fot = { x: m.x + m.b / 2, y: m.y + m.h };
+    const u = { ...this.ungePos }, dx = u.x - fot.x, dy = u.y - fot.y, d = Math.hypot(dx, dy) || 1;
+    // mamma kommer en bit emot, ungen springer resten
+    const steg = Math.min(72, d * 0.4);
+    const flytt = { x: Math.round((dx / d) * steg), y: Math.round((dy / d) * steg) };
+    const h = dx < 0 ? 'vanster' : 'hoger';
+    const sida = dx < 0 ? -1 : 1;
+    const mote = this.hinder.narmasteFria({ x: fot.x + flytt.x + sida * (m.b / 2 + 4), y: fot.y + flytt.y - 2 });
+    this.ungeMal = { x: mote.x, y: mote.y, mot: Math.atan2(fot.y + flytt.y - 12 - mote.y, fot.x + flytt.x - mote.x) };
+    const ungeMs = Math.round((Math.hypot(mote.x - u.x, mote.y - u.y) / 80) * 1000);
+    const MAMMA_MS = Math.max(900, Math.min(ungeMs, 2200));
+    const hopp = [1, 2, 3].map((n) => `mamma_hoppar_${h}_0${n}`);
+    if (hopp.every((b) => foremalsbild(this, b))) this.regiRamar('mamma', Array.from({ length: Math.max(3, Math.round(MAMMA_MS / 250)) }, (_, i) => hopp[i % 3]), 250);
+    const x0 = r.x, y0 = r.y;
+    this.tweens.add({ targets: r, x: x0 + flytt.x, y: y0 + flytt.y, delay: 250, duration: MAMMA_MS, ease: 'Sine.easeInOut',
+      onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); if (r.fot !== undefined) r.fot = y0 + flytt.y; this.regiFokus = { x: Math.round((r.x + this.ungePos.x) / 2), y: Math.round((r.y + this.ungePos.y) / 2) }; this.smutsig = true; },
+      onComplete: () => {
+        m.x += flytt.x; m.y += flytt.y; this.flyttade.set('mamma', { x: m.x, y: m.y }); this.byggHinder();
+        this.time.delayedCall(800, () => { this.regiFokus = null; });
+      } });
+    this.b.ljud?.spela('unge_pip');
+    this.k4Logg('ungen_springer_till_mamma');
+    return Math.max(ungeMs, MAMMA_MS + 250) + 500;
   }
 
   /**

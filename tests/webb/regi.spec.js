@@ -524,21 +524,27 @@ test('under bryggan (42.6, Stil del 3b): sidovyn med baronen som gräver, Herr S
   expect(lyft).toBeGreaterThan(2000);
   // han går till repstegen och klättrar upp, och skeppet lyfter med honom ut ur bild (95.6)
   const baronRamar = new Set(), skeppRamar = new Set();
-  let bildtagen = false, hogst = skepp.y;
+  let bildtagen = false, hogst = skepp.y, skataDrar = false;
   for (let t = 0; t < lyft + 600; t += 100) {
     await page.waitForTimeout(100);
+    // 154.6: Herr Skata drar upp honom ur leran: hon flyger med vingarna ute ovanför hans hjälm
+    if (!skataDrar && t >= 700 && t <= 1500) {
+      const f = await fig(); const sk = f.find((x) => x.ram.startsWith('herr_skata_flyga_')), ba = f.find((x) => x.ram.startsWith('baronen_'));
+      if (sk && ba && Math.abs(sk.x - ba.x) <= 4 && sk.y < ba.y) { skataDrar = true; await page.screenshot({ path: 'test-results/regi-skata-drar-baronen.png' }); }
+    }
     for (const f of await fig()) if (f.ram.startsWith('baronen_')) baronRamar.add(f.ram);
     const l = await luft();
     if (l) { skeppRamar.add(l.ram); hogst = Math.min(hogst, l.y); }
     if (!bildtagen && l && l.y < skepp.y - 20) { bildtagen = true; await page.screenshot({ path: 'test-results/regi-baronen-lyfter.png' }); }
   }
+  expect(skataDrar).toBe(true);
   expect([...baronRamar].some((r) => /^baronen_ga_upp_0[1-4]$/.test(r))).toBe(true);
   expect([...skeppRamar].some((r) => r === 'luftskepp_glider_01' || r === 'luftskepp_skata_landar')).toBe(true);
   expect(hogst).toBeLessThan(0); // ut ur bild uppåt
   expect(await fig()).toEqual([]);
   expect(await luft()).toBeNull();
   const regiNu = (await O(() => window.__ORDSTAVEN.grafik())).regi;
-  for (const r of ['luftskeppet förtöjt vid bryggan', 'baronen lyfter från bryggan', 'luftskeppet lossnar från masten', 'luftskeppet borta']) expect(regiNu).toContain(r);
+  for (const r of ['luftskeppet förtöjt vid bryggan', 'Herr Skata drar upp baronen ur leran', 'baronen lyfter från bryggan', 'luftskeppet lossnar från masten', 'luftskeppet borta']) expect(regiNu).toContain(r);
 });
 
 test('kartbiten från tavlan (92.7): den har sin bild, dalar ned nära hjälten och tas med ett tryck', async ({ page }) => {

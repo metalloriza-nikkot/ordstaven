@@ -127,3 +127,64 @@ test('155.2: medan ett uppdrag pågår står instruktionens egna ord i molnet ("
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toMatch(/\[lappen\] nytt: u2_/);
   await page.screenshot({ path: 'test-results/beslut155-molnet-uppdraget.png' });
 });
+
+test('154.2: torgets skyltar visar det de talar om med den vita ringen, och skylten täcker det aldrig (skärmdumpar)', async ({ page }) => {
+  test.setTimeout(120000);
+  const sc = kap('kap-02').scener.find((s) => s.id === 'k2s03_torget');
+  await starta(page, 'kap-02', 'k2s03_torget', 0, ['LJUS', 'SVÄRD']);
+  expect(sc.steg[2].pussel_id).toBe('k2_skyltarna');
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.steg()?.pussel_id === 'k2_skyltarna' && !window.__ORDSTAVEN.fryst())).toBe(true);
+  const p = kap('kap-02').pussel.find((x) => x.id === 'k2_skyltarna');
+  const alt = Object.values(p.varianter)[0].alternativ;
+  await page.waitForTimeout(1500);
+  for (const a of alt) {
+    // hjälten ställer sig vid skylten
+    const f = await rum(page, (r, id) => r.standplats(r.ruta(id)), a.objekt);
+    await page.evaluate((f) => window.__ORDSTAVEN.gaMot(f.x, f.y), f);
+    await expect(page.locator('#ordskylt:not([hidden])')).toBeVisible({ timeout: 8000 });
+    // kameran har stannat
+    let fore = null;
+    for (let i = 0; i < 30; i++) { await page.waitForTimeout(200); const k = await rum(page, (r) => ({ ...r.kamera })); if (fore && k.x === fore.x && k.y === fore.y) break; fore = k; }
+    await page.waitForTimeout(400);
+    expect(await rum(page, (r) => r.pekarRingNu?.id ?? null)).toBe(a.pekar_pa);
+    // det skylten talar om syns i bilden, och skylten täcker det inte
+    const mal = await rum(page, (r, id) => { const o = r.ruta(id); const k = r.kamera; return { o, k }; }, a.pekar_pa);
+    expect(mal.o).toBeTruthy();
+    const syns = mal.o.x + mal.o.b > mal.k.x && mal.o.x < mal.k.x + 320 && mal.o.y + mal.o.h > mal.k.y && mal.o.y < mal.k.y + 192;
+    expect(syns).toBe(true);
+    const skarm = await page.evaluate((o) => ({ a: window.__ORDSTAVEN.varldTillSkarm(o.x, o.y), b: window.__ORDSTAVEN.varldTillSkarm(o.x + o.b, o.y + o.h) }), mal.o);
+    const lapp = await page.locator('#ordskylt').boundingBox();
+    const over = lapp.x < skarm.b.x && skarm.a.x < lapp.x + lapp.width && lapp.y < skarm.b.y && skarm.a.y < lapp.y + lapp.height;
+    expect(over, `${a.objekt} täcker ${a.pekar_pa}`).toBe(false);
+    await page.screenshot({ path: `test-results/beslut155-torget-${a.objekt}.png` });
+  }
+});
+
+test('154.5: ungen springer till mamma och mamma kommer emot, och vägen hem är där de kom in', async ({ page }) => {
+  test.setTimeout(90000);
+  const sc = kap('kap-05').scener.find((s) => s.id === 'k5s05_dalen');
+  const i = sc.steg.findIndex((st) => st.bild === 'ungen_springer_till_mamma');
+  expect(i).toBeGreaterThan(0);
+  await starta(page, 'kap-05', 'k5s05_dalen', i - 1, ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD']);
+  // mamma står där kartan säger innan hon kommer emot (dal_dalen: 376, 72)
+  const fore = { m: { x: 376, y: 72 } };
+  // kramen före: ett tryck på ungen
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.steg()?.vantar_pa === 'krama_ungen' || window.__ORDSTAVEN.grafik().regi.includes('ungen_springer_till_mamma'))).toBe(true);
+  if (!(await page.evaluate(() => window.__ORDSTAVEN.grafik().regi.includes('ungen_springer_till_mamma')))) {
+    const p = await page.evaluate(() => { const u = window.__ORDSTAVEN.ungePos(); return window.__ORDSTAVEN.varldTillSkarm(u.x, u.y - 8); });
+    await page.mouse.click(p.x, p.y);
+  }
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.grafik().regi.includes('ungen_springer_till_mamma'))).toBe(true);
+  // ungen och mamma möts (i snabbläget går scenen vidare under tiden, så ungens väg följs här)
+  const moten = [];
+  for (let t = 0; t < 30; t++) { await page.waitForTimeout(150); moten.push(await rum(page, (r) => { const m = r.ruta('mamma'); return Math.hypot(r.ungePos.x - (m.x + m.b / 2), r.ungePos.y - (m.y + m.h)); })); }
+  console.log('avstånd ungen–mamma', moten.map(Math.round).join(' '));
+  expect(Math.min(...moten)).toBeLessThan(60);
+  await page.screenshot({ path: 'test-results/beslut155-ungen-till-mamma.png' });
+  await page.waitForTimeout(2500);
+  const efter = await rum(page, (r) => ({ m: { ...r.ruta('mamma') }, u: { ...r.ungePos } }));
+  // mamma har kommit en bit emot, och ungen står hos henne
+  expect(Math.hypot(efter.m.x - fore.m.x, efter.m.y - fore.m.y)).toBeGreaterThan(10);
+  // 154.5.2: utgången hem ligger i väster, där de kom in
+  expect(await rum(page, (r) => r.ruta('molnen_ut')?.x)).toBeLessThan(40);
+});

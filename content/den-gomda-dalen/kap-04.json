@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Berget",
-  "version": "0.17",
+  "version": "0.18",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 21 v0.5.2, manus 21 v0.3.1 och ritningarna 21b v0.2.1, godkända av den vuxne (beslut 118.1).",
@@ -37,7 +37,8 @@
   "andrat_v14": "2026-11-28 (beslut 142.2): blocket dunsar ner i snön och ligger i drivan, utan hål, så att texten stämmer med bilden.",
   "andrat_v15": "2026-12-01 (beslut 149.2 och 149.4–149.6): gaffelns fråga med ledtråden och HITTA GROTTAN AV IS som är klart vid mynningen, ungen som visar isflaken och instruktionen utan ordet, och Farfar och GÅ MOT MOLNKANTEN efter skrinet.",
   "andrat_v016": "2026-12-01 (beslut 150.4.2): syns_redan på 41 reaktioner och knuffar som visade text för den vuxne i en ruta.",
-  "andrat_v017": "2026-12-02 (beslut 151.2): syns_redan på knuffen i k4_stig_valv, k4_stig4 och k4_stig3."
+  "andrat_v017": "2026-12-02 (beslut 151.2): syns_redan på knuffen i k4_stig_valv, k4_stig4 och k4_stig3.",
+  "andrat_v018": "2026-12-03 (beslut 154): Farfars ledtråd ligger bland snöhögarna, räddningsmusiken från raset till STOR SKÖLD, och tystnad när det blir svart i grottan."
  },
  "var_var_vi": [
   {
@@ -486,6 +487,10 @@
      "upplast": true
     },
     {
+     "typ": "musik",
+     "slinga": "raddning"
+    },
+    {
      "typ": "mellanscen",
      "beskrivning": "Luftskeppet sänker sig över det jättelika stenblocket på sluttningen ovanför grottan. Herr Skata knyter repet runt blocket, men knuten glider av, och Herr Skata trillar i snön. Baronen hejar från gondolen: DRA! Andra gången håller knuten. Repet spänns, propellrarna brummar, och blocket slits loss: Jag har biten! Det mullrar. En spricka rullar nedför sluttningen ända till snön över mynningen. Snön lossnar, rasar och stannar i luften.",
      "bild": "blocket_lyfts",
@@ -505,6 +510,10 @@
      "typ": "mellanscen",
      "beskrivning": "Bubblan växer fram runt hjälten och ungen, och snön dundrar mot den. Bilden byter till grottan inifrån, vid öppningen. Hjälten och ungen springer in under bubblan. Bakom dem rasar snön ner och täpper till öppningen, bit för bit. Det sista ljuset försvinner, och allt blir svart.",
      "bild": "mynningen_stangs"
+    },
+    {
+     "typ": "musik",
+     "slinga": null
     },
     {
      "typ": "mellanscen",
@@ -1181,7 +1190,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Farfars ledtråd är här. Leta under snön!",
+    "text": "Farfars ledtråd är här. Leta bland snöhögarna!",
     "upplast": true
    },
    "innehall": [
@@ -1198,14 +1207,14 @@
    ],
    "sak_vid": 3,
    "vid_ratt": {
-    "handling": "under snön syns en sten med Farfars kompassros",
+    "handling": "bland snöhögarna glimtar en sten med Farfars kompassros",
     "syns_redan": true
    },
    "knuff": {
     "handling": "ungen nosar vid närmaste snöhög",
     "efter_sek": 15
    },
-   "anteckning": "Vila. Farfars sten hittas alltid som nummer tre (sak_vid)."
+   "anteckning": "Vila. Farfars sten hittas alltid som nummer tre (sak_vid). 154.4: stenen är målad i rummets bild och syns bredvid snöhögarna, så texten säger att han letar bland högarna och inte under snön."
   },
   {
    "id": "k4_stor_skold",

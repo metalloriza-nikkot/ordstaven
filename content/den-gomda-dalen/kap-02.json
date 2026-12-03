@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.18",
+  "version": "0.7.19",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -46,7 +46,8 @@
   "andrat_v0715": "2026-11-25 (beslut 128.10.3, rättelse i ett fryst kapitel, en replik mot en): fröet för baronens bit i k2s04: Herr Skata hittade den i molnen, och Farfar säger att det är hans sista bit.",
   "andrat_v0716": "2026-12-01 (beslut 149.7): kapitlet börjar med ankomsten från kapitel 1, en sidovy där de vandrar mot träsket (ankomst_trasket).",
   "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta.",
-  "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\"."
+  "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\".",
+  "andrat_v0719": "2026-12-03 (beslut 154): torgets skyltar pekar på det de talar om (pekar_pa), brevets fråga är inte en kopia, fjädern svävar (fjadern_svavar) och baronen i leran visar biten (baronen_lera_visar_biten)."
  },
  "var_var_vi": [
   {
@@ -1007,7 +1008,7 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Baronen håller upp en gammal kartbit med en kompassros i mässing. Sedan vill han upp i luftskeppet, men han sitter fast. Herr Skata nafsar tag i hans hjälm och drar.",
-     "syns_redan": true
+     "bild": "baronen_lera_visar_biten"
     },
     {
      "typ": "ljud",
@@ -1087,7 +1088,7 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Fjädern glimtar i ryggsäcken. Hjälten tar fram den, ungen blåser på den, och fjädern svävar en stund i luften innan den landar i hans hand.",
-     "syns_redan": true
+     "bild": "fjadern_svavar"
     },
     {
      "typ": "pussel",
@@ -1959,7 +1960,8 @@
          "upplast": true
         },
         "syns_redan": true
-       }
+       },
+       "pekar_pa": "stig_vassen"
       },
       {
        "id": "skylt_brunnen",
@@ -1975,13 +1977,15 @@
         "ljudord": "kvack",
         "ljud": "kvack",
         "syns_redan": true
-       }
+       },
+       "pekar_pa": "brunnen"
       },
       {
        "id": "skylt_bryggan",
        "ord": "Bryggan är gammal och sönder.",
        "objekt": "skylt_bryggan",
-       "ratt": true
+       "ratt": true,
+       "pekar_pa": "brygga_fran_torget"
       }
      ]
     },
@@ -2000,7 +2004,8 @@
          "upplast": true
         },
         "syns_redan": true
-       }
+       },
+       "pekar_pa": "stig_vassen"
       },
       {
        "id": "skylt_brunnen",
@@ -2016,13 +2021,15 @@
         "ljudord": "kvack",
         "ljud": "kvack",
         "syns_redan": true
-       }
+       },
+       "pekar_pa": "brunnen"
       },
       {
        "id": "skylt_bryggan",
        "ord": "Bryggan är inte hel.",
        "objekt": "skylt_bryggan",
-       "ratt": true
+       "ratt": true,
+       "pekar_pa": "brygga_fran_torget"
       }
      ]
     }
@@ -2881,7 +2888,7 @@
    "lys_ord": "INTE",
    "instruktion": {
     "talare": "berattare",
-    "text": "Vad står det på brevet?",
+    "text": "Ska ni leta under bryggan?",
     "upplast": true
    },
    "varianter": {
@@ -2890,12 +2897,12 @@
      "alternativ": [
       {
        "id": "inte_under",
-       "ord": "Biten är inte under bryggan.",
+       "ord": "Nej, den är inte där.",
        "ratt": true
       },
       {
        "id": "under",
-       "ord": "Biten är under bryggan.",
+       "ord": "Ja, den är där.",
        "vid_valj": {
         "reaktion": "baronen nickar ivrigt och gräver fortare, och en gammal stövel flyger upp ur leran",
         "replik": {
@@ -2920,7 +2927,7 @@
     "handling": "brevet glimtar",
     "syns_redan": true
    },
-   "anteckning": "76.4 (B2): bryggans gren har en egen handling. Baronen hoppade över INTE. Spelaren läser Farfars halva och väljer den mening som står där, och felet är baronens: han nickar och gräver fortare. INTE lyser i guld när han har valt rätt (63.6). Bara L4, som gäller alla, så INTE avgör nu på huvudvägen (C2). Efter detta avgör INTE igen i grodan (frivillig) och i tavlorna."
+   "anteckning": "76.4 (B2): bryggans gren har en egen handling. Baronen hoppade över INTE. Spelaren läser Farfars halva och väljer den mening som står där, och felet är baronens: han nickar och gräver fortare. INTE lyser i guld när han har valt rätt (63.6). Bara L4, som gäller alla, så INTE avgör nu på huvudvägen (C2). Efter detta avgör INTE igen i grodan (frivillig) och i tavlorna. 154.3: rätt svar är aldrig en kopia av texten han just har läst. Frågan är vad de ska göra, och INTE i brevet avgör svaret."
   },
   {
    "id": "k2_draken",

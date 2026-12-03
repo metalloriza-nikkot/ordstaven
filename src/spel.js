@@ -2973,7 +2973,8 @@ export function skapaSpel(d) {
     // kameran visar hela valet innan lappen eller brevet öppnas (alla fyra dörrarna på torget, 80.4)
     // 144.6.1: de platser som redan är strukna i rummet (mästarprovet) står kvar i bilden, så att alla fyra stigarna syns
     const strukna = rum.platsStreck?.rum === rum.rumId ? [...rum.platsStreck.ids.keys()] : [];
-    const omrade = [...v.s.alternativ.flatMap((a) => (a.objekt ? [a.objekt, rum.ruta(a.objekt)?.lapp ?? ''] : [])), ...strukna, ...strukna.map((id) => rum.ruta(id)?.lapp ?? ''), p.skylt ?? ''].filter(Boolean);
+    // 154.2: det skyltarna talar om (pekar_pa) är en del av valet, så att kameran visar det också
+    const omrade = [...v.s.alternativ.flatMap((a) => (a.objekt ? [a.objekt, rum.ruta(a.objekt)?.lapp ?? '', a.pekar_pa && rum.ruta(a.pekar_pa) ? a.pekar_pa : ''] : [])), ...strukna, ...strukna.map((id) => rum.ruta(id)?.lapp ?? ''), p.skylt ?? ''].filter(Boolean);
     // 133.2: vägarnas mål visas först, lika länge, så att han har sett det han ska välja mellan utan att något pekas ut
     await visaVagarnasMal(p, v.s.alternativ);
     rum.visaOmrade(omrade);
@@ -3107,7 +3108,7 @@ export function skapaSpel(d) {
         ui.skyltNara(id && arUtgang(id) ? id : null);
         const a = id ? altFor(id) : null;
         const o = id ? rum.ruta(id) : null;
-        ui.ordskylt(null); ui.handknapp(null); styrAnvand('anvand', null);
+        ui.ordskylt(null); ui.handknapp(null); styrAnvand('anvand', null); rum.pekarRing?.(null);
         if (skylt && id === skylt.id && o) {
           ljud.spela('klick'); logg.handelse('hand', o.id, { avstand: Math.round(avstandTill(rum.pos, o)), skylt: true });
           const [pt, plats] = skyltPlats(o); ui.handknapp(pt, () => { if (!upptagen && !rum.fryst) lasSkyltText(skylt); }, plats); styrAnvand('anvand', pt); return;
@@ -3116,7 +3117,17 @@ export function skapaSpel(d) {
         ljud.spela('klick');
         if (arUtgang(o.id)) return; // dörrar och stigar har sin skylt hela tiden
         // lappen vid föremålet (se skyltPlats)
-        const [pt, plats] = skyltPlats(o);
+        const [pt, bas] = skyltPlats(o);
+        let plats = bas;
+        // 154.2: det skylten talar om får den vita ringen medan han läser, och skylten står där den inte täcker varken
+        // sig själv eller det den talar om (brunnen på torget)
+        const mal = a.pekar_pa ? rum.ruta(a.pekar_pa) : null;
+        if (mal) {
+          rum.pekarRing?.(a.pekar_pa);
+          const ruta = (/** @type {any} */ q) => { const p1 = skarm(q.x, q.y), p2 = skarm(q.x + q.b, q.y + q.h); return { left: p1.x, top: p1.y, right: p2.x, bottom: p2.y }; };
+          plats = { ...bas, undvik: [ruta(o), ruta(mal)] };
+          logg.handelse('skylt', `${o.id} pekar på ${a.pekar_pa}`);
+        }
         if (a.ord) ui.ordskylt(`<button type="button" class="kort ${v.s.pekar === a.id ? 'pekar' : ''}" data-id="${ui.esc(a.id)}"><span class="kort-etikett">${ui.rader(a.ord, varden(), 'kort-ord')}</span></button>`, pt, () => anvandAlt(a), plats);
         else ui.handknapp(pt, () => anvandAlt(a), plats); // ett föremål utan ord (färg, storlek): handen
         styrAnvand('anvand', pt);
@@ -3158,7 +3169,7 @@ export function skapaSpel(d) {
       rum.malFor = (/** @type {any} */ o) => (o.sort === 'utgang' && altFor(o.id) ? framfor(o) : null);
       ritaSkyltar();
       const stada = () => {
-        window.clearInterval(tick); sluta(); k.stopp(); rum.visaOmrade(null); rum.tryckPa = null; rum.malFor = null; rum.nara(null); rum.sattInteraktiva([]); ui.ordskylt(null); ui.handknapp(null); ui.skyltar([]); skyltarNu = null; doljEtikett.clear(); visaEtiketter(); rum.ungePekar(null);
+        window.clearInterval(tick); sluta(); k.stopp(); rum.pekarRing?.(null); rum.visaOmrade(null); rum.tryckPa = null; rum.malFor = null; rum.nara(null); rum.sattInteraktiva([]); ui.ordskylt(null); ui.handknapp(null); ui.skyltar([]); skyltarNu = null; doljEtikett.clear(); visaEtiketter(); rum.ungePekar(null);
         ui.$('#tanke').removeEventListener('click', tankeTryck); window.clearTimeout(igenTimer);
         if (skylt) { skyltStyrs.delete(skylt.id); skyltSpar = null; skyltPusselNu = null; }
       };

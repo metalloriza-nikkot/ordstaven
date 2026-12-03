@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -33,7 +33,8 @@
   "andrat_v037": "2026-11-20 (beslut 113.3–113.4): Farfars replik när flaskan är hittad, bild flaskan_hittad och baronen_kommer. Budgeten ligger på taket: fem passiva steg och tre repliker före SKÖLD.",
   "andrat_v038": "2026-11-25 (beslut 125 och 127.5): stegen ÅK UPP TILL HORNET och BLÅS I HORNET, kramen som krama_ungen utan promenaden, Farfars knep, och skalkanten som hemlighet.",
   "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta.",
-  "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\"."
+  "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\".",
+  "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern."
  },
  "var_var_vi": [
   {
@@ -864,6 +865,10 @@
      "upplast": true
     },
     {
+     "typ": "musik",
+     "slinga": "raddning"
+    },
+    {
      "typ": "mellanscen",
      "beskrivning": "Bubblan står kvar. Baronen klättrar halvvägs ned för repstegen med ett stängt paraply, och Herr Skata hoppar efter. ORDDUELL! står stort över bilden, och baronen och hjälten står mittemot varandra.",
      "bild": "ordduell_start"
@@ -871,6 +876,10 @@
     {
      "typ": "pussel",
      "pussel_id": "k3_duellen"
+    },
+    {
+     "typ": "musik",
+     "slinga": "floden"
     },
     {
      "typ": "replik",

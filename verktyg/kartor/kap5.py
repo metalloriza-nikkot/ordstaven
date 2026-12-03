@@ -184,7 +184,7 @@ RUMMEN = {
         ],
     },
     # 3 × 1. Ordträdet i mitten, tre bon en bit isär med var sin vuxen (grön långhals, blå taggrygg och röd hornnos),
-    # och frostiga ägg längre bort. Mamma vid trädet. Hjälten går österut mot molnen (molnen_ut) i avskedet.
+    # och frostiga ägg längre bort. Mamma vid trädet. Hjälten går hem västerut, där de kom in (molnen_ut, 154.5.2), i avskedet.
     'dal_dalen': {
         'storlek': (60, 12),
         'objekt': [
@@ -212,7 +212,8 @@ RUMMEN = {
             # 145.5 (lev132): dalens ägg utan artens fläckar, frostiga, och spruckna när dalen har vaknat
             *(sak(f'agg_frost_{i}', x, y, 10, 12, dekor=True, bild='agg_dal_frost', bild_tillstand='farg=agg_dal_spricker') for i, (x, y) in enumerate(
                 ((120, 40), (300, 150), (560, 140), (700, 40), (880, 60), (900, 150)), 1)),
-            utg('molnen_ut', 936, 80, 24, 40, golv=True, riktning='hoger'),
+            # 154.5.2: vägen hem är där de kom in (väster), där han instinktivt går tillbaka
+            utg('molnen_ut', 0, 100, 24, 40, golv=True, riktning='vanster'),
         ],
     },
 }

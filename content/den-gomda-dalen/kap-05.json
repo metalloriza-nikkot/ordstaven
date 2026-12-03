@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.12",
+  "version": "0.13",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -32,7 +32,8 @@
   "andrat_v09": "2026-11-30 (beslut 147.2): biten på marken vid fäktningen är dold, eftersom baronen håller upp biten själv och inget steg använder den.",
   "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen.",
   "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp.",
-  "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv."
+  "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv.",
+  "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan."
  },
  "var_var_vi": [
   {
@@ -360,6 +361,10 @@
      "upplast": true
     },
     {
+     "typ": "musik",
+     "slinga": "raddning"
+    },
+    {
      "typ": "mellanscen",
      "beskrivning": "ORDDUELL! står stort över bilden. Baronen bugar djupt och svänger paraplyet som en värja. Hjälten bugar tillbaka med staven. Herr Skata flyger upp på skylten och lyfter en vinge, som en domare.",
      "bild": "ordduell_start"
@@ -367,6 +372,10 @@
     {
      "typ": "pussel",
      "pussel_id": "k5_faktning"
+    },
+    {
+     "typ": "musik",
+     "slinga": "spel"
     },
     {
      "typ": "replik",
@@ -867,7 +876,12 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten kramar ungen, och den blir lugn. Ett stort huvud sänks ner och nosar. Ungen kikar fram.",
+     "beskrivning": "Hjälten kramar ungen, och den blir lugn. Sedan springer ungen i förväg ut i dalen, och mamma kommer emot den. De möts.",
+     "bild": "ungen_springer_till_mamma"
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Mamma sänker sitt stora huvud och nosar på ungen. Ungen kikar upp på henne.",
      "bild": "mamma_nosar"
     },
     {
@@ -1114,7 +1128,7 @@
     "text": "Var var vi? Äventyret är slut.",
     "upplast": true
    },
-   "anteckning": "Epilogen (141.10.3): \"Tänk vad ordkraft kan göra!\" och fem bilder av dem han har hjälpt med ordkraft, ett tryck för varje, med raden under uppläst: byn, apan, floden, baronen i skolan och dalen som är vaken. Sedan läsrummet, där hjälten sitter bredvid Farfar, och eftertexten (141.10.4): titeln med \"Far & son produktion\" i textlagret, och \"Och så var sagan slut.\" Inga namn. Slutbilderna är undantagna från taket för passiva steg (128.10.2). Musiken slutet spelar genom alla. Den sista sparpunkten avslutar äventyret och leder till startskärmen. Reserven (141.12): tre bilder i stället för fem, och då stryks floden och apan först. Läsrummet (152.4): Farfar visar den nya bilden i boken och ber honom läsa raden under. Raden \"{unge} är hemma.\" läses inte upp: han läser den själv och trycker när han är klar. Det är spelets sista läsning i ett sammanhang.",
+   "anteckning": "Epilogen (141.10.3): \"Tänk vad ordkraft kan göra!\" och fem bilder av dem han har hjälpt med ordkraft, ett tryck för varje, med raden under uppläst: byn, apan, floden, baronen i skolan och dalen som är vaken. Sedan läsrummet, där hjälten sitter bredvid Farfar, och eftertexten (141.10.4): titeln med \"Far & son produktion\" i textlagret, och \"Och så var sagan slut.\" Inga namn. Slutbilderna är undantagna från taket för passiva steg (128.10.2). Musiken slutet spelar genom alla. Den sista sparpunkten avslutar äventyret och leder till startskärmen. Reserven (141.12): tre bilder i stället för fem, och då stryks floden och apan först. Läsrummet (152.4): Farfar visar den nya bilden i boken och ber honom läsa raden under. Raden \"{unge} är hemma.\" läses inte upp: han läser den själv och trycker när han är klar. Det är spelets sista läsning i ett sammanhang. Eftertexterna (152.5 och 154.9): efter titeln ett kort per figur i resans ordning, med ungen och sist hjälten med spelarens namn. Inget läses upp, så namnen är hans egen läsning. Sedan FAR & SON PRODUKTION, tacket, baronen med Herr Skatas skratt, SLUT och \"Och så var sagan slut.\".",
    "steg": [
     {
      "typ": "replik",
@@ -1239,9 +1253,135 @@
      "eftertext": {
       "titel": "Ordstaven",
       "rader": [
-       "Den gömda dalen",
-       "Far & son produktion"
+       "Den gömda dalen"
       ]
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Farfar.",
+     "eftertext": {
+      "figur": "farfar",
+      "titel": "Farfar"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Apan.",
+     "eftertext": {
+      "figur": "apa",
+      "titel": "Apan"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Tant Rosa.",
+     "eftertext": {
+      "figur": "tant_rosa",
+      "titel": "Tant Rosa"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Bo.",
+     "eftertext": {
+      "figur": "bo",
+      "titel": "Bo"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Baronen.",
+     "eftertext": {
+      "figur": "baronen",
+      "titel": "Baronen"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Herr Skata.",
+     "eftertext": {
+      "figur": "herr_skata",
+      "titel": "Herr Skata"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Skepparen.",
+     "eftertext": {
+      "figur": "skepparen",
+      "titel": "Skepparen"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Sköldpaddan.",
+     "eftertext": {
+      "figur": "skoldpadda",
+      "titel": "Sköldpaddan"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: Mamma.",
+     "eftertext": {
+      "figur": "mamma",
+      "titel": "Mamma"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: {unge}.",
+     "eftertext": {
+      "figur": "unge",
+      "titel": "{unge}"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Rollistan: {hjalte}.",
+     "eftertext": {
+      "figur": "hjalte",
+      "titel": "{hjalte}"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Vilka som gjorde spelet.",
+     "eftertext": {
+      "titel": "Far & son produktion"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Tacket.",
+     "eftertext": {
+      "titel": "Tack för att du läste!"
+     }
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Baronen kliver in en sista gång.",
+     "eftertext": {
+      "figur": "baronen",
+      "titel": "Baronen"
+     }
+    },
+    {
+     "typ": "replik",
+     "talare": "baronen",
+     "text": "Vänta! Är det redan slut?",
+     "upplast": true
+    },
+    {
+     "typ": "ljud",
+     "id": "skata"
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Slut.",
+     "eftertext": {
+      "titel": "Slut"
      }
     },
     {
