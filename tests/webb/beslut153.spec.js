@@ -51,23 +51,15 @@ test('läsrummet (153.2): raden han läser själv står kvar tyst tills han tryc
 });
 
 test('eftertexternas kort (153.4): figuren på mörk bakgrund med namnet, ett tryck per kort, hjälten med spelarens namn och baronen sist', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(300000);
   const sc = kap('kap-05').scener.find((s) => s.id === 'k5s08_slutet');
   const staven = sc.steg.findIndex((st) => st.bild === 'slut_staven');
   await starta(page, 'kap-05', 'k5s08_slutet', staven);
-  // påhittade kort efter titeln, som Innehåll skriver dem i datan (2.67)
-  await page.evaluate((staven) => {
-    const s = window.__ORDSTAVEN.kapitel().scener.find((x) => x.id === 'k5s08_slutet');
-    const M = (e) => ({ typ: 'mellanscen', beskrivning: 'Ett kort i eftertexterna.', eftertext: e });
-    s.steg.splice(staven + 2, 0,
-      M({ figur: 'farfar', titel: 'Farfar' }), M({ figur: 'unge', titel: '{unge}' }), M({ figur: 'hjalte', titel: '{hjalte}' }),
-      M({ titel: 'Far & son produktion', rader: ['En rad om vem som gjorde spelet'] }),
-      M({ figur: 'baronen', titel: 'Baronen' }), { typ: 'replik', talare: 'baronen', text: 'Vänta! Är det redan slut?', upplast: true },
-      M({ titel: 'Slut' }));
-  }, staven);
+  // 155: Innehålls skript 154 har skrivit korten i datan, och titeln väntar på ett tryck före dem
+  const FIGURER = ['FARFAR', 'APAN', 'TANT ROSA', 'BO', 'BARONEN', 'HERR SKATA', 'SKEPPAREN', 'SKÖLDPADDAN', 'MAMMA', 'KNOPP', 'TESTA'];
   const kort = () => page.locator('#eftertext.eftertext-kort .titel').textContent({ timeout: 300 }).catch(() => null);
   const sett = [];
-  for (let i = 0; i < 80 && sett.at(-1) !== 'SLUT'; i++) {
+  for (let i = 0; i < 160 && sett.at(-1) !== 'SLUT'; i++) {
     const t = await kort();
     if (t && t !== sett.at(-1)) {
       sett.push(t);
@@ -76,19 +68,19 @@ test('eftertexternas kort (153.4): figuren på mörk bakgrund med namnet, ett tr
       expect(fig, t).not.toBeNull();
       // namnet syns i textlagret (det doldes under en mellanscen före 0.134.0, också titeln på slut_staven)
       await expect(page.locator('#eftertext .titel')).toBeVisible();
-      if (['FARFAR', 'KNOPP', 'TESTA', 'BARONEN'].includes(t)) { expect(fig.har, t).toBe(true); expect(Number.isInteger(fig.skala) && fig.skala >= 1, t).toBe(true); }
+      if (FIGURER.includes(t)) { expect(fig.har, t).toBe(true); expect(Number.isInteger(fig.skala) && fig.skala >= 1, t).toBe(true); }
       else expect(fig.har, t).toBe(false);
       await page.screenshot({ path: `test-results/beslut153-kort-${sett.length}-${t.split(' ')[0].toLowerCase()}.png` });
       // kortet väntar på ett tryck: det står kvar en stund
-      if (t !== 'BARONEN') { await page.waitForTimeout(4000); expect(await kort()).toBe(t); }
+      if (!(t === 'BARONEN' && sett.at(-2) === 'TACK FÖR ATT DU LÄSTE!')) { await page.waitForTimeout(2500); expect(await kort()).toBe(t); }
     }
     // baronen säger sin replik ovanpå sitt kort, utan ett tryck emellan
-    if (t === 'BARONEN') await expect.poll(() => plattansText(page), { timeout: 8000 }).toBe('VÄNTA! ÄR DET REDAN SLUT?');
+    if (t === 'BARONEN' && sett.at(-2) === 'TACK FÖR ATT DU LÄSTE!') await expect.poll(() => plattansText(page), { timeout: 8000 }).toBe('VÄNTA! ÄR DET REDAN SLUT?');
     if (await page.locator('#plattan:not([hidden]) .vidare').isVisible().catch(() => false)) await page.locator('#plattan .vidare').click({ timeout: 500 }).catch(() => {});
-    else await page.locator('#eftertext.eftertext-kort .vidare').click({ timeout: 500 }).catch(() => {});
+    else await page.locator('#eftertext .vidare').click({ timeout: 500 }).catch(() => {});
     await page.waitForTimeout(300);
   }
-  expect(sett).toEqual(['FARFAR', 'KNOPP', 'TESTA', 'FAR & SON PRODUKTION', 'BARONEN', 'SLUT']);
+  expect(sett).toEqual([...FIGURER, 'FAR & SON PRODUKTION', 'TACK FÖR ATT DU LÄSTE!', 'BARONEN', 'SLUT']);
   // inget läses upp på korten, och ingen text för den vuxne
   expect(await page.locator('#regi:not([hidden])').count()).toBe(0);
 });
