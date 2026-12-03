@@ -204,6 +204,8 @@ test('kapitel 5 pass 3: mamma, kramen, radion, bona, STORT LJUS, avskedet och sl
   clearInterval(samla);
   expect(scener).toEqual(expect.arrayContaining(['k5s05_dalen', 'k5s06_aggen', 'k5s07_avskedet', 'k5s08_slutet']));
   for (const id of ['k5_bo1', 'k5_bo2', 'k5_bo3', 'k5_stort_ljus']) expect(logg, id).toContain(id);
+  // 154.1.5 och 155.1: efter STORT LJUS kläcks dalens ägg, i den ordning han spelar
+  expect(logg).toMatch(/\[regi\] dalens ägg kläcks/);
   // 154: varje mellanscen med bild spelar sin regi, och ingen visar text för den vuxne (den vuxnes genomspelning på 0.134.0)
   expect(logg).not.toMatch(/text för den vuxne|regin gav inget/);
   // 139.8: efter äventyrets sista bild kommer startskärmen, inte frågan om att fortsätta. Loggen samlas var 500:e ms,
