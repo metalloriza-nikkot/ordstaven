@@ -25,7 +25,7 @@ function gaMotSida(id) {
 async function vidareTills(page, klart, max = 80) {
   for (let i = 0; i < max; i++) {
     if (await klart()) return true;
-    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang), #eftertext .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
     await page.waitForTimeout(300);
   }
   return klart();
@@ -66,7 +66,7 @@ async function spelaPasset(page, namn, { hemligheter = false } = {}) {
     // omladdningen går i verklig tid (sidan och bilderna laddas), så väntan här är verklig och inte spelets klocka
     for (let i = 0; ; i++) { try { return await page.evaluate(fn, arg); } catch (e) { if (i >= 40) throw e; await new Promise((r) => setTimeout(r, 300)); } }
   };
-  const vidare = async () => { for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {}); };
+  const vidare = async () => { for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang), #eftertext .vidare').all()) await v.click({ timeout: 300 }).catch(() => {}); };
   const typ = async (ord) => { for (const c of ord) { if ('ÅÄÖ'.includes(c)) await ev((k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })), c.toLowerCase()); else await page.keyboard.type(c); } };
   const anvand = async (id) => {
     await ev(gaMotSida, id);
@@ -124,6 +124,8 @@ async function spelaPasset(page, namn, { hemligheter = false } = {}) {
       await page.waitForTimeout(800); continue;
     }
     if (await page.locator('#plattan').isVisible()) { await vidare(); await page.waitForTimeout(150); continue; }
+    // titeln och eftertexternas kort väntar på ett tryck (153.4, 155)
+    if (await page.locator('#eftertext .vidare').isVisible().catch(() => false)) { await page.locator('#eftertext .vidare').click({ timeout: 300 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     if (st?.vantar_pa === 'krama_ungen' || st?.vantar_pa === 'ropa') { await tryckPaUngen(page); continue; }
     // hemligheterna: han går till det som lockar när den frivilliga scenen finns i rummet och han går fritt (ett mål).
     // Scenen börjar när han står vid det (spel.js, startar_vid), och annars prövas det igen vid nästa mål
@@ -312,7 +314,7 @@ test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skä
     // sedan stigarna och molnet: alla fyra stigarna och vattnet på skärmen
     for (let i = 0; i < 30; i++) {
       if (await page.locator('#moln:not([hidden]), .moln:visible').first().isVisible().catch(() => false) && await page.locator('#plattan').isHidden()) break;
-      for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+      for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang), #eftertext .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
       await page.waitForTimeout(400);
     }
     await page.waitForTimeout(800);
@@ -418,6 +420,8 @@ test('145.4: STORT LJUS och dalen som vaknar med Stils bilder, och epilogen med 
     if (b && !sett.has(b)) { sett.add(b); await page.waitForTimeout(700); await page.screenshot({ path: `test-results/kap5-145-${b}.png` }); }
     await vidare(); await page.waitForTimeout(300);
   }
+  // titeln står kvar tills han trycker när eftertexternas kort kommer efter den (155)
+  if (!titel) titel = await page.locator('#eftertext .titel').textContent({ timeout: 5000 }).catch(() => null);
   for (const b of ['slut_rosa', 'slut_baronen_skolan', 'slut_dalen', 'slut_lasrummet', 'slut_radion', 'slut_staven']) expect([...visade], b).toContain(`epilogen: ${b}`);
   // titeln i textlagret, i versaler
   expect(titel).toBe('ORDSTAVEN');
@@ -539,7 +543,7 @@ test('148: fäktningen börjar på hällarna utan luftskepp, och efter den går 
       await kort.nth(ratt).click(); rond++;
       await page.waitForTimeout(3000); continue;
     }
-    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang), #eftertext .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
     await page.waitForTimeout(300);
   }
   const r = await rum();

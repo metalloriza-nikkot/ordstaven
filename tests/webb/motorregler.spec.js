@@ -43,7 +43,7 @@ test('molnet efter en frivillig scen (41.5): den pågående scenens instruktion 
     rum: { provA: { innehall: ['stig_provB', 'stig_provc'] }, provB: { innehall: ['kista', 'stig_provA'] } },
     scener: [{ id: 't_sido', pass: 1, rum: 'provB', frivillig: true, startar_i_rum: 'provB', steg: [R('Sidogren.'), { typ: 'mellanscen', beskrivning: 'Ungen hoppar.' }] }],
   });
-  await page.click('#plattan .vidare');
+  // 155.2: instruktionen står direkt i molnet, utan läsplatta
   await expect(moln(page)).toHaveText('GÅ DIT GRÅTEN HÖRS!', { timeout: 8000 });
   await tryckPa(page, 'stig_provB');
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('SIDOGREN.', { timeout: 8000 });

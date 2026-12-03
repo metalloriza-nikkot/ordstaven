@@ -1033,7 +1033,7 @@ test('tappar webbläsaren WebGL startar spelet om med canvas och fortsätter dä
 const over = (a, q) => a.left < q.right - 1 && q.left < a.right - 1 && a.top < q.bottom - 1 && q.top < a.bottom - 1;
 test('texten under spelytan (36.2): har fönstret plats står repliken och molnet under världen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
-  await provscen(page, { id: 't_remsa', pass: 1, rum: 'hallen', tillstand: 'natt', steg: [R('Gå ut genom dörren!'), { typ: 'ga_till', mal: 'dorr_bok' }, R('Inne.')] });
+  await provscen(page, { id: 't_remsa', pass: 1, rum: 'hallen', tillstand: 'natt', steg: [R('Gå ut genom dörren!', 'farfar'), { typ: 'ga_till', mal: 'dorr_bok' }, R('Inne.')] }); // en figurs replik: berättarens står direkt i molnet (155.2)
   expect(await page.evaluate(() => document.documentElement.classList.contains('text-under'))).toBe(true);
   const varld = await page.locator('#varld').boundingBox();
   const ruta = await page.locator('#plattan.replik .replik-ruta').boundingBox();
@@ -1050,7 +1050,7 @@ test('texten under spelytan (36.2): har fönstret plats står repliken och molne
 
 test('utan plats står texten över spelytan, men aldrig över målet (36.2, 31.3)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 }); // MacBooken med menyraden och Dock: ingen plats för remsan
-  await provscen(page, { id: 't_over', pass: 1, rum: 'hallen', tillstand: 'morgon', steg: [R('Gå ut genom dörren!'), { typ: 'ga_till', mal: 'dorr_ut' }, R('Ute.')] });
+  await provscen(page, { id: 't_over', pass: 1, rum: 'hallen', tillstand: 'morgon', steg: [R('Gå ut genom dörren!', 'farfar'), { typ: 'ga_till', mal: 'dorr_ut' }, R('Ute.')] }); // en figurs replik (155.2)
   expect(await page.evaluate(() => document.documentElement.classList.contains('text-under'))).toBe(false);
   const rutaFor = (id) => page.evaluate((m) => { const r = window.__ORDSTAVEN.rutaPaSkarm(m); return { left: r.x, top: r.y, right: r.x + r.b, bottom: r.y + r.h }; }, id);
   // repliken skulle täcka ytterdörren nere till höger: den står uppe
@@ -1446,7 +1446,7 @@ test('k1s08: krönet är målet i molnet, och ett tryck på det går uppför tra
   await framTill(page, () => window.__ORDSTAVEN.steg()?.mal === 'kronet' && !window.__ORDSTAVEN.fryst());
   const moln = page.locator('#tanke');
   await expect(moln).toBeVisible();
-  await expect(moln.locator('.instruktion')).toHaveText('GÅ UPP PÅ KULLEN'); // bokens rad (125.2)
+  await expect(moln.locator('.instruktion')).toHaveText('GÅ UPP PÅ KULLEN!'); // 155.2: berättarens instruktion med sina egna ord (förut bokens rad, 125.2)
   // bilden i molnet: Stils bildkort för krönet (42.4), aldrig trappans bild
   await expect(moln.locator('.bildkort[data-bild="uppdrag_kullen"]')).toHaveCount(1);
   expect(await moln.locator('.malbild').count()).toBe(0);
@@ -1949,7 +1949,7 @@ test('kedjan i molnet (36.5): instruktionen följer inte med till nästa mål i 
     rum: { provskogen: { innehall: ['sten', 'lada'] } },
     efter: [{ id: 't_k2', pass: 1, rum: 'provskogen', steg: [{ typ: 'ga_till', mal: 'lada' }, R('Klart.')] }],
   });
-  await page.locator('#plattan .replik-ruta').click({ timeout: 8000 });
+  // 155.2: berättarens instruktion står direkt i molnet
   await expect(page.locator('#tanke .instruktion')).toHaveText('GÅ TILL STENEN!', { timeout: 5000 });
   await tryckPa(page, 'sten');
   await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 });

@@ -1836,7 +1836,11 @@ export function skapaSpel(d) {
     if (ungen) logg.handelse('mellanscen', `ungen springer till ${st.unge_till}`);
     const regiMs = st.bild ? rum.regi(st.bild, st.unge_till) : 0;
     // 2.65 (145.4): titeln och eftertexten i textlagret över slutbilden, tills äventyret är slut
-    if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')) }); logg.handelse('eftertext', st.eftertext.titel); }
+    // 155 (Innehålls skript 154): kommer eftertexternas kort efter titeln, står titeln kvar tills han trycker. Annars
+    // hade kortet med Farfar ersatt den efter en knapp sekund
+    const nastaSteg = (b.scen?.steg || [])[b.stegIndex + 1];
+    const titelVantar = !!st.eftertext && nastaSteg?.typ === 'mellanscen' && !!nastaSteg.eftertext && !nastaSteg.bild;
+    if (st.eftertext) { ui.eftertext({ titel: ui.rader(st.eftertext.titel, varden(), 'rad'), rader: (st.eftertext.rader || []).map((/** @type {string} */ r) => ui.rader(r, varden(), 'rad')), vidare: titelVantar }); logg.handelse('eftertext', st.eftertext.titel); }
     if (regiMs && st.bild === 'stav_ristas') {
       // ordet som ristas står i textlagret ovanför närbilden (Stils tabell, rad 25): det senaste han fick på staven
       const ord = (tillstand.spelare.hjalte.formler || []).at(-1) ?? '';
@@ -1845,7 +1849,12 @@ export function skapaSpel(d) {
       await vanta(tid(regiMs)); ui.doljPlatta(); return;
     }
     if (regiMs && await regiMedText(st.bild, regiMs)) return;
-    if (regiMs) { logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs)); return; }
+    if (regiMs) {
+      logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs));
+      const knapp = titelVantar ? /** @type {HTMLElement | null} */ (ui.$('#eftertext .vidare')) : null;
+      if (knapp) await ui.vantaFortsatt(knapp, lyssnaHandling);
+      return;
+    }
     // 149.3: en ny mellanscen som Stil inte har ritat än visar ingen text för den vuxne. Den står på gråboxens lista
     if (st.bild && VANTAR_PA_STIL.has(st.bild)) { logg.handelse('mellanscen', `${st.bild}: väntar på Stils bild`); rum.graboxSyns?.add(`väntar ${st.bild}`); await vanta(tid(600)); return; }
     // 154: en mellanscen med bild visar aldrig sin text för den vuxne, inte heller när regin inte gav något (den vuxnes

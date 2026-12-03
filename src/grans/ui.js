@@ -939,6 +939,8 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
       } else {
         d.setAttribute('aria-hidden', 'true');
         d.innerHTML = `<div class="titel">${e.titel}</div><div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>`;
+        // 155: titeln står kvar tills han trycker, när eftertexternas kort kommer efter den
+        if (e.vidare) { d.removeAttribute('aria-hidden'); d.classList.add('med-vidare'); d.insertAdjacentHTML('beforeend', '<button type="button" class="vidare" aria-label="Vidare">▶</button>'); }
       }
       varldslager.appendChild(d);
     },

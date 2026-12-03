@@ -37,11 +37,11 @@ test('boken NU (125.1): lappen fälls inte ut, molnet visar steget, och bokknapp
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('NU GÅR VI.', { timeout: 8000 });
   await expect(knapp).toBeHidden(); // inget uppdrag än
   await page.click('#plattan .vidare');
-  await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('GÅ TILL BOKEN!', { timeout: 8000 });
-  await page.click('#plattan .vidare');
-  // uppdraget börjar: lappen fälls inte ut (125.1), och steget står i molnet
+  // uppdraget börjar: lappen fälls inte ut (125.1). 155.2: berättarens instruktion före gå-steget står direkt i
+  // molnet med sina egna ord, utan läsplatta, också under ett uppdrag (förut stod stegets "GÅ TILL BOK" där)
   await expect.poll(() => logg(page), { timeout: 8000 }).toContain('[lappen] nytt: t_u');
-  await expect(page.locator('#tanke .instruktion')).toHaveText('GÅ TILL BOK', { timeout: 8000 });
+  await expect(page.locator('#tanke .instruktion')).toHaveText('GÅ TILL BOKEN!', { timeout: 8000 });
+  await expect(page.locator('#plattan:not([hidden]) .replik-ruta')).toHaveCount(0);
   await expect(lapp).toBeHidden();
   // molnet står inne i remsan, inte avskuret i högra kanten (47.8)
   const moln = await page.locator('#tanke').boundingBox(), rum0 = await page.locator('#varld').boundingBox();
@@ -68,7 +68,7 @@ test('boken NU (125.1): lappen fälls inte ut, molnet visar steget, och bokknapp
   // steget är klart: pennan stryker raden i molnet, och raden flyger till boken (125.3)
   await expect.poll(() => logg(page), { timeout: 8000 }).toContain('[strecket] raden stryks i molnet');
   const sr = await page.evaluate(() => window.__streck);
-  expect(sr?.text).toBe('GÅ TILL BOK');
+  expect(sr?.text).toBe('GÅ TILL BOKEN!'); // 155.2: raden i molnet är instruktionens egna ord
   expect(sr.w).toBeGreaterThan(50);
   await expect(page.locator('.moln-streck')).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('HÄR ÄR BOKEN.', { timeout: 10000 });
@@ -110,10 +110,8 @@ test('utan remsa finns ingen lapp: molnet visar steget, och bokknappen syns', as
   await page.setViewportSize({ width: 1280, height: 700 });
   await provscen(page, SCEN, { uppdrag: UPPDRAG });
   await page.click('#plattan .vidare');
-  await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('GÅ TILL BOKEN!', { timeout: 8000 });
-  await page.click('#plattan .vidare');
-  // molnet är bokens rad (125.2): stegets verb och mål, inte repliken
-  await expect(page.locator('#tanke .instruktion')).toHaveText('GÅ TILL BOK', { timeout: 8000 });
+  // 155.2: berättarens instruktion står direkt i molnet med sina egna ord (förut bokens rad, 125.2)
+  await expect(page.locator('#tanke .instruktion')).toHaveText('GÅ TILL BOKEN!', { timeout: 8000 });
   await expect(page.locator('#uppdragslapp')).toBeHidden();
   // bokknappen syns också utan remsa, eftersom boken öppnas i pausmenyn (125.1)
   await expect(page.locator('#hud-lapp')).toBeVisible();
@@ -212,7 +210,7 @@ test('liangången i vanlig takt: sex lianer, från första hugget tills vägen �
   const scen = { id: 't_lianer', pass: 1, rum: 'skogsbrynet', steg: [{ typ: 'visa_foremal', foremal: 'stig_genom_hacken' }, { typ: 'pussel', pussel_id: 'k1_lianerna' }, R('Vägen är fri.')] };
   await provscen(page, scen, { pussel: [pussel], rum: { skogsbrynet: { innehall: brynet.innehall, skyltar: brynet.skyltar } } }, '?test&testscen&kapitel=kap-00');
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('HUGG LIANERNA MED SVÄRDET!', { timeout: 15000 });
-  for (let k = 0; k < 40 && (await page.locator('#plattan .replik-ruta').isVisible()); k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(300); }
+  for (let k = 0; k < 40 && (await page.locator('#plattan .replik-ruta').isVisible()); k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.rumsobjekt().filter((id) => /^lianer_/.test(id)).length), { timeout: 10000 }).toBe(6);
   // han står nedanför gången (östra skärmen) och trycker Mellanslag så fort handen syns: det som mäts är spelets tid
   await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); r.pos = { x: 464, y: 112 }; r.ungePos = { x: 448, y: 112 }; r.placera(); });
@@ -260,7 +258,7 @@ test('sängdags (51.4): han lägger sig med hjälmen på, och ungen hoppar upp, 
   test.setTimeout(40000);
   const scen = { id: 't_sang', pass: 1, rum: 'sovrummet', tillstand: 'natt', steg: [R('Kryp ner i sängen!'), { typ: 'ga_till', mal: 'sang' }, { typ: 'mellanscen', beskrivning: 'Hjälten kryper ner.' }, R('God natt.')] };
   await provscen(page, scen, {}, '?test&testscen&kapitel=kap-00');
-  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(300); }
+  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
   const o = await page.evaluate(() => window.__ORDSTAVEN.objekt('sang'));
   await page.mouse.click(o.x, o.y);
   await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 });
@@ -298,18 +296,18 @@ test('aldrig två hjältar (56.2): han lägger sig, sover, vaknar på morgonen o
   const morgon = { id: 't_morgon', pass: 1, rum: 'sovrummet', tillstand: 'morgon', hjalte: 'sover', steg: [{ typ: 'mellanscen', beskrivning: 'Morgon.', bild: 'hjalte_sang_morgon' }, R('God morgon!'), { typ: 'ga_till', mal: 'dorr_hallen' }] };
   await provscen(page, kvall, { efter: [morgon] }, '?test&testscen&kapitel=kap-00');
   await raknaHjaltar(page);
-  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(300); }
+  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
   const o = await page.evaluate(() => window.__ORDSTAVEN.objekt('sang'));
   await page.mouse.click(o.x, o.y);
   await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 });
   await page.keyboard.press('Space');
   await expect.poll(() => logg(page), { timeout: 10000 }).toContain('[hjälten] lägger sig: sang');
   // repliken direkt efter: rummet ritas om medan han kryper ned
-  for (let k = 0; k < 30 && (await page.evaluate(() => window.__ORDSTAVEN.scen())) !== 't_morgon'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(250); }
+  for (let k = 0; k < 30 && (await page.evaluate(() => window.__ORDSTAVEN.scen())) !== 't_morgon'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(250); }
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 10000 }).toBe('t_morgon');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.bildFor('sang')), { timeout: 5000 }).toMatch(/^hjalte_sang_(0[34]|morgon_0[12])$/);
   await page.screenshot({ path: 'test-results/hjaltar-morgon.png' });
-  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(250); }
+  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(250); }
   // han kliver ur: sängen är tom (dagens bild), och han står bredvid den
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.synlig()), { timeout: 5000 }).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.bildFor('sang')), { timeout: 5000 }).toBe('sang');
@@ -336,7 +334,7 @@ test('farväl (51.4): Farfar går själv från köket till ytterdörren och vink
   await expect.poll(async () => (await farfar())?.bild, { timeout: 15000 }).toMatch(/^farfar_morgon_vinka_(ner|vanster|hoger)_0[12]$/);
   const fram = await farfar(); expect(fram).toMatchObject({ x: 334, y: 172 }); // vid ytterdörren, där kartan har honom
   await page.screenshot({ path: 'test-results/farval-hallen.png' });
-  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(300); }
+  for (let k = 0; k < 20 && (await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)) !== 'ga_till'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
   const d = await page.evaluate(() => window.__ORDSTAVEN.objekt('dorr_ut'));
   await page.mouse.click(d.x, d.y);
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe('t_ute');
@@ -358,7 +356,7 @@ test('apan klättrar ned för stegen när den är räddad, och vinkar sedan (56.
   await provscen(page, fangen, { efter: [raddad], rum: { glantan: { innehall: glantan.innehall, tillstand: glantan.tillstand } } }, '?test&testscen&kapitel=kap-00');
   const apan = () => page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum').ritade.get('apan'); return r?.active ? { x: r.x, y: r.y, bild: r.frame.name } : null; });
   expect(await apan()).toBeNull();
-  for (let k = 0; k < 10 && (await page.evaluate(() => window.__ORDSTAVEN.scen())) !== 't_raddad'; k++) { await page.click('#plattan .replik-ruta').catch(() => {}); await page.waitForTimeout(300); }
+  for (let k = 0; k < 10 && (await page.evaluate(() => window.__ORDSTAVEN.scen())) !== 't_raddad'; k++) { await page.click('#plattan .replik-ruta', { timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
   await expect.poll(() => logg(page), { timeout: 8000 }).toContain('[figur] apan klättrar ned från stege');
   const bilder = new Set(), y = new Set();
   for (let k = 0; k < 40; k++) { const a = await apan(); bilder.add(a?.bild); y.add(a?.y); if (/vinka/.test(a?.bild || '') && a?.x === 104) break; await page.waitForTimeout(80); }

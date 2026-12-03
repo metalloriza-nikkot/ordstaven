@@ -2437,8 +2437,13 @@ export class Rum extends Phaser.Scene {
     const fran = { x: Math.round(this.pos.x - 4), y: Math.round(this.pos.y - 14) };
     const hand = { x: Math.round(this.pos.x + 8), y: Math.round(this.pos.y - 12) };
     // glimten vid ryggsäcken
-    const glimt = this.add.rectangle(fran.x, fran.y, 3, 3, 0xffffff).setOrigin(0.5, 0.5); this.lagerLuft.add(glimt);
-    this.tweens.add({ targets: glimt, alpha: 0, scale: 2, duration: 400, onUpdate: () => { this.smutsig = true; }, onComplete: () => glimt.destroy() });
+    // (Stils efx_glimt, 155: gråboxens vita ruta syntes när Innehåll satte regin i datan)
+    const gb = foremalsbild(this, 'efx_glimt_01');
+    if (gb) {
+      const glimt = this.add.image(fran.x, fran.y, gb.nyckel, gb.ram).setOrigin(0.5, 0.5); this.lagerLuft.add(glimt);
+      this.time.delayedCall(250, () => { if (glimt.active) { glimt.setFrame('efx_glimt_02'); this.smutsig = true; } });
+      this.tweens.add({ targets: glimt, alpha: 0, delay: 250, duration: 300, onUpdate: () => { this.smutsig = true; }, onComplete: () => glimt.destroy() });
+    }
     if (this.unge.visible) this.ungeLage('fnissar_mun', this.ungeHallFor('fnissar_mun'), 250, 2);
     /** @type {any} */ const fjader = ff ? this.add.image(fran.x, fran.y, ff.nyckel, ff.ram).setOrigin(0.5, 0.5) : this.add.rectangle(fran.x, fran.y, 2, 6, 0x1e1e24).setOrigin(0.5, 0.5);
     fjader.setAlpha(0); this.lagerLuft.add(fjader);
