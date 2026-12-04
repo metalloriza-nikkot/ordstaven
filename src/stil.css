@@ -1105,12 +1105,14 @@ html, body {
 @keyframes eftertext-in { from { opacity: 0; } to { opacity: 1; } }
 /* 153.4: ett kort i eftertexterna. Det mörka kortet och figuren ritas i världen (Rum.eftertextKort), och här står namnet
    under figuren, eller titeln och raderna mitt på när kortet inte har någon figur. Stort, i Lexend och med hög kontrast. */
-#eftertext.eftertext-kort { animation-duration: 0.6s; pointer-events: auto; }
+/* 155: kortet tar inte emot tryck, bara dess ▶: en replik på läsplattan ovanpå kortet (baronen) går att trycka på i
+   fönster där texten står i världen */
+#eftertext.eftertext-kort { animation-duration: 0.6s; pointer-events: none; }
+#eftertext .vidare { pointer-events: auto; }
 #eftertext.eftertext-kort .kort-text { position: absolute; left: 6%; width: 88%; top: 30%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--rum-hojd) * 0.045); text-align: center; color: #f6efd2; }
 #eftertext.eftertext-kort.med-figur .kort-text { top: 73%; }
 #eftertext.eftertext-kort .titel { position: static; width: auto; height: auto; color: #f6efd2; font-size: calc(var(--rum-hojd) * 0.11); font-weight: 700; letter-spacing: 0.05em; white-space: normal; }
 #eftertext.eftertext-kort .rader { position: static; width: auto; font-size: calc(var(--rum-hojd) * 0.065); gap: calc(var(--rum-hojd) * 0.03); }
 #eftertext.eftertext-kort .rader > div:first-child { font-size: inherit; font-weight: 400; }
 /* 155: titeln över slutbilden väntar på ett tryck när eftertexternas kort kommer efter den, med samma ▶ */
-#eftertext.med-vidare { pointer-events: auto; }
 #eftertext.eftertext-kort .vidare, #eftertext.med-vidare .vidare { position: absolute; right: 3%; bottom: 4%; font-size: calc(var(--rum-hojd) * 0.07); min-width: calc(var(--rum-hojd) * 0.14); min-height: calc(var(--rum-hojd) * 0.14); border-radius: 50%; border: 2px solid #f6efd2; background: rgba(246, 239, 210, 0.12); color: #f6efd2; cursor: pointer; }
