@@ -934,7 +934,8 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
       if (e.kort) {
         // ett kort i eftertexterna (153.4): figuren står i världen på det mörka kortet, och namnet och raderna under
         // den här, eller mitt på när kortet inte har någon figur. ▶ går vidare, som läsplattan
-        d.className = `eftertext-kort${e.figur ? ' med-figur' : ''}`;
+        // 156.3: ett kort utan figur med fler än två rader (FAR & SON PRODUKTION) har mindre text och börjar högre upp, så att allt ryms
+        d.className = `eftertext-kort${e.figur ? ' med-figur' : ''}${!e.figur && e.rader.length > 2 ? ' manga-rader' : ''}`;
         d.innerHTML = `<div class="kort-text">${e.titel ? `<div class="titel">${e.titel}</div>` : ''}${e.rader.length ? `<div class="rader">${e.rader.map((r) => `<div>${r}</div>`).join('')}</div>` : ''}</div><button type="button" class="vidare" aria-label="Vidare">▶</button>`;
       } else {
         d.setAttribute('aria-hidden', 'true');

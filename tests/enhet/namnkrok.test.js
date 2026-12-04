@@ -2,9 +2,10 @@
 // Namnet och mönstret här är påhittade. De riktiga står bara i ~/.config/ordstaven/ på den dator som pushar.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const KROK = fileURLToPath(new URL('../../verktyg/git-krokar/pre-push', import.meta.url));
@@ -60,6 +61,37 @@ describe('namnkontrollen före push', () => {
     git('reset', '-q', '--hard', 'HEAD~1');
     commit('e.txt', 'Trollibo är ett påhittat ord.\n');
     expect(push().status).toBe(0);
+  });
+  it('släpper igenom exakt en undantagen rad i sin fil, men inget annat (beslut 156.3)', () => {
+    const rad = JSON.stringify('Idé och regi: Pappa Ollibo');
+    const h = createHash('sha256').update(rad, 'utf8').digest('hex');
+    writeFileSync(join(repo, 'krokar', 'undantag.json'), JSON.stringify({ filer: { 'innehall/kap.json': [h] } }));
+    mkdirSync(join(repo, 'innehall'));
+    push();
+    // samma rad med indrag och komma i rätt fil går igenom
+    commit('innehall/kap.json', `{"rader": [\n   ${rad},\n   "Tack."\n]}\n`);
+    const ok = push();
+    expect(ok.status, ok.stderr).toBe(0);
+    // samma rad i en annan fil stoppas
+    commit('annan.json', `[${rad}]\n`);
+    expect(push().status).toBe(1);
+    git('reset', '-q', '--hard', 'HEAD~1');
+    // en ändrad rad i rätt fil stoppas
+    commit('innehall/kap.json', `{"rader": [${JSON.stringify('Idé och regi: Ollibo')}]}\n`);
+    expect(push().status).toBe(1);
+    git('reset', '-q', '--hard', 'HEAD~1');
+    // namnet i commit-meddelandet stoppas fast raden är undantagen
+    commit('innehall/kap.json', `{"rader": [${rad}, "Mer."]}\n`, 'Kortet med Ollibo');
+    expect(push().stderr).toMatch(/meddelande eller författare/);
+  });
+  it('repots undantag har exakt fyra rader, och bara i kapitel 5 (beslut 156.3)', () => {
+    const u = JSON.parse(readFileSync(join(dirname(KROK), 'undantag.json'), 'utf8'));
+    expect(Object.keys(u.filer)).toEqual(['content/den-gomda-dalen/kap-05.json']);
+    expect(u.filer['content/den-gomda-dalen/kap-05.json']).toHaveLength(4);
+    const kap = JSON.parse(readFileSync(fileURLToPath(new URL('../../content/den-gomda-dalen/kap-05.json', import.meta.url)), 'utf8'));
+    const kort = kap.scener.flatMap((sc) => sc.steg).find((st) => st.eftertext?.titel === 'Far & son produktion');
+    const h = kort.eftertext.rader.map((r) => createHash('sha256').update(JSON.stringify(r), 'utf8').digest('hex'));
+    expect(h).toEqual(u.filer['content/den-gomda-dalen/kap-05.json']);
   });
   it('stoppar pushen när namnfilen saknas eller är tom', () => {
     writeFileSync(join(hem, '.config', 'ordstaven', 'namn'), '# bara en kommentar\n');

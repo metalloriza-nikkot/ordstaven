@@ -11,9 +11,13 @@
 # text i en bilds metadata kommer med), filnamnen, commit-meddelandet och namnen på författare och committer.
 # Ett namn hittas i alla skiftlägen och böjningar (namnet med -s), men inte mitt i ett annat ord.
 #
+# Undantag (beslut 156.3): undantag.json bredvid kroken har exakta rader som får passera i en viss fil, som
+# SHA-256 av radens innehåll (utan indrag och avslutande komma). Ett namn i en annan rad, en annan fil, ett filnamn
+# eller ett commit-meddelande stoppas som förut.
+#
 # Koppla in: git config core.hooksPath verktyg/git-krokar
 # Kör aldrig git push --no-verify. Säger kroken nej, ta bort namnet och gör om commiten.
-import os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 HEM = os.path.expanduser('~/.config/ordstaven')
 NOLL = '0' * 40
@@ -25,6 +29,20 @@ def rader(fil):
             return [r.strip() for r in f if r.strip() and not r.lstrip().startswith('#')]
     except FileNotFoundError:
         return None
+
+
+def undantag():
+    fil = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'undantag.json')
+    try:
+        with open(fil, encoding='utf-8') as f:
+            return {k: set(v) for k, v in json.load(f).get('filer', {}).items()}
+    except FileNotFoundError:
+        return {}
+
+
+def undantagen(fil, text, tillatna):
+    rad = text.strip().rstrip(',').strip()
+    return hashlib.sha256(rad.encode('utf-8')).hexdigest() in tillatna.get(fil, ())
 
 
 def git(*arg):
@@ -46,6 +64,7 @@ def main():
     regler = [re.compile(r'(?<![A-Za-zÅÄÖåäöÉé])(' + alt + ')', re.IGNORECASE)]
     for m in rader(os.path.join(HEM, 'monster')) or []:
         regler.append(re.compile(m, re.IGNORECASE))
+    tillatna = undantag()
 
     commits = []
     for rad in sys.stdin.read().splitlines():
@@ -71,6 +90,8 @@ def main():
                 texten = fil  # filnamnet
             elif r.startswith('+') and not r.startswith('+++'):
                 texten = r[1:]
+                if undantagen(fil, texten, tillatna):
+                    continue
             else:
                 continue
             for rx in regler:

@@ -1,0 +1,11 @@
+{
+ "_om": "Undantag från namnkontrollen (beslut 156.3): exakt de fyra raderna på eftertextkortet FAR & SON PRODUKTION. Raderna står som SHA-256 av radens JSON-sträng (med citattecknen, utan indrag och komma), så att den här filen inte innehåller några namn. En rad gäller bara i sin fil. Nya undantag kräver ett beslut.",
+ "filer": {
+  "content/den-gomda-dalen/kap-05.json": [
+   "5d2f92daffc4f31dab6a980f08b3f2e4e33fa68cfb464dc23464e454c97dc127",
+   "c5662be136f60dabf10504e685c1dbd95192e6dd39823e2b792d1f81a012feda",
+   "a175705e07fd8e30d6f7bcc09888149979b5858ffee39943d96dc337f91ac134",
+   "1cd7aff33dec417390f4796a8b867abec02e24ab24348068f6218b940ada5bf9"
+  ]
+ }
+}

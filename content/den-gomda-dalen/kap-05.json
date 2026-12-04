@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.13",
+  "version": "0.14",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -33,7 +33,8 @@
   "andrat_v010": "2026-12-01 (beslut 150.4.2): syns_redan på 61 reaktioner och knuffar som visade text för den vuxne i en ruta. Ankomsten till molnkanten är Stils sidovy (ankomst_fran_berget, 150.3), och baronen säger \"Skata! Det är inte roligt!\" när Herr Skata skrattar i fäktningen.",
   "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp.",
   "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv.",
-  "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan."
+  "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan.",
+  "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet."
  },
  "var_var_vi": [
   {
@@ -1349,7 +1350,13 @@
      "typ": "mellanscen",
      "beskrivning": "Vilka som gjorde spelet.",
      "eftertext": {
-      "titel": "Far & son produktion"
+      "titel": "Far & son produktion",
+      "rader": [
+       "Idé och regi: Pappa Niklas",
+       "Ungen, hjälten och staven är ritade av Liam.",
+       "Tack för din nyfikenhet och inspiration.",
+       "I samarbete med Claude."
+      ]
      }
     },
     {

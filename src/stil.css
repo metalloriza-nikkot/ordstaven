@@ -1114,5 +1114,8 @@ html, body {
 #eftertext.eftertext-kort .titel { position: static; width: auto; height: auto; color: #f6efd2; font-size: calc(var(--rum-hojd) * 0.11); font-weight: 700; letter-spacing: 0.05em; white-space: normal; }
 #eftertext.eftertext-kort .rader { position: static; width: auto; font-size: calc(var(--rum-hojd) * 0.065); gap: calc(var(--rum-hojd) * 0.03); }
 #eftertext.eftertext-kort .rader > div:first-child { font-size: inherit; font-weight: 400; }
+#eftertext.eftertext-kort.manga-rader .kort-text { top: 19%; gap: calc(var(--rum-hojd) * 0.06); }
+#eftertext.eftertext-kort.manga-rader .titel { font-size: calc(var(--rum-hojd) * 0.085); }
+#eftertext.eftertext-kort.manga-rader .rader { font-size: calc(var(--rum-hojd) * 0.05); gap: calc(var(--rum-hojd) * 0.035); }
 /* 155: titeln över slutbilden väntar på ett tryck när eftertexternas kort kommer efter den, med samma ▶ */
 #eftertext.eftertext-kort .vidare, #eftertext.med-vidare .vidare { position: absolute; right: 3%; bottom: 4%; font-size: calc(var(--rum-hojd) * 0.07); min-width: calc(var(--rum-hojd) * 0.14); min-height: calc(var(--rum-hojd) * 0.14); border-radius: 50%; border: 2px solid #f6efd2; background: rgba(246, 239, 210, 0.12); color: #f6efd2; cursor: pointer; }
