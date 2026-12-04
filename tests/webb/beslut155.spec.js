@@ -188,3 +188,19 @@ test('154.5: ungen springer till mamma och mamma kommer emot, och vägen hem är
   // 154.5.2: utgången hem ligger i väster, där de kom in
   expect(await rum(page, (r) => r.ruta('molnen_ut')?.x)).toBeLessThan(40);
 });
+
+test('154.1.2: ungen stannar bredvid hjälten på skalet ute på floden, också när världen inte står still', async ({ page }) => {
+  test.setTimeout(90000);
+  const sc = kap('kap-03').scener.find((s) => s.id === 'k3s07_resan');
+  await starta(page, 'kap-03', 'k3s07_resan', 0, ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD']);
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.steg()?.foremal === 'flaska_i_handen')).toBe(true);
+  expect(sc.steg.some((st) => st.foremal === 'flaska_i_handen')).toBe(true);
+  // i den riktiga ordningen går världen en stund medan mellanscenen står (den vuxnes skärmdump på 0.134.0): ungen
+  // sprang då till bryggan på stranden
+  await rum(page, (r) => r.frys(false));
+  await page.waitForTimeout(4000);
+  const d = await rum(page, (r) => ({ h: { ...r.pos }, u: { ...r.ungePos }, fri: r.hinder.fri(r.pos) }));
+  expect(d.fri).toBe(false);
+  expect(Math.hypot(d.h.x - d.u.x, d.h.y - d.u.y)).toBeLessThan(30);
+  await page.screenshot({ path: 'test-results/beslut155-ungen-pa-skalet.png' });
+});

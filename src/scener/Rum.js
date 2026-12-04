@@ -7921,8 +7921,12 @@ export class Rum extends Phaser.Scene {
     // vid klippans fot (140.2.1): ungen väntar där den gled ned, tills stegen finns
     const vidFoten = !m && this.k4?.ungeVidFoten;
     if (vidFoten) { tx = vidFoten.x; ty = vidFoten.y; }
+    // 154.1.2: hjälten står där han inte kan gå (på sköldpaddans skal ute på floden, scenens plats): ungen stannar
+    // bredvid honom. Förut sprang den till närmaste fria punkt, bryggan på stranden, medan världen inte stod still
+    const hjaltenFri = this.hinder.fri(this.pos);
+    if (!m && !vidFoten && !hjaltenFri) { tx = this.ungePos.x; ty = this.ungePos.y; }
     // bakom hjälten i en vägg (han går längs väggen): ungen ställer sig på närmaste fria punkt (136)
-    if (!m && !vidFoten && !this.hinder.fri({ x: tx, y: ty })) { const f = this.hinder.narmasteFria({ x: tx, y: ty }); tx = f.x; ty = f.y; }
+    else if (!m && !vidFoten && !this.hinder.fri({ x: tx, y: ty })) { const f = this.hinder.narmasteFria({ x: tx, y: ty }); tx = f.x; ty = f.y; }
     // ungen som leder (141.6): den går ett stycke, stannar, vänder sig om och väntar tills hjälten är nära, och går
     // sedan vidare. Den kommer aldrig mer än ungefär en halv skärm före (38.1)
     const vantar = this.ungeVantarIn(m);
