@@ -1873,6 +1873,12 @@ export function skapaSpel(d) {
     // 116 (den vuxnes logg på 0.101.2): mellanscenen för den vuxne fryser inte världen, så han kan ha öppnat en skylt
     // under tiden (skylten på ön). Nästa steg börjar när han har läst klart, så att det aldrig tar skyltens läsplatta.
     if (skyltStangd) { logg.handelse('skylt', `${skyltOppen}: nästa steg väntar tills den är stängd`); await skyltStangd; }
+    // den vuxnes spelning på 0.136.0: SLUTA FÖR IDAG från pausmenyn medan passet tog slut. Berättelsen gick vidare bakom
+    // den sovande ungen. Nu väntar nästa steg tills han har tryckt ▶
+    const efterSomnen = !!soverNu;
+    if (soverNu) { logg.handelse('sluta för idag', 'nästa steg väntar på ▶'); await soverNu; }
+    // var nästa steg passets slut har han redan valt att sluta och sedan ▶: frågan kommer inte en gång till
+    passSlutBesvarat = efterSomnen && st.typ === 'sparpunkt' && !!st.pass_slut;
     aktuelltSteg = st;
     spelaPlatsensMusik(); // steget `musik` byter slinga, också när spelet startas om efter det
     if (st.typ !== 'ga_till') molnKedja = null;
@@ -4970,6 +4976,7 @@ export function skapaSpel(d) {
    * @param {any} [st]
    */
   async function passSlut(st) {
+    if (passSlutBesvarat) { passSlutBesvarat = false; tonaNasta = true; logg.handelse('sluta för idag', 'passets slut redan besvarat'); return; }
     rum.frys(true);
     tonaNasta = true; // nästa pass börjar en ny stund (ny dag): tona in
     ljud.spela('fest_mellan');
@@ -4982,10 +4989,18 @@ export function skapaSpel(d) {
     if (fr) sag(fr).then(() => {}, () => {});
     await new Promise((klar) => {
       s.querySelector('.fortsatt')?.addEventListener('click', () => { rost.tyst(); klar(undefined); });
-      s.querySelector('.paus')?.addEventListener('click', () => { rost.tyst(); ui.doljSkarm(); slutaForIdag().then(() => klar(undefined)); });
+      const sov = () => { passetsSov = null; rost.tyst(); ui.doljSkarm(); slutaForIdag().then(() => klar(undefined)); };
+      // samma val i pausmenyn medan rutan står (pausmenyn öppnades före passets slut) går hit, så att rutan inte står kvar
+      passetsSov = sov;
+      s.querySelector('.fortsatt')?.addEventListener('click', () => { passetsSov = null; });
+      s.querySelector('.paus')?.addEventListener('click', sov);
     });
     ui.doljSkarm();
   }
+  /** Han sov och tryckte ▶ just före passets slut. */
+  let passSlutBesvarat = false;
+  /** Passets slut står och väntar: SLUTA FÖR IDAG i pausmenyn väljer dess sovande unge. @type {null | (() => void)} */
+  let passetsSov = null;
 
   /**
    * 113.6: står kapitlets slutbild kvar (sköldpaddan mot berget), visas slutrutan över den i stället för på en tom
@@ -5035,14 +5050,21 @@ export function skapaSpel(d) {
    * en kort avslutning spelas, med ungen som somnar om den finns, annars utan. Sedan den sovande ungen och ▶, som
    * fortsätter där han var.
    */
-  async function slutaForIdag() {
+  /** Medan den sovande ungen står: berättelsen väntar (utfor). @type {Promise<void> | null} */
+  let soverNu = null;
+  function slutaForIdag() {
+    if (!soverNu) soverNu = soverOchVaknar().finally(() => { soverNu = null; });
+    return soverNu;
+  }
+  async function soverOchVaknar() {
     const s = aventyr.sluta_for_idag;
     const medUngen = !!tillstand.spelare.unge?.folj && !!tillstand.spelare.unge?.namn;
     logg.handelse('sluta för idag', medUngen ? 'med ungen' : 'före ungen');
     await taFoto('sluta för idag', true);
     spelaMusik(null);
     spara();
-    const varFryst = rum.fryst;
+    // världen står som steget lämnade den, inte som den stod (rum.fryst räknar med pausen, som just har stängts)
+    const varFryst = !!rum.frysSteg;
     rum.frys(true);
     for (const st of (s && (medUngen ? s.med_ungen : s.fore_ungen)) || []) {
       if (st.typ === 'replik') await replik(st);
@@ -5207,7 +5229,7 @@ export function skapaSpel(d) {
     m.querySelectorAll('.paus-val').forEach((el) => el.addEventListener('click', () => {
       const val = /** @type {HTMLElement} */ (el).dataset.val || '';
       ljud.spela('klick');
-      if (val === 'sluta_for_idag') { stangPaus(); slutaForIdag(); return; }
+      if (val === 'sluta_for_idag') { stangPaus(); if (passetsSov) passetsSov(); else slutaForIdag(); return; }
       // hjälteboken öppnas på den nya fliken, annars på staven
       // hjälteboken öppnas på NU medan ett uppdrag pågår (125.1), annars på den nya fliken eller staven
       ritaPaus(val === 'hjalteboken' ? (radioNu() ? 'nu' : FLIKAR.find(nyFlik) ?? 'staven') : /** @type {any} */ (val));
