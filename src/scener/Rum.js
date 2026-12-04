@@ -6682,6 +6682,9 @@ export class Rum extends Phaser.Scene {
       const art = ARTER[i % 3], hall = x.x < (this.storlek?.bredd ?? 640) / 2 ? 'hoger' : 'vanster';
       const fot = Math.round(x.y + x.h), mitt = Math.round(x.x + x.b / 2), land = mitt + (hall === 'hoger' ? 14 : -14);
       this.time.delayedCall(t0 + 1300, () => {
+        // 157.3 (lev156): när ungen har hoppat ur står det tomma skalet kvar, också när rummet ritas om
+        const tom = /** @type {any} */ (foremalsbild(this, 'agg_dal_klackt'));
+        if (tom) { this.ramFor.set(x.id, 'agg_dal_klackt'); const e = nu(); if (e?.active) { if (e.texture.key === tom.nyckel) e.setFrame(tom.ram); else e.setTexture(tom.nyckel, tom.ram); this.smutsig = true; } }
         const fb = /** @type {any} */ (foremalsbild(this, `unge_${art}_ner_01`)), fs = /** @type {any} */ (foremalsbild(this, `unge_${art}_${hall}_01`));
         const u = this.add.image(mitt, fot, fb.nyckel, fb.ram).setOrigin(0.5, 1).setScale(0.6);
         // inte i hogaBilder: de tas bort när rummet ritas om, och ungarna står kvar tills han lämnar rummet

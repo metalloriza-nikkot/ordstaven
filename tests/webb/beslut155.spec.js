@@ -89,6 +89,11 @@ test('154.1.5: dalens ägg spricker och ungar hoppar ut efter STORT LJUS', async
   await forbiTills(page, () => (window.__ORDSTAVEN.spel.scene.getScene('Rum').dalUngar || []).filter((u) => u.active && u.visible).length === 6, 15000);
   const n = await rum(page, (r) => (r.dalUngar || []).filter((u) => u.active && u.visible).length);
   expect(n).toBe(6);
+  // 157.3 (lev156): det tomma skalet står kvar där ungen hoppade ur
+  await page.waitForTimeout(400);
+  const skal = await rum(page, (r) => r.objekt.filter((y) => /^agg_frost_\d$/.test(y.id)).map((y) => [r.ritade.get(y.id)?.frame?.name, r.ramFor.get(y.id)]));
+  expect(skal.length).toBe(6);
+  for (const [ram, satt] of skal) { expect(ram).toBe('agg_dal_klackt'); expect(satt).toBe('agg_dal_klackt'); }
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toMatch(/\[regi\] dalens ägg kläcks/);
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).not.toMatch(/text för den vuxne|regin gav inget/);
   // ungarna syns: rummets bild ligger under figurerna, inte över dem (155.1)
