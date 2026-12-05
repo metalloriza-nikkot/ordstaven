@@ -211,9 +211,13 @@ RUMMEN = {
             # 78.4: tre vedpinnar på udden och ängen runt elden, bara på kvällen (innehållets syns_i). Han plockar upp
             # dem när han når dem (leta: true), och de ligger inte där han står när kvällen börjar
             sak('ved_1', 486, 290, 10, 6, sida='alla'), sak('ved_2', 618, 326, 10, 6, sida='alla'), sak('ved_3', 528, 366, 10, 6, sida='alla'),
-            # 71.5: i tillståndet kvall står byborna och Tant Rosa runt elden (fötterna, regi_<figur>_kvall)
-            punkt('regi_fiskaren_kvall', 556, 346), punkt('regi_tvatterskan_kvall', 582, 322),
-            punkt('regi_barnet_drake_kvall', 600, 346), punkt('regi_tant_rosa_kvall', 540, 322),
+            # 71.5: i tillståndet kvall står byborna och Tant Rosa samlade (fötterna, regi_<figur>_kvall). 158.4: på
+            # torget, vid lyktornas början, eftersom de inte hittar ned till udden i mörkret. När lyktorna är tända går
+            # de ned och står runt elden (regi_<figur>_efter_<pussel>, Rum.js)
+            punkt('regi_fiskaren_kvall', 470, 150), punkt('regi_tvatterskan_kvall', 500, 146),
+            punkt('regi_barnet_drake_kvall', 524, 152), punkt('regi_tant_rosa_kvall', 552, 140),
+            punkt('regi_fiskaren_efter_k2_lyktorna', 556, 346), punkt('regi_tvatterskan_efter_k2_lyktorna', 582, 322),
+            punkt('regi_barnet_drake_efter_k2_lyktorna', 600, 346), punkt('regi_tant_rosa_efter_k2_lyktorna', 540, 322),
             # 71.6: lyktor på pinnar längs stigen från torget ned till udden, släckta tills LJUS tänder dem
             sak('lyktor_udden', 558, 136, 8, 172, golv=True),
             # torget

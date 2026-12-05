@@ -256,7 +256,7 @@ describe('mellanscenernas bilder och bildkorten', () => {
     mamma_och_ungen: ['mamma_ropar_vanster_01', 'mamma_slickar_vanster_01', 'mamma_och_ungen_vanster_01', 'mamma_och_ungen_hoger_02'],
     mamma_kanner_igen: ['mamma_sned_ner_01', 'mamma_hoppar_vanster_03', 'mamma_hoppar_hoger_03'],
     // 146.2 (lev145)
-    baronen_tittar_pa_biten: ['baronen_tittar_pa_biten_01', 'baronen_tittar_pa_biten_02'], skuggan_kommer: ['efx_jatteskugga_hoger_01'],
+    baronen_tittar_pa_biten: ['baronen_tittar_pa_biten_01', 'baronen_tittar_pa_biten_02'], skuggan_kommer: ['unge1_fragar_ner_01'], // 158.4: marken skakar i stället för skuggan
     lovet: ['unge1_bar_lov_ner_01', 'unge1_bar_lov_upp_04', 'unge1_bar_lov_hoger_04', 'unge1_bar_lov_vanster_04'],
     ungen_nyser_biten: ['efx_bit_flyger_01', 'efx_bit_flyger_03', 'unge1_nysa_ner_01', 'bit_marken'], vralet: ['efx_vral_01', 'efx_vral_03'],
     dimman_glesnar: [], in_mot_vralet: ['unge1_glad_ner_01'], ungen_vander: ['unge1_lyssnar_ner_01', 'unge1_glad_ner_01'],

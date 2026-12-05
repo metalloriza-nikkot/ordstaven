@@ -7,18 +7,19 @@ const kap = (id) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dal
 test.beforeEach(({}, info) => { test.skip(!['mac-helskarm', 'ipad-10', 'mac-safari'].includes(info.project.name), 'tre projekt räcker'); });
 
 /** En sparning i en scen, och spelet startat där. */
-async function starta(page, kapitelId, scenId, steg = 0, formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'], visade = {}) {
+async function starta(page, kapitelId, scenId, steg = 0, formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'], visade = {}, extra = {}) {
   const k = kap(kapitelId);
   const scen = k.scener.findIndex((s) => s.id === scenId);
   await page.goto(`./?snabb&ny&kapitel=${kapitelId}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
-  await page.evaluate(({ kapitelId, scenId, scen, steg, pass, formler, visade }) => {
+  await page.evaluate(({ kapitelId, scenId, scen, steg, pass, formler, visade, extra }) => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
-    Object.assign(av, { kapitelId, scen, scenId, steg, startad: steg > 0, pass }); av.visade = { ...(av.visade || {}), ...visade };
+    Object.assign(av, { kapitelId, scen, scenId, steg, startad: steg > 0, pass }, extra); av.visade = { ...(av.visade || {}), ...visade };
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = formler;
+    t.installningar = { ...(t.installningar || {}), allaKapitelOppna: true };
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     localStorage.setItem('ordstaven_spar', JSON.stringify(t));
-  }, { kapitelId, scenId, scen, steg, pass: k.scener[scen].pass, formler, visade });
+  }, { kapitelId, scenId, scen, steg, pass: k.scener[scen].pass, formler, visade, extra });
   await page.goto(`./?snabb&kapitel=${kapitelId}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   await page.click('.start-knapp');
@@ -162,3 +163,205 @@ for (const ord of ['STEGE', 'REP', 'TRAPPA']) {
     expect(slut).toEqual(await rum(page, (r) => { const o = r.ruta("baronen_rot"); return { x: o.x + o.b / 2, y: o.y + o.h }; }));
   });
 }
+
+/** Figurens fötter i rummet (bilden står med origin 0.5, 1 eller i övre vänstra hörnet). */
+const fotter = (page, id) => rum(page, (R, id) => { const r = R.ritade.get(id); if (!r) return null; return { x: Math.round(r.x + (0.5 - (r.originX ?? 0)) * r.displayWidth), y: Math.round(r.y + (1 - (r.originY ?? 0)) * r.displayHeight) }; }, id);
+
+test('158.4: byborna står på torget när lyktorna är släckta, och går ned till elden när de är tända', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'kap-02', 'k2s10_elden', 0);
+  const BYBOR = ['fiskaren', 'tvatterskan', 'barnet_drake'];
+  // kväll, lyktorna släckta: byborna står samlade uppe vid torget (förut stod de redan vid elden på udden)
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'byn', tillstand: 'kvall', visade: [], mitt: { x: 500, y: 150 } }));
+  await page.screenshot({ path: 'test-results/158-byborna-torget.png' });
+  for (const id of BYBOR) expect((await fotter(page, id))?.y, `${id} på torget`).toBeLessThan(200);
+  // lyktorna tänds: de jublar och går ned längs lyktorna till elden
+  await rum(page, (R) => { R.pusselLost = (id) => id === 'k2_lyktorna'; R.byborJublarOchGar(); });
+  await page.waitForTimeout(1500);
+  const pa = await fotter(page, 'fiskaren');
+  expect(pa.y, 'fiskaren är på väg, inte framme direkt').toBeLessThan(330);
+  await expect.poll(async () => (await fotter(page, 'fiskaren'))?.y, { timeout: 15000 }).toBeGreaterThan(330);
+  for (const id of BYBOR) await expect.poll(async () => (await fotter(page, id))?.y, { timeout: 15000 }).toBeGreaterThan(300);
+  await page.evaluate(() => { const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); R.regiFokus = { x: 570, y: 330 }; });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'test-results/158-byborna-elden.png' });
+  expect(await rum(page, (R) => [...R.regiLogg])).toContain('byborna går ned till elden');
+  // kommer han in i rummet när lyktorna redan är tända står de vid elden
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'byn', tillstand: 'kvall', visade: [], mitt: { x: 560, y: 330 }, lost: ['k2_lyktorna'] }));
+  for (const id of BYBOR) expect((await fotter(page, id))?.y, `${id} vid elden`).toBeGreaterThan(300);
+});
+
+test('158.4: skepparen tar sig till bryggan när ön har stigit, i stället för att hoppa dit', async ({ page }) => {
+  test.setTimeout(60000);
+  await starta(page, 'kap-03', 'k3s03_hornet', 0);
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'floden', tillstand: 'rent', visade: [], mitt: { x: 460, y: 180 } }));
+  const fore = await fotter(page, 'skepparen');
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'floden', tillstand: 'on', visade: [], mitt: { x: 460, y: 180 }, nytt: false }));
+  const strax = await fotter(page, 'skepparen');
+  // han står kvar där han var när tillståndet byts, och går sedan till bryggan
+  expect(Math.hypot(strax.x - fore.x, strax.y - fore.y), 'han hoppar inte').toBeLessThan(12);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'test-results/158-skepparen-pa-vag.png' });
+  await expect.poll(async () => { const p = await fotter(page, 'skepparen'); return Math.hypot(p.x - 532, p.y - 192); }, { timeout: 10000 }).toBeLessThan(6);
+  expect(await rum(page, (R) => [...R.regiLogg])).toContain('skepparen tar sig till on');
+});
+
+test('158.4: baronen står i lerpölen vid bryggan', async ({ page }) => {
+  test.setTimeout(60000);
+  await starta(page, 'kap-02', 'k2s04_bryggan', 0);
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'bryggan', tillstand: null, visade: [], mitt: { x: 200, y: 120 } }));
+  const r = await rum(page, (R) => {
+    R.bryggfigurer('sitter');
+    const pol = R.ruta('leran_brygga'), baron = (R.bryggFig || []).find((f) => !f.skata);
+    R.regiFokus = { x: pol.x + pol.b / 2, y: pol.y + pol.h / 2 };
+    return { pol: { x: pol.x, y: pol.y, b: pol.b, h: pol.h }, fot: baron ? { x: baron.x, y: baron.y } : null };
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'test-results/158-baronen-polen.png' });
+  expect(r.fot).not.toBeNull();
+  expect(r.fot.x).toBeGreaterThanOrEqual(r.pol.x); expect(r.fot.x).toBeLessThanOrEqual(r.pol.x + r.pol.b);
+  expect(r.fot.y).toBeGreaterThanOrEqual(r.pol.y); expect(r.fot.y).toBeLessThanOrEqual(r.pol.y + r.pol.h);
+});
+
+test('158.4: ingen skugga när mamma kommer: marken skakar och det dunsar tre gånger, och sedan blir ungen rädd', async ({ page }) => {
+  test.setTimeout(60000);
+  await starta(page, 'kap-05', 'k5s05_dalen', 0);
+  await page.waitForTimeout(500);
+  const r = await rum(page, (R) => {
+    R.regiLogg.length = 0;
+    const skuggor = () => R.lagerLuft.list.filter((o) => o.frame?.name?.startsWith('efx_jatteskugga')).length;
+    const ms = R.k5Skuggan();
+    return { ms, skugga: skuggor() };
+  });
+  await page.waitForTimeout(r.ms + 200);
+  const logg = await rum(page, (R) => [...R.regiLogg]);
+  expect(r.skugga, 'jätteskuggan ritas inte').toBe(0);
+  expect(logg.filter((x) => x === 'ljud:duns').length).toBe(3);
+  expect(logg.indexOf('ungen rädd'), 'ungen blir rädd efter det sista dunset').toBeGreaterThan(logg.lastIndexOf('ljud:duns'));
+});
+
+test('158.6: skriften "Fem tut. Inte tre." står på en skylt på väggen bredvid hornet', async ({ page }) => {
+  test.setTimeout(60000);
+  await starta(page, 'kap-03', 'k3s03_hornet', 0);
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'floden', tillstand: 'rent', visade: [], mitt: { x: 590, y: 90 } }));
+  const r = await rum(page, (R) => {
+    const s = R.objekt.find((o) => o.id === 'hornet_skrift'), h = R.objekt.find((o) => o.id === 'hornet');
+    const bild = R.ritade.get('hornet_skrift');
+    return { s: s && { x: s.x, y: s.y, b: s.b, h: s.h, iBilden: !!s.iBilden }, h: h && { x: h.x, y: h.y, b: h.b, h: h.h }, egenBild: !!bild?.frame?.name && bild.visible };
+  });
+  await page.screenshot({ path: 'test-results/158-hornets-skylt.png' });
+  expect(r.s.iBilden, 'inte en del av hornets bild').toBe(false);
+  expect(r.egenBild, 'skylten har en egen bild').toBe(true);
+  // bredvid hornet, inte på det
+  const over = !(r.s.x >= r.h.x + r.h.b || r.s.x + r.s.b <= r.h.x || r.s.y >= r.h.y + r.h.h || r.s.y + r.s.h <= r.h.y);
+  expect(over).toBe(false);
+  expect(Math.abs(r.s.x - r.h.x)).toBeLessThan(40);
+});
+
+test('158.7: när han samlar pinnarna står en ram per pinne i molnet, utan siffror, och de fylls en i taget', async ({ page }) => {
+  test.setTimeout(120000);
+  await starta(page, 'kap-02', 'k2s10_elden', 4, undefined, {}, { rumstillstand: { byn: 'kvall' } });
+  await expect.poll(async () => { await vidare(page); return page.locator('#tanke:not([hidden]) .moln-ramar').count(); }, { timeout: 20000, intervals: [400] }).toBe(1)
+    .catch(async (e) => { console.log((await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-25).join('\n')); throw e; });
+  const ramar = page.locator('#tanke .moln-ramar');
+  await expect(ramar).toHaveAttribute('data-antal', '3');
+  await expect(ramar).toHaveAttribute('data-gjorda', '0');
+  expect(await page.locator('#tanke').textContent()).not.toMatch(/\d/);
+  await page.screenshot({ path: 'test-results/158-raknare-0.png' });
+  await anvand(page, 'ved_1');
+  // handen kommer när han står vid pinnen: tryck tills han har tagit den
+  await expect.poll(async () => { if (await ramar.getAttribute('data-gjorda') === '0') await page.keyboard.press('Space'); return ramar.getAttribute('data-gjorda'); }, { timeout: 10000, intervals: [700] }).toBe('1');
+  await expect(ramar).toHaveAttribute('data-gjorda', '1', { timeout: 10000 })
+    .catch(async (e) => { console.log((await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-20).join('\n')); throw e; });
+  await expect(page.locator('#tanke .moln-ram.fylld')).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/158-raknare-1.png' });
+  expect(await page.locator('#tanke').textContent()).not.toMatch(/\d/);
+});
+
+test('158.7: vid äggen står en ram per ägg i molnet, och de väckta är fyllda', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'kap-05', 'k5s06_aggen', 5);
+  await expect.poll(async () => { await vidare(page); return page.locator('#tanke:not([hidden]) .moln-ramar').count(); }, { timeout: 20000, intervals: [400] }).toBe(1)
+    .catch(async (e) => { console.log((await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-25).join('\n')); throw e; });
+  await expect(page.locator('#tanke .moln-ramar')).toHaveAttribute('data-antal', '3');
+  await expect(page.locator('#tanke .moln-ramar')).toHaveAttribute('data-gjorda', '1');
+  expect(await page.locator('#tanke').textContent()).not.toMatch(/\d/);
+  await page.screenshot({ path: 'test-results/158-raknare-aggen.png' });
+});
+
+test('158.10: Esc öppnar och stänger pausmenyn, men bara när pausknappen syns', async ({ page }) => {
+  test.setTimeout(60000);
+  await starta(page, 'kap-02', 'k2s02_byn', 0);
+  // en replik på läsplattan: Esc öppnar ingen meny och hoppar inte över repliken
+  const plattan = page.locator('#plattan:not([hidden])');
+  if (await plattan.count()) {
+    const text = await plattansText(page);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await expect(page.locator('#pausmeny')).toBeHidden();
+    expect(await plattansText(page)).toBe(text);
+  }
+  await expect.poll(async () => { await vidare(page); return page.locator('#hud-paus').isVisible(); }, { timeout: 20000, intervals: [400] }).toBe(true);
+  await expect.poll(async () => { await vidare(page); return plattan.count(); }, { timeout: 20000, intervals: [400] }).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pausmeny')).toBeVisible({ timeout: 3000 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pausmeny')).toBeHidden({ timeout: 3000 });
+  // utan pausknapp (gömd, som i en mellanscen) gör Esc ingenting
+  await page.evaluate(() => { document.querySelector('#hud-paus').hidden = true; });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#pausmeny')).toBeHidden();
+});
+
+/**
+ * 158.9: ankomsten till floden (ankomst_floden) fotograferas på tre vägar in i kapitel 3: direkt från kapitel 2,
+ * efter Sova vid kapitel 2:s slut, och från kapitelvalet i den vuxnes meny. Tre bilder per väg: han kommer gående,
+ * kameran över floden och tillbaka hos honom. Skärmdumparna ligger i test-results/ankomst/.
+ */
+async function ankomsten(page, vag) {
+  expect(await forbiTills(page, () => window.__ORDSTAVEN.scen() === 'k3s01_floden'
+    && window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.includes('ankomsten till floden'), 40000)
+    || (console.log(vag, (await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-30).join('\n')), false), `${vag}: regin ankomst_floden`).toBe(true);
+  const t0 = Date.now(), lage = [];
+  for (const [namn, ms] of [['1-gar', 400], ['2-floden', 2600], ['3-tillbaka', 4800]]) {
+    await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
+    await page.screenshot({ path: `test-results/ankomst/${vag}-${namn}.png` });
+    lage.push(await rum(page, (R) => ({ kamera: { x: Math.round(R.kamera.x), y: Math.round(R.kamera.y) }, pos: { ...R.pos }, svart: !!document.querySelector('#tona:not([hidden]), .tona.synlig') })));
+  }
+  // kameran glider ut över floden och tillbaka: den andra bilden visar något annat än den första
+  expect(Math.hypot(lage[1].kamera.x - lage[0].kamera.x, lage[1].kamera.y - lage[0].kamera.y), `${vag}: kameran visar floden`).toBeGreaterThan(8);
+  return lage;
+}
+
+test('158.9: ankomsten till floden direkt från kapitel 2', async ({ page }) => {
+  test.setTimeout(150000);
+  const sc = kap('kap-02').scener.find((s) => s.id === 'k2s10_elden');
+  await starta(page, 'kap-02', 'k2s10_elden', sc.steg.findIndex((s) => s.typ === 'sparpunkt') - 2, undefined, {}, { rumstillstand: { byn: 'kvall' } });
+  // passets slut: ▶ fortsätter
+  expect(await forbiTills(page, () => !!document.querySelector('.pass-slut .fortsatt'), 30000)).toBe(true);
+  await page.click('.pass-slut .fortsatt');
+  await ankomsten(page, 'direkt');
+});
+
+test('158.9: ankomsten till floden efter Sova vid kapitel 2:s slut', async ({ page }) => {
+  test.setTimeout(150000);
+  const sc = kap('kap-02').scener.find((s) => s.id === 'k2s10_elden');
+  await starta(page, 'kap-02', 'k2s10_elden', sc.steg.findIndex((s) => s.typ === 'sparpunkt') - 2, undefined, {}, { rumstillstand: { byn: 'kvall' } });
+  expect(await forbiTills(page, () => !!document.querySelector('.pass-slut .paus'), 30000)).toBe(true);
+  await page.click('.pass-slut .paus');
+  expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 30000)).toBe(true);
+  await page.click('.sover-nu .fortsatt');
+  await ankomsten(page, 'sova');
+});
+
+test('158.9: ankomsten till floden från kapitelvalet', async ({ page }) => {
+  test.setTimeout(150000);
+  await starta(page, 'kap-02', 'k2s10_elden', 0, undefined, {}, { rumstillstand: { byn: 'kvall' } });
+  await page.keyboard.press('Control+Shift+KeyM');
+  await page.click('#vuxenmeny .del[data-del="pass"]');
+  await page.locator('#vuxenmeny .pass-start', { hasText: 'Floden, pass 1' }).click();
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.click('.start-knapp');
+  await ankomsten(page, 'kapitelval');
+});

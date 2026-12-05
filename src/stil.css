@@ -481,6 +481,12 @@ html, body {
 #tanke::before { width: calc(46px * var(--t)); height: calc(46px * var(--t)); left: calc(18px * var(--t)); top: calc(-16px * var(--t)); }
 #tanke::after { width: calc(34px * var(--t)); height: calc(34px * var(--t)); left: calc(56px * var(--t)); top: calc(-10px * var(--t)); }
 #tanke .moln-bild { display: inline-flex; align-items: center; }
+/* 158.7: räknaren när han gör flera av samma sak: en ram per sak, utan siffror. En gjord ram har sakens bild eller bocken */
+#tanke .moln-ramar { display: flex; gap: calc(8px * var(--t)); margin-top: calc(10px * var(--t)); }
+#tanke .moln-ram { flex: none; display: inline-flex; align-items: center; justify-content: center; width: calc(52px * var(--t)); height: calc(52px * var(--t)); border: calc(4px * var(--t)) solid #8a6a3f; border-radius: calc(10px * var(--t)); background: #efe6d2; box-sizing: border-box; }
+#tanke .moln-bild .moln-ramar { margin: 0 0 0 calc(10px * var(--t)); }
+#tanke .moln-ram.fylld { background: #fff4c9; border-color: #c08a2e; }
+#tanke .moln-ram img { image-rendering: pixelated; width: 80%; height: auto; max-height: 80%; object-fit: contain; }
 #tanke .bild.bubbla .bubbla-ytter { box-shadow: none; background: none; width: auto; height: auto; }
 #tanke .bild.bubbla .bubbla-prick { display: none; }
 /* frågans rader i molnet står under varandra (en rad per .rad), inte i rad bredvid varandra */

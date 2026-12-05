@@ -219,3 +219,36 @@ export function molnetsInstruktioner(kapitel) {
   });
   return ut;
 }
+
+/**
+ * 158.7: räknaren i molnet när han gör flera av samma sak. En ram per sak och inga siffror, och en ram fylls när saken
+ * är gjord. Två sorter:
+ * - `foremal`: bokens steg klaras av ett P26 där han lyfter alla sakerna (pinnarna): en ram per föremål. Hur många
+ *   som är lyfta vet bara spelet, när pusslet pågår.
+ * - `pussel`: bokens steg klaras av det sista i en rad pussel i samma scen med samma namn och ett nummer (äggen:
+ *   k5_bo1, k5_bo2, k5_bo3): en ram per pussel, och de som är lösta före läget är fyllda.
+ * null när steget är en enda sak.
+ * @param {any} steg bokens steg @param {any} kapitel
+ * @returns {{ sort: 'foremal', pussel: string, ids: string[], bild: string | null } | { sort: 'pussel', ids: string[], pos: Pos[], bild: string | null } | null}
+ */
+export function stegRaknare(steg, kapitel) {
+  const pid = steg?.klart?.pussel;
+  if (!pid) return null;
+  const p = (kapitel?.pussel || []).find((/** @type {any} */ x) => x.id === pid);
+  // alla sakerna är likadana (tre pinnar), inte ett letande där en av dem är det han söker (mossan, snön)
+  const lika = Array.isArray(p?.innehall) && p.innehall.length > 1 && p.innehall.every((/** @type {any} */ x) => x === p.innehall[0]);
+  if (p?.typ === 'P26_krukorna' && p.verb === 'lyfta' && Array.isArray(p.foremal) && p.foremal.length > 1 && !p.sak_i_sista && lika) {
+    return { sort: 'foremal', pussel: pid, ids: [...p.foremal], bild: typeof p.innehall?.[0] === 'string' ? p.innehall[0] : null };
+  }
+  const m = /^(.*?)(\d+)$/.exec(pid);
+  if (!m) return null;
+  const si = (kapitel?.scener || []).findIndex((/** @type {any} */ s) => s.id === steg.klart.scen);
+  if (si < 0) return null;
+  /** @type {string[]} */ const ids = []; /** @type {Pos[]} */ const pos = [];
+  kapitel.scener[si].steg.forEach((/** @type {any} */ st, /** @type {number} */ j) => {
+    if (st.typ === 'pussel' && new RegExp(`^${m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\d+$`).test(st.pussel_id)) { ids.push(st.pussel_id); pos.push([si, j]); }
+  });
+  // ett annat steg i boken som klaras av ett av pusslen (tavlans två rader: LÄS TAVLAN och ÅK UPP) gör dem till olika saker
+  const andra = (kapitel.uppdrag || []).some((/** @type {any} */ u) => (u.steg || []).some((/** @type {any} */ x) => x !== steg && ids.includes(x?.klart?.pussel)));
+  return ids.length > 1 && !andra ? { sort: 'pussel', ids, pos, bild: null } : null;
+}

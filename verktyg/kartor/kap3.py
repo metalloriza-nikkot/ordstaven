@@ -59,7 +59,9 @@ FOREMALSBILDER = {
     # en del av bilden). Bilden står där Stil ritade den (hornet_plats), och hornet självt är det han står vid
     'hornet': {'bild': 'hornet_avsats_mjol', 'bild_tillstand': 'rent=hornet_avsats_rent,on=hornet_avsats_rent,kvall=hornet_avsats_rent',
                'bild_pa': 'hornet_plats'},
-    'hornet_skrift': {'i_bild_av': 'hornet'},
+    # 158.6: skriften står på en skylt på väggen bredvid hornet, inte på hornets band (texten syntes inte i bilden).
+    # Den lilla skylten från Farfars trädgård tills Stil ritar en skylt för väggen
+    'hornet_skrift': {'bild': 'skylt_liten'},
     # vattenhjulet (103.2): stilla på morgonen, och sedan ett varv i sex bilder, 250 ms per bild (golvets gräns, 45)
     'hjul': {'bild': 'vattenhjul_01', 'bild_tillstand': 'morgon=vattenhjul_stilla', 'bild_pa': 'hjul_plats',
              'bild_anim': ','.join(f'vattenhjul_0{i}' for i in range(1, 7)), 'anim_ms': 250, 'anim_i': 'hjul,rent,on,kvall'},
@@ -275,7 +277,8 @@ RUMMEN = {
             sak('hornet', 578, 96, 8, 9, sida='vanster', utsikt='on', blas=True, blas_vid='564,107'),
             # där hissen kommer upp: dörren ut till avsatsen (hissen själv står inne i kvarnen)
             sak('sackhiss', 500, 74, 20, 14, sida='under'),
-            sak('hornet_skrift', 572, 88, 6, 5, sida='vanster'),
+            # 158.6: på väggen öster om hornet, ovanför avsatsen. Han läser den underifrån
+            sak('hornet_skrift', 598, 70, 14, 14, sida='under'),
             # kvarnens brygga, och plankan från bryggan upp på ön (tillståndet on)
             sak('brygga_kvarn', 548, 196, 44, 22, golv=True),
             sak('planka_on', 560, 218, 24, 10, sida='over'),

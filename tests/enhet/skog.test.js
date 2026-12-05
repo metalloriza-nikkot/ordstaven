@@ -10,8 +10,10 @@ const kap = las('content/den-gomda-dalen/kap-01.json');
 describe('skogens kartor (Teknik 3)', () => {
   it('rutlagren läses: golvet, ridån och den hemliga stigen som syns med sitt föremål', () => {
     const k = lasKarta(las('kartor/den-gomda-dalen/glantan.tmj'));
-    expect(k.rutlager?.map((l) => l.namn)).toEqual(['golv', 'over', 'stig_backen']);
+    expect(k.rutlager?.map((l) => l.namn)).toEqual(['golv', 'over', 'stig_backen', 'trappa']);
     expect(k.rutlager?.[2].visasMed).toBe('stig_backen');
+    // 158.3: trappan upp till kullen syns först när TRAPPA är gjord
+    expect(k.rutlager?.[3].visasMed).toBe('trappa');
     expect(k.rutlager?.[0].data.every((id) => id >= 0)).toBe(true);
     // liv i skogen är inga föremål: de finns inte bland objekten och hindrar ingenting
     expect(k.omgivning?.map((o) => o.vad)).toEqual(['fjaril', 'fjaril', 'fagel']); // 5d: liv i sydost

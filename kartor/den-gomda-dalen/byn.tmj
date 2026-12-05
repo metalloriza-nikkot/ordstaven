@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 54,
+ "nextobjectid": 58,
  "properties": [
   {
    "name": "bild",
@@ -644,8 +644,8 @@
      "id": 32,
      "name": "regi_fiskaren_kvall",
      "type": "",
-     "x": 556,
-     "y": 346,
+     "x": 470,
+     "y": 150,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -656,8 +656,8 @@
      "id": 33,
      "name": "regi_tvatterskan_kvall",
      "type": "",
-     "x": 582,
-     "y": 322,
+     "x": 500,
+     "y": 146,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -668,8 +668,8 @@
      "id": 34,
      "name": "regi_barnet_drake_kvall",
      "type": "",
-     "x": 600,
-     "y": 346,
+     "x": 524,
+     "y": 152,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -680,6 +680,54 @@
      "id": 35,
      "name": "regi_tant_rosa_kvall",
      "type": "",
+     "x": 552,
+     "y": 140,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 36,
+     "name": "regi_fiskaren_efter_k2_lyktorna",
+     "type": "",
+     "x": 556,
+     "y": 346,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 37,
+     "name": "regi_tvatterskan_efter_k2_lyktorna",
+     "type": "",
+     "x": 582,
+     "y": 322,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 38,
+     "name": "regi_barnet_drake_efter_k2_lyktorna",
+     "type": "",
+     "x": 600,
+     "y": 346,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 39,
+     "name": "regi_tant_rosa_efter_k2_lyktorna",
+     "type": "",
      "x": 540,
      "y": 322,
      "width": 0,
@@ -689,7 +737,7 @@
      "point": true
     },
     {
-     "id": 36,
+     "id": 40,
      "name": "lyktor_udden",
      "type": "sak",
      "x": 558,
@@ -712,7 +760,7 @@
      ]
     },
     {
-     "id": 37,
+     "id": 41,
      "name": "dorr_rosa",
      "type": "utgang",
      "x": 376,
@@ -745,7 +793,7 @@
      ]
     },
     {
-     "id": 38,
+     "id": 42,
      "name": "brevram",
      "type": "sak",
      "x": 401,
@@ -773,7 +821,7 @@
      ]
     },
     {
-     "id": 39,
+     "id": 43,
      "name": "dorr_stort_bla",
      "type": "utgang",
      "x": 444,
@@ -801,7 +849,7 @@
      ]
     },
     {
-     "id": 40,
+     "id": 44,
      "name": "dorr_stort_rosa",
      "type": "utgang",
      "x": 392,
@@ -829,7 +877,7 @@
      ]
     },
     {
-     "id": 41,
+     "id": 45,
      "name": "dorr_litet_bla",
      "type": "utgang",
      "x": 464,
@@ -857,7 +905,7 @@
      ]
     },
     {
-     "id": 42,
+     "id": 46,
      "name": "tant_rosa",
      "type": "figur",
      "x": 404,
@@ -890,7 +938,7 @@
      ]
     },
     {
-     "id": 43,
+     "id": 47,
      "name": "brunnen",
      "type": "sak",
      "x": 488,
@@ -913,7 +961,7 @@
      ]
     },
     {
-     "id": 44,
+     "id": 48,
      "name": "stig_vassen",
      "type": "utgang",
      "x": 332,
@@ -946,7 +994,7 @@
      ]
     },
     {
-     "id": 45,
+     "id": 49,
      "name": "stig_dammen",
      "type": "utgang",
      "x": 552,
@@ -979,7 +1027,7 @@
      ]
     },
     {
-     "id": 46,
+     "id": 50,
      "name": "stig_bryggan",
      "type": "utgang",
      "x": 600,
@@ -1012,7 +1060,7 @@
      ]
     },
     {
-     "id": 47,
+     "id": 51,
      "name": "brygga_fran_torget",
      "type": "sak",
      "x": 604,
@@ -1030,7 +1078,7 @@
      ]
     },
     {
-     "id": 48,
+     "id": 52,
      "name": "rep_vassen",
      "type": "sak",
      "x": 326,
@@ -1048,7 +1096,7 @@
      ]
     },
     {
-     "id": 49,
+     "id": 53,
      "name": "skylt_vassen",
      "type": "sak",
      "x": 368,
@@ -1071,7 +1119,7 @@
      ]
     },
     {
-     "id": 50,
+     "id": 54,
      "name": "rep_brunnen",
      "type": "sak",
      "x": 546,
@@ -1089,7 +1137,7 @@
      ]
     },
     {
-     "id": 51,
+     "id": 55,
      "name": "skylt_brunnen",
      "type": "sak",
      "x": 528,
@@ -1112,7 +1160,7 @@
      ]
     },
     {
-     "id": 52,
+     "id": 56,
      "name": "rep_bryggan",
      "type": "sak",
      "x": 592,
@@ -1130,7 +1178,7 @@
      ]
     },
     {
-     "id": 53,
+     "id": 57,
      "name": "skylt_bryggan",
      "type": "sak",
      "x": 574,

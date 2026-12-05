@@ -30,7 +30,7 @@ import { ikon, uiBild } from './grans/ikoner.js';
 import { visaStartskarm, startBild } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
-import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet } from './karna/uppdrag.js';
+import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
 import { skapaUppdragslapp, lappText, stampelPlats, visaStampel, LAPP_IHOP_MS } from './grans/uppdragslapp.js';
 
 const KNUFF_MS = 9000;
@@ -574,13 +574,58 @@ export function skapaSpel(d) {
       if (instr && !ok) logg.handelse('moln', `ingen uppgift i molnet i ${aktuelltRum}: "${instr.text}" är ingen uppgift`);
       return ok ? instr : null;
     }
-    return { talare: 'berattare', text: lappTal(/** @type {string} */ (m.text)), upplast: true };
+    // 158.7: flera av samma sak (pinnarna, äggen): en ram per sak under raden
+    const raknare = m.sort === 'steget' ? raknareFor(l.nu) : null;
+    return { talare: 'berattare', text: lappTal(/** @type {string} */ (m.text)), upplast: true, ...(raknare ? { raknare } : {}) };
   };
+  /** 158.7: hur många av ett P26 med likadana saker han har lyft (pusslets id → föremålen), medan pusslet pågår. @type {Map<string, Set<string>>} */
+  const lyftaNu = new Map();
+  /**
+   * Räknaren för bokens steg: en ram per sak, och de gjorda är fyllda. Inga siffror (158.7). @param {any} steg
+   * @returns {{ bilder: (string | null)[], gjorda: number } | null}
+   */
+  function raknareFor(steg) {
+    const r = stegRaknare(steg, b?.kapitel);
+    if (!r) return null;
+    if (r.sort === 'foremal') {
+      const lyfta = lyftaNu.get(r.pussel) ?? new Set();
+      // de lyfta först, i den ordning han tog dem: föremålets egen bild i ramen
+      return { bilder: r.ids.map((id) => (lyfta.has(id) ? id : null)).sort((x, y) => (x ? 0 : 1) - (y ? 0 : 1)), gjorda: lyfta.size };
+    }
+    const pos = /** @type {[number, number]} */ (lappPos());
+    const gjorda = r.pos.filter((p) => jamfor(p, pos) < 0).length;
+    return { bilder: r.ids.map((_, i) => (i < gjorda ? '' : null)), gjorda };
+  }
+  /**
+   * 158.7: räknaren när berättelsen står mellan pussel som är flera av samma sak (äggen), också innan bokens steg
+   * har börjat. null annars. @returns {{ bilder: (string | null)[], gjorda: number } | null}
+   */
+  function raknareISteget() {
+    if (!b?.kapitel) return null;
+    const pos = /** @type {[number, number]} */ (lappPos());
+    for (const u of b.kapitel.uppdrag || []) for (const steg of u.steg || []) {
+      const r = stegRaknare(steg, b.kapitel);
+      if (r?.sort !== 'pussel' || jamfor(r.pos[0], pos) > 0 || jamfor(pos, r.pos[r.pos.length - 1]) > 0) continue;
+      const gjorda = r.pos.filter((p) => jamfor(p, pos) < 0).length;
+      return { bilder: r.ids.map((_, i) => (i < gjorda ? '' : null)), gjorda };
+    }
+    return null;
+  }
+  /** Räknarens ramar: en tom ram per sak som är kvar, och en fylld (sakens bild eller bocken) per gjord. @param {{ bilder: (string | null)[] }} r */
+  function raknareHtml(r) {
+    const ramar = r.bilder.map((id) => {
+      if (id === null) return '<span class="moln-ram"></span>';
+      const m = id ? rum.malBild?.(id) : null;
+      return `<span class="moln-ram fylld">${m ? `<img class="ram-bild" src="${m.url}" alt="" draggable="false">` : ikon('klar')}</span>`;
+    });
+    return `<span class="moln-ramar" data-gjorda="${r.bilder.filter((x) => x !== null).length}" data-antal="${r.bilder.length}">${ramar.join('')}</span>`;
+  }
   /** Molnets innehåll: bilden (eller lappen) och uppgiften med högtalaren. @param {string | null} bild @param {any} r */
   function molnHtml(bild, r) {
     // ordkortet (135.6): ordet han ska läsa eller stava står på ett eget kort i molnet, som i "Var var vi?"
     const kort = r?.ordAttLasa ? `<span class="moln-ord vvv-ord"><span class="vvv-text">${ui.rader(r.ordAttLasa.ord, varden(), 'kort-ord')}</span></span>` : '';
-    return `${bild ? `<span class="moln-bild">${bild}</span>` : ''}${kort}${r ? `<span class="instruktion">${ui.rader(r.text, varden())}</span><button type="button" class="moln-hogtalare" aria-label="Läs igen">${ikon('hogtalare')}</button>` : ''}`;
+    const ramar = r?.raknare ? raknareHtml(r.raknare) : '';
+    return `${bild ? `<span class="moln-bild">${bild}</span>` : ''}${kort}${r ? `<span class="instruktion">${ui.rader(r.text, varden())}${ramar}</span><button type="button" class="moln-hogtalare" aria-label="Läs igen">${ikon('hogtalare')}</button>` : ''}`;
   }
   /**
    * Vänta tills kameran står still (den har glidit dit den ska), eller tills framme() säger ja, som längst ms. Still
@@ -1417,7 +1462,7 @@ export function skapaSpel(d) {
     if (glida) { rum.frys(true); forra = await rum.bild(); }
     if (tonas) { rum.frys(true); await ui.tona(true, tid(300)); }
     rum.visa({ rum: scen.rum, scen: scen.id, tillstand: b.rumsTillstand(scen.rum), innehall: r ? innehallNu(r) : [], kvar: r ? kvarNu(r) : [], bytta: r ? byttaNu(r) : [], unge: tillstand.spelare.unge?.folj ?? !!tillstand.spelare.unge?.namn, nyttRum: nytt,
-      karta: scen.rum ? kartor[scen.rum] ?? null : null, franRum, delar: scen.rum ? delarIRummet(kartor[scen.rum]) : {}, visade: scen.rum ? b.visade(scen.rum) : [], utanScenPlats: tillbakaGenomDorren });
+      karta: scen.rum ? kartor[scen.rum] ?? null : null, franRum, delar: scen.rum ? delarIRummet(kartor[scen.rum]) : {}, visade: scen.rum ? b.visade(scen.rum) : [], utanScenPlats: tillbakaGenomDorren, lost: (/** @type {string} */ id) => losta.has(id) || pusselForbi(id) });
     tillbakaGenomDorren = false;
     // 146.8: figurer som saknar en sak tills han bär tillbaka den (baronen utan hatt)
     for (const f of figurerUtanSak()) rum.sattUtanSak?.(f.figur, f.sak);
@@ -1977,6 +2022,16 @@ export function skapaSpel(d) {
   }
 
   /**
+   * 158.2: det han hittar i en hög eller en buske, som Stils bildkort när det finns, annars Stils glitter. Aldrig en
+   * emoji (ekorren, veden och snäckan var emoji förut). @param {string} fynd @returns {string}
+   */
+  function fyndetsBild(fynd) {
+    if (bilder.harKort(fynd)) return bilder.html(fynd);
+    if (fynd !== 'tom') logg.handelse('reservbild', `fyndet ${fynd} har inget bildkort: glitter`);
+    return '✨';
+  }
+
+  /**
    * Ett dolt föremål kommer fram (lådan under löven, lappen Klaffen tappar, den hemliga stigen). Effekten
    * (att det syns resten av äventyret) är redan gjord: rummet ritas om, och föremålet hoppar till och lyser.
    * @param {any} st
@@ -2246,10 +2301,13 @@ export function skapaSpel(d) {
     // efter en dialog står målet kvar i molnet nere till vänster, med en bild och instruktionen, tills han är
     // framme. Efter ca 15 s nosar ungen mot målet, och följer ungen inte med än glimtar målet (beslut 31.2, 39.4)
     const instr = molnetsRad(instruktionFore(st));
-    const iMolnet = !!instr;
+    // 158.7: mellan pussel som är flera av samma sak (äggen) står ramarna i molnet, också utan instruktion
+    const ramarNu = instr ? null : raknareISteget();
+    const iMolnet = !!instr || !!ramarNu;
+    if (ramarNu) logg.handelse('moln', `räknaren: ${ramarNu.gjorda} av ${ramarNu.bilder.length} ramar fyllda`);
     malNu = st.mal;
     // bilden i molnet: stegets egen bild (krönet, som är en yta utan bild, 42.4), annars målets bild ur grafiken
-    const visaMal = () => { if (!iMolnet) return; visaMoln(st.bild ? bilder.html(st.bild) : malBild(st.mal), instr); placeraMoln([]); };
+    const visaMal = () => { if (!iMolnet) return; visaMoln(`${(st.bild ? bilder.html(st.bild) : malBild(st.mal)) ?? ''}${ramarNu ? raknareHtml(ramarNu) : ''}`, instr); placeraMoln([]); };
     // molnet flyttar undan när kameran eller hjälten rör sig, så att det aldrig täcker målet, hjälten eller ungen
     const omplacera = window.setInterval(() => { if (iMolnet && !ui.$('#tanke').hidden && ui.plattan.hidden) placeraMoln([]); }, 250);
     const start = speltid();
@@ -4500,6 +4558,16 @@ export function skapaSpel(d) {
     if (hugga) rum.svard(true);
     if (p.instruktion) await replik(p.instruktion);
     rum.frys(false);
+    // 158.7: tre likadana saker (pinnarna): molnet visar bokens steg och en ram per sak, som fylls när han tar den
+    const raknareNu = lyfta ? stegRaknare(radioNu()?.nu, b.kapitel) : null;
+    const raknar = raknareNu?.sort === 'foremal' && raknareNu.pussel === p.id;
+    const visaRaknaren = () => {
+      const r = molnetsRad(null);
+      if (!r?.raknare) return;
+      visaMoln(null, r); placeraMoln([]);
+      logg.handelse('moln', `räknaren: ${r.raknare.gjorda} av ${r.raknare.bilder.length} ramar fyllda`);
+    };
+    if (raknar) { lyftaNu.set(p.id, new Set()); visaRaknaren(); }
     /** @type {string[]} */
     let ids;
     if (p.foremal) {
@@ -4576,12 +4644,14 @@ export function skapaSpel(d) {
       // lyfta en sak som är det han hittar (pinnarna till elden, 93.5: ved_1 med innehållet ved): han tar den, och
       // den försvinner från marken som fjädern (80.3). Mossan och tången ligger kvar, eftersom det är något under dem
       if (lyfta && fynd && fynd !== 'tom' && (id === fynd || id.startsWith(fynd + '_'))) { rum.gomForemal(id, true); logg.handelse('plockar upp', id); }
+      if (raknar) { lyftaNu.get(p.id)?.add(id); visaRaknaren(); }
       if (fynd === 'bar') { av.bar++; ui.uppdateraHud(av); ljud.spela('bar'); await ui.visaFest('🫐', tid(600)); }
-      else if (fynd && fynd === k.sista) { ljud.spela(fynd.startsWith('kartbit') ? 'fest_stor' : 'fest_mellan'); await ui.visaFest(fynd.startsWith('kartbit') ? kartbitFest(Number(fynd.split('_')[1])) : bilder.emoji(fynd) || '✨', tid(900), true); }
-      else if (fynd && fynd !== 'tom') { ljud.spela('allmant'); await ui.visaFest(bilder.emoji(fynd) || '✨', tid(700)); }
+      else if (fynd && fynd === k.sista) { ljud.spela(fynd.startsWith('kartbit') ? 'fest_stor' : 'fest_mellan'); await ui.visaFest(fynd.startsWith('kartbit') ? kartbitFest(Number(fynd.split('_')[1])) : fyndetsBild(fynd), tid(900), true); }
+      else if (fynd && fynd !== 'tom') { ljud.spela('allmant'); await ui.visaFest(fyndetsBild(fynd), tid(700), true); }
       else await vanta(tid(300));
     }
     knuff.stopp();
+    if (raknar) { await vanta(tid(500)); visaMoln(null); lyftaNu.delete(p.id); }
     if (pekad) { rum.markera(pekad, false); rum.ungePekar(null); }
     if (p.falt) rum.behallDelar?.(ids.filter((_, i) => k.s.slagna[i] === null));
     if (hugga) rum.svard(false);
@@ -5267,7 +5337,17 @@ export function skapaSpel(d) {
   }
   function stangPaus() { rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik(); }
   ui.$('#hud-paus').addEventListener('click', () => { if (pausad || !ui.plattan.hidden) return; ljud.spela('klick'); oppnaPaus(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ui.$('#pausmeny').hidden) { e.preventDefault(); stangPaus(); } });
+  // 158.10: Esc öppnar och stänger pausmenyn på dator, men öppnar bara när pausknappen syns och går att trycka på (inte
+  // när läsplattan visar en replik eller ett pussel, när nosen är tänd eller i den vuxnes meny). Esc hoppar aldrig
+  // över en replik och svarar aldrig på ett pussel
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat) return;
+    if (!ui.$('#pausmeny').hidden) { e.preventDefault(); stangPaus(); return; }
+    const k = /** @type {HTMLElement} */ (ui.$('#hud-paus'));
+    const syns = !k.hidden && k.offsetParent !== null && getComputedStyle(k).visibility !== 'hidden' && k.getBoundingClientRect().width > 0;
+    if (!syns || pausad || !ui.plattan.hidden || ui.nosAktiv || !ui.$('#vuxenmeny').hidden) return;
+    e.preventDefault(); ljud.spela('klick'); logg.handelse('tangent', 'Esc öppnar pausmenyn'); oppnaPaus();
+  });
 
   // ------------------------------------------------------------------ start, slut, meny
   /**
@@ -5874,10 +5954,10 @@ export function skapaSpel(d) {
      * @param {{ rum: string, tillstand: string | null, visade: string[], mitt: { x: number, y: number } }} a
      * @returns {Promise<{ x: number, y: number, b: number, h: number }[]>} föremålen som ritades (id, ruta)
      */
-    async provaVisa({ rum: rumId, tillstand: t, visade, mitt }) {
+    async provaVisa({ rum: rumId, tillstand: t, visade, mitt, nytt = true, lost = [] }) {
       const r = (b.kapitel.rum || []).find((/** @type {any} */ x) => x.id === rumId);
       if (!r || !kartor[rumId]) return [];
-      rum.visa({ rum: rumId, tillstand: t, innehall: r.innehall, unge: false, nyttRum: true, karta: kartor[rumId], delar: delarIRummet(kartor[rumId]), visade, kvar: [], bytta: [] });
+      rum.visa({ rum: rumId, tillstand: t, innehall: r.innehall, unge: false, nyttRum: nytt, karta: kartor[rumId], delar: delarIRummet(kartor[rumId]), visade, kvar: [], bytta: [], lost: (/** @type {string} */ id) => lost.includes(id) });
       await vanta(30);
       /** @type {any} */ const R = rum;
       R.hjalte?.setVisible(false); R.ungeBild?.setVisible(false);
