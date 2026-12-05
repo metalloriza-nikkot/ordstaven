@@ -43,6 +43,28 @@ async function kanGa(page) {
   await page.waitForTimeout(600);
   return rum(page, (r) => ({ fryst: r.fryst, steg: r.frysSteg, paus: r.pausad }));
 }
+/**
+ * 158.1: ett steg till efter ▶. Han går med piltangenterna, och sedan fram till målet i molnet, och berättelsen går
+ * vidare till nästa steg.
+ */
+async function gorNagot(page) {
+  // på iPad finns inga piltangenter: där går han dit han trycker (nedan)
+  const pek = !!test.info().project.use.hasTouch;
+  let langst = pek ? 99 : 0;
+  for (const k of pek ? [] : ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp']) {
+    const fore = await rum(page, (r) => ({ ...r.pos }));
+    await page.keyboard.down(k); await page.waitForTimeout(400); await page.keyboard.up(k); await page.waitForTimeout(100);
+    const efter = await rum(page, (r) => ({ ...r.pos }));
+    langst = Math.max(langst, Math.hypot(efter.x - fore.x, efter.y - fore.y));
+  }
+  expect(langst, 'han går med piltangenterna').toBeGreaterThan(8);
+  const mal = await page.evaluate(() => window.__ORDSTAVEN.steg()?.mal);
+  expect(mal).toBeTruthy();
+  await page.evaluate((id) => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const f = r.standplats(r.ruta(id)); window.__ORDSTAVEN.gaMot(f.x, f.y); }, mal);
+  const slut = Date.now() + 20000;
+  while (Date.now() < slut && !(await page.evaluate((m) => window.__ORDSTAVEN.logg().includes(`[framme] ${m}`), mal))) await page.waitForTimeout(300);
+  expect(await page.evaluate((m) => window.__ORDSTAVEN.logg().includes(`[framme] ${m}`), mal), `han kommer fram till ${mal}`).toBe(true);
+}
 /** Pausmenyn, SLUTA FÖR IDAG, repliken förbi och ▶ på den sovande ungen. */
 async function sovOchFortsatt(page) {
   await page.click('#hud-paus');
@@ -66,6 +88,7 @@ test('vid passets slut: pausmenyn, SLUTA FÖR IDAG och ▶, och han kan gå i n�
   if (await page.locator('.pass-slut .fortsatt').count()) await page.click('.pass-slut .fortsatt');
   const d = await kanGa(page);
   expect(d.fryst, JSON.stringify(d)).toBe(false);
+  await gorNagot(page);
 });
 
 test('passets slut står under pausmenyn: SLUTA FÖR IDAG där väljer passets sovande unge, och han kan gå i nästa pass', async ({ page }) => {
@@ -84,6 +107,7 @@ test('passets slut står under pausmenyn: SLUTA FÖR IDAG där väljer passets s
   await page.click('.sover-nu .fortsatt');
   const d = await kanGa(page);
   expect(d.fryst, JSON.stringify(d)).toBe(false);
+  await gorNagot(page);
   expect(await page.evaluate(() => window.__ORDSTAVEN.scen())).toBe('k1s07_stigarna');
   await page.screenshot({ path: 'test-results/sluta-for-idag-nasta-pass.png' });
 });
@@ -95,4 +119,5 @@ test('mitt i ett gå-steg: pausmenyn, SLUTA FÖR IDAG och ▶, och han kan gå i
   await sovOchFortsatt(page);
   const d = await kanGa(page);
   expect(d.fryst, JSON.stringify(d)).toBe(false);
+  await gorNagot(page);
 });
