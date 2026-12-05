@@ -600,6 +600,9 @@ html, body {
 
 /* passets slut: den sovande ungen betyder "sluta för idag" (gråboxens unge, grön, med z z) */
 .unge-sover { position: relative; display: inline-block; width: 64px; height: 40px; }
+/* 158.2: Stils kort för att sluta för idag (lev158), i heltalsskala som bildkorten */
+.sov-kort { display: inline-flex; }
+.sov-kort .bild { width: 96px; height: 96px; image-rendering: pixelated; }
 .unge-sover .kropp { position: absolute; left: 0; bottom: 0; width: 64px; height: 32px; border-radius: 18px 18px 10px 10px; background: #5fae6a; box-shadow: inset 10px -6px 0 #9fd4a0; }
 .unge-sover .zz { position: absolute; right: -10px; top: -18px; font-size: 22px; font-weight: 700; font-style: italic; color: #4a3f34; letter-spacing: .1em; }
 .pass-slut .fraga-text { font-size: calc(40px * var(--t)); color: #f5ecd7; margin-bottom: 18px; text-align: center; }

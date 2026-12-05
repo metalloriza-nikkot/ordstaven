@@ -1456,6 +1456,8 @@ export class Rum extends Phaser.Scene {
       // 146.2 (lev145): de sista regierna i kapitel 5
       baronen_tittar_pa_biten: () => this.k5BaronenVisarBiten('tittar_pa_biten'),
       skuggan_kommer: () => this.k5Skuggan(),
+      // 158.4: Innehålls namn när mammas skugga är borta (marken skakar och dunsar), samma regi
+      marken_skakar: () => this.k5Skuggan(),
       prickarna: () => { this.k4Logg('prickarna'); return 400; },
       farfars_teckning: () => { this.k4Logg('farfars_teckning'); return 400; },
       lovet: () => this.k5Lovet(),
@@ -4481,10 +4483,10 @@ export class Rum extends Phaser.Scene {
     const b = this.ruta('brygga');
     if (!b) return 0;
     const x = (/** @type {number} */ sx) => Math.round(b.x + (sx * b.b) / RUM.bredd);
-    // 158.4: baronen står i lerpölen vid bryggan (kartans leran_brygga), där texten säger att han har fastnat. Förut
-    // stod han under sidovyns plats, i vattnet bredvid bryggan
-    const pol = this.ruta('leran_brygga');
-    const iPolen = pol ? { x: Math.round(pol.x + pol.b / 2), y: pol.y + pol.h - 4 } : { x: x(174), y: b.y + b.h + 14 };
+    // 158.4 (lev158b): baronen sitter fast i leran under bryggans landände (kartans regi_baronen_lera), som i sidovyn
+    // och texten. Förut stod han i vattnet bredvid bryggan
+    const lera = this.regiPunkter?.baronen_lera, pol = this.ruta('leran_brygga');
+    const iPolen = lera ? { x: lera.x, y: lera.y } : pol ? { x: Math.round(pol.x + pol.b / 2), y: pol.y + pol.h - 4 } : { x: x(174), y: b.y + b.h + 14 };
     if (lage === 'sitter') {
       this.bryggFig?.forEach((f) => f.destroy());
       this.bryggFig = [];

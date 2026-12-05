@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.19",
+  "version": "0.7.20",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -47,7 +47,8 @@
   "andrat_v0716": "2026-12-01 (beslut 149.7): kapitlet börjar med ankomsten från kapitel 1, en sidovy där de vandrar mot träsket (ankomst_trasket).",
   "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\".",
-  "andrat_v0719": "2026-12-03 (beslut 154): torgets skyltar pekar på det de talar om (pekar_pa), brevets fråga är inte en kopia, fjädern svävar (fjadern_svavar) och baronen i leran visar biten (baronen_lera_visar_biten)."
+  "andrat_v0719": "2026-12-03 (beslut 154): torgets skyltar pekar på det de talar om (pekar_pa), brevets fråga är inte en kopia, fjädern svävar (fjadern_svavar) och baronen i leran visar biten (baronen_lera_visar_biten).",
+  "andrat_v0720": "2026-12-05 (beslut 158.4): byborna står på torget när lyktorna tänds och går ner till udden efteråt. Ingen replik är ändrad."
  },
  "var_var_vi": [
   {
@@ -1454,7 +1455,7 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Ljuset hoppar från lykta till lykta, hela vägen till torget. Byborna jublar.",
+     "beskrivning": "Ljuset hoppar från lykta till lykta, hela vägen till torget. Byborna står kvar på torget och jublar. Sedan går de ner längs den upplysta stigen till udden.",
      "ljud": "glitter",
      "bild": "byborna_jublar"
     },

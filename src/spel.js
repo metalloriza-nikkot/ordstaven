@@ -5058,7 +5058,7 @@ export function skapaSpel(d) {
     rum.frys(true);
     tonaNasta = true; // nästa pass börjar en ny stund (ny dag): tona in
     ljud.spela('fest_mellan');
-    const sover = '<span class="unge-sover" aria-hidden="true"><span class="kropp"></span><span class="zz">z z</span></span>';
+    const sover = SOVER();
     // frågan: sparpunktens egen, annars äventyrets (sparpunkt_fraga i aventyr.json)
     const fr = st?.fraga ?? aventyr.sparpunkt_fraga?.text ?? null;
     const fraga = fr ? `<div class="fraga-text">${ui.rader(fr.text, varden())}</div>` : '';
@@ -5086,7 +5086,12 @@ export function skapaSpel(d) {
    */
   const overSlutbild = (s) => { if (rum.harSlutbild) { s.classList.add('over-slutbild'); logg.handelse('slutrutan', 'över slutbilden'); } };
 
-  const SOVER = '<span class="unge-sover" aria-hidden="true"><span class="kropp"></span><span class="zz">z z</span></span>';
+  /**
+   * Den sovande ungen i frågan vid passets slut och vid kapitlets slut: Stils kort `sov` (lev158, ungen under
+   * månarna), och gråboxens platshållare bara om kortet saknas (158.2).
+   */
+  const SOVER = () => (bilder.harKort('sov') ? `<span class="sov-kort" aria-hidden="true">${bilder.html('sov')}</span>`
+    : '<span class="unge-sover" aria-hidden="true"><span class="kropp"></span><span class="zz">z z</span></span>');
 
   // ------------------------------------------------------------------ låsta kapitel (aventyr.json: kapitel_last)
   /**
@@ -5117,7 +5122,7 @@ export function skapaSpel(d) {
         else if (st.typ === 'mellanscen' && st.syns_redan) await vanta(tid(SYNS_REDAN_MS));
         else if (st.typ === 'mellanscen' && st.beskrivning) { ui.visaRegi(st.beskrivning, 0); await vanta(tid(1500)); ui.doljRegi(); }
       }
-      const p = ui.visaSkarm(`<div class="pass-slut kapitel-last"><div class="stor-ikon">${SOVER}<span class="stjarna" aria-hidden="true">${ikon('stjarna', 'stor')}</span></div><button type="button" class="knapp stor igen" aria-label="Igen">▶</button></div>`);
+      const p = ui.visaSkarm(`<div class="pass-slut kapitel-last"><div class="stor-ikon">${SOVER()}<span class="stjarna" aria-hidden="true">${ikon('stjarna', 'stor')}</span></div><button type="button" class="knapp stor igen" aria-label="Igen">▶</button></div>`);
       overSlutbild(p);
       await new Promise((klar) => p.querySelector('.igen')?.addEventListener('click', () => klar(undefined), { once: true }));
       ui.doljSkarm();
@@ -5150,7 +5155,7 @@ export function skapaSpel(d) {
       else if (st.typ === 'mellanscen' && st.beskrivning) { ui.visaRegi(st.beskrivning, 0); await vanta(tid(1500)); ui.doljRegi(); }
     }
     rum.frys(true);
-    const p = ui.visaSkarm(`<div class="pass-slut sover-nu"><div class="stor-ikon">${SOVER}</div><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`);
+    const p = ui.visaSkarm(`<div class="pass-slut sover-nu"><div class="stor-ikon">${SOVER()}</div><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`);
     await new Promise((klar) => p.querySelector('.fortsatt')?.addEventListener('click', () => klar(undefined), { once: true }));
     ui.doljSkarm();
     logg.handelse('sluta för idag', 'fortsätter');

@@ -5,15 +5,15 @@
 // stegen i VANTAR, och testet säger till när ett av dem är rättat så att det kan strykas ur listan.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { kompileraUppdrag, lappenNu, molnetForSteg, jamfor } from '../../src/karna/uppdrag.js';
+import { kompileraUppdrag, lappenNu, molnetForSteg, jamfor, instruktionIMolnet } from '../../src/karna/uppdrag.js';
 
 const KAPITEL = ['01', '02', '03', '04', '05'].map((n) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/kap-${n}.json`, import.meta.url), 'utf8')));
 
 // Där boken redan säger rätt sak fast steget klaras senare: han hämtar halvan han tar upp, och lådan han går till är
 // den han öppnar
 const RATT_SAK = new Set(['k2s05_vassen/brev_halva_vatten', 'k4s05_stenfaltet/lada_farfar']);
-// 158.5: väntar på Innehåll (lövet i avskedet, och biten som ungen nyser ur hans hand)
-const VANTAR = new Set(['k5s07_avskedet/lovet', 'k5s04_glantan/bit_marken']);
+// 158.5: väntar på Innehåll (biten som ungen nyser ur hans hand). Lövet i avskedet har "Ta lövet!" (skript 158)
+const VANTAR = new Set(['k5s04_glantan/bit_marken']);
 
 /** Varje leta-steg där molnet visar ett annat steg i boken än det han gör. */
 function felSteg() {
@@ -22,6 +22,8 @@ function felSteg() {
     const { lista } = kompileraUppdrag(k);
     k.scener.forEach((/** @type {any} */ sc, /** @type {number} */ i) => sc.steg.forEach((/** @type {any} */ st, /** @type {number} */ j) => {
       if (st.typ !== 'ga_till' || !st.leta) return;
+      // berättarens instruktion direkt före står i molnet med sina egna ord (155.2), inte bokens steg
+      if (j > 0 && instruktionIMolnet(sc.steg[j - 1], st)) return;
       const l = lappenNu(lista, [i, j]);
       if (!l?.nu || molnetForSteg(l.nu, k, sc.rum).sort !== 'steget') return;
       const klart = l.k.steg[l.nuIndex].pos;
@@ -40,7 +42,7 @@ describe('158.5: molnet visar steget han gör', () => {
   it('listan över det som väntar på Innehåll är aktuell', () => {
     const kvar = new Set(felSteg().map((f) => f.id));
     expect([...VANTAR].filter((id) => !kvar.has(id)), 'rättat i innehållet: stryk ur VANTAR').toEqual([]);
-    // och lövet är det den vuxne såg: molnet säger KRAMA {UNGE} medan ungen ger honom lövet
-    expect(felSteg().find((f) => f.id === 'k5s07_avskedet/lovet')?.boken).toMatch(/KRAMA/);
+    // lövet, som den vuxne såg: molnet säger inte längre KRAMA {UNGE} medan ungen ger honom lövet
+    expect(felSteg().find((f) => f.id === 'k5s07_avskedet/lovet')).toBeUndefined();
   });
 });

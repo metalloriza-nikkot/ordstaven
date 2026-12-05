@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.14",
+  "version": "0.15",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -34,7 +34,8 @@
   "andrat_v011": "2026-12-02 (beslut 151.2): syns_redan på fäktningens hjälp.",
   "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv.",
   "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan.",
-  "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet."
+  "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet.",
+  "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet."
  },
  "var_var_vi": [
   {
@@ -865,13 +866,13 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "En jätteskugga glider över dem, samma skugga som på Farfars första kartbit. Ungen gömmer sig bakom hjälten och darrar.",
-     "bild": "skuggan_kommer"
+     "beskrivning": "Marken skakar. Ett dovt dunsande hörs, närmare och närmare. Ungen gömmer sig bakom hjälten och darrar.",
+     "syns_redan": true
     },
     {
      "typ": "replik",
      "talare": "berattare",
-     "text": "{unge} är rädd.",
+     "text": "Marken skakar! {unge} är rädd.",
      "upplast": true,
      "vantar_pa": "krama_ungen"
     },
@@ -1066,6 +1067,12 @@
     {
      "typ": "visa_foremal",
      "foremal": "lovet"
+    },
+    {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "Ta lövet!",
+     "upplast": true
     },
     {
      "typ": "ga_till",

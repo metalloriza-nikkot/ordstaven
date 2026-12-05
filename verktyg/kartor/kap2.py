@@ -257,6 +257,9 @@ RUMMEN = {
             sak('fisk_hopp', 180, 124, 14, 10, sida='alla'),
             # 72.7: leran vid bryggans landände, och Farfars skylt GÅ INTE I LERAN! (han läser den utan val)
             sak('leran_brygga', 80, 116, 36, 24, sida='alla', golv=True),  # 75.5: en pöl som i vassen
+            # 158.4 (lev158b): baronen sitter fast i leran under bryggans landände, fötterna här. Pölen där hjälten
+            # sjunker är kvar bredvid
+            punkt('regi_baronen_lera', 146, 134),
             sak('skylt_lera_brygga', 96, 62, 14, 14, sida='alla'),
             liv('fagel', 214, 62, 12, 12),  # en mås på en påle
         ],

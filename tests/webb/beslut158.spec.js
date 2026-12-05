@@ -206,21 +206,20 @@ test('158.4: skepparen tar sig till bryggan när ön har stigit, i stället för
   expect(await rum(page, (R) => [...R.regiLogg])).toContain('skepparen tar sig till on');
 });
 
-test('158.4: baronen står i lerpölen vid bryggan', async ({ page }) => {
+test('158.4: baronen sitter fast i leran under bryggan, inte i vattnet bredvid (lev158b)', async ({ page }) => {
   test.setTimeout(60000);
   await starta(page, 'kap-02', 'k2s04_bryggan', 0);
-  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'bryggan', tillstand: null, visade: [], mitt: { x: 200, y: 120 } }));
+  await page.evaluate(() => window.__ORDSTAVEN.provaVisa({ rum: 'bryggan', tillstand: null, visade: [], mitt: { x: 160, y: 120 } }));
   const r = await rum(page, (R) => {
     R.bryggfigurer('sitter');
-    const pol = R.ruta('leran_brygga'), baron = (R.bryggFig || []).find((f) => !f.skata);
-    R.regiFokus = { x: pol.x + pol.b / 2, y: pol.y + pol.h / 2 };
-    return { pol: { x: pol.x, y: pol.y, b: pol.b, h: pol.h }, fot: baron ? { x: baron.x, y: baron.y } : null };
+    const baron = (R.bryggFig || []).find((f) => !f.skata);
+    return { punkt: R.regiPunkter?.baronen_lera ?? null, fot: baron ? { x: baron.x, y: baron.y } : null };
   });
   await page.waitForTimeout(600);
-  await page.screenshot({ path: 'test-results/158-baronen-polen.png' });
-  expect(r.fot).not.toBeNull();
-  expect(r.fot.x).toBeGreaterThanOrEqual(r.pol.x); expect(r.fot.x).toBeLessThanOrEqual(r.pol.x + r.pol.b);
-  expect(r.fot.y).toBeGreaterThanOrEqual(r.pol.y); expect(r.fot.y).toBeLessThanOrEqual(r.pol.y + r.pol.h);
+  await page.screenshot({ path: 'test-results/158-baronen-leran.png' });
+  // Stils punkt i leran under bryggans landände (146, 134), som kartan säger
+  expect(r.punkt).toEqual({ x: 146, y: 134 });
+  expect(r.fot).toEqual({ x: 146, y: 134 });
 });
 
 test('158.4: ingen skugga när mamma kommer: marken skakar och det dunsar tre gånger, och sedan blir ungen rädd', async ({ page }) => {
@@ -349,6 +348,10 @@ test('158.9: ankomsten till floden efter Sova vid kapitel 2:s slut', async ({ pa
   const sc = kap('kap-02').scener.find((s) => s.id === 'k2s10_elden');
   await starta(page, 'kap-02', 'k2s10_elden', sc.steg.findIndex((s) => s.typ === 'sparpunkt') - 2, undefined, {}, { rumstillstand: { byn: 'kvall' } });
   expect(await forbiTills(page, () => !!document.querySelector('.pass-slut .paus'), 30000)).toBe(true);
+  // 158.2: Stils kort med ungen som sover (lev158), inte gråboxens gröna klump
+  await expect(page.locator('.pass-slut .paus .sov-kort img')).toBeVisible();
+  await expect(page.locator('.pass-slut .unge-sover')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/158-sov-kortet.png' });
   await page.click('.pass-slut .paus');
   expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 30000)).toBe(true);
   await page.click('.sover-nu .fortsatt');

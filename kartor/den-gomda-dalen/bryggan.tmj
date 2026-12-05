@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 15,
+ "nextobjectid": 16,
  "properties": [
   {
    "name": "bild",
@@ -251,6 +251,18 @@
     },
     {
      "id": 11,
+     "name": "regi_baronen_lera",
+     "type": "",
+     "x": 146,
+     "y": 134,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 12,
      "name": "skylt_lera_brygga",
      "type": "sak",
      "x": 96,
@@ -273,7 +285,7 @@
      ]
     },
     {
-     "id": 12,
+     "id": 13,
      "name": "fagel_214_62",
      "type": "omgivning",
      "x": 214,
@@ -291,7 +303,7 @@
      ]
     },
     {
-     "id": 13,
+     "id": 14,
      "name": "",
      "type": "vagg",
      "x": 0,
@@ -302,7 +314,7 @@
      "visible": true
     },
     {
-     "id": 14,
+     "id": 15,
      "name": "",
      "type": "vagg",
      "x": 0,

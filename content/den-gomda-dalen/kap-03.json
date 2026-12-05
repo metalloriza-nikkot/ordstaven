@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -34,7 +34,8 @@
   "andrat_v038": "2026-11-25 (beslut 125 och 127.5): stegen ÅK UPP TILL HORNET och BLÅS I HORNET, kramen som krama_ungen utan promenaden, Farfars knep, och skalkanten som hemlighet.",
   "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\".",
-  "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern."
+  "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern.",
+  "andrat_v0312": "2026-12-05 (beslut 158.6 och 158.8): skepparen säger Frukost! efter de tre tutarna (en replik han läser själv), och fem ställen säger skylten i stället för hornet. Texten på skylten är densamma, Fem tut. och Inte tre."
  },
  "var_var_vi": [
   {
@@ -99,7 +100,7 @@
     },
     {
      "talare": "farfar",
-     "text": "Nu står det något på hornet.",
+     "text": "Nu står det något på skylten.",
      "upplast": true,
      "via": "radio"
     }
@@ -408,8 +409,8 @@
     {
      "typ": "replik",
      "talare": "skepparen",
-     "text": "Letar du också efter ön?",
-     "upplast": true
+     "text": "Frukost!",
+     "upplast": false
     },
     {
      "typ": "replik",
@@ -558,13 +559,13 @@
    "steg": [
     {
      "typ": "mellanscen",
-     "beskrivning": "Mjölet är borta från hornet. På mässingen, där mjölet satt, syns målade bokstäver.",
+     "beskrivning": "Mjölet är borta från hornet. På skylten bredvid hornet syns målade bokstäver.",
      "syns_redan": true
     },
     {
      "typ": "replik",
      "talare": "berattare",
-     "text": "Det står något på hornet!",
+     "text": "Det står något på skylten!",
      "upplast": true
     },
     {
@@ -1436,12 +1437,12 @@
     "syns_redan": true
    },
    "knuff": {
-    "handling": "texten på hornet glimtar",
+    "handling": "texten på skylten glimtar",
     "syns_redan": true
    },
    "forenkla": {
     "efter_fel": 2,
-    "andring": "FEM lyser på hornet"
+    "andring": "FEM lyser på skylten"
    },
    "anteckning": "Manus 19 v0.4.1, k3_hornet (17/11: fem tut, beslut 99). P29_tryck: varje tryck på hornet är ett tut, och när det har varit tyst i tystnad_sek räknas tuten. Ingen klocka går innan första trycket. Det första tutet i pass 1 var ett enda tryck utan pussel (k3s02_loftet), som väckte skuggan och blåste bort mjölet så att texten syns. Fem är ett nytt antal, så det går inte att träffa rätt av en slump. Tre tut är frukost (visas först i k3s01). vid_antal har en nyckel per antal och 6+ för för många, tills Teknik säger om intervall går (99.6). Räknas som läsval i budgeten.",
    "efter_3_fel": {
@@ -2208,7 +2209,7 @@
       "scen": "k3s03_hornet",
       "pussel": "k3_hornet"
      },
-     "knep": "Läs vad det står på hornet!"
+     "knep": "Läs vad det står på skylten!"
     },
     {
      "text": "HITTA SKYLTEN",

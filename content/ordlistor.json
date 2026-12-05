@@ -2,8 +2,8 @@
  "$schema": "schema/ordlistor.schema.json",
  "format": 1,
  "meta": {
-  "version": "0.28",
-  "datum": "2026-12-03",
+  "version": "0.29",
+  "datum": "2026-12-05",
   "agare": "Innehåll",
   "textform": "Orden lagras med små bokstäver, formler i versaler. Böjda former (skogen, bron) står med när de används som alternativ.",
   "beskrivning": "Ordlistor 1-6 for ORDSTAVEN. Bilderna ar platshallare (emoji) for grabox. Ett ord ligger i den hogsta lista som nagot av dess drag kraver.",
@@ -31,7 +31,8 @@
   "andrat_v025": "Kapitel 5 v0.4 (beslut 141): tillbaka och snart (avskedet) och ordträdet (uppdragslappen).",
   "andrat_v026": "Kapitel 5 v0.7 (beslut 145.2): fel (mästarprovets fråga).",
   "andrat_v027": "Kapitel 5 v0.12 (beslut 152.4): hemma (raden i läsrummet).",
-  "andrat_v028": "Beslut 154: ja, nej."
+  "andrat_v028": "Beslut 154: ja, nej.",
+  "andrat_v029": "Beslut 158.8: frukost."
  },
  "listor": {
   "1": "Korta ljudenliga ord, 2-3 bokstaver, ingen konsonantgrupp, ingen dubbelteckning",
@@ -3834,6 +3835,16 @@
    "tema": "lästext",
    "flaggor": [],
    "varfor": "Beslut 154: brevets kort vid bryggan (154.3)"
+  },
+  {
+   "ord": "frukost",
+   "lista": 3,
+   "bild": null,
+   "tema": "lästext",
+   "flaggor": [
+    "berattelseord"
+   ],
+   "varfor": "Beslut 158.8: skepparens replik efter de tre tutarna, som han läser själv"
   }
  ]
 }
