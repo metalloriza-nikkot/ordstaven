@@ -223,7 +223,9 @@ test('kvällen i byn (71.5, 71.6, 78.4): tre vedpinnar, LJUS tänder lyktorna, e
   expect(kvall).toEqual(expect.arrayContaining(['unge', 'fiskaren', 'tant_rosa']));
   expect(kvall.some((k) => /^hjalte(:|$)/.test(k))).toBe(true);
   expect(eld && fisk).toBeTruthy();
-  expect(Math.hypot(fisk.x + fisk.b / 2 - (eld.x + eld.b / 2), fisk.y + fisk.h - (eld.y + eld.h / 2))).toBeLessThan(60);
+  // 158.4: när lyktorna är släckta står byborna på torget och inte vid elden (de hittar inte ned i mörkret)
+  expect(Math.hypot(fisk.x + fisk.b / 2 - (eld.x + eld.b / 2), fisk.y + fisk.h - (eld.y + eld.h / 2))).toBeGreaterThan(120);
+  expect(fisk.y + fisk.h).toBeLessThan(200);
   // 79.3, 80.2: kameran visar elden på udden när kvällen börjar, innan han ombeds hämta pinnar dit
   // 93.5: visas_forst är borta; kameran glider förbi elden när Tant Rosa går till lyktorna (rosa_vid_lyktorna)
   let sagElden = false;
@@ -499,9 +501,10 @@ test('under bryggan (42.6, Stil del 3b): sidovyn med baronen som gräver, Herr S
   const b = await O(() => window.__ORDSTAVEN.ruta('brygga'));
   const [baron, skata] = await fig();
   expect(baron.ram).toMatch(/^baronen_lera_ner_0[12]$/); expect(baron.synlig).toBe(true); // Stils baron i leran (93.7)
-  expect(baron.x).toBeGreaterThan(b.x); expect(baron.x).toBeLessThan(b.x + b.b); expect(baron.y).toBeGreaterThan(b.y + b.h);
+  // 158.4 (lev158b): i leran under bryggans landände, med fötterna på kartans regi_baronen_lera (146, 134)
+  expect({ x: baron.x, y: baron.y }).toEqual({ x: 146, y: 134 });
   expect(skata.ram).toBe('herr_skata_sitta_hoger_01');
-  expect(skata.x).toBeGreaterThan(b.x); expect(skata.x).toBeLessThan(baron.x); expect(skata.y).toBeLessThanOrEqual(b.y);
+  expect(skata.x).toBeGreaterThan(b.x); expect(skata.x).toBeLessThan(b.x + b.b); expect(skata.y).toBeLessThanOrEqual(b.y);
   // 95.6: luftskeppet är förtöjt vid masten så länge baronen är här, med repstegen nere på däcket och ett rep till masten
   const luft = () => O(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const l = r.luft; return l ? { fortojt: !!l.fortojt, rep: !!l.rep?.active, x: l.img.x, y: l.img.y, b: l.img.width, h: l.img.height, ram: l.img.frame.name, nyckel: l.img.texture.key, synlig: l.img.visible } : null; });
   const skepp = await luft();
