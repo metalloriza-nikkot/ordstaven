@@ -943,6 +943,9 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
         // 155: titeln står kvar tills han trycker, när eftertexternas kort kommer efter den
         if (e.vidare) { d.removeAttribute('aria-hidden'); d.classList.add('med-vidare'); d.insertAdjacentHTML('beforeend', '<button type="button" class="vidare" aria-label="Vidare">▶</button>'); }
       }
+      // 158.2: ▶ är spelets egen knapp (Stils ikon), som på läsplattan, och inte tecknet
+      d.querySelector('.vidare')?.classList.add('knapp');
+      ikonKnappar(d);
       varldslager.appendChild(d);
     },
     glid, tona,

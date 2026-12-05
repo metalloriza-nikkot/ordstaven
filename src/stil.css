@@ -1118,4 +1118,5 @@ html, body {
 #eftertext.eftertext-kort.manga-rader .titel { font-size: calc(var(--rum-hojd) * 0.085); }
 #eftertext.eftertext-kort.manga-rader .rader { font-size: calc(var(--rum-hojd) * 0.05); gap: calc(var(--rum-hojd) * 0.035); }
 /* 155: titeln över slutbilden väntar på ett tryck när eftertexternas kort kommer efter den, med samma ▶ */
-#eftertext.eftertext-kort .vidare, #eftertext.med-vidare .vidare { position: absolute; right: 3%; bottom: 4%; font-size: calc(var(--rum-hojd) * 0.07); min-width: calc(var(--rum-hojd) * 0.14); min-height: calc(var(--rum-hojd) * 0.14); border-radius: 50%; border: 2px solid #f6efd2; background: rgba(246, 239, 210, 0.12); color: #f6efd2; cursor: pointer; }
+/* 158.2: spelets egen knapp (papperet och Stils pil), som på läsplattan, i kortets nedre högra hörn */
+#eftertext.eftertext-kort .vidare, #eftertext.med-vidare .vidare { position: absolute; right: 3%; bottom: 4%; cursor: pointer; }

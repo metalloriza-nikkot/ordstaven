@@ -167,6 +167,7 @@ def rita(rum, karta, rutnr, storlek):
                 if blom and h(x, y, 5) % 3 == 0: g = ['gras_blommor_1', 'gras_blommor_2'][h(x, y, 6) % 2]
                 namn = wang('vatten', vatten, x, y) or wang('stig', stig, x, y) or g
             golv.append(rutnr[namn])
+    trappa_rutor = [0] * (B * H)
     if kulle:  # Stil 16, höjdkitet (10b): skugga på gräset söder och öster om kullen, och trappan i framsidan
         kx0, ky0 = int(kulle['x'] // R), int(kulle['y'] // R)
         kb, kh = int(kulle['width'] // R), int(kulle['height'] // R)
@@ -182,10 +183,12 @@ def rita(rum, karta, rutnr, storlek):
         skugga(kx0 + kb, ky0 + kh, 'skugga_SE')
         t = by.get('trappa')
         if t:
+            # 158.3: trappan är ett eget rutlager som syns när trappan har visats (bakom det gamla trädet). Förut
+            # stod den i golvet och syntes innan han hade gått till trädet
             tx0 = int(t['x'] // R)
             for i, sida in enumerate('VH'):
                 for y, del_ in ((ky0 + kh - 2, 'S'), (ky0 + kh - 1, 'F'), (ky0 + kh, 'fot')):
-                    golv[y * B + tx0 + i] = rutnr[f'trappa_{del_}_{sida}']
+                    trappa_rutor[y * B + tx0 + i] = rutnr[f'trappa_{del_}_{sida}'] + 1
     # trädridån längs kanterna (ovanför figurerna), med öppningar vid utgångar, starten och bäcken
     oppet = set()
     for o in obj:
@@ -228,6 +231,8 @@ def rita(rum, karta, rutnr, storlek):
             return rutnr.get(f'{n}_{under}', rutnr[n]) + 1 if under.startswith('skugga_') else rutnr[n] + 1
         data = [egen_ruta(x, y) for y in range(H) for x in range(B)]
         lager.append({'namn': oid, 'data': data, 'visas_med': oid})
+    if any(trappa_rutor):
+        lager.append({'namn': 'trappa', 'data': trappa_rutor, 'visas_med': 'trappa'})
     return lager
 
 

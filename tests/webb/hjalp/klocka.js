@@ -4,13 +4,27 @@
 // Väntan på något som kommer utifrån (bilder som laddas, ett tryck) görs med expect.poll eller waitForFunction,
 // som går i verklig tid medan spelets klocka går som vanligt.
 import { test as bas, expect } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { bevakaGrafik, grafikSedd } from './grafik.js';
 
 export const test = bas.extend({
-  page: async ({ page }, anvand) => {
+  page: async ({ page }, anvand, info) => {
+    // 158.2: GRAFIK_LISTA=1 samlar det varje test har sett av reservbilder och emojier (listan till Stil)
+    const lista = !!process.env.GRAFIK_LISTA;
+    if (lista) await bevakaGrafik(page);
     if (process.env.PW_VERKLIG_TID) { await anvand(page); return; } // för att jämföra med det gamla sättet
     await page.clock.install();
     page.waitForTimeout = (ms) => page.clock.runFor(ms);
     await anvand(page);
+    if (lista) {
+      const sett = await grafikSedd(page).catch((e) => [`FEL ${e}`]);
+      if (sett.length) {
+        const ut = process.env.GRAFIK_UT || 'test-results/grafik'; mkdirSync(ut, { recursive: true });
+        const namn = createHash('sha1').update(info.titlePath.join(' / ')).digest('hex').slice(0, 12);
+        writeFileSync(`${ut}/${namn}.json`, JSON.stringify({ test: info.titlePath.slice(1).join(' / '), sett }, null, 1));
+      }
+    }
   },
 });
 export { expect };

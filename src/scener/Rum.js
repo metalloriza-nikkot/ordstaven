@@ -268,6 +268,8 @@ export class Rum extends Phaser.Scene {
     this.regiLogg = [];
     /** @type {Set<string>} 149.3: det som har syntes i gråbox (föremål utan bild, regiernas former), för testet och listan */
     this.graboxSyns = new Set();
+    /** @type {Set<string>} 158.2: varje reservbild som har ritats (en färgad ruta i stället för Stils bild), för testet */
+    this.reserverSedda = new Set();
     /** @type {string | null} regin som körs just nu (149.3), så att former den ritar kan räknas som gråbox */
     this.regiNu = null;
     // kapitel 3 i gråbox (100.4): ungen är i floden (unge_simmar), sköldpaddans huvud och mjölet i hornet
@@ -749,8 +751,11 @@ export class Rum extends Phaser.Scene {
     this.ungeKlattrarSteg(); // också medan världen står still
     this.ungeSangSteg();
     this.foljSkuggor();
-    if (this.fryst) return;
+    // 158.3: det som just satte igång (kvarnstenen efter luckan) rör sig en stund också när världen står still
+    const baraEfter = this.fryst;
+    if (baraEfter && !(this.rorSigTill > nu)) return;
     for (const t of this.animerade) {
+      if (baraEfter && !(t.efter && this.rorSigEfter === t.efter)) continue;
       if (nu - t.senast < t.ms || !t.img.active) continue;
       t.senast = nu;
       const bx = t.img.getBounds();
@@ -863,13 +868,15 @@ export class Rum extends Phaser.Scene {
     if (ton) { this.sackBak?.setTint(ton); this.sackFram?.setTint(ton); }
     // Stils bild finns bara för taggkammen. Annan hjälmdekor (drakvimpeln, 76.4) är gråbox tills den är ritad
     // hjälmdekoren i Stils bilder: taggkammen och drakvimpeln (del 3b), <dekor>_<håll>_01
-    const dekorNamn = this.lager?.hjalmdekor;
+    const dekorNamn = this.lager?.hjalmdekor, dekor0 = dekorNamn;
     this.kam = dekorNamn && finns(`${dekorNamn}_ner_01`) ? this.add.image(0, 0, 'hjalte', `${dekorNamn}_ner_01`).setOrigin(0, 0) : null;
     this.stav = this.add.image(0, 0, fargad(this, 'stav', hjaltensByten(hud)), 'stav_hand_ner_01').setOrigin(0, 0).setVisible(!!this.harStav);
     // Farfars kompass hänger på ryggsäcken (LASMIG_126): kompass_rygg_<håll>_01 ovanpå säcken, framifrån vid remmen
     this.kompass = (this.tillbehor || []).includes('farfars_kompass') && finns('kompass_rygg_ner_01') ? this.add.image(0, 0, 'hjalte', 'kompass_rygg_ner_01').setOrigin(0, 0) : null;
     this.hjalte.add(/** @type {any[]} */ ([this.skugga, this.sackBak, this.kropp, this.sackFram, this.kompass, this.kam, this.stav].filter(Boolean)));
     // gråbox för det som inte har bilder än
+    if (sack && !sackBild) this.reserv(`hjältens ${this.sackNamn}`);
+    if (dekor0 && !this.kam) this.reserv(`hjälmdekoren ${dekor0}`);
     if (sack && !sackBild) this.hjalte.addAt(this.add.rectangle(11, 12, 4, 8, farg(sack)).setOrigin(0, 0), this.skugga ? 1 : 0);
     const dekor = this.lager?.hjalmdekor;
     // drakvimpeln: en pinne på hjälmen med en liten flagga. Annars tre taggar
@@ -1421,7 +1428,12 @@ export class Rum extends Phaser.Scene {
       fotspar_syns: () => this.kameranVisar(['fotspar'], 'fotspar_syns'),
       skatans_bo: () => this.kameranVisar(['buske_skata'], 'skatans_bo'),
       baronen_pa_roten: () => this.kameranVisar(['baronen_rot', 'rot_under'], 'baronen_pa_roten'),
-      baronen_klattrar_ner: () => this.k5FigurFran('baronen_rot', 130, -82, 2000, 'baronen_klattrar_ner', ['baronen_stege_klattrar_hel_01', 'baronen_stege_klattrar_hel_02']),
+      // 158.3: ordet han skrev vid roten (STEGE, REP eller TRAPPA) trollas fram ur staven, och baronen tar sig ner på det.
+      // Förut klättrade han ner själv, och formeln gjorde ingenting
+      stege_roten: () => this.rotenFormel('stege'),
+      rep_roten: () => this.rotenFormel('rep'),
+      trappa_roten: () => this.rotenFormel('trappa'),
+      baronen_klattrar_ner: () => (this.rotFormel ? this.baronenNerPaFormeln() : this.k5FigurFran('baronen_rot', 130, -82, 2000, 'baronen_klattrar_ner', ['baronen_stege_klattrar_hel_01', 'baronen_stege_klattrar_hel_02'])),
       kryper_under_roten: () => this.k5Kryper('rot_under'),
       baronen_gar_tillbaka: () => this.k5FigurGar('baronen_rot', -360, 80, 2600, true, 'baronen_gar_tillbaka'),
       en_stig_kvar: () => this.kameranVisar(['stig_d'], 'en_stig_kvar'),
@@ -4762,7 +4774,7 @@ export class Rum extends Phaser.Scene {
     let viaHissen = false;
     if (v.nyttRum || !this.harRum) { this.rumsbild = (this.harRum && v.karta?.bild) || null; this.falt = faltFor(this.rumsbild); this.mark = (this.harRum && v.karta?.mark) || null; this.rumId = v.rum; this.markObjekt = v.karta?.objekt || []; }
     this.visaUnge = v.unge;
-    if (v.nyttRum) { this.eftertextKort(null); this.dalUngar = []; this.tavlaSomSvavar?.destroy(); this.tavlaSomSvavar = null; for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.borta.clear(); this.flyttade.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
+    if (v.nyttRum) { this.eftertextKort(null); this.dalUngar = []; this.tavlaSomSvavar?.destroy(); this.tavlaSomSvavar = null; for (const id of [...this.ramSlinga.keys(), ...this.ramTimrar.keys()]) this.stoppaRamar(id); this.ramFor.clear(); this.dolda.clear(); this.borta.clear(); this.flyttade.clear(); this.ungeMal = null; this.ungeVagen = null; this.ungeVantan = null; this.ungePaStocken = false; this.ungeTittarPa = null; this.ungeKlattrar = null; this.stegeNu = null; this.ungeSang = null; this.ungeLyft = 0; this.ungeFast = null; this.hjalteFast = null; this.lerig = 0; this.undvik = []; this.hinderUndvik = null; this.regiFokus = null; this.forstFokus = false; this.rotFormel = null; if (this.ungeSvavar) { this.ungeSvavar.g?.destroy(); this.ungeSvavar = null; } for (const g of this.lagda) g.destroy(); this.lagda = []; this.sparrade.clear(); if (this.sover) { this.sover.andas?.remove(); this.sover = null; } this.vaknar = null; this.rensaRegi(); this.k3UngeIVattnet = false; this.k3Huvud = null; this.k3Mjol = null; this.k3Skugga = null; this.k3Simmar = null; this.k3Ankare = null; this.k3Bubbla = null; this.k3AnkareMitt = null; if (this.k4?.fjarran) { this.cameras.main.setZoom(1); this.b.vidFjarrvy?.(false); } this.k4 = null; this.rensaStig(); viaHissen = this.k3IHissen; this.k3IHissen = false; this.hjalte.setAlpha(1); this.unge.setAlpha(1); this.naraVinkat.clear(); this.blasNr++; if (this.hjaltePose?.startsWith('hjalte_blaser_')) this.sattPose(null); }
     this.tillstand = v.tillstand;
     // figurerna på kvällen (84.2): bilderna byggs första gången, sedan byts bara atlasens källa
     sattKvall(this, this.harRum && v.tillstand === 'kvall' ? KVALL_TABELL : null);
@@ -4803,7 +4815,9 @@ export class Rum extends Phaser.Scene {
       // en figur som klättrar ned när den visas (apan när den är räddad, 56.4): bara i rummet han redan är i
       const klattrar = v.nyttRum ? [] : this.objekt.filter((o) => o.klattrarFran && !fore.has(o.id)).map((o) => o.id);
       for (const g of this.hogaBilder) g.destroy(); this.hogaBilder.clear(); this.animerade = []; this.figurSkuggor = [];
-      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear();
+      // 158.3: formeln vid roten står kvar när rummet ritas om efter svaret (baronen flyttar till marken)
+      const rotImg = this.rotFormel?.img; if (rotImg) this.lagerObjekt.remove(rotImg, false);
+      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); if (rotImg?.active) this.lagerObjekt.add(rotImg); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear();
       this.sysslaNu = null; // sysslorna startas igen med de nya bilderna (livTick)
       this.ringarNu = null; this.ringSlinga?.remove(); this.ringSlinga = null; this.lagerRingar.removeAll(true);
       this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
@@ -5028,7 +5042,7 @@ export class Rum extends Phaser.Scene {
       // efter `sedan` går bild_anim_sedan i stället (153.3), och bild_anim står stilla
       const byttNu = !!this.bytta?.has(o.id);
       const ramar = ((byttNu ? o.bildAnimSedan : o.bildAnim) || []).filter((r) => foremalsbild(this, r)?.nyckel === fb.nyckel);
-      if (ramar.length > 1 && (!byttNu || !!o.bildAnimSedan) && (!o.animI || (!!this.tillstand && o.animI.includes(this.tillstand)))) this.animerade.push({ img, ramar, ms: o.animMs || 500, i: 0, senast: performance.now() + Math.random() * 300, paus: o.animPaus });
+      if (ramar.length > 1 && (!byttNu || !!o.bildAnimSedan) && (!o.animI || (!!this.tillstand && o.animI.includes(this.tillstand)))) this.animerade.push({ img, ramar, ms: o.animMs || 500, i: 0, senast: performance.now() + Math.random() * 300, paus: o.animPaus, efter: byttNu && o.bildAnimSedan ? o.sedan : undefined });
       this.ritade.set(o.id, /** @type {any} */ (img));
       return;
     }
@@ -5066,7 +5080,7 @@ export class Rum extends Phaser.Scene {
     const delar = this.delar[o.id];
     // rund (102.3): sköldpaddans skal i gråboxen är en ellips, mossgrönt med en mörk kant
     // 149.3: ett synligt föremål i gråbox (utom en dörr i en sidovägg, som är en mörk öppning)
-    if (!delar && !sidodorr) this.graboxSyns.add(`föremål ${this.rumId}:${o.id}`);
+    if (!delar && !sidodorr) { this.graboxSyns.add(`föremål ${this.rumId}:${o.id}`); this.reserv(`föremålet ${o.id}`); }
     const r = o.rund
       ? this.add.ellipse(o.x + o.b / 2, o.y + o.h / 2, o.b, o.h, 0x6f8a4a, 1).setStrokeStyle(3, 0x4a3a28, 1)
       : this.add.rectangle(o.x, o.y, o.b, o.h, fyll, delar ? 0 : 1).setOrigin(0, 0).setStrokeStyle(1, sidodorr ? 0x3a3129 : FARG.sakKant, delar ? 0 : 1);
@@ -5524,6 +5538,19 @@ export class Rum extends Phaser.Scene {
   }
 
   /**
+   * 158.3: det som satte igång av pusslet (bild_anim_sedan) rör sig i ms också när världen står still (rätt-rutan).
+   * @param {string} pusselId @param {number} ms
+   */
+  efterRatt(pusselId, ms) { this.rorSigEfter = pusselId; this.rorSigTill = performance.now() + ms; }
+  /** 158.2: rummet ritar en reservbild i stället för Stils bild. Står i loggen första gången. @param {string} vad */
+  reserv(vad) {
+    const nyckel = `${vad} (${this.rumId})`;
+    if (this.reserverSedda.has(nyckel)) return;
+    this.reserverSedda.add(nyckel);
+    this.b.logg?.handelse('reservbild', nyckel);
+    /** @type {any} */ (globalThis).__grafikRapport?.(`reservbild: ${nyckel}`); // testerna samlar över omladdningar
+  }
+  /**
    * Hjälten bär en sak som svävar efter honom (som ljusbollen), eller null. @param {number | null} farg
    * @param {string | null} [bild] sakens bild (expeditionsboken)
    */
@@ -5549,6 +5576,7 @@ export class Rum extends Phaser.Scene {
       this.regiLogg.push(`bar:${kort}`);
       return;
     }
+    this.reserv(`hjälten bär ${bild ?? 'filten'}`);
     const g = this.add.container(0, 0);
     g.add(this.add.rectangle(0, 0, 12, 8, farg).setOrigin(0, 0).setStrokeStyle(1, 0x4a3f34));
     for (let x = 1; x < 12; x += 3) g.add(this.add.rectangle(x, 8, 1, 2, farg).setOrigin(0, 0)); // fransar
@@ -6384,6 +6412,89 @@ export class Rum extends Phaser.Scene {
    * Kapitel 5 i gråbox (139.8): figuren kommer dit den står nu, från dx, dy bort (baronen klättrar ned från roten).
    * @param {string} id @param {number} dx @param {number} dy @param {number} ms @param {string} namn @returns {number}
    */
+  /**
+   * 158.3: formeln vid roten. Stegen, repet eller trappan (Stils bilder från klippan, LASMIG_122) tonas fram där
+   * baronen kan ta sig ner: från rotens kant till marken vid rotens västra sida, där han står sedan (plats_sedan).
+   * Ljuset från staven syns först. @param {'stege' | 'rep' | 'trappa'} sort @returns {number}
+   */
+  rotenFormel(sort) {
+    const b = /** @type {any} */ (this.ritade.get('baronen_rot'));
+    const o = this.ruta('baronen_rot');
+    if (!b || !o) return 0;
+    const fb = this.regiram(`klippa_${sort}`);
+    // mot rotens framsida, mellan spetsen i väster (rot_upp) och där baronen sitter: från marken där han står sedan
+    // och upp till rotens rygg
+    const spets = this.ruta('rot_upp');
+    const x = spets ? spets.x + 64 : Math.round(o.x - 40);
+    const nere = (o.platsSedan?.y ?? o.y + 82) + 24, uppe = nere - 72;
+    this.regiFokus = { x: Math.round((x + o.x) / 2), y: Math.round((uppe + nere) / 2) };
+    const ljus = this.regiram('efx_glimt_01');
+    if (ljus) {
+      const g = this.add.image(this.pos.x, this.pos.y - 14, ljus.nyckel, ljus.ram);
+      this.lagerLjust.add(g);
+      this.tweens.add({ targets: g, x, y: Math.round((uppe + nere) / 2), duration: 500, onUpdate: () => { this.smutsig = true; }, onComplete: () => g.destroy() });
+    }
+    /** @type {any} */ let img;
+    if (fb) {
+      img = this.add.image(x, nere, fb.nyckel, fb.ram).setOrigin(0.5, 1).setAlpha(0);
+    } else {
+      this.reserv(`${sort} vid roten`);
+      img = this.add.rectangle(x, nere, 12, nere - uppe, 0x8a5a2e).setOrigin(0.5, 1).setAlpha(0);
+    }
+    this.lagerObjekt.add(img); this.lagda.push(img);
+    this.time.delayedCall(450, () => {
+      this.b.ljud?.spela('stege');
+      this.tweens.add({ targets: img, alpha: 1, duration: 600, onUpdate: () => { this.smutsig = true; } });
+    });
+    this.rotFormel = { sort, x, uppe, nere, img };
+    this.regiLogg.push(`roten:${sort}`);
+    this.time.delayedCall(1600, () => { this.regiFokus = null; });
+    return 1500;
+  }
+
+  /**
+   * 158.3: baronen går fram till kanten av roten och tar sig ner på det hjälten trollade fram (klättrar på stegen och
+   * repet, går nedför trappan), och står sedan där han står resten av scenen (plats_sedan). @returns {number}
+   */
+  baronenNerPaFormeln() {
+    const r = /** @type {any} */ (this.ritade.get('baronen_rot'));
+    const f = this.rotFormel;
+    if (!r || !f) return 0;
+    const slut = { x: r.x, y: r.y };
+    // där han satt uppe på roten (kartans plats, som k5FigurFran förut: 130 åt höger och 82 upp från där han står sedan)
+    const start = { x: slut.x + 130, y: slut.y - 82 };
+    // figurens punkt är fötterna (mitt under): han går på rotens rygg till toppen av det han fick
+    const kant = { x: f.x, y: f.uppe + 6 };
+    const tex = r.texture?.key ? this.textures.get(r.texture.key) : null;
+    const har = (/** @type {string[]} */ n) => !!tex && n.every((x) => tex.has(x));
+    const ga = ['baronen_kal_ga_vanster_01', 'baronen_kal_ga_vanster_02', 'baronen_kal_ga_vanster_03', 'baronen_kal_ga_vanster_04'];
+    const klattra = ['baronen_stege_klattrar_hel_01', 'baronen_stege_klattrar_hel_02'];
+    const ner = ['baronen_kal_ga_ner_01', 'baronen_kal_ga_ner_02', 'baronen_kal_ga_ner_03', 'baronen_kal_ga_ner_04'];
+    const forut = medSakNamn(String(r.frame.name));
+    r.setPosition(start.x, start.y);
+    /** @type {string[]} */ let ramar = har(ga) ? ga : [];
+    let i = 0;
+    const ev = this.time.addEvent({ delay: 180, loop: true, callback: () => { if (ramar.length && r.active) { r.setFrame(ramar[i++ % ramar.length]); this.smutsig = true; } } });
+    const gaMs = Math.round(Math.max(600, Math.hypot(start.x - kant.x, start.y - kant.y) * 14));
+    const nerMs = Math.round(Math.max(900, (f.nere - kant.y) * 18));
+    this.regiFokus = { x: Math.round((start.x + f.x) / 2), y: Math.round((start.y + f.nere) / 2) };
+    this.tweens.add({ targets: r, x: kant.x, y: kant.y, duration: gaMs, onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); this.smutsig = true; }, onComplete: () => {
+      // stegen och repet: han klättrar med ansiktet mot roten; trappan: han går nedför
+      ramar = f.sort === 'trappa' ? (har(ner) ? ner : []) : (har(klattra) ? klattra : []);
+      if (f.sort !== 'rep') this.klatterLjud(nerMs, f.sort === 'trappa' ? 'trappa' : 'stege');
+      this.tweens.add({ targets: r, y: f.nere, duration: nerMs, ease: 'Sine.easeInOut', onUpdate: () => { r.y = Math.round(r.y); this.smutsig = true; }, onComplete: () => {
+        ramar = har(ga) ? ga : [];
+        this.tweens.add({ targets: r, x: slut.x, y: slut.y, duration: 500, onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); this.smutsig = true; }, onComplete: () => {
+          ev.remove(); if (r.active) { r.setFrame(forut); this.smutsig = true; }
+        } });
+      } });
+    } });
+    const ms = gaMs + nerMs + 600;
+    this.time.delayedCall(ms, () => { this.regiFokus = null; });
+    this.k4Logg(`baronen_klattrar_ner: på ${f.sort}`);
+    return ms + 200;
+  }
+
   k5FigurFran(id, dx, dy, ms, namn, ramar = null) {
     const r = /** @type {any} */ (this.ritade.get(id));
     if (!r) return 0;

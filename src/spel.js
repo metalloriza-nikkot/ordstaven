@@ -2773,7 +2773,15 @@ export function skapaSpel(d) {
       if (forsvinner.some((/** @type {any} */ o) => rum.ruta(o.id))) await visaScen(visadScen);
     }
     // ett pussel som byter en bild i rummet (bild_sedan: stubben med bären, den öppna skattlådan)
-    if (res && aktuelltRum && (kartor[aktuelltRum]?.objekt || []).some((/** @type {any} */ o) => o.sedan === p.id)) { losta.add(p.id); await visaScen(visadScen); }
+    if (res && aktuelltRum && (kartor[aktuelltRum]?.objekt || []).some((/** @type {any} */ o) => o.sedan === p.id)) {
+      losta.add(p.id); await visaScen(visadScen);
+      // 158.3: det som börjar röra sig efter svaret (kvarnstenen och vattnet i luckan) rör sig också medan rutan
+      // NU GÅR KVARNEN! står. Förut stod allt still under den (10e), och han såg en sten som inte snurrade
+      if ((kartor[aktuelltRum]?.objekt || []).some((/** @type {any} */ o) => o.sedan === p.id && o.bildAnimSedan?.length)) {
+        logg.handelse('rätt', `${p.id}: det som börjar röra sig rör sig också under rätt-rutan`);
+        rum.efterRatt?.(p.id, 6000);
+      }
+    }
     if (res && res.niva) {
       // en knuff före valet räknas som hjälp för nivån, men valet är rätt i föräldravyn (beslut 62.2)
       lasmotor.registrera({ pussel_id: p.id, typ: LASNIVA_TYP[p.typ] ?? p.typ, niva: res.niva, ratt: res.forstaForsoket, antal_forsok: res.forsok, hjalp_anvand: res.hjalp, knuff_fore: !!res.knuffFore, tid: speltid() - start });
@@ -5860,6 +5868,25 @@ export function skapaSpel(d) {
     lasSkylt(id) { const sk = skyltarIRummet().find((x) => x.id === id); if (sk) lasSkyltText(sk); return !!sk; },
     get stegIndex() { return b?.stegIndex ?? null; },
     lasmotor,
+    /**
+     * 158.3, för testet: visa ett rum i kapitlet i ett tillstånd med de dolda föremål som har visats, utan hjälten och
+     * ungen, och med kameran på en punkt. Testet jämför det som syns före och efter en formel eller handling.
+     * @param {{ rum: string, tillstand: string | null, visade: string[], mitt: { x: number, y: number } }} a
+     * @returns {Promise<{ x: number, y: number, b: number, h: number }[]>} föremålen som ritades (id, ruta)
+     */
+    async provaVisa({ rum: rumId, tillstand: t, visade, mitt }) {
+      const r = (b.kapitel.rum || []).find((/** @type {any} */ x) => x.id === rumId);
+      if (!r || !kartor[rumId]) return [];
+      rum.visa({ rum: rumId, tillstand: t, innehall: r.innehall, unge: false, nyttRum: true, karta: kartor[rumId], delar: delarIRummet(kartor[rumId]), visade, kvar: [], bytta: [] });
+      await vanta(30);
+      /** @type {any} */ const R = rum;
+      R.hjalte?.setVisible(false); R.ungeBild?.setVisible(false);
+      R.regiFokus = { ...mitt };
+      const st = R.storlek || { bredd: 320, hojd: 192 };
+      R.sattKamera({ x: Math.max(0, Math.min(st.bredd - 320, mitt.x - 160)), y: Math.max(0, Math.min(st.hojd - 192, mitt.y - 96)) });
+      await vanta(60);
+      return R.objekt.filter((/** @type {any} */ o) => R.ritade.get(o.id)?.visible).map((/** @type {any} */ o) => o.id);
+    },
     /**
      * 149.3, för testet: visa varje rum i kapitlet i varje tillstånd med allt innehåll (också det dolda), och spela
      * varje mellanscen med bild i sitt rum. Svarar med det som syntes i gråbox: föremål utan bild, former som en regi
