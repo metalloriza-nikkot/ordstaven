@@ -37,6 +37,8 @@ import slutetM4a from '../../assets/ljud/musik/slutet.m4a?url';
 import slutetOgg from '../../assets/ljud/musik/slutet.ogg?url';
 import dalenFrostM4a from '../../assets/ljud/musik/dalen_frost.m4a?url';
 import dalenFrostOgg from '../../assets/ljud/musik/dalen_frost.ogg?url';
+import bergetM4a from '../../assets/ljud/musik/berget.m4a?url';
+import bergetOgg from '../../assets/ljud/musik/berget.ogg?url';
 import styckeRasetM4a from '../../assets/ljud/musik/stycke_raset.m4a?url';
 import styckeRasetOgg from '../../assets/ljud/musik/stycke_raset.ogg?url';
 import { pausPlan } from '../karna/musik.js';
@@ -75,6 +77,8 @@ export const MUSIK = /** @type {Record<string, { m4a: string, ogg: string, loopS
   // kapitel 5 (lev139): slutbildernas slinga och den frostiga dalen
   slutet: { m4a: slutetM4a, ogg: slutetOgg, loopStart: 0.5, loopEnd: 62.435488 },
   dalen_frost: { m4a: dalenFrostM4a, ogg: dalenFrostOgg, loopStart: 0.5, loopEnd: 53.833333 },
+  // bergets stig och stenfält (lev154, 158.11): 58,2 s i A mixolydisk, Stils slutpunkt
+  berget: { m4a: bergetM4a, ogg: bergetOgg, loopStart: 0.5, loopEnd: 58.681814 },
 });
 /** Byte mellan slingor: den gamla tonas ut och den nya in på ca 1 s (Stil, 10c). Efter pausen tonas den in mjukare. */
 /**

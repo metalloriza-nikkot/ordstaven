@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Berget",
-  "version": "0.18",
+  "version": "0.19",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 21 v0.5.2, manus 21 v0.3.1 och ritningarna 21b v0.2.1, godkända av den vuxne (beslut 118.1).",
@@ -38,7 +38,8 @@
   "andrat_v15": "2026-12-01 (beslut 149.2 och 149.4–149.6): gaffelns fråga med ledtråden och HITTA GROTTAN AV IS som är klart vid mynningen, ungen som visar isflaken och instruktionen utan ordet, och Farfar och GÅ MOT MOLNKANTEN efter skrinet.",
   "andrat_v016": "2026-12-01 (beslut 150.4.2): syns_redan på 41 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v017": "2026-12-02 (beslut 151.2): syns_redan på knuffen i k4_stig_valv, k4_stig4 och k4_stig3.",
-  "andrat_v018": "2026-12-03 (beslut 154): Farfars ledtråd ligger bland snöhögarna, räddningsmusiken från raset till STOR SKÖLD, och tystnad när det blir svart i grottan."
+  "andrat_v018": "2026-12-03 (beslut 154): Farfars ledtråd ligger bland snöhögarna, räddningsmusiken från raset till STOR SKÖLD, och tystnad när det blir svart i grottan.",
+  "andrat_v019": "2026-12-04 (beslut 157): bergets slinga på stigen och stenfältet."
  },
  "var_var_vi": [
   {
@@ -161,7 +162,8 @@
      "papper": "traskylt"
     }
    },
-   "anteckning": "2 × 1 skärmar (manus 21 v0.3.1). Bergets fot vid floden i väster, där sköldpaddan lägger till, och stigen upp mot öster. Vid gaffeln tre gamla skyltar (läsval i rummet). Stig 1 (UPP, P18) är isade flak uppför branten, med ordet på en gammal stolpe: kartan har stig_k4_stig1. Grottans mynning med fyra snöhögar. Toppen ryker, och luftskeppet hänger över den. Inget block här (116.5): blocket står på stenfältet."
+   "anteckning": "2 × 1 skärmar (manus 21 v0.3.1). Bergets fot vid floden i väster, där sköldpaddan lägger till, och stigen upp mot öster. Vid gaffeln tre gamla skyltar (läsval i rummet). Stig 1 (UPP, P18) är isade flak uppför branten, med ordet på en gammal stolpe: kartan har stig_k4_stig1. Grottans mynning med fyra snöhögar. Toppen ryker, och luftskeppet hänger över den. Inget block här (116.5): blocket står på stenfältet.",
+   "musik": "berget"
   },
   {
    "id": "berget_gangen",
@@ -384,7 +386,8 @@
       "Den är ____."
      ]
     }
-   }
+   },
+   "musik": "berget"
   }
  ],
  "scener": [
