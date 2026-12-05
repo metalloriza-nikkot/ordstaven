@@ -1,6 +1,7 @@
 // @ts-check
 // Gråboxens rum: grå golv, objekt som rutor, hjälten och ungen som block, och ljuset (natt, upplyst, morgon).
 // All text (objektens namn, lappar) ritas i textlagret, aldrig här.
+import { uiBild } from '../grans/ikoner.js';
 import Phaser from 'phaser';
 import { RUM } from '../karna/skalning.js';
 import { FIGUR, steg } from '../karna/rorelse.js';
@@ -5017,6 +5018,9 @@ export class Rum extends Phaser.Scene {
     const g = this.naraRam; g.clear();
     const o = id ? this.ruta(id) : null;
     if (!o) return;
+    // 159.6 (LASMIG_158d): med Stils bubbla ritas ingen guldram runt saken. Bubblan säger "tryck här", och guld
+    // betyder bara rätt svar. Gråboxens ram och lock finns kvar utan bubblan
+    if (uiBild('bubbla_tom_01')) return;
     g.lineStyle(2, FARG.markerad, 1).strokeRect(o.x - 1, o.y - 1, o.b + 2, o.h + 2);
     // locket lyfts lite (gråboxens tecken för "här kan du göra något")
     if (o.sort === 'sak') g.fillStyle(0xfff2b0, 0.9).fillRect(o.x + 2, o.y - 4, o.b - 4, 2);

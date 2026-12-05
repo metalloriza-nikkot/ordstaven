@@ -60,8 +60,8 @@ FOREMALSBILDER = {
     'hornet': {'bild': 'hornet_avsats_mjol', 'bild_tillstand': 'rent=hornet_avsats_rent,on=hornet_avsats_rent,kvall=hornet_avsats_rent',
                'bild_pa': 'hornet_plats'},
     # 158.6: skriften står på en skylt på väggen bredvid hornet, inte på hornets band (texten syntes inte i bilden).
-    # Den lilla skylten från Farfars trädgård tills Stil ritar en skylt för väggen
-    'hornet_skrift': {'bild': 'skylt_liten'},
+    # Stils skylt i flodens trä som hänger i två snören (lev159)
+    'hornet_skrift': {'bild': 'skylt_horn'},
     # vattenhjulet (103.2): stilla på morgonen, och sedan ett varv i sex bilder, 250 ms per bild (golvets gräns, 45)
     'hjul': {'bild': 'vattenhjul_01', 'bild_tillstand': 'morgon=vattenhjul_stilla', 'bild_pa': 'hjul_plats',
              'bild_anim': ','.join(f'vattenhjul_0{i}' for i in range(1, 7)), 'anim_ms': 250, 'anim_i': 'hjul,rent,on,kvall'},

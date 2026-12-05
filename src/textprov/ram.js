@@ -18,6 +18,7 @@ import { skapaLayout } from '../grans/layout.js';
 import { skapaUi } from '../grans/ui.js';
 import { skapaBilder } from '../grans/bilder.js';
 import { skapaRost } from '../grans/rost.js';
+import { ikon } from '../grans/ikoner.js';
 import { FORMER, VARDEN } from './former.js';
 import { hamta } from './hamta.js';
 import { skapaSpelare } from './upplasning.js';
@@ -223,7 +224,7 @@ const VISA = {
   dop() {
     const p = k('pussel'); const skrivet = [...(form?.exempel?.skrivet || '')];
     const rutor = Array.from({ length: p.max_bokstaver || 8 }, (_, i) => `<span class="ruta${skrivet[i] ? ' fylld' : ''}">${esc(skrivet[i] || '')}</span>`).join('');
-    ui.visaPlatta(`<div class="dop-ruta"><div class="namnrutor">${rutor}</div><div class="dop-knappar"><button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">⌨</button><button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar" aria-label="Klar">✓</button></div></div>`, 'pussel P12_dop');
+    ui.visaPlatta(`<div class="dop-ruta"><div class="namnrutor">${rutor}</div><div class="dop-knappar"><button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">${ikon('tangentbord')}</button><button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar" aria-label="Klar">✓</button></div></div>`, 'pussel P12_dop');
   },
   bok() {
     const b = k('bok'); const u = b.uppslag[0];

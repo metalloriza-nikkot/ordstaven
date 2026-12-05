@@ -12,8 +12,8 @@ const KAPITEL = ['01', '02', '03', '04', '05'].map((n) => JSON.parse(readFileSyn
 // Där boken redan säger rätt sak fast steget klaras senare: han hämtar halvan han tar upp, och lådan han går till är
 // den han öppnar
 const RATT_SAK = new Set(['k2s05_vassen/brev_halva_vatten', 'k4s05_stenfaltet/lada_farfar']);
-// 158.5: väntar på Innehåll (biten som ungen nyser ur hans hand). Lövet i avskedet har "Ta lövet!" (skript 158)
-const VANTAR = new Set(['k5s04_glantan/bit_marken']);
+// 158.5: inget väntar längre. Lövet har "Ta lövet!" (skript 158) och biten "Ta biten!" (skript 159)
+const VANTAR = new Set();
 
 /** Varje leta-steg där molnet visar ett annat steg i boken än det han gör. */
 function felSteg() {

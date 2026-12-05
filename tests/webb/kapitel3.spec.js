@@ -551,6 +551,23 @@ for (const [scenId, stegNr, skylt, extra, sida] of [
     await expect(page.locator('#handknapp')).toBeVisible();
     await page.waitForTimeout(800);
     expect(await page.locator('#plattan').isHidden()).toBe(true);
+    // 159.6 (LASMIG_158d): Stils tomma bubbla 2 spelpixlar ovanför skylten, 11 spelpixlar bred, och tryckytan täcker
+    // skylten. Ingen guldcirkel
+    const g = await ev((id) => {
+      const h = document.querySelector('#handknapp'), b = h.querySelector('.bubbla-bild'), o = window.__ORDSTAVEN.ruta(id);
+      const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'), c = document.querySelector('canvas').getBoundingClientRect();
+      const px = c.width / R.cameras.main.width, kx = R.cameras.main.scrollX, ky = R.cameras.main.scrollY;
+      const sak = { left: c.left + (o.x - kx) * px, top: c.top + (o.y - ky) * px, right: c.left + (o.x + o.b - kx) * px, bottom: c.top + (o.y + o.h - ky) * px };
+      const hr = h.getBoundingClientRect(), br = b?.getBoundingClientRect();
+      return { bubbla: h.classList.contains('bubbla'), px, sak, yta: { left: hr.left, top: hr.top, right: hr.right, bottom: hr.bottom }, b: br && { left: br.left, right: br.right, bottom: br.bottom, width: br.width }, guld: getComputedStyle(h.querySelector('button')).opacity };
+    }, skylt);
+    expect(g.bubbla).toBe(true);
+    expect(g.guld).toBe('0');
+    expect(Math.abs(g.b.width - 11 * g.px)).toBeLessThan(1.5);
+    expect(Math.abs(g.b.bottom - (g.sak.top - 2 * g.px))).toBeLessThan(g.px + 1);
+    expect(Math.abs((g.b.left + g.b.right) / 2 - (g.sak.left + g.sak.right) / 2)).toBeLessThan(g.px + 1);
+    expect(g.yta.left).toBeLessThanOrEqual(g.sak.left + 1); expect(g.yta.right).toBeGreaterThanOrEqual(g.sak.right - 1);
+    expect(g.yta.top).toBeLessThanOrEqual(g.sak.top + 1); expect(g.yta.bottom).toBeGreaterThanOrEqual(g.sak.bottom - 1);
     await page.screenshot({ path: `test-results/kap3-skylt-${skylt}.png` });
     await page.keyboard.press('Enter');
     await expect(page.locator('#plattan .lapp')).toBeVisible({ timeout: 5000 }).catch(async (e) => { console.log((await ev(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-15).join('\n')); throw e; });

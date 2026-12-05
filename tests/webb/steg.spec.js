@@ -611,9 +611,10 @@ test('skyltar i rummet: ett ord syns i världen, en mening öppnas på läsplatt
   await provscen(page, { id: 't_skylt', pass: 1, rum: 'provskogen', steg: [{ typ: 'las_skylt', foremal: 'skylt_mening' }, R('Läst.')] }, null,
     { rum: { provskogen: { innehall: ['skylt_ord', 'skylt_mening', 'sten'], skyltar: { skylt_ord: { text: 'bär' }, skylt_mening: { text: 'Följ mina skyltar.', papper: 'traskylt' } } } } });
   await expect(page.locator('#rumsskyltar .skylt[data-objekt="skylt_ord"] .kort')).toHaveText('BÄR');
-  await expect(page.locator('#rumsskyltar .skylt[data-objekt="skylt_mening"] .mening-skylt')).toBeVisible();
+  // 159.6: en skylt med en mening har inget papper i världen (ingen markör på avstånd). Ett tryck på skylten går dit
+  await expect(page.locator('#rumsskyltar .skylt[data-objekt="skylt_mening"]')).toHaveCount(0);
   expect(await page.locator('#plattan').isHidden()).toBe(true);
-  await page.click('#rumsskyltar .skylt[data-objekt="skylt_mening"] .kort'); // ett tryck: han går dit, och den öppnas när han är framme
+  await tryckPa(page, 'skylt_mening'); // ett tryck: han går dit, och den öppnas när han är framme
   await expect(page.locator('#plattan .lapp.p-traskylt')).toHaveText('FÖLJ MINA SKYLTAR.', { timeout: 8000 });
   await vidare(page);
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('LÄST.', { timeout: 8000 });
@@ -764,8 +765,8 @@ test('stigarna: frågan står på skylten, valet räknas vid kurvan, felet händ
     rum: { provstigar: { innehall: ['skylt_fraga', 'stig_a', 'stig_b', 'stig_c'] } },
     kartor: { provstigar: provkarta([{ name: 'skylt_fraga', type: 'sak', x: 136, y: 150, width: 48, height: 12 }, stig('stig_a', 30), stig('stig_b', 146), stig('stig_c', 262)], { x: 60, y: 180 }) },
   });
-  // skylten med frågan syns som ett papper; han trycker på den, går dit, och den öppnas
-  await page.click('#rumsskyltar .skylt[data-objekt="skylt_fraga"] .kort');
+  // han trycker på skylten med frågan, går dit, och den öppnas (159.6: inget papper i världen)
+  await tryckPa(page, 'skylt_fraga');
   await expect(page.locator('#plattan .lapp.p-traskylt')).toHaveText('GÅ MOT DEN HÖGA STENEN.', { timeout: 8000 });
   await vidare(page);
   await expect(page.locator('#tanke .tanke-skylt')).toBeVisible();
@@ -1237,7 +1238,7 @@ test('kapitel 1 med kartorna (T5): bara varianten syns, den rätta stenen öppna
   expect(stenar).toContain(ratt);
   // skylten vid ingången (en mening): han går dit
   await fram(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'las_skylt' && document.querySelector('#plattan').hidden));
-  await page.click('#rumsskyltar .skylt[data-objekt="skylt_ingang"] .kort');
+  await tryckPa(page, 'skylt_ingang');
   await expect(page.locator('#plattan .lapp')).toBeVisible({ timeout: 10000 });
   await fram(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till'));
   await tryckPa(page, 'skylt_farfar_1');
@@ -1300,7 +1301,8 @@ async function tryckNara(page, id) {
       const pt = await page.evaluate(([a, b, c, d]) => {
         for (const fy of [0.5, 0.75, 0.25]) for (const fx of [0.5, 0.25, 0.75, 0.1, 0.9]) {
           const x = a + (b - a) * fx, y = c + (d - c) * fy, e = document.elementFromPoint(x, y);
-          if (e && e.tagName === 'CANVAS') return { x, y };
+          // 159.6: bubblans tryckyta ligger över saken han står vid, och ett tryck där använder den (som på iPad)
+          if (e && (e.tagName === 'CANVAS' || e.closest?.('#handknapp'))) return { x, y };
         }
         return null;
       }, [v0, v1, t0, t1]);

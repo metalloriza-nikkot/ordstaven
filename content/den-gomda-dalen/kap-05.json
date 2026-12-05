@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.15",
+  "version": "0.16",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -35,7 +35,8 @@
   "andrat_v012": "2026-12-02 (beslut 152.4): läsrummet i epilogen har Farfars repliker och raden \"{unge} är hemma.\", som spelaren läser själv.",
   "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan.",
   "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet.",
-  "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet."
+  "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet.",
+  "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan."
  },
  "var_var_vi": [
   {
@@ -578,7 +579,7 @@
     },
     {
      "typ": "mellanscen",
-     "beskrivning": "Baronen klättrar ner själv och borstar av rocken.",
+     "beskrivning": "Baronen tar sig ner på det hjälten skrev och borstar av rocken.",
      "bild": "baronen_klattrar_ner"
     },
     {
@@ -747,6 +748,12 @@
      "foremal": "bit_marken"
     },
     {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "Ta biten!",
+     "upplast": true
+    },
+    {
      "typ": "ga_till",
      "mal": "bit_marken",
      "leta": true
@@ -867,7 +874,7 @@
     {
      "typ": "mellanscen",
      "beskrivning": "Marken skakar. Ett dovt dunsande hörs, närmare och närmare. Ungen gömmer sig bakom hjälten och darrar.",
-     "syns_redan": true
+     "bild": "marken_skakar"
     },
     {
      "typ": "replik",
@@ -2124,7 +2131,7 @@
     "upplast": true
    },
    "vid_ratt": {
-    "handling": "ordet blir det han skrev: en stege av trä växer upp längs roten (STEGE), ett rep slingrar sig upp till baronen (REP), eller trappsteg växer ut ur barken (TRAPPA). Baronen klättrar ner själv.",
+    "handling": "ordet blir det han skrev: en stege av trä växer upp längs roten (STEGE), ett rep slingrar sig upp till baronen (REP), eller trappsteg växer ut ur barken (TRAPPA). Baronen tar sig ner på det.",
     "fest": "mellan",
     "ljud": "puff",
     "syns_redan": true
@@ -2143,7 +2150,7 @@
     "handling": "bilden i molnet glimtar, och ungen tittar uppåt",
     "syns_redan": true
    },
-   "anteckning": "Spelarens val, ett ord som hjälper och ingen formel (104.3): inget ristas in. Som klippan i kapitel 4. Baronen klättrar ner själv. Regin baronen_klattrar_ner kommer efter."
+   "anteckning": "Spelarens val, ett ord som hjälper och ingen formel (104.3): inget ristas in. Som klippan i kapitel 4. Baronen tar sig ner på det hjälten skrev. Regin baronen_klattrar_ner kommer efter."
   },
   {
    "id": "k5_roten",

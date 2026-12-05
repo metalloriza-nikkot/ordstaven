@@ -1,14 +1,4 @@
 {
   "om": "158.2: det spelaren ser som reservbild eller emoji och som väntar på Stil. En rad per sak, början av raden som testet skriver, utan scen. Listan kortas när Stil har ritat, aldrig för att ett test ska gå igenom.",
-  "kvar": [
-    "emoji: ⌨ i #plattan .knapp.visa-tb",
-    "platshållare: snon_hanger ",
-    "emoji: 🏔 i #plattan .bild.emoji",
-    "platshållare: morker_grotta ",
-    "emoji: 🌑 i #plattan .bild.emoji",
-    "platshållare: isblock_hylla ",
-    "emoji: 🧊 i #plattan .bild.emoji",
-    "platshållare: klippan_hog ",
-    "emoji: ❔ i #tanke .bubbla-ytter"
-  ]
+  "kvar": []
 }

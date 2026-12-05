@@ -2020,9 +2020,29 @@
     "h": 64
    }
   },
-  "skylt_skal": {
+  "skylt_horn": {
    "frame": {
     "x": 0,
+    "y": 4278,
+    "w": 14,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 14,
+    "h": 14
+   }
+  },
+  "skylt_skal": {
+   "frame": {
+    "x": 15,
     "y": 4278,
     "w": 72,
     "h": 36

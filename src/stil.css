@@ -550,6 +550,20 @@ html, body {
 @keyframes handpuls { 50% { transform: translateY(-4px) scale(1.06); } }
 .snabb #handknapp button { animation: none; }
 .platta-oppen #handknapp { display: none; }
+/* 158.6 och 159.6 (LASMIG_158d): Stils tomma vita bubbla ovanför saken han står vid. Tryckytan (#handknapp) är saken
+   med en marginal och syns inte; bubblan är 11 × 13 spelpixlar i hela pixelsteg och gungar 1 pixel (två bilder, ca
+   var 400:e ms). Ingen guld, ingen puls, och den döljs medan läsplattan är öppen */
+#handknapp.bubbla { transform: none; }
+#handknapp.bubbla > button { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: transparent; box-shadow: none; animation: none; opacity: 0; }
+#handknapp:not(.bubbla) .bubbla-bild { display: none; }
+#handknapp.bubbla .bubbla-bild { position: absolute; left: 50%; top: var(--bubbla-y); width: calc(11 * var(--bpx)); height: calc(13 * var(--bpx)); transform: translate(-50%, -100%); pointer-events: none; }
+#handknapp.bubbla .bubbla-bild img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#handknapp.bubbla .bubbla-bild .b2 { opacity: 0; }
+#handknapp.bubbla .bubbla-bild .b1 { animation: bubbla-a 800ms steps(1) infinite; }
+#handknapp.bubbla .bubbla-bild .b2 { animation: bubbla-b 800ms steps(1) infinite; }
+@keyframes bubbla-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes bubbla-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+.snabb #handknapp.bubbla .bubbla-bild img { animation: none; }
 
 /* INSTÄLLNINGAR: håll inne ⚙, en ring fylls medan man håller */
 #hud-meny { z-index: 6; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

@@ -19,9 +19,9 @@ describe('instruktionen i molnet (155.2)', () => {
     expect(instruktionIMolnet({ typ: 'replik', talare: 'berattare', text: 'Gå till lådan!' }, ga)).toBe(false);
     expect(instruktionIMolnet({ typ: 'replik', talare: 'berattare', text: 'Krama {unge}!', upplast: true, vantar_pa: 'krama_ungen' }, ga)).toBe(false);
   });
-  it('gäller 34 ställen i äventyret (ledningen räknade 35, två av dem är ingen instruktion, och Ta lövet! kom med skript 158)', () => {
+  it('gäller 34 ställen i äventyret (ledningen räknade 35, två av dem är ingen instruktion, och Ta lövet! och Ta biten! kom med skript 158 och 159)', () => {
     let n = 0;
     for (const k of kapitel) for (const sc of k.scener) sc.steg.forEach((st, i) => { if (instruktionIMolnet(st, sc.steg[i + 1])) n++; });
-    expect(n).toBe(34);
+    expect(n).toBe(35);
   });
 });

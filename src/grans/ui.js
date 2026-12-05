@@ -778,11 +778,38 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   const hand = $('#handknapp');
   /** @type {() => void} */
   let handTryck = () => {};
-  hand.querySelector('button')?.addEventListener('click', (e) => { e.stopPropagation(); handTryck(); });
-  function handknapp(punkt, vidTryck, plats) {
+  hand.addEventListener('click', (e) => { e.stopPropagation(); handTryck(); });
+  /**
+   * @param {{ x: number, y: number } | null} punkt @param {() => void} [vidTryck] @param {Plats} [plats]
+   * @param {{ x: number, y: number, b: number, h: number, px: number, mitt?: boolean } | null} [yta] sakens ruta på
+   *   skärmen (CSS-pixlar) och hur många CSS-pixlar en spelpixel är. Med den visas Stils tomma bubbla (158.6, 159.6,
+   *   LASMIG_158d): 2 spelpixlar ovanför sakens överkant (mitt på en dörr), och tryckytan är saken med en marginal.
+   */
+  function handknapp(punkt, vidTryck, plats, yta) {
     if (!punkt) { hand.hidden = true; handTryck = () => {}; return; }
     handTryck = vidTryck || (() => {});
     hand.hidden = false;
+    const a = uiBild('bubbla_tom_01'), b = uiBild('bubbla_tom_02');
+    if (yta && a && b) {
+      const px = yta.px;
+      // tryckytan: saken och 3 spelpixlar runt om, minst 18 × 18 spelpixlar (LASMIG_158d)
+      const marg = 3 * px, min = 18 * px;
+      const bredd = Math.max(min, yta.b + 2 * marg), hojd = Math.max(min, yta.h + 2 * marg);
+      const x = yta.x + yta.b / 2 - bredd / 2, y = yta.y + yta.h / 2 - hojd / 2;
+      hand.className = 'bubbla';
+      if (plats?.objekt) hand.dataset.objekt = plats.objekt; else delete hand.dataset.objekt;
+      hand.style.left = Math.round(x) + 'px'; hand.style.top = Math.round(y) + 'px';
+      hand.style.width = Math.round(bredd) + 'px'; hand.style.height = Math.round(hojd) + 'px';
+      hand.style.setProperty('--bpx', px + 'px');
+      // bubblans spets står 2 spelpixlar ovanför sakens överkant (på en dörr mitt på dörren, där skylten inte sitter)
+      const spets = yta.mitt ? yta.y + yta.h / 2 + 6.5 * px : yta.y - 2 * px;
+      hand.style.setProperty('--bubbla-y', Math.round(spets - y) + 'px');
+      if (!hand.querySelector('.bubbla-bild')) {
+        hand.insertAdjacentHTML('beforeend', `<span class="bubbla-bild" aria-hidden="true"><img class="b1" src="${a}" alt="" draggable="false"><img class="b2" src="${b}" alt="" draggable="false"></span>`);
+      }
+      return;
+    }
+    hand.className = ''; hand.style.width = ''; hand.style.height = '';
     ankra(hand); placera(hand, punkt, plats);
   }
 

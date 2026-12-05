@@ -453,6 +453,14 @@ export function skapaSpel(d) {
    * (skyltar, händer, pratbubblor) placeras med den. @param {number} x @param {number} y
    */
   const skarm = (x, y) => varldTillSkarm(layout.skala, rum.kamera, x, y);
+  /**
+   * Sakens ruta på skärmen för bubblan och dess tryckyta (158.6, 159.6): CSS-pixlar, hur många CSS-pixlar en spelpixel
+   * är, och om bubblan ska stå mitt på (en dörr, där skylten sitter ovanför). @param {any} o
+   */
+  const bubblansYta = (o) => {
+    const p1 = skarm(o.x, o.y), p2 = skarm(o.x + o.b, o.y + o.h);
+    return { x: p1.x, y: p1.y, b: p2.x - p1.x, h: p2.y - p1.y, px: skarm(1, 0).x - skarm(0, 0).x, mitt: o.sort === 'utgang' && !o.golv };
+  };
   const tid = (/** @type {number} */ ms) => (snabb ? Math.min(ms, 30) : ms);
 
   // ------------------------------------------------------------------ hjälpare
@@ -1703,7 +1711,11 @@ export function skapaSpel(d) {
   /** Rummets skyltar i textlagret: ett ord syns som ordet, en mening som ett papper. Ett tryck går dit (eller läser). */
   function visaRumsskyltar() {
     if (!b || !rum.harRum) { ui.rumsskyltar([]); return; }
-    ui.rumsskyltar(skyltarIRummet().map((sk) => {
+    // 159.6 (LASMIG_158d): ingen markör på avstånd. En skylt med en mening har inget papper i världen längre: han ser
+    // skylten och glimten, och står han vid den visas bubblan. Ett tryck på skylten i världen går dit som förut.
+    // En skylt med ett ord står kvar, eftersom ordet är skyltens text
+    const utanPapper = !!uiBild('bubbla_tom_01');
+    ui.rumsskyltar(skyltarIRummet().filter((sk) => !(utanPapper && sk.mening)).map((sk) => {
       const o = /** @type {any} */ (rum.ruta(sk.id));
       const [punkt, plats] = skyltPlats(o);
       const html = sk.mening
@@ -1748,7 +1760,7 @@ export function skapaSpel(d) {
       skyltHand = { id: nu.id, tryck };
       ljud.spela('klick'); logg.handelse('hand', nu.id, { avstand: Math.round(avstandTill(rum.pos, /** @type {any} */ (o))), skylt: true });
       const [pt, plats] = skyltPlats(/** @type {any} */ (o));
-      ui.handknapp(pt, tryck, plats);
+      ui.handknapp(pt, tryck, plats, bubblansYta(o));
     }, 80);
     // går han själv med piltangenterna eller trycker någon annanstans gäller klicket på skylten inte längre
     lyssnaHandling((/** @type {any} */ h) => { if (h.typ === 'ga' || (h.typ === 'tryck' && rum.traff?.(h)?.id !== skyltPaVag)) skyltPaVag = null; });
@@ -2205,7 +2217,7 @@ export function skapaSpel(d) {
         logg.handelse('hand', o.id, { avstand: Math.round(avstandTill(rum.pos, o)) });
         // på en dörr sitter handen på dörren (skylten sitter ovanför)
         const [pt, plats] = o.sort === 'utgang' && !o.golv ? [skarm(o.x + o.b / 2, o.y + o.h / 2), { ...skyltPlats(o)[1], lage: /** @type {const} */ ('pa') }] : skyltPlats(o);
-        ui.handknapp(pt, () => gor(o.id), plats);
+        ui.handknapp(pt, () => gor(o.id), plats, bubblansYta(o));
         styrAnvand(verb, pt);
       };
       // målet i molnet: handen på ca två rutors avstånd (till dörrens tröskel för en dörr)
@@ -2245,7 +2257,11 @@ export function skapaSpel(d) {
           if (!framme(id)) vapnadeAndra.add(id);
           else if (vapnadeAndra.has(id) && !lastUpptagen) { vapnadeAndra.delete(id); lastDorr(id); }
         }
-        visaNara(rum.starVid(saker) ?? tidigNara());
+        // 159.6 (LASMIG_158d): bubblan försvinner först när han är ca 20 spelpixlar från saken, så att den inte flimrar
+        // i kanten. Står han vid en annan sak tar den över
+        const nu = rum.starVid(saker) ?? tidigNara();
+        const kvar = !nu && nara && saker.includes(nara) && (() => { const q = rum.ruta(nara); return !!q && avstandTill(rum.pos, q) <= 20; })();
+        visaNara(nu ?? (kvar ? nara : null));
         // han klickade på skylten på avstånd (109.2): klicket var trycket, så den öppnas när han är framme
         if (klickRaknas && nara && nara === skyltPaVag) { skyltPaVag = null; gor(nara); return; }
         const ut = utgangar.find((id) => vapnade.has(id) && framme(id));
@@ -3192,7 +3208,7 @@ export function skapaSpel(d) {
         ui.ordskylt(null); ui.handknapp(null); styrAnvand('anvand', null); rum.pekarRing?.(null);
         if (skylt && id === skylt.id && o) {
           ljud.spela('klick'); logg.handelse('hand', o.id, { avstand: Math.round(avstandTill(rum.pos, o)), skylt: true });
-          const [pt, plats] = skyltPlats(o); ui.handknapp(pt, () => { if (!upptagen && !rum.fryst) lasSkyltText(skylt); }, plats); styrAnvand('anvand', pt); return;
+          const [pt, plats] = skyltPlats(o); ui.handknapp(pt, () => { if (!upptagen && !rum.fryst) lasSkyltText(skylt); }, plats, bubblansYta(o)); styrAnvand('anvand', pt); return;
         }
         if (!a || !o) return;
         ljud.spela('klick');
@@ -3210,7 +3226,7 @@ export function skapaSpel(d) {
           logg.handelse('skylt', `${o.id} pekar på ${a.pekar_pa}`);
         }
         if (a.ord) ui.ordskylt(`<button type="button" class="kort ${v.s.pekar === a.id ? 'pekar' : ''}" data-id="${ui.esc(a.id)}"><span class="kort-etikett">${ui.rader(a.ord, varden(), 'kort-ord')}</span></button>`, pt, () => anvandAlt(a), plats);
-        else ui.handknapp(pt, () => anvandAlt(a), plats); // ett föremål utan ord (färg, storlek): handen
+        else ui.handknapp(pt, () => anvandAlt(a), plats, bubblansYta(o)); // ett föremål utan ord (färg, storlek): bubblan
         styrAnvand('anvand', pt);
       };
       /** Lappen, skylten eller handen: en sak öppnas, en utgång går hjälten igenom. @param {any} a */
@@ -3583,7 +3599,7 @@ export function skapaSpel(d) {
         const bild = p.bild ? `<div class="formel-bild" aria-hidden="true">${bilder.html(p.bild)}</div>` : '';
         const ledbild = p.ledbild && fb.ledbild ? `<div class="formel-bild ledbild" aria-hidden="true">${bilder.html(p.ledbild)}</div>` : '';
         const overst = bild || ledbild ? `<div class="formel-overst">${bild}${ledbild}${forebild}</div>` : forebild;
-        const knappar = `<div class="dop-knappar">${d.pek() ? '' : '<button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">⌨</button>'}<button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar ${tecken.length ? '' : 'av'}" aria-label="Klar">✓</button></div>`;
+        const knappar = `<div class="dop-knappar">${d.pek() ? '' : '<button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">' + ikon('tangentbord') + '</button>'}<button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar ${tecken.length ? '' : 'av'}" aria-label="Klar">✓</button></div>`;
         // instruktionen står överst med stjärnan och högtalaren, så att han kan höra den igen (76.2, A5)
         const fraga = p.instruktion ? fragaRadHtml(p.instruktion, '', true) : '';
         ui.visaPlatta(`<div class="formel-ruta formel-skriv">${fraga}${overst}${platser}${knappar}</div>`, 'pussel P11_formel');
@@ -3909,7 +3925,7 @@ export function skapaSpel(d) {
           : `<span class="med-ruta ${i === m.s.nu ? 'nu' : ''} ${i === m.s.nu && glimt ? 'glimt' : ''} ${m.s.skrivet[i] ? 'ratt' : ''} ${fel?.plats === i ? 'skakar' : ''}" data-plats="${i}"><span class="med-tecken">${teckenBild(t)}</span><span class="plats ${m.s.skrivet[i] ? 'last' : ''}">${ui.esc(fel?.plats === i ? fel.bokstav : m.s.skrivet[i])}</span></span>`)).join('');
         const nyckel = `<div class="kod-kort kod-nyckel">${c.nyckel.map((/** @type {any} */ n) => `<span class="kod-par ${n.tecken === tecknet && lys ? 'tips' : ''} ${n.tecken === tecknet && nos ? 'nosar' : ''}" data-tecken="${ui.esc(n.tecken)}">${teckenBild(n.tecken)}<span class="kod-bokstav">${ui.esc(n.bokstav)}</span></span>`).join('')}</div>`;
         const fraga = p.instruktion ? fragaRadHtml(p.instruktion, '', true) : '';
-        const knappar = d.pek() ? '' : '<div class="dop-knappar"><button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">⌨</button></div>';
+        const knappar = d.pek() ? '' : '<div class="dop-knappar"><button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">' + ikon('tangentbord') + '</button></div>';
         ui.visaPlatta(`<div class="pussel-ruta kod-ruta meddelande-ruta">${fraga}<div class="med-rad">${rad}</div>${nyckel}${knappar}</div>`, 'pussel P9_kodlas meddelande');
         tillatNos(p, /** @type {any} */ (spar));
         if (p.instruktion) for (const el of ui.plattan.querySelectorAll('.fraga-rad .las-igen, .fraga-rad .hogtalare')) el.addEventListener('click', (e) => { e.stopPropagation(); sag(p.instruktion); });
@@ -3960,7 +3976,7 @@ export function skapaSpel(d) {
       const k = knuffKlocka(p.knuff, () => tangentbord.blinka());
       const rita = () => {
         const rutor = Array.from({ length: n.s.max }, (_, i) => `<span class="ruta ${i < n.s.namn.length ? 'fylld' : ''}">${ui.esc(n.s.namn[i] || '')}</span>`).join('');
-        ui.visaPlatta(`<div class="dop-ruta"><div class="namnrutor">${rutor}</div><div class="dop-knappar">${d.pek() ? '' : '<button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">⌨</button>'}<button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar ${n.kanKlar ? '' : 'av'}" aria-label="Klar">✓</button></div></div>`, 'pussel P12_dop');
+        ui.visaPlatta(`<div class="dop-ruta"><div class="namnrutor">${rutor}</div><div class="dop-knappar">${d.pek() ? '' : '<button type="button" class="knapp visa-tb" aria-label="Visa tangentbordet">' + ikon('tangentbord') + '</button>'}<button type="button" class="knapp sudda" aria-label="Sudda">⌫</button><button type="button" class="knapp klar ${n.kanKlar ? '' : 'av'}" aria-label="Klar">✓</button></div></div>`, 'pussel P12_dop');
         tangentbord.klarAktiv(n.kanKlar);
         ui.plattan.querySelector('.sudda')?.addEventListener('click', () => { if (n.sudda()) { ljud.spela('klick'); rita(); } });
         ui.plattan.querySelector('.klar')?.addEventListener('click', () => fardig());
@@ -4457,12 +4473,12 @@ export function skapaSpel(d) {
     await new Promise((klar) => {
       const gjort = () => { ui.handknapp(null); rum.tryckFri = null; sluta(); k.stopp(); window.clearTimeout(blink); klar(null); };
       const [pt, plats] = skyltPlats(o);
-      ui.handknapp(pt, gjort, plats);
+      ui.handknapp(pt, gjort, plats, bubblansYta(o));
       rum.tryckFri = (/** @type {string} */ id) => { if (id === st.foremal) gjort(); };
       // 97.5: en piltangent visar handen igen och får saken att glimta, så att han ser var det händer något
       let blink = 0, senast = -Infinity;
       const glimta = () => {
-        const [p2, pl2] = skyltPlats(o); ui.handknapp(p2, gjort, pl2); ui.pulsera?.('#handknapp');
+        const [p2, pl2] = skyltPlats(o); ui.handknapp(p2, gjort, pl2, bubblansYta(o)); ui.pulsera?.('#handknapp');
         let n = 0;
         const vaxla = () => { rum.markera(st.foremal, n % 2 === 1); if (++n <= 5) blink = window.setTimeout(vaxla, tid(160)); };
         window.clearTimeout(blink); vaxla();
@@ -5022,7 +5038,7 @@ export function skapaSpel(d) {
     // handen visar att han är framme (34.3), och samtalet börjar av sig självt
     ljud.spela('klick'); logg.handelse('hand', o.id, { avstand: Math.round(avstandTill(rum.pos, o)) });
     const [pt, plats] = skyltPlats(o);
-    ui.handknapp(pt, () => {}, plats);
+    ui.handknapp(pt, () => {}, plats, bubblansYta(o));
     await vanta(tid(500));
     ui.handknapp(null);
   }
