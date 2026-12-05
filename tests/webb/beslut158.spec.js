@@ -97,7 +97,10 @@ for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']
           const buf = await page.screenshot({ clip, path: `test-results/formler/${kapId}-${r.id}-${x.id}-${namn}.png` });
           return { ritade, px: await pixlar(page, buf) };
         };
-        const a = await bild(fore, 'fore'), b = await bild(efter, 'efter');
+        const a = await bild(fore, 'fore');
+        // det som tonar in (stigen genom häcken) kan behöva en stund på en långsam dator: pröva igen i upp till ca 3 s
+        let b = await bild(efter, 'efter');
+        for (let n = 0; n < 5 && a.px && b.px && skillnad(a.px, b.px) < 0.01; n++) { await page.waitForTimeout(600); b = await bild(efter, 'efter'); }
         if (a.ritade.includes(x.id)) fel.push(`${r.id}/${x.id}: syns före (${fore.tillstand ?? 'inget tillstånd'})`);
         if (!b.ritade.includes(x.id)) fel.push(`${r.id}/${x.id}: syns inte efter (${efter.tillstand ?? 'visad'})`);
         if (!a.px || !b.px) { fel.push(`${r.id}/${x.id}: kameran visar inte rutan`); continue; }

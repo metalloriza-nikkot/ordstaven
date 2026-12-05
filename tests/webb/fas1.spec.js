@@ -560,7 +560,7 @@ test('passets slut: den sovande ungen betyder sluta för idag, ingen dörr', asy
   test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
   await startaScen(page, 9);
   await framTill(page, () => page.locator('.pass-slut .fortsatt').isVisible());
-  await expect(page.locator('.pass-slut .paus .unge-sover')).toBeVisible();
+  await expect(page.locator('.pass-slut .paus .sov-kort img')).toBeVisible(); // 158.2: Stils kort sov (lev158)
   expect(await page.locator('.pass-slut').textContent()).not.toMatch(/🚪/);
   await page.screenshot({ path: 'tests/skarmdumpar/pass-slut.png' });
 });

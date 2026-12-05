@@ -5962,7 +5962,9 @@ export function skapaSpel(d) {
     async provaVisa({ rum: rumId, tillstand: t, visade, mitt, nytt = true, lost = [] }) {
       const r = (b.kapitel.rum || []).find((/** @type {any} */ x) => x.id === rumId);
       if (!r || !kartor[rumId]) return [];
-      rum.visa({ rum: rumId, tillstand: t, innehall: r.innehall, unge: false, nyttRum: nytt, karta: kartor[rumId], delar: delarIRummet(kartor[rumId]), visade, kvar: [], bytta: [], lost: (/** @type {string} */ id) => lost.includes(id) });
+      // det som byter bild när något har visats (häcken som öppnas för stigen): som byttaNu, med de visade
+      const bytta = (kartor[rumId]?.objekt || []).filter((/** @type {any} */ o) => o.sedan && (visade || []).includes(o.sedan)).map((/** @type {any} */ o) => o.id);
+      rum.visa({ rum: rumId, tillstand: t, innehall: r.innehall, unge: false, nyttRum: nytt, karta: kartor[rumId], delar: delarIRummet(kartor[rumId]), visade, kvar: [], bytta, lost: (/** @type {string} */ id) => lost.includes(id) });
       await vanta(30);
       /** @type {any} */ const R = rum;
       R.hjalte?.setVisible(false); R.ungeBild?.setVisible(false);
