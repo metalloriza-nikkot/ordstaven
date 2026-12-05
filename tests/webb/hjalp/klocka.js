@@ -6,17 +6,24 @@
 import { test as bas, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { bevakaGrafik, grafikSedd } from './grafik.js';
+import { bevakaGrafik, grafikSedd, spelarenSag } from './grafik.js';
 
 export const test = bas.extend({
-  page: async ({ page }, anvand, info) => {
+  // 158.2: test.use({ grafikKrav: true }) i en fil: varje test där kräver att spelaren inte såg någon reservbild eller
+  // emoji, utom det som väntar på Stil i hjalp/grafik-kvar.json
+  grafikKrav: [false, { option: true }],
+  page: async ({ page, grafikKrav }, anvand, info) => {
     // 158.2: GRAFIK_LISTA=1 samlar det varje test har sett av reservbilder och emojier (listan till Stil)
     const lista = !!process.env.GRAFIK_LISTA;
-    if (lista) await bevakaGrafik(page);
+    if (lista || grafikKrav) await bevakaGrafik(page);
     if (process.env.PW_VERKLIG_TID) { await anvand(page); return; } // för att jämföra med det gamla sättet
     await page.clock.install();
     page.waitForTimeout = (ms) => page.clock.runFor(ms);
     await anvand(page);
+    if (grafikKrav && info.status === 'passed') {
+      const nya = spelarenSag(await grafikSedd(page));
+      expect(nya, `reservbilder och emojier som spelaren såg (158.2):\n${nya.join('\n')}`).toEqual([]);
+    }
     if (lista) {
       const sett = await grafikSedd(page).catch((e) => [`FEL ${e}`]);
       if (sett.length) {

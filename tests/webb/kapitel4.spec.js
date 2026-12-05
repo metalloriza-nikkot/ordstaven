@@ -6,6 +6,9 @@ import { test } from './hjalp/klocka.js';
 import { provaUngenEfterVarje } from './hjalp/ungen.js';
 import { readFileSync } from 'node:fs';
 import { skapaStig, hjalpFlak, valj } from '../../src/karna/bokstavsstig.js';
+
+// 158.2: spelaren ser ingen reservbild och ingen emoji, utom det som väntar på Stil (hjalp/grafik-kvar.json)
+test.use({ grafikKrav: true });
 provaUngenEfterVarje(test);
 const PAKET = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 

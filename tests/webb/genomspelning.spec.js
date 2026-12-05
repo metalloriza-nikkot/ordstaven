@@ -3,6 +3,9 @@
 import { test, expect } from './hjalp/klocka.js';
 import { provaUngenEfterVarje } from './hjalp/ungen.js';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+
+// 158.2: spelaren ser ingen reservbild och ingen emoji, utom det som väntar på Stil (hjalp/grafik-kvar.json)
+test.use({ grafikKrav: true });
 provaUngenEfterVarje(test);
 
 // PW_CANVAS=1 spelar med canvas-ritningen (som en dator utan WebGL)

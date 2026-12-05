@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // 158.2: ingen reservbild och ingen emoji ska synas. Testet räknar det spelaren ser, inte det vi har listat.
 // - I rummet: motorn antecknar varje reservbild den ritar (en färgad ruta i stället för Stils bild), __ORDSTAVEN.reserver().
 // - I textlagret: ett skript i sidan ser varje gång en emoji eller en platshållarbild (bild emoji, bild form) syns.
@@ -27,8 +28,9 @@ function bevaka() {
   const granska = (/** @type {Node} */ rot) => {
     const el = rot.nodeType === 1 ? /** @type {Element} */ (rot) : rot.parentElement;
     if (!el || !el.isConnected) return;
-    for (const b of el.querySelectorAll ? [el, ...el.querySelectorAll('.bild.emoji, .bild.form, .form-emoji')] : []) {
-      if (!b.matches?.('.bild.emoji, .bild.form, .form-emoji') || !synlig(b)) continue;
+    const SEL = '.bild.emoji, .bild.form, .form-emoji, .unge-sover';
+    for (const b of el.querySelectorAll ? [el, ...el.querySelectorAll(SEL)] : []) {
+      if (!b.matches?.(SEL) || !synlig(b)) continue;
       anteckna('platshållare', b, /** @type {HTMLElement} */ (b).dataset.bild || b.closest('[data-bild]')?.getAttribute('data-bild') || b.textContent?.trim() || '?');
     }
     const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -45,6 +47,19 @@ function bevaka() {
   });
   const start = () => { obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); granska(document.body); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+}
+
+/** Det som väntar på Stil (listan till Stil, 158.2): rader utan plats. Kortas när Stil har ritat. */
+export const KVAR = /** @type {string[]} */ (JSON.parse(readFileSync(new URL('./grafik-kvar.json', import.meta.url), 'utf8')).kvar);
+/**
+ * Det spelaren såg i äventyret: utan testrummen (prov*, kap-9*), den vuxnes meny och provsidan, och utan det som
+ * väntar på Stil. @param {string[]} sett @returns {string[]}
+ */
+export function spelarenSag(sett) {
+  return sett.filter((s) => {
+    if (/\(prov[^)]*\)$|\(kap-9\d:|#vuxenmeny|i # \./.test(s)) return false;
+    return !KVAR.some((k) => s.startsWith(k));
+  });
 }
 
 /**

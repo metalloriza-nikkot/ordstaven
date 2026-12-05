@@ -17,9 +17,11 @@ const sidovyer = /** @type {Record<string, string>} */ (import.meta.glob('../../
 
 // 146.8: bildkort som hjälten bär i världen när Stil inte har ritat saken i världens storlek (baronens hatt, lev138b).
 // Kortet är 48 × 48, och bara det som syns visas, i halv storlek (bara(), Rum.js). Nyckeln är kort_<namn>
-const KORT_I_VARLDEN = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/bildkort/hatten.png', { query: '?url', import: 'default', eager: true }));
+const KORT_I_VARLDEN = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/bildkort/{hatten,filt_rod}.png', { query: '?url', import: 'default', eager: true }));
 /** Saken i datan och kortet den visas med när hjälten bär den. */
-export const BURET_KORT = /** @type {Record<string, string>} */ ({ hatt_baronen: 'hatten', hatten: 'hatten' });
+export const BURET_KORT = /** @type {Record<string, string>} */ ({ hatt_baronen: 'hatten', hatten: 'hatten', filt: 'filt_rod' });
+/** 158.2: saken i datan och Stils bild av samma sak med ett annat namn (radion han ger mamma är Farfars radio i köket). */
+export const BURET_BILD = /** @type {Record<string, string>} */ ({ radion: 'radio' });
 
 const filnamn = (/** @type {string} */ fil) => /** @type {string} */ (fil.split('/').pop()).replace(/\.[a-z]+$/, '');
 /** Föremålens zoner: en figurmapp med samma namn (dal, 145.5: zonen dal har både föremål och figurer) får nyckeln <namn>_figurer. */

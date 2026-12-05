@@ -6,6 +6,9 @@
 import { test, expect } from './hjalp/klocka.js';
 import { provaUngenEfterVarje } from './hjalp/ungen.js';
 import { readFileSync } from 'node:fs';
+
+// 158.2: spelaren ser ingen reservbild och ingen emoji, utom det som väntar på Stil (hjalp/grafik-kvar.json)
+test.use({ grafikKrav: true });
 provaUngenEfterVarje(test);
 
 const kap = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-03.json', import.meta.url), 'utf8'));
