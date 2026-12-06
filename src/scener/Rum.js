@@ -1370,7 +1370,7 @@ export class Rum extends Phaser.Scene {
       // scen. Utan Stils bild står den gamla regin kvar
       ankomst_floden: () => (this.textures.exists('sidovy_k3_ankomst_bakgrund_01')
         ? this.slutbildFranSidan({ bak: ['sidovy_k3_ankomst_bakgrund_01', 'sidovy_k3_ankomst_bakgrund_02'],
-          figur: ['sidovy_k4_slut_vandrar_01', 'sidovy_k4_slut_vandrar_02'], figurY: 105, fran: 40, till: 420, figurMs: 250 })
+          figur: ['sidovy_k4_slut_vandrar_01', 'sidovy_k4_slut_vandrar_02'], figurY: 105, fran: 40, till: 420, figurMs: 250, tonaUt: true })
         : this.ankomstFloden()),
       skoldpadda_simmar: () => this.skoldpaddaSimmar(),
       ordduell_start: () => this.ordduellStart(),
@@ -3746,7 +3746,7 @@ export class Rum extends Phaser.Scene {
    * figur som rör sig åt höger (byter bild var figurMs). Kameran glider från x 0 till 320 på ca 7,5 s, och figuren går
    * från `fran` till `till`, lite fortare än kameran. Bilden står kvar på sin sista bild, och slutrutan visas över den
    * (113.6). Bara bildbyten och läge (golvdatorn). @returns {number} ms, 0 om Stils bilder saknas
-   * @param {{ bak: string[], figur: string[], figurY: number, fran: number, till: number, figurMs: number }} o
+   * @param {{ bak: string[], figur: string[], figurY: number, fran: number, till: number, figurMs: number, tonaUt?: boolean }} o
    */
   slutbildFranSidan(o) {
     if (![...o.bak, ...o.figur].every((n) => this.textures.exists(n))) return 0;
@@ -3773,6 +3773,12 @@ export class Rum extends Phaser.Scene {
     } });
     this.slutbild = { c, solar: [], byten, tillSlut: () => { glid.stop(); lage(1); c.setAlpha(1); } };
     this.regiLogg.push(`sidovy: ${o.bak[0]} med ${o.figur[0]}`);
+    // 161: en ankomst som tonar till rummet när den har gått klart (floden: Farfars "Va? Ön låg ju här!" och frukosten
+    // händer i rummet, så de ska inte stå bakom sidovyn)
+    if (o.tonaUt) this.time.delayedCall(ms - 300, () => {
+      if (this.sidovy !== c || !c.visible) return;
+      this.tweens.add({ targets: c, alpha: 0, duration: 300, onUpdate: smuts, onComplete: () => { if (c.alpha === 0) { for (const b of byten) b.remove(); this.slutbild = null; this.rensaSidovy(); } } });
+    });
     return ms;
   }
 

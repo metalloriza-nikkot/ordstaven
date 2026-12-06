@@ -330,6 +330,9 @@ async function ankomsten(page, vag) {
   await page.screenshot({ path: `test-results/ankomst/${vag}.png` });
   const logg = await rum(page, (R) => [...R.regiLogg]);
   expect(logg, `${vag}: Stils sidovy med hjälten och ungen som går`).toContain('sidovy: sidovy_k3_ankomst_bakgrund_01 med sidovy_k4_slut_vandrar_01');
+  // 161: efter ankomsten tonar den till flodrummet, så att Farfars "Va? Ön låg ju här!" och frukosten syns i rummet
+  await page.waitForTimeout(9000);
+  expect(await rum(page, (R) => R.sidovy.visible), `${vag}: rummet syns efter ankomsten`).toBe(false);
   return logg;
 }
 

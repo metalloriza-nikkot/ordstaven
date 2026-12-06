@@ -449,7 +449,8 @@ test('regierna i kapitel 3 (100.4, 101.3, 102.3 och 103.3.1): var och en går i 
     if (scenId === 'k3s01_floden') expect((await ev(() => window.__ORDSTAVEN.grafik())).regi).toEqual(expect.arrayContaining(['skepparen pekar', 'kameran visar hornet', 'kameran visar hjulet']));
     if (scenId === 'k3s03_hornet') expect(await ev(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').unge.visible)).toBe(false);
     // 106: början, duellens ram och slutet (gråbox tills Stils bilder finns)
-    if (scenId === 'k3s01_floden') expect((await ev(() => window.__ORDSTAVEN.grafik())).regi).toContain('ankomsten till floden');
+    // 160.5: ankomsten är Stils sidovy med hjälten och ungen som går
+    if (scenId === 'k3s01_floden') expect((await ev(() => window.__ORDSTAVEN.grafik())).regi).toContain('sidovy: sidovy_k3_ankomst_bakgrund_01 med sidovy_k4_slut_vandrar_01');
     if (scenId === 'k3s05_sandbanken') expect((await ev(() => window.__ORDSTAVEN.grafik())).regi).toContain('sköldpaddan simmar');
     if (scenId === 'k3s06_ankaret') expect((await ev(() => window.__ORDSTAVEN.grafik())).regi).toEqual(expect.arrayContaining(['ordduellen börjar', 'ordduellen är vunnen', 'ljud:duell_start', 'stycke:stycke_seger']));
     // 109.5: ankaret faller och stannar, SKÖLD tänds, och ankaret studsar och borrar ned sig (Stils bilder)
