@@ -322,18 +322,15 @@ test('158.10: Esc öppnar och stänger pausmenyn, men bara när pausknappen syns
  * kameran över floden och tillbaka hos honom. Skärmdumparna ligger i test-results/ankomst/.
  */
 async function ankomsten(page, vag) {
+  // 160.5: ankomsten är en sidovy som de andra ankomsterna (Stils k3_ankomst_bakgrund), där hjälten och ungen kommer
+  // gående. Förut gled bara kameran över floden i rummet
   expect(await forbiTills(page, () => window.__ORDSTAVEN.scen() === 'k3s01_floden'
-    && window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.includes('ankomsten till floden'), 40000)
-    || (console.log(vag, (await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-30).join('\n')), false), `${vag}: regin ankomst_floden`).toBe(true);
-  const t0 = Date.now(), lage = [];
-  for (const [namn, ms] of [['1-gar', 400], ['2-floden', 2600], ['3-tillbaka', 4800]]) {
-    await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
-    await page.screenshot({ path: `test-results/ankomst/${vag}-${namn}.png` });
-    lage.push(await rum(page, (R) => ({ kamera: { x: Math.round(R.kamera.x), y: Math.round(R.kamera.y) }, pos: { ...R.pos }, svart: !!document.querySelector('#tona:not([hidden]), .tona.synlig') })));
-  }
-  // kameran glider ut över floden och tillbaka: den andra bilden visar något annat än den första
-  expect(Math.hypot(lage[1].kamera.x - lage[0].kamera.x, lage[1].kamera.y - lage[0].kamera.y), `${vag}: kameran visar floden`).toBeGreaterThan(8);
-  return lage;
+    && window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.some((r) => r.startsWith('sidovy: sidovy_k3_ankomst') || r === 'ankomsten till floden'), 40000)
+    || (console.log(vag, (await page.evaluate(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-30).join('\n')), false), `${vag}: ankomsten spelas`).toBe(true);
+  await page.screenshot({ path: `test-results/ankomst/${vag}.png` });
+  const logg = await rum(page, (R) => [...R.regiLogg]);
+  expect(logg, `${vag}: Stils sidovy med hjälten och ungen som går`).toContain('sidovy: sidovy_k3_ankomst_bakgrund_01 med sidovy_k4_slut_vandrar_01');
+  return logg;
 }
 
 test('158.9: ankomsten till floden direkt från kapitel 2', async ({ page }) => {

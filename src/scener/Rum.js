@@ -1365,7 +1365,13 @@ export class Rum extends Phaser.Scene {
       skold_ankaret: () => this.skoldAnkaret(),
       resan_kvall: () => this.resanKvall(),
       // 106: början, duellens ram och slutet (gråbox tills Stils bilder finns)
-      ankomst_floden: () => this.ankomstFloden(),
+      // 160.5: ankomsten till kapitel 3 är en sidovy som de andra ankomsterna, där hjälten och ungen kommer gående mot
+      // floden (Stils k3_ankomst_bakgrund). Förut gled bara kameran över floden i rummet, och det såg inte ut som en
+      // scen. Utan Stils bild står den gamla regin kvar
+      ankomst_floden: () => (this.textures.exists('sidovy_k3_ankomst_bakgrund_01')
+        ? this.slutbildFranSidan({ bak: ['sidovy_k3_ankomst_bakgrund_01', 'sidovy_k3_ankomst_bakgrund_02'],
+          figur: ['sidovy_k4_slut_vandrar_01', 'sidovy_k4_slut_vandrar_02'], figurY: 105, fran: 40, till: 420, figurMs: 250 })
+        : this.ankomstFloden()),
       skoldpadda_simmar: () => this.skoldpaddaSimmar(),
       ordduell_start: () => this.ordduellStart(),
       ordduell_seger: () => this.ordduellSeger(),
@@ -3758,12 +3764,15 @@ export class Rum extends Phaser.Scene {
       this.time.addEvent({ delay: 600, loop: true, callback: () => { if (!bild.active) return; nb = 1 - nb; bild.setTexture(o.bak[nb]); smuts(); } }),
       this.time.addEvent({ delay: o.figurMs, loop: true, callback: () => { if (!fig.active) return; nf = 1 - nf; fig.setTexture(o.figur[nf]); smuts(); } }),
     ];
-    const lage = (/** @type {number} */ t) => { const kx = Math.round(320 * t); bild.x = -kx; fig.x = Math.round(o.fran + (o.till - o.fran) * t) - kx; smuts(); };
+    // 160.5: sidovyn följer kameran, så att den täcker skärmen också när rummets kamera flyttar sig under den (floden
+    // visar först det scenen börjar med, 76.5)
+    const lage = (/** @type {number} */ t) => { const kx = Math.round(320 * t); c.setPosition(Math.round(this.kamera.x), Math.round(this.kamera.y)); bild.x = -kx; fig.x = Math.round(o.fran + (o.till - o.fran) * t) - kx; smuts(); };
     const glid = this.tweens.addCounter({ from: 0, to: 1, duration: GLID, onUpdate: (tw) => {
       if (!bild.active) { tw.stop(); return; }
       lage(tw.getValue() ?? 0);
     } });
     this.slutbild = { c, solar: [], byten, tillSlut: () => { glid.stop(); lage(1); c.setAlpha(1); } };
+    this.regiLogg.push(`sidovy: ${o.bak[0]} med ${o.figur[0]}`);
     return ms;
   }
 
