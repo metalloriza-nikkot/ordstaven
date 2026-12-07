@@ -633,6 +633,12 @@ html, body {
 /* 149.6.2: kramens ikon ovanför ungen medan spelet väntar på en kram. Den pulserar lugnt, och starkare efter ca 5 s */
 #ungeikon { position: absolute; transform: translate(-50%, -100%); z-index: 4; pointer-events: none; animation: ungeikon 1.6s ease-in-out infinite; }
 #ungeikon .ikon-px, #ungeikon img { display: block; }
+/* 162.7: Stils tomma bubbla över ungen vid ROPA, i spelets pixlar, och den gungar som bubblan vid saker */
+#ungeikon .ungebubbla { position: relative; display: block; width: calc(11 * var(--bpx)); height: calc(13 * var(--bpx)); }
+#ungeikon .ungebubbla img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#ungeikon .ungebubbla .b2 { opacity: 0; }
+#ungeikon .ungebubbla .b1 { animation: bubbla-a 800ms steps(1) infinite; }
+#ungeikon .ungebubbla .b2 { animation: bubbla-b 800ms steps(1) infinite; }
 #ungeikon.stark { animation: ungeikon-stark .8s ease-in-out infinite; }
 @keyframes ungeikon { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
 @keyframes ungeikon-stark { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.25; translate: 0 -4px; } }

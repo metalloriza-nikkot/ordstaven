@@ -855,7 +855,15 @@ export function skapaSpel(d) {
       if (!ikonStark && performance.now() - ikonStart >= tid(5000)) { ikonStark = true; logg.handelse('kram', 'ikonen ovanför ungen pulserar starkare'); }
       ui.ikonOverUngen(`${ikon('kram', 'stor')}`, skarm(u.x, u.y - 14), ikonStark);
     };
+    // 162.7: vid ROPA står Stils tomma bubbla över ungen, som kramens ikon: här trycker han
+    const ropaBubbla = () => {
+      const a = uiBild('bubbla_tom_01'), b = uiBild('bubbla_tom_02'); if (!a || !b) return null;
+      const px = skarm(1, 0).x - skarm(0, 0).x;
+      return `<span class="ungebubbla" style="--bpx:${px}px"><img class="b1" src="${a}" alt="" draggable="false"><img class="b2" src="${b}" alt="" draggable="false"></span>`;
+    };
+    const visaBubbla = () => { const u = rum.ungePunkt, html = ropaBubbla(); if (u && html) ui.ikonOverUngen(html, skarm(u.x, u.y - 14)); };
     if (r.vantar_pa === 'krama_ungen' && uiBild('ikon_kram')) { visaIkon(); ikonTimer = window.setInterval(visaIkon, 120); logg.handelse('kram', 'ikonen ovanför ungen'); }
+    else if (ropa && ropaBubbla()) { visaBubbla(); ikonTimer = window.setInterval(visaBubbla, 120); logg.handelse('ropa', 'bubblan ovanför ungen'); }
     if (kram) {
       rum.kramaUnge = () => {
         rum.kramaUnge = null;

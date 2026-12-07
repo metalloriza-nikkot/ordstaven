@@ -147,6 +147,12 @@ test('ROPA (129.5, 132.4): instruktionen väntar på ett tryck på ungen, och un
   expect(await page.locator('#plattan .replik-ruta').count(), 'nästa replik väntar på ropet').toBe(0);
   // molnet visar vad som ska tryckas (ungen som gapar när Stil har ritat ikon_ropa, annars handen)
   await expect(page.locator('#tanke .ikon-bild')).toHaveAttribute('data-bild', /^(ropa|hand)$/);
+  // 162.7: Stils tomma bubbla står över ungen, som kramens ikon, och den gungar
+  await expect(page.locator('#ungeikon:not([hidden]) .ungebubbla img.b1')).toBeVisible();
+  const g = await page.evaluate(() => { const b = document.querySelector('#ungeikon .ungebubbla').getBoundingClientRect(); const u = window.__ORDSTAVEN.ungePos(); const p = window.__ORDSTAVEN.varldTillSkarm(u.x, u.y - 14); const s = window.__ORDSTAVEN.skala().cssSkala; return { mitt: (b.left + b.right) / 2, botten: b.bottom, bredd: b.width, p, s }; });
+  expect(Math.abs(g.mitt - g.p.x), 'mitt över ungen').toBeLessThan(g.s * 2);
+  expect(Math.abs(g.bredd - 11 * g.s), '11 spelpixlar bred').toBeLessThan(1.5);
+  await page.screenshot({ path: 'test-results/ropa-bubblan.png' });
   const p = await page.evaluate(() => { const u = window.__ORDSTAVEN.ungePos(); return window.__ORDSTAVEN.varldTillSkarm(u.x, u.y - 8); });
   await page.mouse.click(p.x, p.y);
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('HÖRDE DU?', { timeout: 8000 });
@@ -156,6 +162,7 @@ test('ROPA (129.5, 132.4): instruktionen väntar på ett tryck på ungen, och un
   const regi = await page.evaluate(() => window.__ORDSTAVEN.spel.scene.getScene('Rum').regiLogg.join(' | '));
   expect(regi).toContain('ungen ropar');
   expect(regi).not.toMatch(/kram/);
+  await expect(page.locator('#ungeikon'), 'bubblan försvinner efter ropet').toBeHidden();
 });
 
 test('nosen är alltid gratis (125.4): att nosa på ett ord i ett läsval kostar inget bär', async ({ page }) => {
