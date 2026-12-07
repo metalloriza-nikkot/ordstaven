@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/ordstaven/icons/ikon-192.png">
+  <title>ORDSTAVEN – pröva bilderna</title>
+  <style>
+    html, body { margin: 0; background: #2a1d16; color: #f4ead8; font: 18px/1.4 system-ui, sans-serif; }
+    main { padding: 16px; max-width: 980px; margin: 0 auto; }
+    #duk canvas { image-rendering: pixelated; display: block; margin: 12px 0; border: 2px solid #f4ead8; }
+    .svar { font-size: 22px; font-weight: 700; }
+    .knappar { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    .knappar a { background: #f4ead8; color: #2a1d16; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+    pre { white-space: pre-wrap; font-size: 14px; background: #1a1410; padding: 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <!-- 163: provsidan för den vuxne. Figurerna och några föremål ritas med spelets egen ritning mot en färgad
+       bakgrund, så att en svart ruta runt dem syns på några sekunder. Den rör inte sparningen. -->
+  <main>
+    <p class="svar">Ser du en svart ruta runt någon figur eller sak? Då är felet kvar.</p>
+    <div id="duk"></div>
+    <div class="knappar" id="knappar"></div>
+    <pre id="info"></pre>
+  </main>
+  <script type="module" src="/src/provbilder.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { phaserIos } from './verktyg/vite/phaser-ios.js';
 
 const paket = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
@@ -13,13 +14,16 @@ export default defineConfig({
     // Golvet är Safari 15 (macOS Monterey) och iPadOS 15.
     target: ['es2020', 'safari15'],
     chunkSizeWarningLimit: 2000,
-    // två sidor: spelet och provsidan för textgrammatiken (beslut 13.3)
-    rollupOptions: { input: { main: 'index.html', textprov: 'textprov.html' } },
+    // tre sidor: spelet, provsidan för textgrammatiken (beslut 13.3) och provsidan för bilderna på iPad (163)
+    rollupOptions: { input: { main: 'index.html', textprov: 'textprov.html', provbilder: 'provbilder.html' } },
   },
+  // 163: Phaser rättas i bygget (verktyg/vite/phaser-ios.js), också när spelet körs med npm run dev
+  optimizeDeps: { exclude: ['phaser'] },
   test: {
     include: ['tests/enhet/**/*.test.js'],
   },
   plugins: [
+    phaserIos(),
     VitePWA({
       // Nya versioner tas i bruk bara när spelet startar, aldrig mitt i spelet (src/grans/uppdatering.js).
       registerType: 'prompt',
@@ -51,7 +55,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
         // provsidan och dess ramar (textprov.html?form=…) ska aldrig få spelet i stället
-        navigateFallbackDenylist: [/textprov/],
+        navigateFallbackDenylist: [/textprov/, /provbilder/],
       },
     }),
   ],
