@@ -2353,7 +2353,11 @@ export function skapaSpel(d) {
       if (iMolnet) ui.pulseraTanke();
       logg.handelse('knuff', pekar ? 'ungen nosar mot målet: ' + st.mal : 'målet glimtar: ' + st.mal, { ungenPekar: pekar });
     }, undefined, MAL_KNUFF_MS);
+    // 162.8: en utgång målad i bilden (dalens hemliga ingång) glimtar medan den är målet
+    const malRuta = /** @type {any} */ (rum.ruta(st.mal));
+    if (malRuta?.sort === 'utgang' && malRuta.iBilden && rum.glimtVidUtgang?.(st.mal)) logg.handelse('mål', 'glimten vid utgången: ' + st.mal);
     const framme = () => {
+      rum.glimtVidUtgang?.(null);
       window.clearInterval(styr); window.clearInterval(omplacera); malNu = null; ui.styrhjalp(null); k.stopp(); rum.markera(st.mal, false); ui.doljRegi();
       rum.ungePekar(null);
       if (iMolnet) visaMoln(null);

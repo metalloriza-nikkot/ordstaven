@@ -11,7 +11,7 @@ const KORT = new Set(readdirSync(new URL('../../assets/bildkort/', import.meta.u
 // inget fest-kort: tomt, kartbitar (egen fest) och gången genom vassen (ingen fest)
 const INTE = new Set(['tom', 'gang']);
 // 161: väntar på Stil (glitter tills dess)
-const VANTAR_PA_STIL = new Set(['snigel', 'raka', 'kotte', 'skylt', 'sten_farfar']);
+const VANTAR_PA_STIL = new Set(/** @type {string[]} */ ([]));
 
 function allaFynd() {
   /** @type {Map<string, string>} */ const ut = new Map();

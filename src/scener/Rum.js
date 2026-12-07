@@ -4900,6 +4900,9 @@ export class Rum extends Phaser.Scene {
       }
       // en figur som klättrar ned när den visas (apan när den är räddad, 56.4): bara i rummet han redan är i
       const klattrar = v.nyttRum ? [] : this.objekt.filter((o) => o.klattrarFran && !fore.has(o.id)).map((o) => o.id);
+      // glimten vid en målad utgång (162.8) står kvar när rummet ritas om, men inte i ett nytt rum
+      const glimtId = v.nyttRum ? null : this.utgangGlimt?.id ?? null;
+      this.glimtVidUtgang(null);
       for (const g of this.hogaBilder) g.destroy(); this.hogaBilder.clear(); this.animerade = []; this.figurSkuggor = [];
       // 158.3: formeln vid roten står kvar när rummet ritas om efter svaret (baronen flyttar till marken)
       const rotImg = this.rotFormel?.img; if (rotImg) this.lagerObjekt.remove(rotImg, false);
@@ -4910,6 +4913,7 @@ export class Rum extends Phaser.Scene {
       this.delar = { ...(v.delar || {}) };
       for (const o of [...this.objekt.filter((x) => x.sort === 'yta'), ...this.objekt.filter((x) => x.sort !== 'yta')]) this.ritaObjekt(o);
       this.lyftOverHoga();
+      if (glimtId) this.glimtVidUtgang(glimtId);
       for (const id of this.dolda) /** @type {any} */ (this.ritade.get(id))?.setVisible?.(false);
       if (gamlaFig) for (const o of this.objekt) {
         const g = gamlaFig.get(o.id), r = /** @type {any} */ (this.ritade.get(o.id));
@@ -4976,6 +4980,23 @@ export class Rum extends Phaser.Scene {
     this.ritaLjus();
     this.placera();
     this.b.vidAndring?.();
+  }
+
+  /**
+   * 162.8: en utgång som är målad i rummets bild (dalens hemliga ingång) har ingen skylt och ingen dörr. När den är
+   * gå-stegets mål glimtar den med Stils efx_glimt mitt i öppningen, tills han är framme. null tar bort glimten.
+   * @param {string | null} id
+   */
+  glimtVidUtgang(id) {
+    this.utgangGlimt?.slinga?.remove(); this.utgangGlimt?.img?.destroy(); this.utgangGlimt = null; this.smutsig = true;
+    const o = id ? this.ruta(id) : null, gb = this.regiram('efx_glimt_01');
+    if (!o || !gb) return false;
+    const img = this.add.image(Math.round(o.x + o.b / 2), Math.round(o.y + o.h / 2), gb.nyckel, gb.ram).setOrigin(0.5, 0.5);
+    this.lagerLjust.add(img);
+    let i = 0;
+    const slinga = this.time.addEvent({ delay: 400, loop: true, callback: () => { if (!img.active) return; i++; img.setFrame(i % 3 === 2 ? 'efx_glimt_02' : 'efx_glimt_01').setAlpha(i % 3 === 0 ? 1 : 0.55); this.smutsig = true; } });
+    this.utgangGlimt = { id, img, slinga };
+    return true;
   }
 
   /** Föremålen som går att använda just nu får en glimt. @param {string[]} ids */

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.16",
+  "version": "0.17",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -36,7 +36,8 @@
   "andrat_v013": "2026-12-03 (beslut 154): ungen springer till mamma, räddningsmusiken i fäktningen, och eftertexterna med rollistan.",
   "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet.",
   "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet.",
-  "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan."
+  "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan.",
+  "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken."
  },
  "var_var_vi": [
   {
@@ -813,6 +814,12 @@
      "typ": "replik",
      "talare": "berattare",
      "text": "Läs sista raden på biten!",
+     "upplast": true
+    },
+    {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "{unge} kan ropa. Tryck på {unge}!",
      "upplast": true,
      "vantar_pa": "ropa",
      "stryker": {

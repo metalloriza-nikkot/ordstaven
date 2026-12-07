@@ -128,3 +128,30 @@ test('162.6: skylten vid hornet nås från gången, och hornet och skylten står
   // gången framför hornet: skylten står på hissens sida om hornet, så att han inte behöver gå runt det
   expect(s.skylt.x + s.skylt.b, 'skylten är väster om hornet, på hissens sida').toBeLessThanOrEqual(s.hornet.x);
 });
+
+// 162.8: vägen hem i dalen. molnen_ut ligger i dalens hemliga ingång (Stils lev162, en glipa i klipporna i väster),
+// klipporna runt glipan har väggar, och när molnet säger GÅ HEM glimtar ingången
+test('162.8: vid avskedet glimtar dalens hemliga ingång i väster, där molnen_ut ligger', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'kap-05', 'k5s07_avskedet', 11);
+  await expect.poll(async () => {
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    return R(page, (r) => !!r.utgangGlimt);
+  }, { timeout: 30000, intervals: [500] }).toBe(true);
+  const s = await R(page, (r) => {
+    const o = r.ruta('molnen_ut'), g = r.utgangGlimt;
+    return { o, glimt: { id: g.id, x: g.img.x, y: g.img.y, synlig: g.img.visible, ram: g.img.frame.name }, kam: { ...r.kamera }, fri: [r.hinder.fri({ x: 12, y: 60 }), r.hinder.fri({ x: 12, y: 160 }), r.hinder.fri({ x: 30, y: 120 })] };
+  });
+  await page.screenshot({ path: 'test-results/beslut162-vagen-hem.png' });
+  expect(s.glimt.id).toBe('molnen_ut');
+  expect(s.glimt.ram).toMatch(/^efx_glimt_0[12]$/);
+  // ingången i väster, glipan y 100–140 (LASMIG_162)
+  expect(s.o.x).toBeLessThan(30);
+  expect(s.o.y).toBeGreaterThanOrEqual(96); expect(s.o.y + s.o.h).toBeLessThanOrEqual(144);
+  expect(Math.abs(s.glimt.x - (s.o.x + s.o.b / 2)) + Math.abs(s.glimt.y - (s.o.y + s.o.h / 2))).toBeLessThan(2);
+  // klipporna ovanför och nedanför glipan går inte att gå på, men framför glipan går det
+  expect(s.fri, 'klippan ovanför, klippan nedanför, framför glipan').toEqual([false, false, true]);
+  // han går dit, och glimten försvinner när han är framme
+  await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const o = r.ruta('molnen_ut'); window.__ORDSTAVEN.gaMot(o.x + 12, o.y + o.h / 2); });
+  await expect.poll(() => R(page, (r) => !r.utgangGlimt), { timeout: 20000, intervals: [400] }).toBe(true);
+});
