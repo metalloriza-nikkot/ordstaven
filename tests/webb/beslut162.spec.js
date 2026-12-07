@@ -47,10 +47,10 @@ const MED_FLIT = {
   'dal_roten/baronen_rot': 'baronen sitter uppe på roten tills han tar sig ner (146.4)',
 };
 
-// 162.8: varje figurs fot, i varje rum och tillstånd, före och efter rummets pussel, och vid regiernas punkter, står
+// 162.2–162.3, två tester för hela spelet: varje figurs fot, i varje rum och tillstånd, före och efter rummets pussel, och vid regiernas punkter, står
 // där man kan gå. Och inget hinder från ett föremål står där inget syns (en osynlig vägg).
 for (const kapId of KAPITEL) {
-  test(`162.8: figurerna står där man kan gå, och inga osynliga väggar, ${kapId}`, async ({ page }) => {
+  test(`162.2–162.3 (hela spelet): figurerna står där man kan gå, och inga osynliga väggar, ${kapId}`, async ({ page }) => {
     test.setTimeout(300000);
     const k = kap(kapId);
     await starta(page, kapId, k.scener[0].id, 0);

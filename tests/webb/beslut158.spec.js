@@ -118,6 +118,7 @@ for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']
             return { x: c.left + (x - R.kamera.x) * s.cssSkala, y: c.top + (y - R.kamera.y) * s.cssSkala, b: b * s.cssSkala, h: h * s.cssSkala }; }, o);
           const c = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.left, y: r.top, b: r.right, h: r.bottom }; });
           const x0 = Math.max(c.x, p.x), y0 = Math.max(c.y, p.y), x1 = Math.min(c.b, p.x + p.b), y1 = Math.min(c.h, p.y + p.h);
+          if (x1 - x0 < 2 || y1 - y0 < 2) { await rum(page, (R, id) => R.ritade.get(id)?.setVisible(true), x.id); continue; }
           const utan = await pixlar(page, await page.screenshot({ clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
           await rum(page, (R, id) => R.ritade.get(id)?.setVisible(true), x.id);
           const syns = skillnad(med.px, utan);
