@@ -5,7 +5,7 @@ import { uiBild } from '../grans/ikoner.js';
 import Phaser from 'phaser';
 import { RUM } from '../karna/skalning.js';
 import { FIGUR, steg } from '../karna/rorelse.js';
-import { rumsObjekt, framfor, framforFran, vidObjekt, aktivSak, VAGG, objektFarg, lasplats, arSidodorr, stigStart, landningNara } from '../karna/rumslayout.js';
+import { rumsObjekt, framfor, framforFran, vidObjekt, aktivSak, VAGG, objektFarg, lasplats, arSidodorr, stigStart, landningNara, hinderFran } from '../karna/rumslayout.js';
 import { synligaIds } from '../karna/karta.js';
 import { KORT_FIGUR } from '../karna/mellanscen.js';
 import { skapaHinder } from '../karna/vag.js';
@@ -3944,7 +3944,8 @@ export class Rum extends Phaser.Scene {
         this.tweens.add({ targets: r, x: mal.x, y: mal.y, duration: ms, onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); if (r.fot !== undefined) r.fot = r.y; this.smutsig = true; }, onComplete: () => {
           ev?.remove();
           const f = forut ? foremalsbild(this, forut) : null; if (f && r.active) r.setTexture(f.nyckel, f.ram);
-          o.x = Math.round(p.x - o.b / 2); o.y = Math.round(p.y - o.h); this.smutsig = true;
+          // 162.3: hindret följer med till elden (förut stod det kvar där figuren stod, som en osynlig vägg)
+          o.x = Math.round(p.x - o.b / 2); o.y = Math.round(p.y - o.h); this.byggHinder(); this.smutsig = true;
         } });
       });
     }
@@ -5107,6 +5108,55 @@ export class Rum extends Phaser.Scene {
       this.lagerObjekt.remove(img, false); img.fot = fot + 0.5; this.lagerFigurer.add(img); this.hogaBilder.add(img);
     }
     this.sorteraFigurer();
+  }
+
+  /**
+   * 162.8, för testet: (1) var varje synlig figur och varje regipunkt står, och om fötterna står där man kan gå
+   * (rummets hinder utan figurerna), och (2) varje hinder från ett föremål som inget synligt bär (en osynlig vägg).
+   * @returns {{ fotter: { id: string, x: number, y: number, fri: boolean }[], vaggar: { id: string, varfor: string }[] }}
+   */
+  provaRummet() {
+    const utanFig = this.objekt.filter((o) => o.sort !== 'figur');
+    const h = rumsHinder(utanFig, { inomhus: this.inomhus, vagg: this.vagg, storlek: this.storlek, massiv: this.massiv, over: this.overHinder });
+    const fri = (/** @type {{ x: number, y: number }} */ p) => [...h.per.values()].some((x) => x.fri(p)) || !!h.forbindelse?.fri(p);
+    const fotter = [];
+    for (const o of this.objekt) {
+      if (o.sort !== 'figur') continue;
+      const g = /** @type {any} */ (this.ritade.get(o.id));
+      if (!g?.visible || g.alpha === 0) continue;
+      const p = g.originY === 1 && g.originX === 0.5 ? { x: Math.round(g.x), y: Math.round(g.y) } : { x: o.x + o.b / 2, y: o.y + o.h };
+      fotter.push({ id: o.id, ...p, fri: fri(p) });
+    }
+    // regins punkter där en figur står (regi_<figur>_…): figurerna i rummet, hjälten, ungen, Farfar och baronen.
+    // Andra punkter är kamerans, luftskeppets eller ett föremåls (masten, ön, stocken) och prövas inte
+    const figurer = [...new Set([...this.objekt.filter((o) => o.sort === 'figur').map((o) => o.id), 'hjalte', 'unge', 'farfar', 'baronen'])];
+    for (const [namn, p] of Object.entries(this.regiPunkter || {})) {
+      if (figurer.some((f) => namn === f || namn.startsWith(`${f}_`))) fotter.push({ id: `regi_${namn}`, x: p.x, y: p.y, fri: fri(p) });
+    }
+    const vaggar = [];
+    // hindren som gäller just nu (byggHinder), med föremålets namn: står bilden någon annanstans är det en osynlig vägg
+    const hindren = /** @type {any[]} */ (this.krockRutor || []).filter((r) => this.objekt.some((o) => o.id === r.id));
+    for (const r of hindren) {
+      const o = /** @type {any} */ ({ ...this.objekt.find((x) => x.id === r.id), x: r.x, y: r.y, b: r.b, h: r.h });
+      if (o.iBilden || o.iBildAv || o.rutor) continue; // målat i rummets bild eller i rutlagret: det syns
+      if (this.objekt.filter((x) => x.id === o.id).length > 1) continue; // flera med samma namn (staketet): en bild per namn
+      const g = /** @type {any} */ (this.ritade.get(o.id));
+      if (!g) { vaggar.push({ id: o.id, varfor: 'inget ritat' }); continue; }
+      const osynlig = (/** @type {any} */ x) => !x.visible || x.alpha === 0 || (x.type === 'Rectangle' && ((!x.isFilled && !x.isStroked) || (x.fillAlpha === 0 && !x.isStroked)));
+      if (osynlig(g)) {
+        // en annan synlig bild på samma plats bär hindret (fenan som har blivit trappan)
+        const yta = o.b * o.h, bar = [...this.ritade.values()].some((/** @type {any} */ x) => {
+          if (x === g || !x?.getBounds || osynlig(x)) return false;
+          const q = x.getBounds(), b = Math.max(0, Math.min(q.right, o.x + o.b) - Math.max(q.x, o.x)), h = Math.max(0, Math.min(q.bottom, o.y + o.h) - Math.max(q.y, o.y));
+          return b * h >= yta * 0.5;
+        });
+        if (!bar) vaggar.push({ id: o.id, varfor: 'osynligt' });
+        continue;
+      }
+      const b = g.getBounds?.();
+      if (b && (b.right <= o.x || b.x >= o.x + o.b || b.bottom <= o.y || b.y >= o.y + o.h)) vaggar.push({ id: o.id, varfor: `bilden står på ${Math.round(b.centerX)},${Math.round(b.bottom)}, hindret på ${o.x + o.b / 2},${o.y + o.h}` });
+    }
+    return { fotter, vaggar };
   }
 
   /** @param {import('../karna/rumslayout.js').Objekt} o */
