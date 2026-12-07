@@ -88,3 +88,22 @@ test('162.2–162.3: byborna på torget och vid elden, utan osynliga väggar eft
   expect(efter.vaggar.map((v) => `${v.id}: ${v.varfor}`), 'osynliga väggar när de har gått till elden').toEqual([]);
   expect(efter.fotter.filter((f) => !f.fri && !f.id.startsWith('regi_')).map((f) => `${f.id} ${f.x},${f.y}`), 'vid elden').toEqual([]);
 });
+
+// 162.5: när Farfar säger "Va? Ön låg ju här!" sprids ringarna på vattnet där ön låg, och kameran visar dem
+test('162.5: de tomma ringarna efter kartbit 3 ligger på vattnet där ön låg, inte på land', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'kap-03', 'k3s01_floden', 0);
+  await page.waitForTimeout(2000);
+  expect(await visa(page, { rum: 'floden', tillstand: 'morgon', visade: [], mitt: { x: 300, y: 150 } })).toBe(true);
+  // ringarna ritas: var de står (k3Ring), och var kameran är när de syns
+  await R(page, (r) => { r.__ringar = []; const o = r.k3Ring.bind(r); r.k3Ring = (x, y, ...a) => { r.__ringar.push({ x, y }); return o(x, y, ...a); }; r.regi('kartbit3_on'); });
+  await page.waitForTimeout(2800);
+  const s = await R(page, (r) => ({ ringar: r.__ringar, kam: { ...r.kamera }, on: r.regiPunkter.on, vatten: r.massiv.filter((m) => m.vatten), fri: r.__ringar.map((p) => r.hinder.fri(p)) }));
+  await page.screenshot({ path: 'test-results/beslut162-ringarna.png' });
+  expect(s.ringar.length).toBeGreaterThan(0);
+  for (const [i, p] of s.ringar.entries()) {
+    expect(s.fri[i], `ringen på ${p.x},${p.y} står där man kan gå (land)`).toBe(false);
+    expect(Math.hypot(p.x - s.on.x, p.y - s.on.y), 'där ön låg (regi_on)').toBeLessThan(4);
+    expect(p.x >= s.kam.x && p.x <= s.kam.x + 320 && p.y >= s.kam.y && p.y <= s.kam.y + 192, 'kameran visar ringarna').toBe(true);
+  }
+});

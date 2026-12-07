@@ -2587,10 +2587,15 @@ export class Rum extends Phaser.Scene {
     const k = this.kamera, mx = Math.round(k.x + RUM.bredd / 2), my = Math.round(k.y + RUM.hojd / 2);
     const smuts = () => { this.smutsig = true; };
     // lev149 §4: Stils kartbit 3 står på läsplattan (spel.js), och här kommer bara de tomma ringarna på vattnet
+    // 162.5: ringarna sprids på vattnet där ön låg (kartans regi_on, där ön stiger), och kameran visar det.
+    // Förut stod de mitt längst ned i det kameran visade, och det var land
+    const onPunkt = this.regiPunkter?.on;
+    const vattnet = onPunkt ? { x: onPunkt.x, y: onPunkt.y } : { x: mx, y: Math.round(Math.min(this.storlek.hojd - 28, k.y + RUM.hojd - 32)) };
+    if (onPunkt) { this.regiFokus = { ...vattnet }; this.time.delayedCall(3900, () => { this.regiFokus = null; }); }
+    this.k3OnRingar = vattnet;
     if (this.b.paPlattan?.('kartbit3_on')) {
-      const v = { x: mx, y: Math.round(Math.min(this.storlek.hojd - 28, k.y + RUM.hojd - 32)) };
-      this.k3Ring(v.x, v.y, 3, 24, 0xf2fbff, 900, 2500);
-      this.k3Ring(v.x, v.y, 3, 24, 0xf2fbff, 900, 2950);
+      this.k3Ring(vattnet.x, vattnet.y, 3, 24, 0xf2fbff, 900, 2500);
+      this.k3Ring(vattnet.x, vattnet.y, 3, 24, 0xf2fbff, 900, 2950);
       this.regiLogg.push('kartbit 3 visar ön');
       return 3900;
     }
@@ -2604,9 +2609,8 @@ export class Rum extends Phaser.Scene {
     this.tweens.add({ targets: c, alpha: 1, duration: 300, onUpdate: smuts });
     this.tweens.add({ targets: t, p: 1, duration: 1600, delay: 300, onUpdate: () => { if (ring.active) ring.clear().lineStyle(1, 0xc0392b, 1).strokeCircle(0, 0, 11 + Math.sin(t.p * Math.PI * 4) * 2); smuts(); } });
     this.tweens.add({ targets: c, alpha: 0, duration: 300, delay: 2100, onUpdate: smuts, onComplete: () => { c.destroy(); smuts(); } });
-    const vatten = { x: mx, y: Math.round(Math.min(this.storlek.hojd - 28, k.y + RUM.hojd - 32)) };
-    this.k3Ring(vatten.x, vatten.y, 3, 24, 0xf2fbff, 900, 2500);
-    this.k3Ring(vatten.x, vatten.y, 3, 24, 0xf2fbff, 900, 2950);
+    this.k3Ring(vattnet.x, vattnet.y, 3, 24, 0xf2fbff, 900, 2500);
+    this.k3Ring(vattnet.x, vattnet.y, 3, 24, 0xf2fbff, 900, 2950);
     this.regiLogg.push('kartbit 3 visar ön');
     return 3900;
   }
