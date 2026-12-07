@@ -27,6 +27,7 @@ import { laddaOrdlista } from './grans/ordlista.js';
 import { skapaRullning } from './grans/rullning.js';
 import { laggUngenPaKartan, kartbitarHtml } from './grans/kartbitar.js';
 import { ikon, uiBild } from './grans/ikoner.js';
+import { FYND_KORT } from './karna/fynd.js';
 import { visaStartskarm, startBild } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
@@ -84,6 +85,7 @@ const FLYGER_VID_LJUD = /** @type {Record<string, string>} */ ({ fagel_late: 'he
 const RADDNING_KNUFF_MS = 15000;
 /** Menyn låser ett kapitel igen: kapitlet före spolas fram helt (inget scen-id är `*`). */
 const SPOLA_HELA = '*';
+
 
 export function skapaSpel(d) {
   const { aventyr, kartor = {}, tillstand, sparning, logg, rost, ljud, ui, rum, layout, inmatning, tangentbord, bilder, snabb } = d;
@@ -2038,9 +2040,11 @@ export function skapaSpel(d) {
    * emoji (ekorren, veden och snäckan var emoji förut). @param {string} fynd @returns {string}
    */
   function fyndetsBild(fynd) {
-    if (bilder.harKort(fynd)) return bilder.html(fynd);
+    const kort = bilder.harKort(fynd) ? fynd : FYND_KORT[fynd];
+    if (kort && bilder.harKort(kort)) return bilder.html(kort);
+    // Stils glitter (ikonen, som ✨ också blev i festen) när fyndet saknar bildkort. 161: det står i fynd.test.js
     if (fynd !== 'tom') logg.handelse('reservbild', `fyndet ${fynd} har inget bildkort: glitter`);
-    return '✨';
+    return ikon('glitter', 'stor');
   }
 
   /**
@@ -2259,8 +2263,15 @@ export function skapaSpel(d) {
         }
         // 159.6 (LASMIG_158d): bubblan försvinner först när han är ca 20 spelpixlar från saken, så att den inte flimrar
         // i kanten. Står han vid en annan sak tar den över
-        const nu = rum.starVid(saker) ?? tidigNara();
-        const kvar = !nu && nara && saker.includes(nara) && (() => { const q = rum.ruta(nara); return !!q && avstandTill(rum.pos, q) <= 20; })();
+        let nu = rum.starVid(saker) ?? tidigNara();
+        const avNara = nara && saker.includes(nara) ? (() => { const q = rum.ruta(nara); return q ? avstandTill(rum.pos, q) : Infinity; })() : Infinity;
+        // 161 (den vuxnes logg 7/12): två saker nära varandra (hornet och skylten bredvid) bytte bubbla fram och tillbaka
+        // när han gick mellan dem. En annan sak tar över först när han är klart närmare den (4 spelpixlar)
+        if (nu && nara && nu !== nara && avNara <= 14) {
+          const q = rum.ruta(nu);
+          if (q && avstandTill(rum.pos, q) + 4 > avNara) nu = nara;
+        }
+        const kvar = !nu && avNara <= 20;
         visaNara(nu ?? (kvar ? nara : null));
         // han klickade på skylten på avstånd (109.2): klicket var trycket, så den öppnas när han är framme
         if (klickRaknas && nara && nara === skyltPaVag) { skyltPaVag = null; gor(nara); return; }

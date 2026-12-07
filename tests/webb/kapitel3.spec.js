@@ -570,6 +570,20 @@ for (const [scenId, stegNr, skylt, extra, sida] of [
     expect(g.yta.left).toBeLessThanOrEqual(g.sak.left + 1); expect(g.yta.right).toBeGreaterThanOrEqual(g.sak.right - 1);
     expect(g.yta.top).toBeLessThanOrEqual(g.sak.top + 1); expect(g.yta.bottom).toBeGreaterThanOrEqual(g.sak.bottom - 1);
     await page.screenshot({ path: `test-results/kap3-skylt-${skylt}.png` });
+    if (skylt === 'hornet_skrift') {
+      // 161 (den vuxnes logg 7/12): bubblan hoppade mellan hornet och skylten när han stod mellan dem. Han går en
+      // pixel i taget mot hornet tills bubblan flyttar dit, och sedan två pixlar tillbaka: den står kvar på hornet
+      const steg = (d) => ev((dd) => { const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); R.pos.x += dd; R.hjalte.x += dd; }, d);
+      let n = 0;
+      while (n < 40 && (await ev(() => window.__ORDSTAVEN.nara())) !== 'hornet') { await steg(-1); await page.waitForTimeout(120); n++; }
+      expect(await ev(() => window.__ORDSTAVEN.nara()), 'bubblan går till hornet när han går dit').toBe('hornet');
+      const sett = [];
+      for (const d of [1, 1, -1, 1]) { await steg(d); await page.waitForTimeout(200); sett.push(await ev(() => window.__ORDSTAVEN.nara())); }
+      expect(sett.every((x) => x === 'hornet'), `bubblan hoppar inte tillbaka: ${sett.join(', ')}`).toBe(true);
+      // tillbaka till skylten, och den läses
+      for (let i = 0; i < n + 2; i++) await steg(1);
+      await expect.poll(() => ev(() => window.__ORDSTAVEN.nara()), { timeout: 3000 }).toBe(skylt);
+    }
     await page.keyboard.press('Enter');
     await expect(page.locator('#plattan .lapp')).toBeVisible({ timeout: 5000 }).catch(async (e) => { console.log((await ev(() => window.__ORDSTAVEN.logg())).split('== SENASTE')[0].split('\n').slice(-15).join('\n')); throw e; });
   });
