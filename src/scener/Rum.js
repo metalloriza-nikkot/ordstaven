@@ -4904,6 +4904,7 @@ export class Rum extends Phaser.Scene {
       this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
       this.delar = { ...(v.delar || {}) };
       for (const o of [...this.objekt.filter((x) => x.sort === 'yta'), ...this.objekt.filter((x) => x.sort !== 'yta')]) this.ritaObjekt(o);
+      this.lyftOverHoga();
       for (const id of this.dolda) /** @type {any} */ (this.ritade.get(id))?.setVisible?.(false);
       if (gamlaFig) for (const o of this.objekt) {
         const g = gamlaFig.get(o.id), r = /** @type {any} */ (this.ritade.get(o.id));
@@ -5085,6 +5086,27 @@ export class Rum extends Phaser.Scene {
   /** Föremål han når från sin nivå (ett föremål på kullen nås bara uppifrån). @param {import('../karna/rumslayout.js').Objekt[]} lista */
   paNivan(lista) {
     return this.nivaer.finns ? lista.filter((o) => o.sort === 'yta' || this.nivaer.nivaFor(o) === this.niva) : lista;
+  }
+
+  /**
+   * 162.1: en låg bild eller en stege som står framför en hög bild (stegen vid apans träd, med foten där trädets fot är) ritades under
+   * hela lagret med de höga bilderna, så trädets stam täckte den när Stil hade målat stammen hel. Nu ritas en sådan bild
+   * bland de höga, efter sin fot, och hamnar framför det den står framför.
+   */
+  lyftOverHoga() {
+    if (!this.hogaBilder.size) return;
+    const hoga = [...this.hogaBilder].map((/** @type {any} */ h) => ({ h, r: h.getBounds() }));
+    for (const o of this.objekt) {
+      // en yta ligger under figurerna, utom en stege som står mot något (den är stående, inte mark)
+      if ((o.sort === 'yta' && o.forbinder !== 'stege') || o.under || o.lyser || o.skataFonster) continue;
+      const img = /** @type {any} */ (this.ritade.get(o.id));
+      if (!img?.active || img.parentContainer !== this.lagerObjekt || !img.texture || img.texture.key === '__DEFAULT' || img.fot !== undefined) continue;
+      const r = img.getBounds(), fot = o.y + o.h;
+      const framfor = hoga.some(({ h, r: q }) => fot >= h.fot && r.x < q.right && r.right > q.x && r.y < q.bottom && r.bottom > q.y);
+      if (!framfor) continue;
+      this.lagerObjekt.remove(img, false); img.fot = fot + 0.5; this.lagerFigurer.add(img); this.hogaBilder.add(img);
+    }
+    this.sorteraFigurer();
   }
 
   /** @param {import('../karna/rumslayout.js').Objekt} o */
