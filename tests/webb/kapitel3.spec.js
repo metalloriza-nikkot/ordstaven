@@ -574,14 +574,16 @@ for (const [scenId, stegNr, skylt, extra, sida] of [
       // 161 (den vuxnes logg 7/12): bubblan hoppade mellan hornet och skylten när han stod mellan dem. Han går en
       // pixel i taget mot hornet tills bubblan flyttar dit, och sedan två pixlar tillbaka: den står kvar på hornet
       const steg = (d) => ev((dd) => { const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); R.pos.x += dd; R.hjalte.x += dd; }, d);
+      // mot hornet (162.6: skylten hänger väster om hornet)
+      const mot = Math.sign(await ev(() => { const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); return R.ruta('hornet').x - R.ruta('hornet_skrift').x; })) || -1;
       let n = 0;
-      while (n < 40 && (await ev(() => window.__ORDSTAVEN.nara())) !== 'hornet') { await steg(-1); await page.waitForTimeout(120); n++; }
+      while (n < 40 && (await ev(() => window.__ORDSTAVEN.nara())) !== 'hornet') { await steg(mot); await page.waitForTimeout(120); n++; }
       expect(await ev(() => window.__ORDSTAVEN.nara()), 'bubblan går till hornet när han går dit').toBe('hornet');
       const sett = [];
-      for (const d of [1, 1, -1, 1]) { await steg(d); await page.waitForTimeout(200); sett.push(await ev(() => window.__ORDSTAVEN.nara())); }
+      for (const d of [-mot, -mot, mot, -mot]) { await steg(d); await page.waitForTimeout(200); sett.push(await ev(() => window.__ORDSTAVEN.nara())); }
       expect(sett.every((x) => x === 'hornet'), `bubblan hoppar inte tillbaka: ${sett.join(', ')}`).toBe(true);
       // tillbaka till skylten, och den läses
-      for (let i = 0; i < n + 2; i++) await steg(1);
+      for (let i = 0; i < n + 2; i++) await steg(-mot);
       await expect.poll(() => ev(() => window.__ORDSTAVEN.nara()), { timeout: 3000 }).toBe(skylt);
     }
     await page.keyboard.press('Enter');

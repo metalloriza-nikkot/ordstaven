@@ -107,3 +107,24 @@ test('162.5: de tomma ringarna efter kartbit 3 ligger på vattnet där ön låg,
     expect(p.x >= s.kam.x && p.x <= s.kam.x + 320 && p.y >= s.kam.y && p.y <= s.kam.y + 192, 'kameran visar ringarna').toBe(true);
   }
 });
+
+// 162.6: skylten vid hornet nås från gången framför hornet, och hornet och skylten har var sin plats att stå på
+test('162.6: skylten vid hornet nås från gången, och hornet och skylten står inte på samma plats', async ({ page }) => {
+  test.setTimeout(90000);
+  await starta(page, 'kap-03', 'k3s01_floden', 0);
+  await page.waitForTimeout(2000);
+  expect(await visa(page, { rum: 'floden', tillstand: 'rent', visade: [], mitt: { x: 560, y: 100 } })).toBe(true);
+  const s = await R(page, (r) => {
+    const h = r.standplats(r.ruta('hornet')), sk = r.standplats(r.ruta('hornet_skrift')), hiss = r.regiPunkter.hiss;
+    // gången: från hissen till skylten, och hur smal vägen är (fria punkter en spelpixel upp och ned)
+    const vag = r.hinder.vag(hiss, sk);
+    const bredd = [-3, -2, -1, 0, 1, 2, 3].filter((d) => r.hinder.fri({ x: sk.x, y: sk.y + d })).length;
+    return { h, sk, vag: !!vag && vag.length > 0, bredd, hornet: r.ruta('hornet'), skylt: r.ruta('hornet_skrift') };
+  });
+  await page.screenshot({ path: 'test-results/beslut162-hornets-skylt.png' });
+  expect(Math.hypot(s.h.x - s.sk.x, s.h.y - s.sk.y), 'hornets och skyltens platser att stå på').toBeGreaterThanOrEqual(16);
+  expect(s.vag, 'en väg från hissen till skylten').toBe(true);
+  expect(s.bredd, 'platsen vid skylten är inte en smal springa').toBeGreaterThanOrEqual(5);
+  // gången framför hornet: skylten står på hissens sida om hornet, så att han inte behöver gå runt det
+  expect(s.skylt.x + s.skylt.b, 'skylten är väster om hornet, på hissens sida').toBeLessThanOrEqual(s.hornet.x);
+});
