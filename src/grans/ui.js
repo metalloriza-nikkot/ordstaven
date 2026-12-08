@@ -464,9 +464,18 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   function passaTanke() {
     const t = $('#tanke');
     t.classList.remove('staplad', 'bred');
-    if (tankeRyms()) return true;
+    // 165: ryms molnet men blir högt (två smala spalter i ett smalt fönster, 1024 × 704), får det rummets bredd om
+    // det då blir lägre, så att det täcker mindre av världen
+    const lagre = () => {
+      const h = t.offsetHeight;
+      t.classList.add('bred');
+      if (tankeRyms() && t.offsetHeight < h) return true;
+      t.classList.remove('bred');
+      return true;
+    };
+    if (tankeRyms()) return lagre();
     t.classList.add('staplad');
-    if (tankeRyms()) return true;
+    if (tankeRyms()) return lagre();
     // 164.7.5: i ett smalt fönster (iPad i Safari, 1024 × 704) får molnet hela rummets bredd, så att uppgiften ryms
     // på två rader i stället för att molnet växer ut under fönstrets kant
     t.classList.add('bred');

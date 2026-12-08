@@ -501,7 +501,7 @@ html, body {
 #tanke.staplad .moln-hogtalare { grid-row: 1; grid-column: 2; }
 #tanke.staplad .moln-bild { grid-row: 2; grid-column: 1 / span 2; }
 /* 164.7.5: molnet får hela rummets bredd när det annars inte ryms (iPad i Safari) */
-#tanke.bred { max-width: calc(var(--rum-bredd) - 20px); }
+#tanke.bred { max-width: calc(var(--rum-bredd) - 20px); box-sizing: border-box; }
 #tanke .tanke-lapp { pointer-events: auto; font-size: inherit; background: none; border: 0; cursor: pointer; padding: 0 4px; }
 #tanke.puls { animation: tankepuls .6s ease-in-out 3; }
 @keyframes tankepuls { 50% { scale: 1.12; } }
