@@ -4837,7 +4837,7 @@ export function skapaSpel(d) {
         if (pausad) { satKnuff(); return; }
         if (!ui.nosAktiv) tand();
         malOrd?.classList.remove('puls'); void malOrd?.offsetWidth; malOrd?.classList.add('puls');
-        if (malOrd) { const r2 = malOrd.getBoundingClientRect(); ui.styrhjalp(d.pek() ? 'tryck' : 'mellanslag', { x: r2.left + r2.width / 2, y: r2.bottom }); ui.$('#styrhjalp').classList.add('over-platta'); }
+        if (malOrd) { const r2 = malOrd.getBoundingClientRect(); ui.styrhjalp(d.pek() ? 'tryck' : 'mellanslag', { x: r2.left + r2.width / 2, y: r2.bottom }, /** @type {HTMLElement} */ (malOrd)); }
         logg.handelse('knuff', 'nosa på ' + st.ord);
         satKnuff();
       }, 8000);

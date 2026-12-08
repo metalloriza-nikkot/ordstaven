@@ -861,9 +861,11 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     const a = uiBild(`tangent_${namn}_01`), b = uiBild(`tangent_${namn}_02`);
     return a && b ? `<span class="tangent-bild ${klass}" aria-hidden="true"><img class="uppe" src="${a}" alt="" draggable="false"><img class="nere" src="${b}" alt="" draggable="false"></span>` : null;
   };
-  function styrhjalp(typ, punkt) {
+  /** @param {'pilar' | 'tryck' | 'mellanslag' | 'tab' | null} typ @param {{ x: number, y: number } | null} [punkt] @param {HTMLElement | null} [malPaPlattan] ordet på plattan som fingret visar (nosens demo): då står styrbilden över plattan, intill ordet */
+  function styrhjalp(typ, punkt, malPaPlattan = null) {
     const e = $('#styrhjalp');
     e.hidden = !typ; e.className = typ || ''; e.style.left = ''; e.style.top = '';
+    if (malPaPlattan) e.classList.add('over-platta');
     // på datorn Stils ritade tangenter (50.3), och de som CSS ritar om bilderna saknas. På pekskärmen bara handen
     const pilar = ['upp', 'vanster', 'ner', 'hoger'].map((h) => ritadTangent(`pil_${h}`, h));
     if (typ === 'pilar' && pilar.every(Boolean)) { e.classList.add('ritad'); e.innerHTML = pilar.join(''); }
@@ -889,7 +891,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
       if (punkt) { e.style.left = punkt.x + 'px'; e.style.top = punkt.y + 'px'; }
     }
     else e.innerHTML = '';
-    if (punkt && (typ === 'tryck' || typ === 'mellanslag')) bortFranText(e);
+    if (punkt && (typ === 'tryck' || typ === 'mellanslag')) bortFranText(e, malPaPlattan);
   }
 
   /**
@@ -898,9 +900,9 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
    * först inte rör någon textrad och ryms på skärmen. Fingret trycker då på lådans kant, och lådan är det man trycker på.
    * @param {HTMLElement} e
    */
-  function bortFranText(e) {
+  function bortFranText(e, mal = null) {
     const lador = ['#ordskylt', '#tanke', '#plattan'].map((v) => /** @type {HTMLElement | null} */ ($(v)))
-      .filter((l) => l && !l.hidden && l.getBoundingClientRect().width > 0 && !(l.id === 'plattan' && e.classList.contains('over-platta')));
+      .filter((l) => l && !l.hidden && l.getBoundingClientRect().width > 0);
     if (!lador.length) return;
     /** @type {DOMRect[]} */
     const rader = [];
@@ -920,6 +922,12 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     const iSkarm = (/** @type {number} */ dx, /** @type {number} */ dy) => b.left + dx >= 0 && b.top + dy >= 0 && b.right + dx <= innerWidth && b.bottom + dy <= innerHeight;
     /** @type {[number, number][]} */
     const forslag = [];
+    // fingret intill ordet det visar: under, till höger, över eller till vänster om ordet
+    if (mal) {
+      const r = mal.getBoundingClientRect(), mx = r.left + r.width / 2 - (b.left + b.width / 2), my = r.top + r.height / 2 - (b.top + b.height / 2);
+      const kant = -4; // en liten glipa: fingret pekar på ordet men täcker det inte
+      forslag.push([mx, r.bottom - kant - b.top], [r.right - kant - b.left, my], [mx, r.top + kant - b.bottom], [r.left + kant - b.right, my]);
+    }
     for (const l of /** @type {HTMLElement[]} */ (lador)) {
       const r = l.getBoundingClientRect(), mx = r.left + r.width / 2 - (b.left + b.width / 2), my = r.top + r.height / 2 - (b.top + b.height / 2);
       const kant = Math.min(b.width, b.height) * 0.3; // fingret rör lådans kant

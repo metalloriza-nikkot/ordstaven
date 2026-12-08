@@ -33,7 +33,9 @@ test('164.7.1: styrbilden (den blå handen) ligger aldrig över läsplattans tex
   expect(await overPlattansText(page)).toEqual([]);
 });
 
-test('164.7.1: när nosen visas (s09) pekar inget över lappens text', async ({ page }) => {
+for (const pek of [false, true]) test.describe(pek ? 'nosen med pekskärm' : 'nosen på datorn', () => {
+test.use(pek ? { hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 } } : {});
+test(`164.7.1: när nosen visas (s09) pekar inget över lappens text${pek ? ' (pekskärm, som på ipad-10)' : ''}`, async ({ page }) => {
   test.setTimeout(40000);
   const nosScen = { id: 't_nos', pass: 1, rum: 'koket', tillstand: 'natt', steg: [R('Tryck på nosen.', 'berattare', { vantar_pa: 'nosen' }), { typ: 'nos_demo', ord: 'dinomat', kostnad: 0 }, R('Bra nosat.')] };
   await provscen(page, nosScen, (t) => { const av = t.aventyr['den-gomda-dalen']; av.lappar = ['p0_dinomat']; av.ui = { ...av.ui, nosknappen: true }; av.bar = 3; });
@@ -42,8 +44,9 @@ test('164.7.1: när nosen visas (s09) pekar inget över lappens text', async ({ 
   await expect(page.locator('#plattan.nos-demo .ord.glimtar')).toBeVisible({ timeout: 5000 });
   // knuffen efter 8 s
   await page.waitForTimeout(9000);
-  await page.screenshot({ path: 'test-results/beslut164-nosen.png' });
+  await page.screenshot({ path: `test-results/beslut164-nosen${pek ? '-pek' : ''}.png` });
   expect(await overPlattansText(page)).toEqual([]);
+});
 });
 
 const kap = (id) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${id}.json`, import.meta.url), 'utf8'));
