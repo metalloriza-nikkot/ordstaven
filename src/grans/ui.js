@@ -867,6 +867,46 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
       if (punkt) { e.style.left = punkt.x + 'px'; e.style.top = punkt.y + 'px'; }
     }
     else e.innerHTML = '';
+    if (punkt && (typ === 'tryck' || typ === 'mellanslag')) bortFranText(e);
+  }
+
+  /**
+   * 164.7.1: styrbilden (fingret eller tangenten vid handen) ligger aldrig över läsbar text. Står den över texten i
+   * ordskylten, molnet eller plattan flyttas den till lådans kant: under, till höger, över eller till vänster, där den
+   * först inte rör någon textrad och ryms på skärmen. Fingret trycker då på lådans kant, och lådan är det man trycker på.
+   * @param {HTMLElement} e
+   */
+  function bortFranText(e) {
+    const lador = ['#ordskylt', '#tanke', '#plattan'].map((v) => /** @type {HTMLElement | null} */ ($(v)))
+      .filter((l) => l && !l.hidden && l.getBoundingClientRect().width > 0 && !(l.id === 'plattan' && e.classList.contains('over-platta')));
+    if (!lador.length) return;
+    /** @type {DOMRect[]} */
+    const rader = [];
+    for (const l of /** @type {HTMLElement[]} */ (lador)) {
+      const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!n.textContent?.trim()) continue;
+        const r = document.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.width > 2 && q.height > 2) rader.push(q);
+      }
+    }
+    const b = e.getBoundingClientRect();
+    if (!b.width) return;
+    /** @param {number} dx @param {number} dy */
+    const rör = (dx, dy) => rader.some((q) => Math.min(b.right + dx, q.right) - Math.max(b.left + dx, q.left) > 0 && Math.min(b.bottom + dy, q.bottom) - Math.max(b.top + dy, q.top) > 0);
+    if (!rör(0, 0)) return;
+    const iSkarm = (/** @type {number} */ dx, /** @type {number} */ dy) => b.left + dx >= 0 && b.top + dy >= 0 && b.right + dx <= innerWidth && b.bottom + dy <= innerHeight;
+    /** @type {[number, number][]} */
+    const forslag = [];
+    for (const l of /** @type {HTMLElement[]} */ (lador)) {
+      const r = l.getBoundingClientRect(), mx = r.left + r.width / 2 - (b.left + b.width / 2), my = r.top + r.height / 2 - (b.top + b.height / 2);
+      const kant = Math.min(b.width, b.height) * 0.3; // fingret rör lådans kant
+      forslag.push([mx, r.bottom - kant - b.top], [r.right - kant - b.left, my], [mx, r.top + kant - b.bottom], [r.left + kant - b.right, my]);
+    }
+    const bast = forslag.find(([dx, dy]) => !rör(dx, dy) && iSkarm(dx, dy)) || forslag.find(([dx, dy]) => !rör(dx, dy));
+    if (!bast) { e.hidden = true; return; } // hellre ingen styrbild än en som täcker texten
+    e.style.left = (parseFloat(e.style.left) || 0) + bast[0] + 'px';
+    e.style.top = (parseFloat(e.style.top) || 0) + bast[1] + 'px';
   }
 
   /**

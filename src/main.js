@@ -296,6 +296,8 @@ redo.then(() => { startKlar = true; window.clearTimeout(startVakt); window.remov
   version: VERSION,
   position: () => ({ x: rum.pos.x, y: rum.pos.y }),
   skala: () => layout.skala,
+  // 164.7.1, för testet: styrbilden kan sättas där testet vill pröva den
+  styrhjalp: (typ, p) => ui.styrhjalp(typ, p),
   scen: () => spelet.scen,
   steg: () => spelet.steg,
   /** Kapitlets data (för testerna). */

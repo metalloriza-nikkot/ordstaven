@@ -1,6 +1,7 @@
 // Beslut 154.1 och 155: felen efter den vuxnes genomspelning på 0.134.0, och berättarens instruktion i molnet.
 import { test, expect } from './hjalp/klocka.js';
 import { readFileSync } from 'node:fs';
+import { overText } from './hjalp/text.js';
 
 const kap = (id) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${id}.json`, import.meta.url), 'utf8'));
 
@@ -161,6 +162,8 @@ test('154.2: torgets skyltar visar det de talar om med den vita ringen, och skyl
     const lapp = await page.locator('#ordskylt').boundingBox();
     const over = lapp.x < skarm.b.x && skarm.a.x < lapp.x + lapp.width && lapp.y < skarm.b.y && skarm.a.y < lapp.y + lapp.height;
     expect(over, `${a.objekt} täcker ${a.pekar_pa}`).toBe(false);
+    // 164.7.1: inget (fingret på pekskärm, tangenten på datorn) ligger över skyltens text
+    expect(await overText(page), a.objekt).toEqual([]);
     await page.screenshot({ path: `test-results/beslut155-torget-${a.objekt}.png` });
   }
 });
