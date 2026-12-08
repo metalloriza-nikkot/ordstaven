@@ -155,3 +155,40 @@ test('164.7.4: UPP ligger på roten och UNDER vid hålet', async ({}, info) => {
   expect(over(o.rot_upp, o.roten_bark) / (o.rot_upp.width * o.rot_upp.height)).toBeGreaterThanOrEqual(0.8);
   expect(o.rot_under.x + o.rot_under.width / 2).toBeGreaterThan(o.roten_bark.x);
 });
+
+// 164.7.6: loggen kom inte ut ur iPad. På en pekskärm som kan dela filer öppnas delningsmenyn med loggen som fil
+// (spara i Filer, AirDrop, mejl), i stället för en nedladdning som inget gör i en webbapp på hemskärmen
+const ladda = async (page) => {
+  await page.addInitScript(() => {
+    window.__delat = [];
+    navigator.canShare = (d) => !!d?.files?.length;
+    navigator.share = async (d) => { window.__delat.push({ namn: d.files[0].name, typ: d.files[0].type, text: await d.files[0].text() }); };
+  });
+  await page.goto('./?snabb&ny');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+};
+test.describe('loggen på pekskärm', () => {
+  test.use({ viewport: { width: 1024, height: 704 }, hasTouch: true, isMobile: true });
+  test('164.7.6: på iPad delas loggen som en fil', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+    await ladda(page);
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+    let nedladdad = false; page.on('download', () => { nedladdad = true; });
+    await page.keyboard.press('Control+Shift+KeyL');
+    await expect.poll(() => page.evaluate(() => window.__delat.length)).toBe(1);
+    const d = (await page.evaluate(() => window.__delat))[0];
+    expect(d.namn).toMatch(/^ordstaven-logg-\d{8}-\d{4}\.txt$/);
+    expect(d.typ).toBe('text/plain');
+    expect(d.text).toContain('felsökningslogg');
+    await expect(page.locator('#logg-meddelande')).toContainText('Loggen delad');
+    expect(nedladdad).toBe(false);
+  });
+});
+test('164.7.6: på datorn laddas loggen ned som förut', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+  await ladda(page);
+  const ned = page.waitForEvent('download');
+  await page.keyboard.press('Control+Shift+KeyL');
+  expect((await ned).suggestedFilename()).toMatch(/^ordstaven-logg-.*\.txt$/);
+  expect(await page.evaluate(() => window.__delat.length)).toBe(0);
+});

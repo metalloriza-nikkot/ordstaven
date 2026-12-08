@@ -27,15 +27,48 @@ export function kopplaLogg(logg) {
   });
 }
 
-/** @param {ReturnType<typeof import('../karna/logg.js').skapaLogg>} logg */
+/**
+ * Loggen ut ur spelet. På en pekskärm som kan dela filer (iPad, iOS 15 och senare) öppnas delningsmenyn med filen:
+ * spara i Filer, AirDrop eller mejl (164.7.6). En nedladdning med <a download> gör ingenting i en webbapp på
+ * hemskärmen, och i Safari kan den ta över fliken. På datorn hamnar filen i Hämtade filer som förut. Loggen kopieras
+ * också, när det går. @param {ReturnType<typeof import('../karna/logg.js').skapaLogg>} logg
+ */
 export function exportera(logg) {
-  logg.handelse('logg', 'exporterad');
   const txt = logg.text();
   const namn = `ordstaven-logg-${tidsstampel()}.txt`;
-  const sparad = laddaNed(namn, txt, 'text/plain;charset=utf-8');
+  // kopiera först, medan trycket fortfarande räknas (iOS kräver det för urklipp)
   try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) { /* ok */ }
+  const fil = delbarFil(namn, txt);
+  if (fil) {
+    logg.handelse('logg', 'exporterad (delas)');
+    navigator.share({ files: [fil], title: namn }).then(
+      () => meddelande(`Loggen delad: ${namn}`),
+      (/** @type {any} */ e) => {
+        // avbruten av den vuxne: inget mer. Annars en nedladdning i stället
+        if (e && e.name === 'AbortError') { meddelande('Loggen är kopierad'); return; }
+        logg.handelse('logg', `delningen gick inte (${e && e.name}), laddas ned`);
+        const sparad = laddaNed(namn, txt, 'text/plain;charset=utf-8');
+        meddelande(sparad ? `Loggen sparad: ${namn} (finns i Hämtade filer och är kopierad)` : 'Loggen är kopierad');
+      });
+    return txt;
+  }
+  logg.handelse('logg', 'exporterad');
+  const sparad = laddaNed(namn, txt, 'text/plain;charset=utf-8');
   meddelande(sparad ? `Loggen sparad: ${namn} (finns i Hämtade filer och är kopierad)` : 'Loggen är kopierad');
   return txt;
+}
+
+/**
+ * Filen att dela, eller null när loggen ska laddas ned: bara på en pekskärm (grov pekare) där webbläsaren kan dela
+ * filer. @param {string} namn @param {string} text @returns {File | null}
+ */
+export function delbarFil(namn, text) {
+  try {
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function' || typeof File === 'undefined') return null;
+    if (!window.matchMedia('(pointer: coarse)').matches) return null;
+    const fil = new File([text], namn, { type: 'text/plain' });
+    return navigator.canShare({ files: [fil] }) ? fil : null;
+  } catch (e) { return null; }
 }
 
 /** Datum och tid för filnamn: 20261104-2305. */
