@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.17",
+  "version": "0.18",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -37,7 +37,8 @@
   "andrat_v014": "2026-12-04 (spelarens ord): kortet FAR & SON PRODUKTION har rader om idén, ritningarna, tacket och samarbetet.",
   "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet.",
   "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan.",
-  "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken."
+  "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken.",
+  "andrat_v018": "2026-12-08 (beslut 164.4–164.7): fäktningen får regeln \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\" och rader utan delade nyckelord, och tre repliker före gå-steg är kortade så att de ryms i molnet på iPad."
  },
  "var_var_vi": [
   {
@@ -343,7 +344,7 @@
     {
      "typ": "replik",
      "talare": "farfar",
-     "text": "Där inne slutar min karta. I molnen ser man inget!",
+     "text": "Min karta slutar där. Molnet döljer allt!",
      "upplast": true,
      "via": "radio"
     },
@@ -643,7 +644,7 @@
     {
      "typ": "replik",
      "talare": "baronen",
-     "text": "Tack för ljuset! Nu har jag en hemlig sak att göra!",
+     "text": "Tack! Nu har jag en hemlig sak att göra!",
      "upplast": true
     },
     {
@@ -963,7 +964,7 @@
     {
      "typ": "replik",
      "talare": "farfar",
-     "text": "Äggen är kalla. Bara ordkraft kan väcka dem!",
+     "text": "Äggen är kalla. Ordkraft kan väcka dem!",
      "upplast": true,
      "via": "radio"
     },
@@ -1435,7 +1436,7 @@
    "regel": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Svara baronen! Välj det som passar.",
+    "text": "Baronen säger fel. Visa vad som är rätt!",
     "upplast": true
    },
    "ronder": [
@@ -1506,21 +1507,21 @@
        ],
        "alternativ": [
         {
-         "text": "Rädd för en spindel!",
+         "text": "Men där är en spindel!",
          "ratt": true
         },
         {
-         "text": "Rädd för en spegel!",
+         "text": "Men där är en spegel!",
          "vid_fel": {
           "replik": {
            "talare": "baronen",
-           "text": "Rädd för en spegel? Jag älskar speglar!",
+           "text": "Spegel? Jag älskar speglar!",
            "upplast": true
           }
          }
         },
         {
-         "text": "Rädd för en spik!",
+         "text": "Men där är en spik!",
          "vid_fel": {
           "replik": {
            "talare": "baronen",
@@ -1556,7 +1557,7 @@
        "ropar": [
         {
          "talare": "baronen",
-         "text": "Min hatt är hög och fin!",
+         "text": "Min hatt är fin och ny!",
          "upplast": true
         }
        ],
@@ -1570,17 +1571,17 @@
          "vid_fel": {
           "replik": {
            "talare": "baronen",
-           "text": "Hög! Precis! … Ett bo?",
+           "text": "Hög hatt! Jag visste det!",
            "upplast": true
           }
          }
         },
         {
-         "text": "Platt och fin",
+         "text": "Platt och har en sko",
          "vid_fel": {
           "replik": {
            "talare": "baronen",
-           "text": "Fin! Precis! … Platt?",
+           "text": "En sko?! Jag visste det!",
            "upplast": true
           }
          }
@@ -1592,10 +1593,10 @@
         "syns_redan": true
        },
        "vid_fel": {
-        "handling": "baronen nickar nöjt, tittar upp på hatten och stelnar. baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
+        "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
         "replik": {
          "talare": "baronen",
-         "text": "Precis! … Vänta.",
+         "text": "Ha! Jag visste det!",
          "upplast": true
         },
         "syns_redan": true
@@ -1606,7 +1607,7 @@
        "ropar": [
         {
          "talare": "baronen",
-         "text": "Mina stövlar är torra och rena!",
+         "text": "Mina stövlar är fina och rena!",
          "upplast": true
         }
        ],
@@ -1620,17 +1621,17 @@
          "vid_fel": {
           "replik": {
            "talare": "baronen",
-           "text": "Torra! Precis! … En snigel?",
+           "text": "Torra stövlar! Jag visste det!",
            "upplast": true
           }
          }
         },
         {
-         "text": "Blöta och rena",
+         "text": "Blöta och har en groda",
          "vid_fel": {
           "replik": {
            "talare": "baronen",
-           "text": "Rena! Precis! … Blöta?",
+           "text": "En groda?! Jag visste det!",
            "upplast": true
           }
          }
@@ -1642,10 +1643,10 @@
         "syns_redan": true
        },
        "vid_fel": {
-        "handling": "baronen nickar nöjt, tittar ner på stövlarna och stelnar. baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
+        "handling": "baronen gör en piruett, poserar för en publik som inte finns och tar ett steg fram",
         "replik": {
          "talare": "baronen",
-         "text": "Precis! … Vänta.",
+         "text": "Ha! Jag visste det!",
          "upplast": true
         },
         "syns_redan": true
@@ -1779,7 +1780,12 @@
     "bild": "paraplyet_faller_ihop",
     "syns_redan": true
    },
-   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3."
+   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3. 164.4–164.5 (granskning 15): regeln är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar medan han väljer och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet: spindeln (\"Men där är…\", inte RÄDD), hatten (påståendet \"fin och ny\", korten platt/hög och bo/sko) och stövlarna (påståendet \"fina och rena\", korten blöta/torra och snigel/groda). Vid fel kort säger baronen en kort replik.",
+   "instruktion": {
+    "talare": "berattare",
+    "text": "Vad är rätt?",
+    "upplast": true
+   }
   },
   {
    "id": "k5_bit_fram",

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Berget",
-  "version": "0.19",
+  "version": "0.20",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 21 v0.5.2, manus 21 v0.3.1 och ritningarna 21b v0.2.1, godkända av den vuxne (beslut 118.1).",
@@ -39,7 +39,8 @@
   "andrat_v016": "2026-12-01 (beslut 150.4.2): syns_redan på 41 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v017": "2026-12-02 (beslut 151.2): syns_redan på knuffen i k4_stig_valv, k4_stig4 och k4_stig3.",
   "andrat_v018": "2026-12-03 (beslut 154): Farfars ledtråd ligger bland snöhögarna, räddningsmusiken från raset till STOR SKÖLD, och tystnad när det blir svart i grottan.",
-  "andrat_v019": "2026-12-04 (beslut 157): bergets slinga på stigen och stenfältet."
+  "andrat_v019": "2026-12-04 (beslut 157): bergets slinga på stigen och stenfältet.",
+  "andrat_v020": "2026-12-08 (beslut 164.7.5): Farfars replik vid galleriet i k4s03_gangen kortad så att den ryms i molnet på iPad."
  },
  "var_var_vi": [
   {
@@ -582,7 +583,7 @@
     {
      "typ": "replik",
      "talare": "farfar",
-     "text": "Isen i grottan bär bara de små bokstäverna!",
+     "text": "Isen bär bara de små bokstäverna!",
      "upplast": true,
      "via": "radio"
     },

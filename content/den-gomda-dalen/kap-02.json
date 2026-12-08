@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.20",
+  "version": "0.7.21",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -48,7 +48,8 @@
   "andrat_v0717": "2026-12-01 (beslut 150.4.2): syns_redan på 88 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\".",
   "andrat_v0719": "2026-12-03 (beslut 154): torgets skyltar pekar på det de talar om (pekar_pa), brevets fråga är inte en kopia, fjädern svävar (fjadern_svavar) och baronen i leran visar biten (baronen_lera_visar_biten).",
-  "andrat_v0720": "2026-12-05 (beslut 158.4): byborna står på torget när lyktorna tänds och går ner till udden efteråt. Ingen replik är ändrad."
+  "andrat_v0720": "2026-12-05 (beslut 158.4): byborna står på torget när lyktorna tänds och går ner till udden efteråt. Ingen replik är ändrad.",
+  "andrat_v0721": "2026-12-08 (beslut 164.7.2): \"Baronen läste inte. Han sitter fast!\"."
  },
  "var_var_vi": [
   {
@@ -963,7 +964,7 @@
     {
      "typ": "replik",
      "talare": "berattare",
-     "text": "Baronen läste inte heller. Han sitter fast!",
+     "text": "Baronen läste inte. Han sitter fast!",
      "upplast": true
     },
     {

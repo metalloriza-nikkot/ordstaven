@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -35,7 +35,8 @@
   "andrat_v039": "2026-12-01 (beslut 150.4.2): syns_redan på 53 reaktioner och knuffar som visade text för den vuxne i en ruta.",
   "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\".",
   "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern.",
-  "andrat_v0312": "2026-12-05 (beslut 158.6 och 158.8): skepparen säger Frukost! efter de tre tutarna (en replik han läser själv), och fem ställen säger skylten i stället för hornet. Texten på skylten är densamma, Fem tut. och Inte tre."
+  "andrat_v0312": "2026-12-05 (beslut 158.6 och 158.8): skepparen säger Frukost! efter de tre tutarna (en replik han läser själv), och fem ställen säger skylten i stället för hornet. Texten på skylten är densamma, Fem tut. och Inte tre.",
+  "andrat_v0313": "2026-12-08 (beslut 164.4–164.5): duellen får Farfars regel \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\", en kort replik av baronen vid fel kort, och ronderna skrivna om så att inget kort delar nyckelord med påståendet."
  },
  "var_var_vi": [
   {
@@ -1945,7 +1946,7 @@
    "regel": {
     "typ": "replik",
     "talare": "farfar",
-    "text": "Lyssna inte på baronen. Läs vad det står!",
+    "text": "Baronen säger fel. Visa vad som är rätt!",
     "upplast": true,
     "via": "radio"
    },
@@ -1971,11 +1972,11 @@
        ],
        "alternativ": [
         {
-         "text": "Skal",
+         "text": "Djur",
          "ratt": true
         },
         {
-         "text": "Sten"
+         "text": "Hus"
         }
        ],
        "vid_ratt": {
@@ -1985,7 +1986,12 @@
        },
        "vid_fel": {
         "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
-        "syns_redan": true
+        "syns_redan": true,
+        "replik": {
+         "talare": "baronen",
+         "text": "Ha! Jag visste det!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -2005,11 +2011,11 @@
        ],
        "alternativ": [
         {
-         "text": "Ett stort grönt skal.",
+         "text": "Stor och grön.",
          "ratt": true
         },
         {
-         "text": "Ett litet grått skal."
+         "text": "Stor och röd."
         }
        ],
        "vid_ratt": {
@@ -2019,7 +2025,12 @@
        },
        "vid_fel": {
         "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
-        "syns_redan": true
+        "syns_redan": true,
+        "replik": {
+         "talare": "baronen",
+         "text": "Ha! Där ser man!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -2033,12 +2044,12 @@
        "ropar": [
         {
          "talare": "baronen",
-         "text": "Det är en padda-ö!",
+         "text": "Det är en ö!",
          "upplast": true
         },
         {
          "talare": "herr_skata",
-         "text": "Padda! Padda!",
+         "text": "Ö! Ö!",
          "upplast": true
         }
        ],
@@ -2048,7 +2059,7 @@
          "ratt": true
         },
         {
-         "text": "Det är en padda."
+         "text": "Det är en stor padda."
         }
        ],
        "vid_ratt": {
@@ -2057,7 +2068,12 @@
        },
        "vid_fel": {
         "handling": "baronen petar med paraplyet, ungen duckar, och baronen klättrar ett steg ned mot flaskan. Herr Skata skrattar, tjack-tjack.",
-        "syns_redan": true
+        "syns_redan": true,
+        "replik": {
+         "talare": "baronen",
+         "text": "Ha! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -2077,7 +2093,12 @@
     "fest": "stor",
     "syns_redan": true
    },
-   "anteckning": "Ordduellen, övning (manus 19, Tekniks P16_ordduell, 87.4). Reglerna ligger utanför Phaser, så att testrummet kör samma kod med halmdockan (61.1). Det baronen ropar om syns hela tiden: sköldpaddan ligger där (pekar_pa), och det han ser är sanningen. Korten läses aldrig upp. Regeln sägs av Farfar före rond 1. Bubblan från k3_skold (skrivs i steget före, skold) står kvar hela duellen och rör aldrig baronen (86.4.2): vid rätt kort blir han förvirrad, något trillar av honom och han klättrar själv ett steg upp. Vid fel klättrar han ett steg ned. Herr Skata (harmare) ropar efter med en egen pratbubbla. I rond 3 delar strecket i sköld|padda ordet för nosen, och det rätta kortet är det längre (78.6). Vinsten är hjältens sista kort (granskning 8, fynd 1). Räknas som läsval i budgeten. 106.5: baronen utmanar, ORDDUELL! (ordduell_start), och sedan Farfars regel direkt före första kortet. Segern är ordduell_seger och \"Du vann ordduellen!\". 110.4 (paraplyet, 109.7): baronen petar med ett paraply en gång per kort. Vid rätt kort parerar SKÖLD och paraplyet vänds ut och in, och vid fel klättrar han ned mot flaskan. Bubblan rör aldrig baronen, bara paraplyet."
+   "anteckning": "Ordduellen, övning (manus 19, Tekniks P16_ordduell, 87.4). Reglerna ligger utanför Phaser, så att testrummet kör samma kod med halmdockan (61.1). Det baronen ropar om syns hela tiden: sköldpaddan ligger där (pekar_pa), och det han ser är sanningen. Korten läses aldrig upp. Regeln sägs av Farfar före rond 1. Bubblan från k3_skold (skrivs i steget före, skold) står kvar hela duellen och rör aldrig baronen (86.4.2): vid rätt kort blir han förvirrad, något trillar av honom och han klättrar själv ett steg upp. Vid fel klättrar han ett steg ned. Herr Skata (harmare) ropar efter med en egen pratbubbla. I rond 3 delar strecket i sköld|padda ordet för nosen, och det rätta kortet är det längre (78.6). Vinsten är hjältens sista kort (granskning 8, fynd 1). Räknas som läsval i budgeten. 106.5: baronen utmanar, ORDDUELL! (ordduell_start), och sedan Farfars regel direkt före första kortet. Segern är ordduell_seger och \"Du vann ordduellen!\". 110.4 (paraplyet, 109.7): baronen petar med ett paraply en gång per kort. Vid rätt kort parerar SKÖLD och paraplyet vänds ut och in, och vid fel klättrar han ned mot flaskan. Bubblan rör aldrig baronen, bara paraplyet. 164.4–164.5 (granskning 15): Farfars regel är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar överst medan han väljer, och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet, och rätt kort är aldrig en kopia av det: rond 1 är sköldpaddan som DJUR (inte HUS), rond 2 STOR och GRÖN (inte RÖD), och rond 3 sköld|padda (inte stor padda), med påståendet \"ö\". I rond 1 gungar sköldpaddan en gång, för att visa var sanningen finns. Vid fel kort säger baronen en kort replik och klättrar ett steg ned.",
+   "instruktion": {
+    "talare": "berattare",
+    "text": "Vad är rätt?",
+    "upplast": true
+   }
   },
   {
    "id": "k3_morkret",

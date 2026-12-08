@@ -1,10 +1,11 @@
 {
  "meta": {
-  "version": "0.2",
+  "version": "0.3",
   "datum": "2026-11-19",
-  "beskrivning": "Testrummet för ordduellen (61.1, beslut 90.7). En halmdocka som inte finns i äventyret ropar fel om det som syns, och spelaren väljer det kort som stämmer med bilden. Två dueller med tre ronder var, i samma trappa som kapitel 3: ett ord (L2), en mening med två egenskaper (L3) och ett sammansatt ord (L4). Duellen kan inte förloras, och korten läses aldrig upp.",
+  "beskrivning": "Testrummet för ordduellen (61.1, beslut 90.7). En halmdocka som inte finns i äventyret ropar fel om det som syns, och spelaren väljer det som är rätt (Farfars regel: \"säger fel, visa vad som är rätt\"). Inget kort delar ord med det halmdockan ropar. Två dueller med tre ronder var, i samma trappa som kapitel 3: ett ord (L2), en mening med två egenskaper (L3) och ett sammansatt ord (L4). Duellen kan inte förloras, och korten läses aldrig upp.",
   "anteckning": "Det halmdockan ropar om (pekar_pa) är ett ord i ordlistorna med en bild, och bilden visar sanningen. Fel kort är det halmdockan ropar, så den som lyssnar väljer fel och den som läser väljer rätt. I rond 2 skiljer båda egenskaperna, och korten är lika långa eller det rätta längre. I rond 3 läser halmdockan bara slutet av ordet, som baronen med SKÖLDPADDA, och det rätta kortet är det längre. Rösten väljer Teknik.",
-  "andrat_v02": "2026-11-19 (beslut 107.3): \"Du vann ordduellen!\" i vid_vinst i båda duellerna. Motorn spelar ramen (ordduell_start och ordduell_seger) själv i testrummet."
+  "andrat_v02": "2026-11-19 (beslut 107.3): \"Du vann ordduellen!\" i vid_vinst i båda duellerna. Motorn spelar ramen (ordduell_start och ordduell_seger) själv i testrummet.",
+  "andrat_v03": "2026-12-08 (beslut 164.4–164.5): regeln \"Halmdockan säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\", en kort replik vid fel kort och korten utan delade ord."
  },
  "talare": {
   "halmdockan": {
@@ -20,7 +21,7 @@
    "motstandare": "halmdockan",
    "regel": {
     "talare": "berattare",
-    "text": "Den ser fel. Läs du rätt!",
+    "text": "Halmdockan säger fel. Visa vad som är rätt!",
     "upplast": true
    },
    "ronder": [
@@ -43,14 +44,19 @@
          "ratt": true
         },
         {
-         "text": "Båt"
+         "text": "Tåg"
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och ett halmstrå trillar av den, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -64,7 +70,7 @@
        "ropar": [
         {
          "talare": "halmdockan",
-         "text": "Den är gul med röda prickar!",
+         "text": "Den är gul och randig!",
          "upplast": true
         }
        ],
@@ -74,14 +80,22 @@
          "ratt": true
         },
         {
-         "text": "En gul svamp med röda prickar."
+         "text": "En röd svamp med blå prickar."
+        },
+        {
+         "text": "En blå svamp med vita prickar."
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och dess hatt trillar av, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -95,7 +109,7 @@
        "ropar": [
         {
          "talare": "halmdockan",
-         "text": "Det är en gubbe!",
+         "text": "Det är en pojke!",
          "upplast": true
         }
        ],
@@ -105,14 +119,19 @@
          "ratt": true
         },
         {
-         "text": "Det är en gubbe."
+         "text": "Det är en sol|ros."
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och en knapp trillar av den, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -134,7 +153,12 @@
      "upplast": true
     }
    },
-   "anteckning": "Duell 1. Rond 1: bilen, och BIL och BÅT börjar på B och har tre bokstäver. Rond 2: svampen är röd med vita prickar (🍄), och korten är lika långa. Rond 3: en snögubbe är ingen gubbe."
+   "anteckning": "Duell 1 (164.4–164.5). Rond 1: bilen, och BIL och TÅG har inget gemensamt med påståendet BÅT. Rond 2: svampen är röd med vita prickar (🍄), och korten skiljer på färgen och prickarna, utan att dela ord med påståendet. Rond 3: en snögubbe är ingen pojke, och de två korten är SNÖ|GUBBE och SOL|ROS.",
+   "instruktion": {
+    "talare": "berattare",
+    "text": "Vad är rätt?",
+    "upplast": true
+   }
   },
   {
    "id": "tr_duell_2",
@@ -142,7 +166,7 @@
    "motstandare": "halmdockan",
    "regel": {
     "talare": "berattare",
-    "text": "Den ser fel. Läs du rätt!",
+    "text": "Halmdockan säger fel. Visa vad som är rätt!",
     "upplast": true
    },
    "ronder": [
@@ -165,14 +189,19 @@
          "ratt": true
         },
         {
-         "text": "Hus"
+         "text": "Fisk"
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och ett halmstrå trillar av den, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -186,7 +215,7 @@
        "ropar": [
         {
          "talare": "halmdockan",
-         "text": "Den är tom och gul!",
+         "text": "Den är tom och blå!",
          "upplast": true
         }
        ],
@@ -196,14 +225,22 @@
          "ratt": true
         },
         {
-         "text": "En tom gul kopp."
+         "text": "En full gul kopp."
+        },
+        {
+         "text": "En full röd kopp."
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och dess halsduk trillar av, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -217,7 +254,7 @@
        "ropar": [
         {
          "talare": "halmdockan",
-         "text": "Det är en ros!",
+         "text": "Det är en boll!",
          "upplast": true
         }
        ],
@@ -227,14 +264,19 @@
          "ratt": true
         },
         {
-         "text": "Det är en ros."
+         "text": "Det är en snö|gubbe."
         }
        ],
        "vid_ratt": {
         "handling": "halmdockan blir förvirrad, och en knapp trillar av den, och den backar själv ett steg"
        },
        "vid_fel": {
-        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet"
+        "handling": "halmdockan hoppar ett steg närmare och vickar på huvudet",
+        "replik": {
+         "talare": "halmdockan",
+         "text": "Hihi! Jag hade rätt!",
+         "upplast": true
+        }
        }
       }
      ]
@@ -256,7 +298,12 @@
      "upplast": true
     }
    },
-   "anteckning": "Duell 2, för ett andra varv. Rond 1: hunden, och HUND och HUS börjar på H. Det rätta kortet är det längre. Rond 2: koppen är full och vit (☕), och det rätta kortet är det längre. Rond 3: en solros är ingen ros."
+   "anteckning": "Duell 2 (164.4–164.5). Rond 1: hunden, och HUND och FISK har inget gemensamt med HUS. Rond 2: koppen är full och vit, och korten skiljer bara på färgen. Rond 3: en solros är ingen boll, och de två korten är SOL|ROS och SNÖ|GUBBE.",
+   "instruktion": {
+    "talare": "berattare",
+    "text": "Vad är rätt?",
+    "upplast": true
+   }
   }
  ]
 }
