@@ -1,11 +1,13 @@
-// Texten kapas aldrig (beslut 79.2): varje läsval, lapp och skylt i prologen och kapitel 1–2 öppnas i spelarens två
-// fönster (MacBooken i helskärm och appen, 1280 × 762), på varje nivå som pusslet har, och testet säger fel om någon
+// Texten kapas aldrig (beslut 79.2): varje läsval, lapp och skylt i prologen och kapitel 1–5 öppnas i spelarens
+// fönster (MacBooken i helskärm och appen, 1280 × 762, och iPadens fyra, 164.7.5), på varje nivå som pusslet har, och testet säger fel om någon
 // rad går utanför sin ruta eller skärmen. Testet ställer själv in fönstrets storlek och körs bara på MacBook-profilen.
 import { test, expect } from './hjalp/klocka.js';
 import { readFileSync } from 'node:fs';
 
 const las = (k) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${k}.json`, import.meta.url), 'utf8'));
-const FONSTER = [[1280, 800, 'helskärm'], [1280, 762, 'appen']];
+// 164.7.5: också iPadens fönster (ipad-10, ipad-43 och ipad-mini i matrisen, och Safari på den vuxnes iPad, 1024 × 704)
+const FONSTER = [[1280, 800, 'helskärm'], [1280, 762, 'appen'], [1180, 820, 'ipad-10'], [1080, 810, 'ipad-43'], [1133, 744, 'ipad-mini'], [1024, 704, 'ipad-safari']];
+const VAL = process.env.TEXTKAPAS_FONSTER ? process.env.TEXTKAPAS_FONSTER.split(',') : null;
 const NIVA = { L1: 1, L2: 2, L3: 3, L4: 4 };
 
 /**
@@ -26,7 +28,7 @@ function tillstandDarDetSyns(k, rumId, p) {
 /** Allt att öppna: läsvalen och lapparna (pussel med text, papper eller skylt), las_skylt och rummens skyltar. */
 function fall() {
   const ut = [];
-  for (const kap of ['kap-00', 'kap-01', 'kap-02', 'kap-03']) {
+  for (const kap of (process.env.TEXTKAPAS_KAPITEL || 'kap-00,kap-01,kap-02,kap-03,kap-04,kap-05').split(',')) {
     const k = las(kap);
     const ps = new Map(k.pussel.map((p) => [p.id, p]));
     const sett = new Set();
@@ -37,7 +39,13 @@ function fall() {
           const extra = p.i_rummet ? tillstandDarDetSyns(k, sc.rum, p) : undefined;
           for (const niva of Object.keys(p.varianter || { L2: 1 })) ut.push({ kap, scen: sc.id, steg: i, namn: `${p.id} ${niva}`, niva: NIVA[niva] ?? 2, pussel: p, extra });
         }
-        if (st.typ === 'las_skylt') { const id = st.foremal || st.skylt; sett.add(id); ut.push({ kap, scen: sc.id, steg: i, namn: `skylten ${id}`, niva: 2, skylt: id }); }
+        if (st.typ === 'las_skylt') {
+          const id = st.foremal || st.skylt; sett.add(id);
+          // en skylt som dyker upp i scenen (visa_foremal före, Farfars sten i kapitel 4) visas i rummet först
+          const post = (k.rum.find((r) => r.id === sc.rum)?.innehall || []).find((x) => typeof x !== 'string' && x.id === id);
+          const visa = post?.dold || post?.syns_i ? { rum: sc.rum, tillstand: post.syns_i?.[0] ?? sc.tillstand ?? null, visade: [id], mitt: { x: 160, y: 96 } } : undefined;
+          ut.push({ kap, scen: sc.id, steg: i, namn: `skylten ${id}`, niva: 2, skylt: id, visa });
+        }
       });
     }
     // rummens skyltar som inget steg öppnar: i den första scenen i rummet (en skylt med ett pussels fråga, Farfars
@@ -47,7 +55,10 @@ function fall() {
       for (const id of Object.keys(r.skyltar || {})) {
         if (sett.has(id)) continue;
         const sc = k.scener.find((s) => s.rum === r.id);
-        if (sc) ut.push({ kap, scen: sc.id, steg: 0, namn: `skylten ${id}`, niva: 2, skylt: id });
+        // en skylt som bara syns i ett av rummets tillstånd (164.7.5: dimman när det är ljust) öppnas i det
+        const post = (r.innehall || []).find((x) => typeof x !== 'string' && x.id === id);
+        const visa = post?.syns_i?.length || post?.dold ? { rum: r.id, tillstand: post.syns_i?.[0] ?? sc?.tillstand ?? null, visade: [id], mitt: { x: 160, y: 96 } } : undefined;
+        if (sc) ut.push({ kap, scen: sc.id, steg: 0, namn: `skylten ${id}`, niva: 2, skylt: id, visa });
       }
     }
   }
@@ -136,9 +147,10 @@ async function sparadI(page, f0) {
 
 
 for (const [bredd, hojd, fonster] of FONSTER) {
-  test(`texten kapas aldrig: läsval, lappar och skyltar i prologen och kapitel 1–3 (${fonster}, 79.2)`, async ({ page }, info) => {
+  test(`texten kapas aldrig: läsval, lappar och skyltar i prologen och kapitel 1–5 (${fonster}, 79.2, 164.7.5)`, async ({ page }, info) => {
     test.skip(info.project.name !== 'mac-helskarm', 'testet ställer in fönstret själv');
-    test.setTimeout(900000);
+    test.skip(!!VAL && !VAL.includes(fonster), 'ett annat fönster valt');
+    test.setTimeout(1800000);
     await page.setViewportSize({ width: bredd, height: hojd });
     const allaFel = [];
     let provade = 0;
@@ -148,7 +160,13 @@ for (const [bredd, hojd, fonster] of FONSTER) {
       const vad = `${f.kap} ${f.namn}`;
       if (f.skylt) {
         await page.waitForTimeout(600);
-        expect(await page.evaluate((id) => window.__ORDSTAVEN.lasSkylt(id), f.skylt), vad).toBe(true);
+        let oppen = await page.evaluate((id) => window.__ORDSTAVEN.lasSkylt(id), f.skylt);
+        // rummet i det tillstånd där skylten syns, med skylten visad (provaVisa, som 158.3)
+        for (let i = 0; i < 8 && !oppen && f.visa; i++) {
+          await page.evaluate((v) => window.__ORDSTAVEN.provaVisa(v), f.visa); await page.waitForTimeout(400);
+          oppen = await page.evaluate((id) => window.__ORDSTAVEN.lasSkylt(id), f.skylt);
+        }
+        expect(oppen, vad).toBe(true);
         await expect(page.locator('#plattan .lapp')).toBeVisible();
         await prova(vad);
         continue;

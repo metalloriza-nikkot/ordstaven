@@ -5521,6 +5521,30 @@ export class Rum extends Phaser.Scene {
     if (pa && o) { const g = this.add.graphics().lineStyle(2, FARG.markerad, 1).strokeRect(o.x - 1, o.y - 1, o.b + 2, o.h + 2); this.lagerObjekt.add(g); this.markramar.set(id, g); }
   }
 
+  /**
+   * 164.4: det han ska titta på i duellens första rond (sköldpaddan i kapitel 3) gungar en gång: två små hopp på
+   * 2 pixlar, ca 0,6 s, för att visa var sanningen finns. Aldrig guld (guld betyder rätt svar). Är saken bara målad i
+   * rummets bild glimtar den vitt i stället. @param {string} id @returns {number} hur länge (ms)
+   */
+  gungaEnGang(id) {
+    const g = /** @type {any} */ (this.ritade.get(id)), o = this.ruta(id);
+    if (!o) return 0;
+    const tom = !g || !g.visible || g.alpha === 0 || (g.type === 'Rectangle' && !g.isFilled && !g.isStroked);
+    if (!tom && typeof g.y === 'number') {
+      const y0 = g.y;
+      [-2, 0, -2, 0].forEach((d, i) => this.time.delayedCall(i * 150, () => { if (g.active) { g.y = y0 + d; this.smutsig = true; } }));
+      this.regiLogg.push(`gungar:${id}`);
+      return 600;
+    }
+    const ljus = this.regiram('efx_glimt_01');
+    if (!ljus) return 0;
+    const img = this.add.image(Math.round(o.x + o.b / 2), Math.round(o.y + o.h / 2), ljus.nyckel, ljus.ram);
+    this.lagerLjust.add(img); this.smutsig = true;
+    this.time.delayedCall(600, () => { img.destroy(); this.smutsig = true; });
+    this.regiLogg.push(`glimtar:${id}`);
+    return 600;
+  }
+
   /** Vänta tills hjälten står vid ett av objekten. @param {string[]} ids @returns {Promise<string>} */
   vantaPa(ids) {
     return new Promise((klar) => { this.vantar = { ids, klar }; });

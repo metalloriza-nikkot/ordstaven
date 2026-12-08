@@ -500,6 +500,8 @@ html, body {
 #tanke.staplad .instruktion { grid-row: 1; grid-column: 1; }
 #tanke.staplad .moln-hogtalare { grid-row: 1; grid-column: 2; }
 #tanke.staplad .moln-bild { grid-row: 2; grid-column: 1 / span 2; }
+/* 164.7.5: molnet får hela rummets bredd när det annars inte ryms (iPad i Safari) */
+#tanke.bred { max-width: calc(var(--rum-bredd) - 20px); }
 #tanke .tanke-lapp { pointer-events: auto; font-size: inherit; background: none; border: 0; cursor: pointer; padding: 0 4px; }
 #tanke.puls { animation: tankepuls .6s ease-in-out 3; }
 @keyframes tankepuls { 50% { scale: 1.12; } }
@@ -1149,3 +1151,21 @@ html, body {
 /* 155: titeln över slutbilden väntar på ett tryck när eftertexternas kort kommer efter den, med samma ▶ */
 /* 158.2: spelets egen knapp (papperet och Stils pil), som på läsplattan, i kortets nedre högra hörn */
 #eftertext.eftertext-kort .vidare, #eftertext.med-vidare .vidare { position: absolute; right: 3%; bottom: 4%; cursor: pointer; }
+
+/* 164.4: ordduellen. Motståndarens påstående står kvar överst i hans pratbubbla, frågan under (uppläst), sedan korten.
+   Rätt kort stryker över påståendet med en linje som dras från vänster till höger */
+.duell-ruta .duell-pastaende { display: flex; align-items: center; gap: calc(14px * var(--t)); margin: 0 auto calc(10px * var(--t)); padding: calc(8px * var(--t)) calc(20px * var(--t)); border-radius: calc(26px * var(--t)); background: #fdfbf6; box-shadow: 0 0 0 3px #e5d9bd; width: fit-content; max-width: 100%; }
+.duell-ruta .duell-pastaende .text { position: relative; font-size: calc(44px * var(--t)); line-height: 1.15; font-weight: 600; color: #2a241c; }
+.duell-ruta .duell-pastaende .text::after { content: ''; position: absolute; left: -4px; right: -4px; top: 52%; height: calc(6px * var(--t)); border-radius: 3px; background: #b3261e; transform: scaleX(0); transform-origin: left center; transition: transform .45s ease-out; }
+.duell-ruta .duell-pastaende.struken .text::after { transform: scaleX(1); }
+.duell-ruta .duell-pastaende.struken .text { color: #6d645a; }
+.snabb .duell-ruta .duell-pastaende .text::after { transition: none; }
+.duell-ruta .duell-fraga { text-align: center; font-size: calc(40px * var(--t)); line-height: 1.2; font-weight: 600; color: #2a241c; margin-bottom: calc(8px * var(--t)); }
+/* 164.7.5: en lapp på läsplattan är aldrig bredare än plattan. En rad som inte ryms (mästarprovets lapp, 48 punkter)
+   bryts hellre än att gå utanför; kortare lappar ser ut som förut */
+#plattan .pussel-ruta .lapp { max-width: 100%; box-sizing: border-box; }
+#plattan .pussel-ruta .lapp .rad { white-space: normal; }
+/* 164.4: bilden i duellens första rond gungar en gång (testrummet), två små hopp */
+.duell-ruta .duell-sak.gungar { animation: duell-gunga .6s steps(4, jump-none) 1; }
+@keyframes duell-gunga { 0%, 50%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(calc(-8px * var(--t))); } }
+.snabb .duell-ruta .duell-sak.gungar { animation-duration: .2s; }

@@ -229,7 +229,7 @@ test('halmdockan i duellens testrum (91.5): ropar, blir förvirrad och tappar si
       if (rond === 0 && !felGjort) { felGjort = true; yForeFel = f.y; await kort.nth(1 - ratt).click(); await spola(800); expect((await fig()).y).toBe(yForeFel + 10); continue; }
       const fore = await fig(); 
       await kort.nth(ratt).click(); rond++;
-      await spola(1200);
+      await spola(2100); // 164.4: påståendet stryks över (ca 0,9 s) innan den backar
       const efter = await fig();
       expect(efter.y).toBe(fore.y - 10); // backar ett steg
       expect(efter.saker.length).toBe(rond);

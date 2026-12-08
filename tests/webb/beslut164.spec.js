@@ -192,3 +192,66 @@ test('164.7.6: på datorn laddas loggen ned som förut', async ({ page }, info) 
   expect((await ned).suggestedFilename()).toMatch(/^ordstaven-logg-.*\.txt$/);
   expect(await page.evaluate(() => window.__delat.length)).toBe(0);
 });
+
+// 164.4: ordduellen med påhittad data (fixturen för duellens testrum, med en fråga). Motståndarens påstående står kvar
+// överst i hans pratbubbla, frågan under (uppläst), sakens gungning (eller glimt) i rond 1, och rätt kort stryker över
+// påståendet. Fel kort stryker inget
+for (const [bredd, hojd] of [[1280, 800], [1024, 704]]) test(`164.4: duellen visar påståendet och frågan, rond 1 visar var sanningen finns, och rätt kort stryker över påståendet (${bredd} × ${hojd})`, async ({ page }, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: bredd, height: hojd });
+  const prov = JSON.parse(readFileSync(new URL('../fixturer/testrum-duell-prov.json', import.meta.url), 'utf8'));
+  prov.dueller[0].instruktion = { talare: 'berattare', text: 'Vad stämmer?', upplast: true };
+  await page.goto('./?snabb&ny');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.evaluate((prov) => localStorage.setItem('ordstaven_testrum_duell', JSON.stringify(prov)), prov);
+  await page.goto('./?snabb&testrum=duell');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.click('.start-knapp');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe('tr_duell');
+  const norm = (s) => s.replace(/\|/g, '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('sv-SE');
+  const ronder = prov.dueller[0].ronder;
+  let rond = 0, felValt = false;
+  for (let i = 0; i < 200 && rond < ronder.length; i++) {
+    if (await page.locator('#plattan .duell-kort').isVisible()) {
+      const u = ronder[rond].utfall[0];
+      // påståendet i motståndarens pratbubbla, med hans ansikte, och frågan under
+      await expect(page.locator('#plattan .duell-pastaende .text')).toHaveText(norm(u.ropar[0].text));
+      await expect(page.locator('#plattan .duell-pastaende .portratt.p-halmdockan')).toHaveCount(1);
+      await expect(page.locator('#plattan .duell-fraga')).toHaveText('VAD STÄMMER?');
+      // ordningen: påståendet, frågan, sedan korten
+      const y = await page.evaluate(() => ['.duell-pastaende', '.duell-fraga', '.duell-kort'].map((v) => document.querySelector(`#plattan ${v}`).getBoundingClientRect().top));
+      expect(y[0]).toBeLessThan(y[1]); expect(y[1]).toBeLessThan(y[2]);
+      expect(await overText(page, ['#plattan'])).toEqual([]);
+      // hela plattan ryms i fönstret (iPad i Safari)
+      const r = await page.evaluate(() => { const q = document.querySelector('#plattan .duell-ruta').getBoundingClientRect(); return { top: q.top, bottom: q.bottom, h: innerHeight }; });
+      expect(r.top).toBeGreaterThanOrEqual(0); expect(r.bottom).toBeLessThanOrEqual(r.h);
+      const kort = page.locator('#plattan .duell-kort .kort');
+      const ratt = (await kort.allTextContents()).map(norm).indexOf(norm(u.alternativ.find((a) => a.ratt).text));
+      if (!felValt) {
+        felValt = true; await kort.nth(1 - ratt).click();
+        await expect(page.locator('#plattan .duell-pastaende.struken')).toHaveCount(0);
+        await page.waitForTimeout(2500); continue;
+      }
+      await page.screenshot({ path: `test-results/beslut164-duell-rond${rond + 1}-${bredd}.png` });
+      if (rond === 0) { // hur överstrykningen ser ut (i snabbläget hinner den nya ronden börja före skärmdumpen)
+        await page.evaluate(() => document.querySelector('#plattan .duell-pastaende').classList.add('struken'));
+        await page.screenshot({ path: `test-results/beslut164-duell-struken-${bredd}.png` });
+        await page.evaluate(() => document.querySelector('#plattan .duell-pastaende').classList.remove('struken'));
+      }
+      await kort.nth(ratt).click();
+      await expect(page.locator('#plattan .duell-pastaende.struken')).toBeVisible();
+      rond++;
+      await page.waitForTimeout(2500); continue;
+    }
+    for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').all()) await v.click({ timeout: 300 }).catch(() => {});
+    await page.waitForTimeout(250);
+  }
+  expect(rond).toBe(3);
+  const loggen = await page.evaluate(() => window.__ORDSTAVEN.logg());
+  // rond 1: saken gungar (eller glimtar) en gång, bara i rond 1
+  expect((loggen.match(/\[duell\] tr_duell_1: \S+ gungar/g) || []).length).toBe(1);
+  expect((loggen.match(/påståendet stryks över/g) || []).length).toBe(3);
+  // frågan läses upp när en rond börjar
+  expect((loggen.match(/tr_duell_1: frågan läses upp/g) || []).length).toBe(3);
+});

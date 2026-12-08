@@ -404,7 +404,22 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
    * nere i mitten, uppe till vänster, uppe i mitten eller uppe till höger. @param {{ left: number, top: number, right: number, bottom: number }[]} hinder
    * skärmrutor för alternativen @param {{ vanster: number, topp: number, bredd: number, hojd: number }} ram rummet på skärmen
    */
+  /** @type {{ hinder: { left: number, top: number, right: number, bottom: number }[], ram: { vanster: number, topp: number, bredd: number, hojd: number } } | null} */
+  let tankeSenast = null;
+  /** storleken molnet placerades med: växer det sedan, placeras det om (164.7.5) */
+  let tankeStorlek = '';
+  // 164.7.5: molnet kan få en annan storlek efter att det har placerats (radbrytningen i ett smalt fönster). Placerat
+  // med den gamla höjden växte det ut under fönstrets kant på iPad. Då placeras det om med samma hinder
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      const t = $('#tanke');
+      if (t.hidden || !tankeSenast || !t.style.top) return;
+      if (`${Math.round(t.offsetWidth)}×${Math.round(t.offsetHeight)}` === tankeStorlek) return;
+      placeraTanke(tankeSenast.hinder, tankeSenast.ram);
+    }).observe($('#tanke'));
+  }
   function placeraTanke(hinder, ram) {
+    tankeSenast = { hinder, ram };
     const t = $('#tanke');
     const forra = t.style.left ? { x: parseFloat(t.style.left), y: parseFloat(t.style.top) } : null;
     t.style.left = ''; t.style.top = ''; t.style.transform = '';
@@ -412,7 +427,10 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     if (t.hidden || document.documentElement.classList.contains('text-under')) return;
     const alla = [...hinder, ...[...ui.querySelectorAll('#skyltar .skylt, #hud .hud-knapp, #hud-paus, #hud-meny')].filter((e) => !/** @type {HTMLElement} */ (e).hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0)];
     const r0 = t.getBoundingClientRect();
-    const b = r0.width, h = r0.height, luft = 10;
+    // molnets egen storlek, utan transform: mitt i flygningen ur boken (scale 0.2) är rutan en femtedel så stor, och
+    // molnet placerades då efter den (164.7.5: det växte ut under fönstrets kant på iPad)
+    const b = t.offsetWidth || r0.width, h = t.offsetHeight || r0.height, luft = 10;
+    tankeStorlek = `${Math.round(b)}×${Math.round(h)}`;
     const krockar = (/** @type {number} */ x, /** @type {number} */ y) => alla.some((q) => x < q.right + 4 && q.left - 4 < x + b && y < q.bottom + 4 && q.top - 4 < y + h);
     const mitt = ram.vanster + (ram.bredd - b) / 2, hoger = ram.vanster + ram.bredd - b - luft, vanster = ram.vanster + luft;
     const uppe = ram.topp + luft, nere = ram.topp + ram.hojd - h - luft;
@@ -445,9 +463,13 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
    */
   function passaTanke() {
     const t = $('#tanke');
-    t.classList.remove('staplad');
+    t.classList.remove('staplad', 'bred');
     if (tankeRyms()) return true;
     t.classList.add('staplad');
+    if (tankeRyms()) return true;
+    // 164.7.5: i ett smalt fönster (iPad i Safari, 1024 × 704) får molnet hela rummets bredd, så att uppgiften ryms
+    // på två rader i stället för att molnet växer ut under fönstrets kant
+    t.classList.add('bred');
     return tankeRyms();
   }
   function pulseraTanke() { const t = $('#tanke'); t.classList.remove('puls'); void t.offsetWidth; t.classList.add('puls'); }

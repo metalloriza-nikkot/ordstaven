@@ -675,9 +675,10 @@ export function skapaSpel(d) {
     molnNu = html;
     ui.visaTanke(html);
     if (r) ui.$('#tanke .moln-hogtalare')?.addEventListener('click', (e) => { e.stopPropagation(); sag(r); ui.pulseraTanke(); });
-    if (b) placeraMoln([]);
-    // texten får aldrig kapas (79.2): frågan ställer sig ovanför lappen om de inte ryms bredvid varandra
+    // texten får aldrig kapas (79.2): frågan ställer sig ovanför lappen om de inte ryms bredvid varandra. Molnet
+    // placeras när det har fått sin storlek (164.7.5: placerat först växte det ut under fönstrets kant på iPad)
     const passad = ui.passaTanke();
+    if (b) placeraMoln([]);
     // flygningen (125 steg 7): efter strecket flyger nästa steg ut ur boken till molnet, med plinget
     if (nyRad && r && performance.now() - strukenNar < 6000) { strukenNar = 0; flygUrBoken(); }
     return passad;
@@ -4424,6 +4425,15 @@ export function skapaSpel(d) {
       // 147.3 (LASMIG_146 §1): slaget mellan repliken och korten, högst ca 2 s, och ett tryck hoppar över
       if (d2.s.forsokIRond === 0 && typeof fig?.slagRond === 'function') await figurensTid(fig, Math.min(2000, fig.slagRond(rondNr, d2.sista)));
       rum.frys(true);
+      // 164.4: i den första ronden gungar det han ska titta på en gång (sköldpaddan), för att visa var sanningen finns
+      if (rondNr === 0 && d2.s.forsokIRond === 0 && u.pekar_pa && rum.ruta(u.pekar_pa)) {
+        const ms = rum.gungaEnGang?.(u.pekar_pa) ?? 0;
+        if (ms) { logg.handelse('duell', `${p.id}: ${u.pekar_pa} gungar`); await vanta(tid(ms)); }
+      }
+      // 164.4: motståndarens påstående står kvar överst i hans pratbubbla, med frågan under (som läses upp), medan han väljer
+      const pa = (u.ropar || []).find((/** @type {any} */ x) => x.talare === p.motstandare) ?? (u.ropar || [])[0] ?? null;
+      const pastaende = pa ? `<div class="duell-pastaende pratruta">${portratt(pa.talare)}<div class="text">${ui.rader(pa.text, varden())}</div></div>` : '';
+      const fragaRad = p.instruktion?.text ? `<div class="duell-fraga">${ui.rader(p.instruktion.text, varden())}</div>` : '';
       const val = await new Promise((klar) => {
         const k = knuffKlocka(p.knuff, () => ui.plattan.querySelectorAll('.duell-kort .kort').forEach((e) => e.classList.add('puls')), { spar: hjalpSpar, pekOmMs: () => 0 });
         const bild = bilder.html(u.pekar_pa);
@@ -4432,12 +4442,28 @@ export function skapaSpel(d) {
         const hjalpText = d2.hjalp && p.hjalp && !p.hjalp.syns_redan;
         const hjalp = hjalpText ? `<div class="duell-hjalp vuxen">${ui.esc(p.hjalp.handling)}</div>` : '';
         const glimt = (/** @type {any} */ a) => (d2.hjalp && p.hjalp?.syns_redan && a.ratt ? ' glimt' : '');
-        ui.visaPlatta(`<div class="pussel-ruta duell-ruta">${bild ? `<div class="fraga duell-sak">${bild}</div>` : ''}<div class="kortrad duell-kort">${d2.kort.map((a, i) => `<button type="button" class="kort duell${glimt(a)}" data-i="${i}"><span class="kort-etikett">${ui.rader(a.text, varden(), 'kort-ord')}</span></button>`).join('')}</div>${hjalp}</div>`, 'pussel P16_ordduell');
+        ui.visaPlatta(`<div class="pussel-ruta duell-ruta">${pastaende}${fragaRad}${bild ? `<div class="fraga duell-sak">${bild}</div>` : ''}<div class="kortrad duell-kort">${d2.kort.map((a, i) => `<button type="button" class="kort duell${glimt(a)}" data-i="${i}"><span class="kort-etikett">${ui.rader(a.text, varden(), 'kort-ord')}</span></button>`).join('')}</div>${hjalp}</div>`, 'pussel P16_ordduell');
         tillatNos({ hjalp: 'ett_ord' }, spar);
+        // frågan läses upp när ronden börjar (instruktioner läses upp, korten aldrig)
+        if (p.instruktion && d2.s.forsokIRond === 0) { sag(p.instruktion); logg.handelse('duell', `${p.id}: frågan läses upp`); }
+        // 164.4: står saken inte i rummet (testrummet: en bild på plattan) gungar bilden på plattan i rond 1
+        if (rondNr === 0 && d2.s.forsokIRond === 0 && !(u.pekar_pa && rum.ruta(u.pekar_pa))) {
+          const sak = ui.plattan.querySelector('.duell-sak');
+          if (sak) { sak.classList.add('gungar'); logg.handelse('duell', `${p.id}: ${u.pekar_pa} gungar (bilden)`); }
+        }
         for (const e of ui.plattan.querySelectorAll('.duell-kort .kort')) e.addEventListener('click', () => { k.stopp(); klar(Number(/** @type {HTMLElement} */ (e).dataset.i)); });
       });
       const res = d2.valj(val);
       logg.handelse('val', `${p.id} rond ${d2.s.logg.length + (res.resultat === 'fel' ? 1 : 0)}: ${res.resultat}`, { steg: res.steg, ...nosadeIPusslet(nosSpar) });
+      // 164.4: rätt kort stryker över påståendet med en linje, och sedan kommer paraden som förut
+      const pe = ui.plattan.querySelector('.duell-pastaende');
+      if (res.resultat !== 'fel' && pe) {
+        pe.classList.add('struken');
+        ui.plattan.querySelector(`.duell-kort .kort[data-i="${val}"]`)?.classList.add('valt');
+        ljud.spela(ljud.har?.('streck_ljus') ? 'streck_ljus' : 'pling');
+        logg.handelse('duell', `${p.id}: påståendet stryks över`);
+        await vanta(tid(900));
+      }
       ui.doljPlatta();
       if (res.resultat === 'fel') {
         felljud(res.reaktion);
