@@ -5086,6 +5086,18 @@ export class Rum extends Phaser.Scene {
     this.smutsig = true;
   }
 
+  /**
+   * 164.7.4: en ruta för något som redan är målat (en del av rummets bild, rutlagret, marken): den finns bara för
+   * hindren, kameran och testerna. Den har ingen fyllning och ingen kant, så renderaren ritar ingenting. Förut var den
+   * fylld med alfa 0, och på en äldre iPad syntes två sådana rutor vid roten som grå rektanglar.
+   * @param {{ x: number, y: number, b: number, h: number }} o
+   */
+  osynligRuta(o) {
+    const r = this.add.rectangle(o.x, o.y, o.b, o.h).setOrigin(0, 0);
+    r.isFilled = false; r.isStroked = false;
+    return r;
+  }
+
   /** Hjälten står vid ett föremål som går att använda: ljus ram och locket på glänt. @param {string | null} id */
   nara(id) {
     this.naraId = id; this.smutsig = true;
@@ -5213,7 +5225,16 @@ export class Rum extends Phaser.Scene {
       const b = g.getBounds?.();
       if (b && (b.right <= o.x || b.x >= o.x + o.b || b.bottom <= o.y || b.y >= o.y + o.h)) vaggar.push({ id: o.id, varfor: `bilden står på ${Math.round(b.centerX)},${Math.round(b.bottom)}, hindret på ${o.x + o.b / 2},${o.y + o.h}` });
     }
-    return { fotter, vaggar };
+    // 164.7.4: former som ritas fast de inte ska synas (fyllda eller kantade med alfa 0), och sakerna i gråbox
+    const tommaFormer = [];
+    for (const [id, g] of this.ritade) {
+      const x = /** @type {any} */ (g);
+      if (!x?.visible || !('isFilled' in x)) continue;
+      if ((x.isFilled && x.fillAlpha === 0) || (x.isStroked && x.strokeAlpha === 0)) tommaFormer.push(id);
+    }
+    const grabox = [...this.graboxSyns].filter((n) => n.startsWith(`föremål ${this.rumId}:`)).map((n) => n.slice(`föremål ${this.rumId}:`.length));
+    const bilder = Object.fromEntries([...this.ritade].map(([id, g]) => [id, /** @type {any} */ (g)?.type ?? null]));
+    return { fotter, vaggar, tommaFormer, grabox, bilder };
   }
 
   /** @param {import('../karna/rumslayout.js').Objekt} o */
@@ -5232,13 +5253,13 @@ export class Rum extends Phaser.Scene {
     const bildNamn = this.ramFor.has(o.id) ? this.ramFor.get(o.id) : o.bildSedan && this.bytta?.has(o.id) ? o.bildSedan : o.bildNatt && (this.tillstand === 'natt' || this.tillstand === 'natt_upplyst') ? o.bildNatt : o.bildTillstand?.[this.tillstand] ?? (o.bildKvall && this.tillstand === 'kvall' ? o.bildKvall : o.bild);
     // ett föremål som ersätts av ett annat när det syns (109.8: fenan och fenan som trappa är samma fena): en osynlig ruta
     if (o.ersattsAv && this.objekt.some((x) => x.id === o.ersattsAv)) {
-      const r = this.add.rectangle(o.x, o.y, o.b, o.h, 0, 0).setOrigin(0, 0);
+      const r = this.osynligRuta(o);
       this.lagerObjekt.add(r); this.ritade.set(o.id, r); return;
     }
     // en del av ett annat föremåls bild (skriften på hornet): en osynlig ruta när det föremålet har Stils bild
     const agare = o.iBildAv ? this.objekt.find((x) => x.id === o.iBildAv) : null;
     if (agare && (agare.bildTillstand?.[this.tillstand] ?? agare.bild) && foremalsbild(this, /** @type {string} */ (agare.bildTillstand?.[this.tillstand] ?? agare.bild))) {
-      const r = this.add.rectangle(o.x, o.y, o.b, o.h, 0, 0).setOrigin(0, 0);
+      const r = this.osynligRuta(o);
       this.lagerObjekt.add(r); this.ritade.set(o.id, r); return;
     }
     // ett föremål som är ett alternativ i ett läsval i rummet (dinomatens lådor) har alternativets bild, i den
@@ -5284,18 +5305,18 @@ export class Rum extends Phaser.Scene {
     }
     // en del av rummets bild (82.7: leran, bryggan, vattnet): bara en osynlig ruta, som hindren och tester kan hitta
     if (o.ankare || (o.iBilden && this.rumsbild && this.golvBild.visible)) {
-      const r = this.add.rectangle(o.x, o.y, o.b, o.h, 0, 0).setOrigin(0, 0);
+      const r = this.osynligRuta(o);
       this.lagerObjekt.add(r); this.ritade.set(o.id, r); return;
     }
     // ritat i rutlagret (kullen, krönet, bäcken): bara en osynlig ruta, som hindren och tester kan hitta
     if (o.rutor && this.rutlager?.length) {
-      const r = this.add.rectangle(o.x, o.y, o.b, o.h, 0, 0).setOrigin(0, 0);
+      const r = this.osynligRuta(o);
       this.lagerObjekt.add(r); this.ritade.set(o.id, r); return;
     }
     // en dörr i en sidovägg är en mörk öppning i väggen; dörrbladet, karmen och golvremsan ritas i ritaDetaljer
     // utomhus med mark av rutor: det man går på (stigarna, grinden) syns i marken, inte som en ruta
     if (this.mark && this.golvBild.visible && o.golv) {
-      const r = this.add.rectangle(o.x, o.y, o.b, o.h, 0, 0).setOrigin(0, 0);
+      const r = this.osynligRuta(o);
       this.lagerObjekt.add(r); this.ritade.set(o.id, r); return;
     }
     const sidodorr = arSidodorr(o);
@@ -6655,7 +6676,8 @@ export class Rum extends Phaser.Scene {
     // mot rotens framsida, mellan spetsen i väster (rot_upp) och där baronen sitter: från marken där han står sedan
     // och upp till rotens rygg
     const spets = this.ruta('rot_upp');
-    const x = spets ? spets.x + 64 : Math.round(o.x - 40);
+    // (164.7.4: rot_upp ligger på rotens spets från x 382, förut på gräset från x 366; stegen står kvar på x 430)
+    const x = spets ? spets.x + 48 : Math.round(o.x - 40);
     const nere = (o.platsSedan?.y ?? o.y + 82) + 24, uppe = nere - 72;
     this.regiFokus = { x: Math.round((x + o.x) / 2), y: Math.round((uppe + nere) / 2) };
     const ljus = this.regiram('efx_glimt_01');

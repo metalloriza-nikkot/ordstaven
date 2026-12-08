@@ -91,3 +91,67 @@ for (const [namn, bredd, hojd] of [['ipad-10', 1180, 820], ['ipad-43', 1080, 810
   });
   });
 }
+
+// 164.7.4, ett test för hela spelet (utökar 158.2): i varje rum och tillstånd, före och efter rummets pussel, ritas
+// ingen form som är fylld eller kantad med alfa 0 (den går till renderaren, och på en äldre iPad blev två sådana grå
+// rektanglar vid roten). Och varje plats i ett läsval (alternativens objekt) är Stils bild eller en tom ruta, aldrig gråbox.
+const LASVAL_KAPITEL = ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05'];
+for (const kapId of LASVAL_KAPITEL) {
+  test(`164.7.4 (hela spelet): läsvalens platser syns som Stils bild eller inte alls, och inga tomma former, ${kapId}`, async ({ page }, info) => {
+    test.skip(!['mac-helskarm', 'ipad-10'].includes(info.project.name), 'två projekt räcker');
+    test.setTimeout(300000);
+    const k = kap(kapId);
+    const platser = new Set();
+    for (const p of k.pussel || []) for (const v of Object.values(p.varianter || {})) for (const a of v.alternativ || []) if (a.objekt) platser.add(a.objekt);
+    const scen = k.scener[0].id;
+    await page.goto(`./?snabb&ny&kapitel=${kapId}`);
+    await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+    await page.evaluate(({ kapId, scen, pass }) => {
+      const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
+      Object.assign(av, { kapitelId: kapId, scen: 0, scenId: scen, steg: 0, startad: false, pass });
+      t.spelare.hjalte.namn = 'TESTA'; t.installningar = { ...(t.installningar || {}), allaKapitelOppna: true };
+      t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
+      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    }, { kapId, scen, pass: k.scener[0].pass });
+    await page.goto(`./?snabb&kapitel=${kapId}`);
+    await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+    await page.click('.start-knapp');
+    await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe(scen);
+    await page.waitForTimeout(2000);
+    const pussel = (k.pussel || []).map((p) => p.id);
+    const fel = new Set(); let provade = 0;
+    for (const r of k.rum || []) {
+      const ids = r.innehall.map((y) => (typeof y === 'string' ? y : y.id));
+      for (const t of [null, ...(r.tillstand || [])]) for (const lost of [[], pussel]) {
+        let syns = false;
+        for (let i = 0; i < 8 && !syns; i++) {
+          await page.evaluate((v) => window.__ORDSTAVEN.provaVisa(v), { rum: r.id, tillstand: t, visade: ids, mitt: { x: 160, y: 96 }, lost });
+          syns = (await rum(page, (x) => x.rumId)) === r.id;
+          if (!syns) await page.waitForTimeout(400);
+        }
+        if (!syns) { fel.add(`${r.id}: visas inte`); continue; }
+        const p = await rum(page, (x) => x.provaRummet());
+        const var_ = `${r.id}${t ? ` (${t})` : ''}${lost.length ? ' efter pusslen' : ''}`;
+        for (const id of p.tommaFormer) fel.add(`${var_}: ${id} är en form med alfa 0`);
+        for (const id of Object.keys(p.bilder)) {
+          if (!platser.has(id)) continue;
+          provade++;
+          if (p.grabox.includes(id)) fel.add(`${var_}: läsvalets plats ${id} är gråbox`);
+        }
+      }
+    }
+    expect([...fel], [...fel].join('\n')).toEqual([]);
+    if (process.env.PROV_LISTA) console.log(kapId, 'platser', platser.size, 'prövade', provade);
+    if (platser.size) expect(provade).toBeGreaterThan(0);
+  });
+}
+
+// 164.7.4: platsen för UPP ligger på roten (rotens bild i kartan), inte på gräset bredvid
+test('164.7.4: UPP ligger på roten och UNDER vid hålet', async ({}, info) => {
+  test.skip(info.project.name !== 'mac-helskarm', 'läser bara kartan');
+  const t = JSON.parse(readFileSync(new URL('../../kartor/den-gomda-dalen/dal_roten.tmj', import.meta.url), 'utf8'));
+  const o = Object.fromEntries(t.layers.flatMap((l) => l.objects || []).filter((x) => x.name).map((x) => [x.name, x]));
+  const over = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+  expect(over(o.rot_upp, o.roten_bark) / (o.rot_upp.width * o.rot_upp.height)).toBeGreaterThanOrEqual(0.8);
+  expect(o.rot_under.x + o.rot_under.width / 2).toBeGreaterThan(o.roten_bark.x);
+});
