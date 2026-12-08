@@ -65,7 +65,7 @@ function skillnad(a, b) {
 // fotograferas före och efter. Skärmdumparna ligger i test-results/formler/ för Stil.
 for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']) {
   test(`158.3: det som visas eller kommer i ett nytt tillstånd är dolt före och syns efter, ${kapId}`, async ({ page }) => {
-    test.setTimeout(480000);
+    test.setTimeout(1200000);
     const k = kap(kapId);
     await starta(page, kapId, k.scener[0].id, 0);
     const fel = [];
@@ -111,17 +111,19 @@ for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']
         // pixlar som ändras jämförs med hur mycket av sakens bild som inte är genomskinlig
         for (const [nar, nytt] of [['efter', true], ['efter omritning', false]]) {
           const med = await bild({ ...efter, nytt }, nar === 'efter' ? 'efter' : 'omritad');
-          const tackt = await rum(page, (R, id) => { const g = R.ritade.get(id); if (!g?.frame || !g.visible) return null; const fr = g.frame, c = document.createElement('canvas'); c.width = fr.cutWidth; c.height = fr.cutHeight; const x = c.getContext('2d'); x.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight); const a = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i]) n++; g.setVisible(false); return n / (c.width * c.height); }, x.id);
+          const tackt = await rum(page, (R, id) => { const g = R.ritade.get(id); if (!g?.frame || !g.visible) return null; const fr = g.frame, c = document.createElement('canvas'); c.width = fr.cutWidth; c.height = fr.cutHeight; const x = c.getContext('2d'); x.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight); const a = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i]) n++; g.setVisible(false); R.smutsig = true; return n / (c.width * c.height); }, x.id);
           if (tackt === null || !med.px) continue;
-          await page.waitForTimeout(150);
+          await page.waitForTimeout(400);
           const p = await page.evaluate(({ x, y, b, h }) => { const s = window.__ORDSTAVEN.skala(); const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const c = document.querySelector('canvas').getBoundingClientRect();
             return { x: c.left + (x - R.kamera.x) * s.cssSkala, y: c.top + (y - R.kamera.y) * s.cssSkala, b: b * s.cssSkala, h: h * s.cssSkala }; }, o);
           const c = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.left, y: r.top, b: r.right, h: r.bottom }; });
           const x0 = Math.max(c.x, p.x), y0 = Math.max(c.y, p.y), x1 = Math.min(c.b, p.x + p.b), y1 = Math.min(c.h, p.y + p.h);
           if (x1 - x0 < 2 || y1 - y0 < 2) { await rum(page, (R, id) => R.ritade.get(id)?.setVisible(true), x.id); continue; }
-          const utan = await pixlar(page, await page.screenshot({ clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
-          await rum(page, (R, id) => R.ritade.get(id)?.setVisible(true), x.id);
-          const syns = skillnad(med.px, utan);
+          const klipp = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+          let syns = skillnad(med.px, await pixlar(page, await page.screenshot({ clip: klipp })));
+          // en långsam webbläsare (WebKit i CI) kan visa bildrutan från före: mät en gång till efter en stund
+          if (tackt > 0.15 && syns < tackt * 0.5) { await page.waitForTimeout(800); syns = skillnad(med.px, await pixlar(page, await page.screenshot({ clip: klipp }))); }
+          await rum(page, (R, id) => { R.ritade.get(id)?.setVisible(true); R.smutsig = true; }, x.id);
           // saken fyller sin ruta till andelen tackt: minst hälften av den ska synas (kanter i rummets färg räknas inte)
           if (tackt > 0.15 && syns < tackt * 0.5) fel.push(`${r.id}/${x.id}: syns bara till ${Math.round((syns / tackt) * 100)} % ${nar} (något täcker den)`);
         }
