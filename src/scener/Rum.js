@@ -126,6 +126,38 @@ function osynligRuta(r) { return r?.type === 'Rectangle' && r.fillAlpha === 0 &&
 /** Epilogens bilder där andra bilden tonar in en gång och står kvar, i stället för att växla (154.1.3). */
 const EPILOG_EN_GANG = new Set(['slut_lasrummet']);
 
+/**
+ * 164.7.3: en vak i isen (bokstavsstigens vatten) i hela pixlar: en vit iskant med ljusblå insida, en ojämn kant som
+ * hoppar 0–3 pixlar i steg om 4, mörkare djup i mitten och några krusningar. Samma vak varje gång (inget slumptal).
+ * @param {any} gr Phasers Graphics @param {number} x @param {number} y @param {number} b @param {number} h
+ */
+export function ritaVak(gr, x, y, b, h) {
+  x = Math.round(x); y = Math.round(y); b = Math.round(b); h = Math.round(h);
+  const hopp = (/** @type {number} */ n) => [1, 3, 2, 0, 2, 1, 3, 1, 0, 2][((n % 10) + 10) % 10];
+  const S = 4;
+  /** ett band `ut` pixlar utanför vattnets kant (negativt = innanför), med kanten som hoppar */
+  const band = (/** @type {number} */ ut, /** @type {number} */ farg) => {
+    gr.fillStyle(farg, 1);
+    for (let i = 0; i * S < b; i++) { // uppe och nere
+      const w = Math.min(S, b - i * S), d = hopp(i), e = hopp(i + 5);
+      gr.fillRect(x + i * S, y - ut + d, w, h + 2 * ut - d - e);
+    }
+    for (let j = 0; j * S < h; j++) { // till vänster och höger
+      const hh = Math.min(S, h - j * S), d = hopp(j + 3), e = hopp(j + 7);
+      gr.fillRect(x - ut + d, y + j * S, b + 2 * ut - d - e, hh);
+    }
+  };
+  band(3, 0xf2f7fb); // isens vita kant
+  band(1, 0xa9cbe0); // den ljusblå insidan av kanten
+  band(-1, 0x1e4e6c); // vattnet
+  if (b > 16 && h > 16) gr.fillStyle(0x173f59, 1).fillRect(x + 6, y + 6, b - 12, h - 12); // djupet
+  gr.fillStyle(0x3d7494, 1); // krusningar
+  for (let i = 0; i < Math.floor((b * h) / 900); i++) {
+    const kx = x + 6 + ((i * 37 + 11) % Math.max(1, b - 16)), ky = y + 6 + ((i * 23 + 7) % Math.max(1, h - 14));
+    gr.fillRect(kx, ky, 4, 1).fillRect(kx + 2, ky + 2, 3, 1);
+  }
+}
+
 export class Rum extends Phaser.Scene {
   /**
    * @param {{ inmatning: ReturnType<typeof import('../karna/inmatning.js').skapaInmatning>,
@@ -5837,15 +5869,22 @@ export class Rum extends Phaser.Scene {
       ? (/** @type {number} */ r, /** @type {number} */ k) => ({ x: x0 + k * 40 + 20, y: y0 + (g.rader - 1 - r) * H + H / 2 })
       : (/** @type {number} */ r, /** @type {number} */ k) => ({ x: x0 + r * B + B / 2, y: y0 + k * H + H / 2 });
     const vatten = this.add.graphics();
+    // 164.7.3: vattnet är en vak i isen med ojämn kant, inte en platt rektangel ovanpå Stils målade rum. Stränderna
+    // ritas bara i gråboxrummet: i ett målat rum är snön han står på redan målad
+    const malat = !!this.rumsbild;
     if (upp) {
       const bb = g.kolumner * 40, hh = g.rader * H;
-      vatten.fillStyle(0x1e4e6c, 1).fillRect(x0 - 6, y0 - 4, bb + 12, hh + 8);
-      vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 + hh + 4, bb + 12, 20); // stranden nedanför, där han kommer från
-      vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 - 24, bb + 12, 20); // utgången ovanför
+      ritaVak(vatten, x0 - 6, y0 - 4, bb + 12, hh + 8);
+      if (!malat) {
+        vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 + hh + 4, bb + 12, 20); // stranden nedanför, där han kommer från
+        vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 - 24, bb + 12, 20); // utgången ovanför
+      }
     } else {
-      vatten.fillStyle(0x1e4e6c, 1).fillRect(x0 - 4, y0 - 6, g.rader * B + 8, g.kolumner * H + 12);
-      vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 30, y0 - 6, 26, g.kolumner * H + 12); // stranden, där han kommer från
-      vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 + g.rader * B + 4, y0 - 6, 26, g.kolumner * H + 12); // utgången
+      ritaVak(vatten, x0 - 4, y0 - 6, g.rader * B + 8, g.kolumner * H + 12);
+      if (!malat) {
+        vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 30, y0 - 6, 26, g.kolumner * H + 12); // stranden, där han kommer från
+        vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 + g.rader * B + 4, y0 - 6, 26, g.kolumner * H + 12); // utgången
+      }
     }
     this.lagerStig.add(vatten);
     /** @type {Map<string, any>} */ const bilder = new Map();
