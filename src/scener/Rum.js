@@ -5895,6 +5895,21 @@ export class Rum extends Phaser.Scene {
 
   // ---------------------------------------------------------------- bokstavsstigen (P18, 114.6)
   /**
+   * 166.2: vaken i isen. Finns Stils färdiga vak för vattnets storlek (`vak_<b>x<h>`, lev165) ritas den, 4 px utanför
+   * vattnets ruta eftersom snökanten ligger utanför vattnet. Annars ritar ritaVak den i kod som förut. Namnet följer
+   * storleken och inte stigen, så motorn vet inget om vilket äventyr det är.
+   * @param {any} gr grafiken som ritaVak ritar i @param {number} x @param {number} y @param {number} b @param {number} h
+   */
+  vak(gr, x, y, b, h) {
+    x = Math.round(x); y = Math.round(y); b = Math.round(b); h = Math.round(h);
+    const f = foremalsbild(this, `vak_${b}x${h}`);
+    if (!f) { ritaVak(gr, x, y, b, h); this.vakBild = null; return; }
+    const img = this.add.image(x - 4, y - 4, f.nyckel, f.ram).setOrigin(0, 0);
+    this.lagerStig.add(img);
+    this.vakBild = f.ram;
+  }
+
+  /**
    * Ritar bokstavsstigens rutnät: isflak (gråbox, eller Stils `isflak` när den finns), vakar och isväggar, med vattnet
    * under. Bokstäverna står inte här: de står i Lexend i textlagret (spel.js), eftersom text aldrig är pixlar.
    * @param {{ rader: number, kolumner: number, celler: { sort: string }[][], start: number | null }} g steg (rader) och bredd (kolumner)
@@ -5919,13 +5934,13 @@ export class Rum extends Phaser.Scene {
     const malat = !!this.rumsbild;
     if (upp) {
       const bb = g.kolumner * 40, hh = g.rader * H;
-      ritaVak(vatten, x0 - 6, y0 - 4, bb + 12, hh + 8);
+      this.vak(vatten, x0 - 6, y0 - 4, bb + 12, hh + 8);
       if (!malat) {
         vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 + hh + 4, bb + 12, 20); // stranden nedanför, där han kommer från
         vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 6, y0 - 24, bb + 12, 20); // utgången ovanför
       }
     } else {
-      ritaVak(vatten, x0 - 4, y0 - 6, g.rader * B + 8, g.kolumner * H + 12);
+      this.vak(vatten, x0 - 4, y0 - 6, g.rader * B + 8, g.kolumner * H + 12);
       if (!malat) {
         vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 - 30, y0 - 6, 26, g.kolumner * H + 12); // stranden, där han kommer från
         vatten.fillStyle(0xdfeaf2, 1).fillRect(x0 + g.rader * B + 4, y0 - 6, 26, g.kolumner * H + 12); // utgången

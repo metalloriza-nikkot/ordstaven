@@ -2560,10 +2560,130 @@
     "h": 24
    }
   },
+  "vak_128x38": {
+   "frame": {
+    "x": 66,
+    "y": 2585,
+    "w": 136,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 46
+   }
+  },
+  "vak_132x164": {
+   "frame": {
+    "x": 203,
+    "y": 2585,
+    "w": 140,
+    "h": 172
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 172
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 172
+   }
+  },
+  "vak_168x90": {
+   "frame": {
+    "x": 0,
+    "y": 2758,
+    "w": 176,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 98
+   }
+  },
+  "vak_208x90": {
+   "frame": {
+    "x": 177,
+    "y": 2758,
+    "w": 216,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 216,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 216,
+    "h": 98
+   }
+  },
+  "vak_92x86": {
+   "frame": {
+    "x": 394,
+    "y": 2758,
+    "w": 100,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 94
+   }
+  },
+  "vak_nio": {
+   "frame": {
+    "x": 0,
+    "y": 2857,
+    "w": 76,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 76,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 76,
+    "h": 76
+   }
+  },
   "valv_ljus_01": {
    "frame": {
     "x": 0,
-    "y": 2610,
+    "y": 2934,
     "w": 640,
     "h": 40
    },
@@ -2583,7 +2703,7 @@
   "valv_ljus_02": {
    "frame": {
     "x": 0,
-    "y": 2651,
+    "y": 2975,
     "w": 640,
     "h": 40
    },
@@ -2603,7 +2723,7 @@
   "vante": {
    "frame": {
     "x": 0,
-    "y": 2692,
+    "y": 3016,
     "w": 16,
     "h": 12
    },
@@ -2623,7 +2743,7 @@
   "vante_kartbit": {
    "frame": {
     "x": 17,
-    "y": 2692,
+    "y": 3016,
     "w": 16,
     "h": 12
    },
@@ -2646,7 +2766,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 641,
-   "h": 2705
+   "h": 3029
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

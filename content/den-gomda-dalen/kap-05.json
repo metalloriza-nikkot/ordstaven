@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.18",
+  "version": "0.19",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -38,7 +38,8 @@
   "andrat_v015": "2026-12-05 (beslut 158.4 och 158.5): mammas skugga är borta, marken skakar i stället, och molnet säger Ta lövet! före gåvan vid avskedet.",
   "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan.",
   "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken.",
-  "andrat_v018": "2026-12-08 (beslut 164.4–164.7): fäktningen får regeln \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\" och rader utan delade nyckelord, och tre repliker före gå-steg är kortade så att de ryms i molnet på iPad."
+  "andrat_v018": "2026-12-08 (beslut 164.4–164.7): fäktningen får regeln \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\" och rader utan delade nyckelord, och tre repliker före gå-steg är kortade så att de ryms i molnet på iPad.",
+  "andrat_v019": "2026-12-08 (beslut 165.4): instruktionen vid roten är \"Läs biten!\". Frågan står i läsvalet och stod två gånger i molnet."
  },
  "var_var_vi": [
   {
@@ -2173,7 +2174,7 @@
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Läs biten! Hur kommer ni förbi roten?",
+    "text": "Läs biten!",
     "upplast": true
    },
    "varianter": {
