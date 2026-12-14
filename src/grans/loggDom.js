@@ -15,6 +15,7 @@ export function kopplaLogg(logg) {
 
   logg.registrera('miljo', () => ({
     fonster: `${window.innerWidth}×${window.innerHeight}`,
+    synlig: window.visualViewport ? `${Math.round(window.visualViewport.width)}×${Math.round(window.visualViewport.height)}` : null,
     dpr: window.devicePixelRatio,
     installerad: window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches,
     pek: window.matchMedia('(pointer: coarse)').matches,

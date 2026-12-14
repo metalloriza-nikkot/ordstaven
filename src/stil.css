@@ -1169,3 +1169,11 @@ html, body {
 .duell-ruta .duell-sak.gungar { animation: duell-gunga .6s steps(4, jump-none) 1; }
 @keyframes duell-gunga { 0%, 50%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(calc(-8px * var(--t))); } }
 .snabb .duell-ruta .duell-sak.gungar { animation-duration: .2s; }
+
+/* 168.2.2: en platta som är högre än det som syns blir tätare: mindre luft runt korten och bilden, aldrig mindre text */
+#plattan.tat .kortrad { gap: 8px; }
+#plattan.tat .kort { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+#plattan.tat .duell-ruta { gap: 6px; }
+#plattan.tat .duell-ruta .duell-pastaende { margin-bottom: calc(4px * var(--t)); padding-top: calc(4px * var(--t)); padding-bottom: calc(4px * var(--t)); }
+#plattan.tat .duell-ruta .duell-fraga { margin-bottom: 0; }
+#plattan.tat .duell-sak { scale: .7; margin: calc(-14px * var(--t)) 0; }

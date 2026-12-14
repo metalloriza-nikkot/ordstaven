@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 
 const las = (k) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${k}.json`, import.meta.url), 'utf8'));
 // 164.7.5: också iPadens fönster (ipad-10, ipad-43 och ipad-mini i matrisen, och Safari på den vuxnes iPad, 1024 × 704)
-const FONSTER = [[1280, 800, 'helskärm'], [1280, 762, 'appen'], [1180, 820, 'ipad-10'], [1080, 810, 'ipad-43'], [1133, 744, 'ipad-mini'], [1024, 704, 'ipad-safari']];
+// 168.2.2: och den vuxnes iPad från hemskärmen (1024 × 748, där duellen i kapitel 5 klipptes överst)
+const FONSTER = [[1280, 800, 'helskärm'], [1280, 762, 'appen'], [1180, 820, 'ipad-10'], [1080, 810, 'ipad-43'], [1133, 744, 'ipad-mini'], [1024, 704, 'ipad-safari'], [1024, 748, 'ipad-hemskarm']];
 const VAL = process.env.TEXTKAPAS_FONSTER ? process.env.TEXTKAPAS_FONSTER.split(',') : null;
 const NIVA = { L1: 1, L2: 2, L3: 3, L4: 4 };
 
@@ -69,8 +70,10 @@ function fall() {
 function utanfor() {
   const synlig = (e) => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); };
   const fel = [];
-  const W = window.innerWidth, H = window.innerHeight;
-  const text = [...document.querySelectorAll('#plattan .rad, #plattan .kort-etikett, #plattan .lapp, #tanke .rad, #tanke .instruktion, #tanke .moln-text, #ordskylt .kort, #ordskylt .rad, #ordskylt .kort-ord, #skyltar .kort, #rumsskyltar .kort')].filter(synlig);
+  // 168.2.2: det som syns (visualViewport), inte fönstret: Safari på iPad kan visa mindre än fönstret
+  const vv = window.visualViewport;
+  const X0 = vv?.offsetLeft ?? 0, Y0 = vv?.offsetTop ?? 0, W = X0 + (vv?.width ?? window.innerWidth), H = Y0 + (vv?.height ?? window.innerHeight);
+  const text = [...document.querySelectorAll('#plattan .duell-pastaende .text, #plattan .duell-fraga, #plattan .rad, #plattan .kort-etikett, #plattan .lapp, #tanke .rad, #tanke .instruktion, #tanke .moln-text, #ordskylt .kort, #ordskylt .rad, #ordskylt .kort-ord, #skyltar .kort, #rumsskyltar .kort')].filter(synlig);
   // rummet på skärmen: skyltarna i världen (dörrarnas, stigarnas och föremålens) hör till rummet
   const c = document.querySelector('canvas')?.getBoundingClientRect();
   for (const e of text) {
@@ -81,7 +84,7 @@ function utanfor() {
       const mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
       if (mx < c.left || mx > c.right || my < c.top || my > c.bottom) continue;
       // dörrskylten på väggen sitter fast vid dörren och får gå ut över ramen (hallens BOK), men aldrig utanför skärmen
-      if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) fel.push(`utanför skärmen: ${namn}`);
+      if (r.left < X0 - 1 || r.top < Y0 - 1 || r.right > W + 1 || r.bottom > H + 1) fel.push(`utanför skärmen: ${namn}`);
       // ordet eller meningen vid föremålet han står vid (92.2): hela rutan inne i rummet, och texten inne i rutan
       if (e.closest('#ordskylt')) {
         if (r.left < c.left - 1 || r.top < c.top - 1 || r.right > c.right + 1 || r.bottom > c.bottom + 1) fel.push(`utanför rummet: ${namn}`);
@@ -90,7 +93,7 @@ function utanfor() {
       }
       continue;
     }
-    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) fel.push(`utanför skärmen: ${namn}`);
+    if (r.left < X0 - 1 || r.top < Y0 - 1 || r.right > W + 1 || r.bottom > H + 1) fel.push(`utanför skärmen: ${namn}`);
     const ruta = e.parentElement?.closest('#tanke, .lapp, .kort, .replik-ruta, .pussel-ruta, #plattan');
     if (!ruta) continue;
     const q = ruta.getBoundingClientRect();
@@ -209,5 +212,41 @@ for (const [bredd, hojd, fonster] of FONSTER) {
     if (allaFel.length) await page.screenshot({ path: `test-results/textkapas-${fonster}.png` });
     expect(allaFel).toEqual([]);
     expect(provade).toBeGreaterThan(25);
+  });
+}
+
+// 168.2.2: all text i alla dueller (påståendet i pratbubblan, frågan och korten) i varje rond, i alla fönster. Rätt
+// kort väljs efter påståendet, så att varje rond prövas
+const DUELLER = [['kap-03', 'k3_duellen'], ['kap-05', 'k5_faktning']];
+for (const [bredd, hojd, fonster] of FONSTER) {
+  test(`texten kapas aldrig: ordduellerna i kapitel 3 och 5, varje rond (${fonster}, 168.2.2)`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mac-helskarm', 'testet ställer in fönstret själv');
+    test.skip(!!VAL && !VAL.includes(fonster), 'ett annat fönster valt');
+    test.setTimeout(600000);
+    await page.setViewportSize({ width: bredd, height: hojd });
+    const allaFel = [];
+    for (const [kap, pid] of DUELLER) {
+      const k = las(kap);
+      const p = k.pussel.find((x) => x.id === pid);
+      const sc = k.scener.find((x) => x.steg.some((st) => st.pussel_id === pid));
+      const steg = sc.steg.findIndex((st) => st.pussel_id === pid);
+      await sparadI(page, { kap, scen: sc.id, steg: Math.max(0, steg - 2), niva: 2 });
+      const ratt = new Map(p.ronder.flatMap((r) => r.utfall.map((u) => [(u.ropar?.[0]?.text || '').replace(/\|/g, '').toUpperCase(), u.alternativ.find((a) => a.ratt).text.replace(/\|/g, '').toUpperCase()])));
+      let ronder = 0;
+      for (let i = 0; i < 200 && ronder < p.ronder.length; i++) {
+        const pa = await page.locator('#plattan:not([hidden]) .duell-pastaende .text').textContent({ timeout: 200 }).catch(() => null);
+        if (!pa) { await vidare(page); await page.waitForTimeout(300); continue; }
+        await page.waitForTimeout(400);
+        for (const x of await page.evaluate(utanfor)) allaFel.push(`${kap} ${pid} rond ${ronder + 1}: ${x}`);
+        const ord = ratt.get(pa.replace(/\s+/g, ' ').trim());
+        expect(ord, `inget rätt kort för ${pa}`).toBeTruthy();
+        const tryckt = await page.evaluate((ord) => { const e = [...document.querySelectorAll('#plattan .duell-kort .kort')].find((k) => (k.textContent || '').replace(/\s+/g, ' ').trim() === ord); e?.click(); return !!e; }, ord);
+        expect(tryckt, `kortet ${ord}`).toBe(true);
+        ronder++;
+        await page.waitForTimeout(1500);
+      }
+      expect(ronder, `${kap} ${pid}: alla ronder`).toBe(p.ronder.length);
+    }
+    expect(allaFel, allaFel.join('\n')).toEqual([]);
   });
 }

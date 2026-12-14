@@ -260,8 +260,37 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     plattan.className = klass; plattan.innerHTML = html; plattan.hidden = false; ikonKnappar(plattan);
     ui.classList.add('platta-oppen');
     if (oppnas && arPapper(klass)) papper('oppnas');
+    passaPlattan();
     return plattan;
   }
+  /**
+   * 168.2.2: plattan står alltid inom det som syns. Safari på iPad (och appen från hemskärmen) kan ha en synlig yta
+   * som är mindre än fönstret, så det mäts med visualViewport. Är plattan högre än ytan blir den tätare (mindre luft
+   * runt korten, aldrig mindre text), och sedan flyttas den så att den står inom ytan.
+   */
+  function passaPlattan() {
+    if (plattan.hidden) return;
+    plattan.classList.remove('tat');
+    plattan.style.removeProperty('translate');
+    const vv = window.visualViewport;
+    const topp = vv?.offsetTop ?? 0, H = vv?.height ?? window.innerHeight, marg = 6;
+    let r = plattan.getBoundingClientRect();
+    if (!r.height) return;
+    // tätare redan när den är högre än rummet, så att världen och knapparna runt rummet syns
+    const rumH = document.querySelector('canvas')?.getBoundingClientRect().height || H;
+    if (r.height > Math.min(H - 2 * marg, rumH + 16)) { plattan.classList.add('tat'); r = plattan.getBoundingClientRect(); }
+    let dy = 0;
+    if (r.top < topp + marg) dy = topp + marg - r.top;
+    else if (r.bottom > topp + H - marg) dy = Math.max(topp + marg - r.top, topp + H - marg - r.bottom);
+    if (Math.abs(dy) >= 1) plattan.style.setProperty('translate', `0 ${Math.round(dy)}px`);
+  }
+  // plattans innehåll kan ändra storlek (bilder som laddas, en rad som bryts) och ytan med den (verktygsfälten i Safari)
+  if (typeof ResizeObserver === 'function') {
+    let hoppa = false;
+    new ResizeObserver(() => { if (hoppa) return; hoppa = true; requestAnimationFrame(() => { hoppa = false; passaPlattan(); }); }).observe(plattan);
+  }
+  window.visualViewport?.addEventListener('resize', () => passaPlattan());
+  window.addEventListener('resize', () => passaPlattan());
   function doljPlatta() {
     if (!plattan.hidden && /\b(lapp-vy|bok)\b/.test(plattan.className)) papper('stangs');
     plattan.hidden = true; plattan.innerHTML = ''; ui.classList.remove('platta-oppen'); sattNos(false);
@@ -1062,7 +1091,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     handVisas: () => !hand.hidden,
     handTryckNu: () => handTryck,
     ljudord, visaTanke, placeraTanke, pulseraTanke, tankeRyms, passaTanke, ordskylt, skyltar, stigord, rumsskyltar, skyltHjalte, sattDorrRutor, ordnaSkyltar, skyltStor, pulseraSkylt, skyltNara, ropa, ikonOverUngen,
-    ui, $, plattan, rader, esc, visaPlatta, doljPlatta, vidPapper, vantaFortsatt, visaRegi, doljRegi, visaFest, visaFynd,
+    ui, $, plattan, rader, esc, visaPlatta, passaPlattan, doljPlatta, vidPapper, vantaFortsatt, visaRegi, doljRegi, visaFest, visaFynd,
     uppdateraHud, sattLappknapp, glimta, pulsera, ikonKnappar, visaSkarm, doljSkarm, iris, visaMeny, doljMeny, visaPausmeny, doljPausmeny, etiketter, sattNos, vaxlaNos, ljuda, arHelord,
     fanga, tandNos, markeraOrd,
     /** @param {(vad: 'tand' | 'ord', ord?: string) => void} f @returns {() => void} */

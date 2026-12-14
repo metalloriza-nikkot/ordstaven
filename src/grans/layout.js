@@ -17,8 +17,12 @@ export function skapaLayout({ varld, logg }) {
   function uppdatera() {
     const dpr = window.devicePixelRatio || 1;
     // Texten under spelytan (36.2) när fönstret har plats, utom i skrivläget, där tangentbordet tar platsen nertill
+    // 168.2.2: höjden som syns (visualViewport). Safari på iPad kan visa mindre än fönstret när verktygsfälten syns.
+    // Inte i skrivläget (reserv), där tangentbordet redan räknas, och inte när den vuxne har zoomat med två fingrar
+    const vv = window.visualViewport;
+    const synlig = !reserv && vv && vv.scale <= 1.01 ? Math.min(window.innerHeight, Math.round(vv.height)) : window.innerHeight;
     const s = reserv ? { ...beraknaSkala({ bredd: window.innerWidth, hojd: window.innerHeight, dpr, reservNere: reserv }), remsa: 0 }
-      : beraknaSkalaMedRemsa({ bredd: window.innerWidth, hojd: window.innerHeight, dpr });
+      : beraknaSkalaMedRemsa({ bredd: window.innerWidth, hojd: synlig, dpr });
     skala = s;
     document.documentElement.classList.toggle('text-under', s.remsa > 0);
     document.documentElement.style.setProperty('--remsa', s.remsa + 'px');
@@ -52,12 +56,19 @@ export function skapaLayout({ varld, logg }) {
     r.setProperty('--ram-hoger', ram + 'px');
     document.documentElement.classList.toggle('hud-i-ramen', iRamen);
     varld.dataset.skala = String(s.fysisk);
-    if (logg) logg.handelse('skärm', `skala ${s.fysisk} (fysisk)`, { fonster: `${window.innerWidth}×${window.innerHeight}`, dpr, reserv, text: s.remsa ? 'under' : 'över' });
+    if (logg) logg.handelse('skärm', `skala ${s.fysisk} (fysisk)`, { fonster: `${window.innerWidth}×${window.innerHeight}`, synlig, dpr, reserv, text: s.remsa ? 'under' : 'över' });
     for (const f of lyssnare) f(s);
   }
 
   uppdatera();
   window.addEventListener('resize', uppdatera);
+  // verktygsfälten i Safari kommer och går utan att fönstret ändras: bara när den synliga höjden har ändrats
+  let senastSynlig = window.visualViewport?.height ?? 0;
+  window.visualViewport?.addEventListener('resize', () => {
+    const h = window.visualViewport?.height ?? 0;
+    if (Math.abs(h - senastSynlig) < 2) return;
+    senastSynlig = h; uppdatera();
+  });
   window.addEventListener('orientationchange', uppdatera);
   // Ändrad dpr (fönstret flyttas till en annan skärm, eller zoom)
   const bevakaDpr = () => {
