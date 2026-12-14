@@ -64,6 +64,8 @@ const SACK_TON = { ryggsack_rosa: 0xffa8cc };
 /** Dräkter han får (72.11): dräktens färg byts mot gåvans, och garderoben byter tillbaka till den han valde. */
 export const DRAKT_GAVOR = { drakt_grodgron: 0x20946a }; // dräktens mitt i Stils grodgröna (10g)
 
+/** 168.5.1: virveln i huggen, ca 70 ms per bild som i fäktningen (LASMIG_146b §1), två varv. */
+const VIRVEL_MS = 70;
 /** Ordkraftens ljus: en bild per 100 ms, händelsetakten i 10e §7 (46.5). */
 export const ORDKRAFT_MS = 100;
 /** Ordkraftens ljus: bildernas ordning (beslut 48.3), ca 0,5 s. */
@@ -8040,6 +8042,8 @@ export class Rum extends Phaser.Scene {
     if (!o) return;
     const dx = o.x + o.b / 2 - this.pos.x, dy = o.y + o.h / 2 - this.pos.y;
     this.vand = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+    /** sidan föremålet ligger åt, för hugg med bilder bara från sidan (168.5.1) */
+    this.sidaMot = dx < 0 ? 'vanster' : 'hoger';
     this.ritaHjalte();
   }
 
@@ -8078,6 +8082,24 @@ export class Rum extends Phaser.Scene {
         });
       }
       this.time.delayedCall(ms * 3, () => { this.sattPose(kvar); this.hjalte.bringToTop(this.stav); this.ritaHjalte(); });
+      return;
+    }
+    // 168.5.1: vart tredje hugg är fäktningens virvel eller hopp (lev146b, LASMIG_146b §1). Staven och det vita
+    // ljusspåret är ritade i hjältens bild, så staven i handen göms (ritaHjalte gör det för en hel pose). Bilderna finns
+    // från sidan: vänd uppåt eller nedåt tar han sidan där det han hugger ligger (vandMot)
+    const h = this.vand.x < 0 ? 'vanster' : this.vand.x > 0 ? 'hoger' : this.sidaMot ?? 'hoger';
+    if (verktyg === 'svard' && typ === 'virvel' && tex.has(`hjalte_virvel_${h}_01`)) {
+      const v = [1, 2, 3, 4].map((n) => `hjalte_virvel_${h}_0${n}`);
+      [...v, ...v].forEach((n, i) => this.time.delayedCall(VIRVEL_MS * i, () => this.sattPose(n)));
+      this.time.delayedCall(VIRVEL_MS * 8, () => { this.sattPose(kvar); this.ritaHjalte(); });
+      return;
+    }
+    if (verktyg === 'svard' && typ === 'hopp' && tex.has(`hjalte_hopp_${h}_01`)) {
+      // som hoppet över baronens svep: avsprånget, svävet med ljusbågen och landningen
+      this.sattPose(`hjalte_hopp_${h}_01`);
+      this.time.delayedCall(100, () => this.sattPose(`hjalte_hopp_${h}_02`));
+      this.time.delayedCall(350, () => this.sattPose(`hjalte_hopp_${h}_03`));
+      this.time.delayedCall(500, () => { this.sattPose(kvar); this.ritaHjalte(); });
       return;
     }
     if (verktyg === 'svard' && typ === 'snurr' && stavTex?.has('svard_snurr_01')) {

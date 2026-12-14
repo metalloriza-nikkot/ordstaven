@@ -229,7 +229,8 @@ test('liangången i vanlig takt: sex lianer, från första hugget tills vägen �
   const tid = (r) => { const [h, m, s] = r.slice(0, 12).split(':'); return (Number(h) * 3600 + Number(m) * 60 + Number(s)) * 1000; };
   const forsta = rader.find((r) => r.includes('[hugg] ')), sista = rader.filter((r) => r.includes('[hugga] lianer_')).at(-1);
   const hugg = rader.filter((r) => r.includes('[hugg] ')).map((r) => r.match(/\[hugg\] (\w+)/)[1]);
-  expect(hugg).toEqual(['sida', 'uppifran', 'sida', 'uppifran', 'sida', 'snurr']);
+  // 168.5.1: det tredje hugget är fäktningens virvel (det sjätte är den sista lianen, och den är snurren)
+  expect(hugg).toEqual(['sida', 'uppifran', 'virvel', 'uppifran', 'sida', 'snurr']);
   const ms = tid(sista) - tid(forsta);
   console.log(`liangången: sex lianer på ${ms} ms från första hugget till sista`);
   expect(ms).toBeLessThan(15000);

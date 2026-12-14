@@ -4729,14 +4729,18 @@ export function skapaSpel(d) {
       // hjälten svingar (staven eller svärdet), och träffen kommer i svingets mitt. Med svärdet växlar huggen
       // (51.5): från sidan, uppifrån, och snurren på den sista lianen, som fäller den med flest löv
       const sista = hugga && kvar.length === 1 && ids.length > 1;
-      const typ = !hugga ? 'sida' : sista ? 'snurr' : (ids.length - kvar.length) % 2 ? 'uppifran' : 'sida';
+      // 168.5.1: vart tredje hugg är fäktningens virvel eller hopp, växelvis (inte det sista, som är snurren)
+      const nr = antalHugg + 1;
+      const typ = !hugga ? 'sida' : sista ? 'snurr' : nr % 3 === 0 ? ((nr / 3) % 2 ? 'virvel' : 'hopp') : (ids.length - kvar.length) % 2 ? 'uppifran' : 'sida';
       // han vänder sig mot det han hugger (76.5, B12), också när han kom dit med ett tryck
       rum.vandMot?.(id);
       if (!lyfta) rum.svinga(tid(80), typ);
       if (hugga) logg.handelse('hugg', `${typ}: ${id}`);
-      await vanta(tid(typ === 'snurr' ? 160 : 80));
+      // virveln och hoppet låter som i fäktningen (stav_virvel och stav_svisch)
+      if (typ === 'virvel' || typ === 'hopp') { const l = typ === 'virvel' ? 'stav_virvel' : 'stav_svisch'; if (ljud.har?.(l)) ljud.spela(l); }
+      await vanta(tid({ snurr: 160, virvel: 210, hopp: 200 }[/** @type {string} */ (typ)] ?? 80));
       // träffen: en kort paus i världen och lite olika tonhöjd varje gång (B12)
-      if (hugga) { ljud.spela('hugg', { fart: [1, 0.92, 1.08][antalHugg++ % 3] }); rum.traffpaus?.(tid(60)); rum.lovYr?.(id, sista ? 3 : 1); rum.huggen(id); }
+      if (hugga) { ljud.spela('hugg', { fart: [1, 0.92, 1.08][antalHugg++ % 3] }); rum.traffpaus?.(tid(60)); rum.lovYr?.(id, sista ? 3 : typ === 'virvel' ? 2 : 1); rum.huggen(id); }
       else { ljud.spela(p.foremal ? 'prassel' : 'sla'); rum.slagen(id); }
       logg.handelse(hugga ? 'hugga' : lyfta ? 'lyfta' : 'svinga', `${id}: ${fynd}`);
       // lyfta en sak som är det han hittar (pinnarna till elden, 93.5: ved_1 med innehållet ved): han tar den, och

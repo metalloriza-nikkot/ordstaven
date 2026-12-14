@@ -129,6 +129,27 @@ test.describe('168.2.3 med finger', () => {
   });
 });
 
+// 168.5.1: vart tredje hugg med svärdet är fäktningens virvel eller hopp, växelvis, med bilderna från lev146b (staven och
+// det vita ljusspåret står i hjältens bild). Vassen i kapitel 2 har tussar nog för sex hugg utan den sista snurren
+test.describe('168.5.1 med finger', () => {
+  test.use({ hasTouch: true });
+  test('168.5.1: vart tredje hugg är virveln eller hoppet', async ({ page }) => {
+    test.setTimeout(120000);
+    await starta(page, 'kap-02', 'k2s01_kanten', 6);
+    await tillPusslet(page, 'k2_vassvaggen');
+    await page.waitForTimeout(1500);
+    await rum(page, (R) => { R.regiLogg.length = 0; });
+    const ids = await rum(page, (R) => R.objekt.filter((o) => /^vass_tat_\d+$/.test(o.id)).sort((a, b) => a.x - b.x || a.y - b.y).map((o) => o.id).slice(0, 6));
+    expect(await huggTill(page, ids)).toEqual([]);
+    await page.waitForTimeout(800);
+    const typer = [...(await page.evaluate(() => window.__ORDSTAVEN.logg())).matchAll(/\[hugg\] (\w+): vass_tat_/g)].map((m) => m[1]);
+    expect(typer.slice(0, 6)).toEqual(['sida', 'uppifran', 'virvel', 'uppifran', 'sida', 'hopp']);
+    const poser = await rum(page, (R) => R.regiLogg.filter((x) => /^pose:hjalte_(virvel|hopp)_/.test(x)));
+    expect(poser.filter((x) => /virvel/.test(x)).length).toBe(8); // två varv
+    expect(poser.filter((x) => /hopp/.test(x)).length).toBe(3);
+  });
+});
+
 // 168.2.4: överstrykningen när en rad bryts. Varje rad på skärmen har sitt streck, mitt på raden. Körs i iPadens
 // fönster från hemskärmen, där raderna bryts (bild 8: strecket gick mellan raderna och inte genom STENAR)
 function strecketPaRaderna() {
