@@ -333,6 +333,8 @@ export class Rum extends Phaser.Scene {
     /** @type {((id: string) => void) | null} anropas när spelaren trycker på föremålet hjälten står vid */
     /** @type {((id: string) => boolean) | null} ett tryck på ett föremål hjälten står vid; true = det användes */
     this.tryckPa = null;
+    /** @type {{ id: string, t: number } | null} det han senast tryckte på (168.2.3) */
+    this.tryckValt = null;
     /** Åt vilket håll hjälten är vänd (senaste rörelsen). Avgör vilken sak som är aktiv när två står lika nära. */
     this.vand = { x: 0, y: 1 };
     /** @type {((o: any) => { x: number, y: number } | null) | null} var ett tryck på ett föremål leder (val med dörrar) */
@@ -440,7 +442,7 @@ export class Rum extends Phaser.Scene {
     this.kort = null;
     // tryck på ett objekt = gå fram till det
     this.b.inmatning.lyssna((h) => {
-      if (h.typ === 'ga') this.kramVag = false;
+      if (h.typ === 'ga') { this.kramVag = false; this.tryckValt = null; }
       if (h.typ !== 'tryck') return;
       this.kramVag = false;
       // kramen (125.5, 127.5): ett tryck på ungen kramar den var den står. Står den en bit bort går han fram först
@@ -609,6 +611,8 @@ export class Rum extends Phaser.Scene {
   trycktPa(h) {
     if (!this.harRum) return;
     const o = this.traff(h);
+    // 168.2.3: det han senast tryckte på (gå dit och gör det), tills han trycker någon annanstans
+    this.tryckValt = o ? { id: o.id, t: performance.now() } : null;
     if (!o) return;
     // står hjälten redan vid föremålet, och det är det aktiva, räknas trycket som att använda det.
     // Är det en annan sak än den aktiva går han närmare den, så att den blir aktiv.

@@ -1156,10 +1156,12 @@ html, body {
    Rätt kort stryker över påståendet med en linje som dras från vänster till höger */
 .duell-ruta .duell-pastaende { display: flex; align-items: center; gap: calc(14px * var(--t)); margin: 0 auto calc(10px * var(--t)); padding: calc(8px * var(--t)) calc(20px * var(--t)); border-radius: calc(26px * var(--t)); background: #fdfbf6; box-shadow: 0 0 0 3px #e5d9bd; width: fit-content; max-width: 100%; }
 .duell-ruta .duell-pastaende .text { position: relative; font-size: calc(44px * var(--t)); line-height: 1.15; font-weight: 600; color: #2a241c; }
-.duell-ruta .duell-pastaende .text::after { content: ''; position: absolute; left: -4px; right: -4px; top: 52%; height: calc(6px * var(--t)); border-radius: 3px; background: #b3261e; transform: scaleX(0); transform-origin: left center; transition: transform .45s ease-out; }
-.duell-ruta .duell-pastaende.struken .text::after { transform: scaleX(1); }
+.duell-ruta .duell-pastaende .duell-streck { position: absolute; left: -4px; right: -4px; top: 52%; height: calc(6px * var(--t)); margin-top: calc(-3px * var(--t)); border-radius: 3px; background: #b3261e; transform: scaleX(0); transform-origin: left center; transition: transform .45s ease-out; pointer-events: none; }
+.duell-ruta .duell-pastaende.struken .duell-streck { transform: scaleX(1); }
+/* 168.2.4: ett streck per rad på skärmen (ui.strykRader), dragna en i taget */
+.duell-ruta .duell-pastaende .duell-streck.streck-rad { width: var(--rad-bredd); transition-delay: calc(var(--rad-i) * .3s); }
 .duell-ruta .duell-pastaende.struken .text { color: #6d645a; }
-.snabb .duell-ruta .duell-pastaende .text::after { transition: none; }
+.snabb .duell-ruta .duell-pastaende .duell-streck { transition: none; }
 .duell-ruta .duell-fraga { text-align: center; font-size: calc(40px * var(--t)); line-height: 1.2; font-weight: 600; color: #2a241c; margin-bottom: calc(8px * var(--t)); }
 /* 164.7.5: en lapp på läsplattan är aldrig bredare än plattan. En rad som inte ryms (mästarprovets lapp, 48 punkter)
    bryts hellre än att gå utanför; kortare lappar ser ut som förut */
@@ -1177,3 +1179,9 @@ html, body {
 #plattan.tat .duell-ruta .duell-pastaende { margin-bottom: calc(4px * var(--t)); padding-top: calc(4px * var(--t)); padding-bottom: calc(4px * var(--t)); }
 #plattan.tat .duell-ruta .duell-fraga { margin-bottom: 0; }
 #plattan.tat .duell-sak { scale: .7; margin: calc(-14px * var(--t)) 0; }
+
+/* 168.2.4: pennstrecket per rad när en rad på lappen eller i boken bryts */
+.lapp-streck.streck-rad, .nu-streck.streck-rad { width: var(--rad-bredd); transform: translateY(-50%); }
+.paus-nu .nu-steg.gjort .nu-streck.streck-rad { right: auto; }
+.lapp .rad.struken.nyss .lapp-streck.streck-rad { width: 0; transition: width 0.4s linear calc(var(--rad-i) * .4s); }
+.lapp .rad.struken.nyss.dras .lapp-streck.streck-rad { width: var(--rad-bredd); }

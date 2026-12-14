@@ -27,6 +27,11 @@ async function starta(page, kapitelId, scenId, steg = 0, formler = ['LJUS', 'SV�
   await page.click('.start-knapp');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe(scenId);
 }
+const vidare = async (page) => { for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').all()) await v.click({ timeout: 300 }).catch(() => {}); };
+async function tillPusslet(page, id) {
+  for (let i = 0; i < 60; i++) { if ((await page.evaluate(() => window.__ORDSTAVEN.steg()?.pussel_id)) === id && !(await page.locator('#plattan:not([hidden])').count())) return; await vidare(page); await page.waitForTimeout(300); }
+  throw new Error(`kom inte fram till ${id}`);
+}
 const rum = (page, fn, arg) => page.evaluate(([f, a]) => new Function('r', 'a', `return (${f})(r, a)`)(window.__ORDSTAVEN.spel.scene.getScene('Rum'), a), [fn.toString(), arg]);
 
 // 168.2.1: en bild som visar svaret på ett läsval syns inte före valet. Ett test kan inte se vad som är målat i en
@@ -80,4 +85,96 @@ test('168.2.1: när ön stiger syns inte sköldpaddans huvud förrän PADDA är 
   expect(medHuvud, JSON.stringify(ramar)).toEqual([]);
   expect(ramar.some((r) => /on_floden/.test(r.ram))).toBe(true);
   await page.screenshot({ path: 'test-results/beslut168-on-utan-huvud.png' });
+});
+
+// 168.2.3: tryck på iPad. Ett tryck på något att hugga betyder gå dit och hugg, också när bubblan står vid grannen,
+// och ett tryck under svingen väntar. Testet trycker en gång per lian och per tuss, grannarna i tur och ordning, som
+// den vuxnes finger i loggen (tio tryck innan första hugget vid lianerna, 20 tryck mellan två tussar i vassen).
+// Lianerna och vassen går genom samma kod (P26 med hugga), och vassen har grannarna tätast
+const huggTill = async (page, ids) => {
+  const fel = [];
+  const huggen = async (id) => (await page.evaluate(() => window.__ORDSTAVEN.logg())).includes(`[hugga] ${id}:`);
+  for (const id of ids) {
+    if (await huggen(id)) continue;
+    const p = await page.evaluate((id) => { const o = window.__ORDSTAVEN.ruta(id); if (!o) return null; const s = window.__ORDSTAVEN.skala(); const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const c = document.querySelector('canvas').getBoundingClientRect();
+      return { x: c.left + (o.x + o.b / 2 - R.kamera.x) * s.cssSkala, y: c.top + (o.y + o.h / 2 - R.kamera.y) * s.cssSkala }; }, id);
+    if (!p) continue;
+    await page.touchscreen.tap(p.x, p.y);
+    // ett tryck: han går dit och hugger, utan ett tryck till
+    let ok = false;
+    for (let i = 0; i < 30 && !ok; i++) { await page.waitForTimeout(150); ok = await huggen(id); }
+    if (!ok) fel.push(id);
+  }
+  return fel;
+};
+test.describe('168.2.3 med finger', () => {
+  test.use({ hasTouch: true });
+  test('168.2.3: ett tryck per tuss i vassen hugger den, tussarna bredvid varandra', async ({ page }) => {
+    test.setTimeout(120000);
+    await starta(page, 'kap-02', 'k2s01_kanten', 6);
+    await tillPusslet(page, 'k2_vassvaggen');
+    await page.waitForTimeout(1500);
+    // grannarna i den främre raden, i ordning
+    const ids = await rum(page, (R) => R.objekt.filter((o) => /^vass_tat_\d+$/.test(o.id)).sort((a, b) => a.x - b.x || a.y - b.y).map((o) => o.id).slice(0, 6));
+    expect(ids.length).toBeGreaterThan(3);
+    expect(await huggTill(page, ids)).toEqual([]);
+  });
+});
+
+// 168.2.4: överstrykningen när en rad bryts. Varje rad på skärmen har sitt streck, mitt på raden. Körs i iPadens
+// fönster från hemskärmen, där raderna bryts (bild 8: strecket gick mellan raderna och inte genom STENAR)
+function strecketPaRaderna() {
+  const fel = [];
+  const linjer = (el) => {
+    const rader = []; const r = document.createRange(); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"]')) continue;
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) { if (q.width < 1) continue; const m = (q.top + q.bottom) / 2; const x = rader.find((y) => m > y.top && m < y.bottom); if (x) { x.left = Math.min(x.left, q.left); x.right = Math.max(x.right, q.right); } else rader.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom }); }
+    }
+    return rader;
+  };
+  const strukna = [...document.querySelectorAll('.lapp .rad.struken, .duell-pastaende.struken .text, .paus-nu .nu-steg.gjort .nu-text')];
+  for (const el of strukna) {
+    const streck = [...el.querySelectorAll(':scope > .lapp-streck, :scope > .duell-streck, :scope > .nu-streck')].filter((s) => getComputedStyle(s).visibility !== 'hidden').map((s) => s.getBoundingClientRect());
+    for (const q of linjer(el)) {
+      const s = streck.find((x) => { const m = (x.top + x.bottom) / 2, h = q.bottom - q.top; return m > q.top + h * 0.25 && m < q.bottom - h * 0.25 && Math.min(x.right, q.right) - Math.max(x.left, q.left) > (q.right - q.left) * 0.8; });
+      if (!s) fel.push(`inget streck genom raden ${Math.round(q.top)}–${Math.round(q.bottom)} i "${el.textContent.trim().slice(0, 40)}"`);
+    }
+  }
+  return { antal: strukna.length, fel };
+}
+test.describe('168.2.4 i iPadens fönster', () => {
+  test.use({ viewport: { width: 1024, height: 748 } });
+  test('168.2.4: duellens påstående stryks över rad för rad när det står på två rader', async ({ page }) => {
+    test.setTimeout(120000);
+    await starta(page, 'kap-05', 'k5s01_molnkanten', 6);
+    const p = kap('kap-05').pussel.find((x) => x.id === 'k5_faktning');
+    const ratt = new Map(p.ronder.flatMap((r) => r.utfall.map((u) => [u.ropar[0].text.replace(/\|/g, '').toUpperCase(), u.alternativ.find((a) => a.ratt).text.replace(/\|/g, '').toUpperCase()])));
+    let provade = 0;
+    for (let i = 0; i < 120 && provade < 3; i++) {
+      const pa = await page.locator('#plattan:not([hidden]) .duell-pastaende:not(.struken) .text').textContent({ timeout: 200 }).catch(() => null);
+      if (!pa) { await vidare(page); await page.waitForTimeout(300); continue; }
+      await page.waitForTimeout(300);
+      const ord = ratt.get(pa.replace(/\s+/g, ' ').trim());
+      await page.evaluate((ord) => [...document.querySelectorAll('#plattan .duell-kort .kort')].find((k) => k.textContent.replace(/\s+/g, ' ').trim() === ord)?.click(), ord);
+      // snabbläget kortar tiden som strecket står: mät så fort det är struket
+      await page.locator('#plattan .duell-pastaende.struken').waitFor({ timeout: 3000 }).catch(() => {});
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const r = await page.evaluate(strecketPaRaderna);
+      if (r.antal) { provade++; expect(r.fel).toEqual([]); if (provade === 1) await page.screenshot({ path: 'test-results/beslut168-duell-streck.png' }); }
+      await page.waitForTimeout(1500);
+    }
+    expect(provade).toBeGreaterThan(0);
+  });
+  test('168.2.4: de strukna raderna på lappen i mästarprovet har ett streck per rad', async ({ page }) => {
+    test.setTimeout(120000);
+    await starta(page, 'kap-05', 'k5s04_glantan', 12, undefined, { strukna: { k5_bit_bak: [0, 1] } });
+    for (let i = 0; i < 40 && !(await page.locator('#plattan .lapp .rad.struken').count()); i++) { await vidare(page); await page.waitForTimeout(300); }
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 900)));
+    const r = await page.evaluate(strecketPaRaderna);
+    await page.screenshot({ path: 'test-results/beslut168-lapp-streck.png' });
+    expect(r.antal).toBeGreaterThan(0);
+    expect(r.fel).toEqual([]);
+  });
 });

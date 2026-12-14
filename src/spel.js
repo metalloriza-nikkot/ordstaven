@@ -8,7 +8,7 @@ import { skapaOrdduell } from './karna/ordduell.js';
 import { egenskaper, egetForemal, synligaEgenskaper, PALETT } from './karna/egenskaper.js';
 import { skapaValj, skapaFormel, skapaDop, skapaKrukor, skapaRaddning, skapaTryck, skapaMeddelande } from './karna/pussel.js';
 import { forSkarm, versaler } from './karna/text.js';
-import { rumTillSkarm, varldTillSkarm, RUM, textskala } from './karna/skalning.js';
+import { rumTillSkarm, varldTillSkarm, skarmTillVarld, RUM, textskala } from './karna/skalning.js';
 import { framfor, lasplats, vidObjekt, aktivSak, genom, stigStart, RACKVIDD } from './karna/rumslayout.js';
 import { aventyrFor, spelareAttVisa } from './karna/sparning.js';
 import { varVarVi, senastSpelad } from './karna/varvarvi.js';
@@ -730,7 +730,21 @@ export function skapaSpel(d) {
     box.append(streck);
     document.body.append(box);
     logg.handelse('strecket', 'raden stryks i molnet');
-    requestAnimationFrame(() => requestAnimationFrame(() => { streck.style.width = 'calc(100% + 12px)'; }));
+    // 168.2.4: står raden på två rader i molnet får varje rad sitt streck, ett i taget
+    const rader = ui.radRutor(m.el);
+    if (rader.length > 1) {
+      const b0 = box.getBoundingClientRect();
+      streck.remove();
+      const per = tid(400) / rader.length;
+      rader.forEach((q, i) => {
+        const c = /** @type {HTMLElement} */ (streck.cloneNode(true));
+        c.style.left = Math.round(q.left - b0.left - 6) + 'px';
+        c.style.top = Math.round((q.top + q.bottom) / 2 - b0.top) + 'px';
+        c.style.transition = `width ${per}ms linear ${i * per}ms`;
+        box.append(c);
+        requestAnimationFrame(() => requestAnimationFrame(() => { c.style.width = Math.round(q.right - q.left + 12) + 'px'; }));
+      });
+    } else requestAnimationFrame(() => requestAnimationFrame(() => { streck.style.width = 'calc(100% + 12px)'; }));
     window.setTimeout(() => {
       const k = knapp.getBoundingClientRect();
       if (knapp.hidden || !k.width) { box.style.transition = `opacity ${tid(300)}ms`; box.style.opacity = '0'; return; }
@@ -2213,7 +2227,7 @@ export function skapaSpel(d) {
    * tidig = målet i molnet: handen syns redan på ca två rutors avstånd (beslut 34.3), också på en dörr, och ett tryck
    * på den räknas. Hjälten går själv sista biten.
    */
-  function anvand(ids, { verb = 'anvand', last, framme: narFramme = [], tidig = /** @type {string | null} */ (null), vidMiss = /** @type {(() => void) | null} */ (null), klickRaknas = false } = {}) {
+  function anvand(ids, { verb = 'anvand', last, framme: narFramme = [], tidig = /** @type {string | null} */ (null), vidMiss = /** @type {(() => void) | null} */ (null), klickRaknas = false, tryckGor = false } = {}) {
     let avbryt = () => {};
     const lova = /** @type {Promise<string> & { avbryt(): void }} */ (new Promise((klar) => {
       const utgangar = ids.filter((id) => rum.ruta(id)?.sort === 'utgang' || narFramme.includes(id));
@@ -2230,7 +2244,13 @@ export function skapaSpel(d) {
         logg.handelse('hand', o.id, { avstand: Math.round(avstandTill(rum.pos, o)) });
         // på en dörr sitter handen på dörren (skylten sitter ovanför)
         const [pt, plats] = o.sort === 'utgang' && !o.golv ? [skarm(o.x + o.b / 2, o.y + o.h / 2), { ...skyltPlats(o)[1], lage: /** @type {const} */ ('pa') }] : skyltPlats(o);
-        ui.handknapp(pt, () => gor(o.id), plats, bubblansYta(o));
+        // 168.2.3: trycket gäller saken närmast fingret. Låg fingret närmare en annan sak än bubblans, är det den
+        ui.handknapp(pt, (e) => {
+          const v = e && Number.isFinite(e.clientX) ? skarmTillVarld(layout.skala, rum.kamera, e.clientX, e.clientY) : null;
+          const t = v?.inne ? rum.traff(v) : null;
+          if (t && t.id !== o.id && saker.includes(t.id)) { rum.trycktPa(v); return; }
+          gor(o.id);
+        }, plats, bubblansYta(o));
         styrAnvand(verb, pt);
       };
       // målet i molnet: handen på ca två rutors avstånd (till dörrens tröskel för en dörr)
@@ -2272,6 +2292,13 @@ export function skapaSpel(d) {
         }
         // 159.6 (LASMIG_158d): bubblan försvinner först när han är ca 20 spelpixlar från saken, så att den inte flimrar
         // i kanten. Står han vid en annan sak tar den över
+        // 168.2.3: ett tryck på en sak (tryckGor: något att hugga, svinga eller lyfta) betyder gå dit och gör det. Det
+        // gäller också ett tryck under svingen, som väntar här. Han är framme när han står vid saken
+        const valt = tryckGor && rum.tryckValt && performance.now() - rum.tryckValt.t < 4000 && saker.includes(rum.tryckValt.id) ? rum.tryckValt.id : null;
+        if (valt) {
+          const q = rum.ruta(valt);
+          if (q && vidObjekt(rum.pos, q)) { rum.tryckValt = null; visaNara(valt); gor(valt); return; }
+        }
         let nu = rum.starVid(saker) ?? tidigNara();
         const avNara = nara && saker.includes(nara) ? (() => { const q = rum.ruta(nara); return q ? avstandTill(rum.pos, q) : Infinity; })() : Infinity;
         // 161 (den vuxnes logg 7/12): två saker nära varandra (hornet och skylten bredvid) bytte bubbla fram och tillbaka
@@ -2291,7 +2318,13 @@ export function skapaSpel(d) {
         if (h.typ !== 'interagera' || rum.fryst) return;
         if (nara) gor(nara); else { const ut = utgangar.find(framme); if (ut) gor(ut); else if (!skyltHandNu()) vidMiss?.(); }
       });
-      rum.tryckPa = (id) => { if (id === nara || (utgangar.includes(id) && framme(id))) { gor(id); return true; } return false; };
+      rum.tryckPa = (id) => {
+        if (id === nara || (utgangar.includes(id) && framme(id))) { gor(id); return true; }
+        // 168.2.3: står han redan vid saken han trycker på, gör han det, också när bubblan står kvar vid grannen
+        const q = tryckGor && saker.includes(id) ? rum.ruta(id) : null;
+        if (q && vidObjekt(rum.pos, q)) { rum.tryckValt = null; visaNara(id); gor(id); return true; }
+        return false;
+      };
       let gjort = false;
       const stada = () => { gjort = true; window.clearInterval(tick); sluta(); rum.tryckPa = null; visaNara(null); rum.sattInteraktiva([]); };
       function gor(/** @type {string} */ id) { if (gjort) return; if (saker.includes(id)) styrGjort(verb); stada(); inmatning.rensaGaTill(); klar(id); }
@@ -4432,7 +4465,7 @@ export function skapaSpel(d) {
       }
       // 164.4: motståndarens påstående står kvar överst i hans pratbubbla, med frågan under (som läses upp), medan han väljer
       const pa = (u.ropar || []).find((/** @type {any} */ x) => x.talare === p.motstandare) ?? (u.ropar || [])[0] ?? null;
-      const pastaende = pa ? `<div class="duell-pastaende pratruta">${portratt(pa.talare)}<div class="text">${ui.rader(pa.text, varden())}</div></div>` : '';
+      const pastaende = pa ? `<div class="duell-pastaende pratruta">${portratt(pa.talare)}<div class="text">${ui.rader(pa.text, varden())}<span class="duell-streck" aria-hidden="true"></span></div></div>` : '';
       const fragaRad = p.instruktion?.text ? `<div class="duell-fraga">${ui.rader(p.instruktion.text, varden())}</div>` : '';
       const val = await new Promise((klar) => {
         const k = knuffKlocka(p.knuff, () => ui.plattan.querySelectorAll('.duell-kort .kort').forEach((e) => e.classList.add('puls')), { spar: hjalpSpar, pekOmMs: () => 0 });
@@ -4682,14 +4715,14 @@ export function skapaSpel(d) {
       let id;
       if (p.falt && /** @type {any} */ (k.s).oppen) {
         // gången är öppen: han kan hugga fler, eller gå vidare genom gången
-        const val = anvand(kvar, { verb: 'svinga', vidMiss: miss });
+        const val = anvand(kvar, { verb: 'svinga', vidMiss: miss, tryckGor: true });
         let tick = 0;
         const forbi = new Promise((klar) => { tick = window.setInterval(() => { if (faltSlut()) klar(null); }, 150); });
         const vad = await Promise.race([val, forbi]);
         window.clearInterval(tick);
         if (vad === null) { val.avbryt(); rum.sattInteraktiva([]); logg.handelse('hugga', `${p.id}: gick vidare, ${kvar.length} kvar`); break; }
         id = /** @type {string} */ (vad);
-      } else id = await anvand(kvar, lyfta ? { verb: 'anvand' } : { verb: 'svinga', vidMiss: miss });
+      } else id = await anvand(kvar, lyfta ? { verb: 'anvand', tryckGor: true } : { verb: 'svinga', vidMiss: miss, tryckGor: true });
       knuff.nollstall(); rum.markera(id, false);
       if (pekad) { rum.markera(pekad, false); rum.ungePekar(null); pekad = null; }
       const fynd = k.sla(ids.indexOf(id));
@@ -5372,6 +5405,8 @@ export function skapaSpel(d) {
       html = `${tillbaka}<div class="paus-flikar">${flikar}</div><div class="paus-sida">${sida}</div>${stang}`;
     }
     const m = ui.visaPausmeny(`<div class="pausmeny vy-${vy}${FLIKAR.includes(/** @type {any} */ (vy)) ? ' bok' : ''}${vy === 'start' ? ' paus-bord' : ''}">${html}</div>`);
+    // 168.2.4: ett pennstreck per rad i boken, när en rad bryts
+    requestAnimationFrame(() => ui.strykRader(m)); window.setTimeout(() => ui.strykRader(m), 300);
     m.querySelector('.paus-stang')?.addEventListener('click', stangPaus);
     m.querySelector('.paus-tillbaka')?.addEventListener('click', () => { rost.tyst(); ljud.spela('klick'); ritaPaus('start'); });
     m.querySelectorAll('.paus-val').forEach((el) => el.addEventListener('click', () => {

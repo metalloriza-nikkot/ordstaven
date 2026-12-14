@@ -501,6 +501,18 @@ test('titta–täck: förebilden tonas bort vid första brickan och tänds igen 
   expect(logg).not.toContain('(utan bild)');
 });
 
+/**
+ * 168.2.3: ett tryck på något att svinga mot betyder gå dit och svinga. Testet trycker en gång och väntar på svingen.
+ * Står bubblan vid saken utan att något har hänt (han kom fram före svingen), gör Mellanslag det.
+ */
+async function svingaMed(page, id) {
+  const gjort = async () => (await page.evaluate(() => window.__ORDSTAVEN.logg())).includes(`[svinga] ${id}:`);
+  await tryckPa(page, id);
+  await expect.poll(async () => (await gjort()) || page.locator('#handknapp').isVisible(), { timeout: 8000 }).toBe(true);
+  if (!(await gjort())) { await page.waitForTimeout(300); if (!(await gjort())) await page.keyboard.press('Space'); }
+  await expect.poll(gjort, { timeout: 8000 }).toBe(true);
+}
+
 test('svinga mot rummets föremål: instruktionen först, knuffen nosar mot närmaste, och saken i sista kommer alltid sist', async ({ page }) => {
   test.setTimeout(60000);
   const p = { ...P1('k1_busken'), foremal: ['lada_lang_overst', 'lada_lang_mitten', 'lada_lang_nederst', 'lada_hornet'] };
@@ -513,10 +525,7 @@ test('svinga mot rummets föremål: instruktionen först, knuffen nosar mot när
   expect(await page.evaluate(() => window.__ORDSTAVEN.ungeMal())).not.toBeNull();
   await expect(page.locator('#regi')).toBeHidden();
   for (const id of p.foremal) {
-    await tryckPa(page, id);
-    await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 }); // hjälten står vid föremålet
-    await page.keyboard.press('Space');
-    await expect.poll(async () => (await page.evaluate(() => window.__ORDSTAVEN.logg())).includes(`[svinga] ${id}:`), { timeout: 8000 }).toBe(true);
+    await svingaMed(page, id);
   }
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   expect(logg).toContain(`[svinga] lada_hornet: skattlada`);
@@ -575,10 +584,7 @@ test('vägen tillbaka (beslut 26.2): från gläntan i pass 2 till buskarna och t
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('VIFTA MED STAVEN MOT BUSKARNA!', { timeout: 15000 });
   await page.click('#plattan .replik-ruta');
   for (const id of ['buske_1', 'buske_2', 'buske_3', 'buske_4']) {
-    await tryckPa(page, id);
-    await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 });
-    await page.keyboard.press('Space');
-    await expect.poll(async () => (await page.evaluate(() => window.__ORDSTAVEN.logg())).includes(`[svinga] ${id}:`), { timeout: 8000 }).toBe(true);
+    await svingaMed(page, id);
   }
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('EN SKATTLÅDA! EN NY RYGGSÄCK!', { timeout: 15000 });
   await page.click('#plattan .replik-ruta');

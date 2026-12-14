@@ -268,8 +268,64 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
    * som är mindre än fönstret, så det mäts med visualViewport. Är plattan högre än ytan blir den tätare (mindre luft
    * runt korten, aldrig mindre text), och sedan flyttas den så att den står inom ytan.
    */
+  /**
+   * 168.2.4: raderna som en text står på skärmen (en rad i datan kan brytas i två). Mäts över textens noder, utom
+   * det som är dolt för läsaren (strecket självt). @param {Element} el
+   * @returns {{ left: number, right: number, top: number, bottom: number }[]}
+   */
+  function radRutor(el) {
+    const rader = /** @type {{ left: number, right: number, top: number, bottom: number }[]} */ ([]);
+    const r = document.createRange();
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!(n.textContent || '').trim() || n.parentElement?.closest('[aria-hidden="true"]')) continue;
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) {
+        if (q.width < 1 || q.height < 1) continue;
+        const m = (q.top + q.bottom) / 2;
+        const rad = rader.find((x) => m > x.top && m < x.bottom);
+        if (rad) { rad.left = Math.min(rad.left, q.left); rad.right = Math.max(rad.right, q.right); rad.top = Math.min(rad.top, q.top); rad.bottom = Math.max(rad.bottom, q.bottom); }
+        else rader.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom });
+      }
+    }
+    return rader.sort((a, b) => a.top - b.top);
+  }
+  /**
+   * 168.2.4: ett streck per rad på skärmen. Strecket (pennstrecket på lappen och i boken, duellens röda linje) är ritat
+   * för en rad: står texten på flera rader får varje rad en kopia, mitt på raden och lika lång som den.
+   * @param {ParentNode} rot
+   */
+  function strykRader(rot) {
+    for (const mall of /** @type {HTMLElement[]} */ ([...rot.querySelectorAll('.lapp-streck:not(.streck-rad), .nu-streck:not(.streck-rad), .duell-streck:not(.streck-rad)')])) {
+      const el = /** @type {HTMLElement | null} */ (mall.parentElement);
+      if (!el) continue;
+      for (const g of el.querySelectorAll(':scope > .streck-rad')) g.remove();
+      mall.style.removeProperty('visibility');
+      const rader = radRutor(el);
+      if (rader.length < 2) continue;
+      // skärmens mått räknas om till elementets egna (plattan skalas in, och lappen lutar lite)
+      const b = el.getBoundingClientRect();
+      const sx = el.offsetWidth ? b.width / el.offsetWidth : 1, sy = el.offsetHeight ? b.height / el.offsetHeight : 1;
+      mall.style.visibility = 'hidden';
+      rader.forEach((q, i) => {
+        const c = /** @type {HTMLElement} */ (mall.cloneNode(true));
+        c.classList.add('streck-rad');
+        c.style.visibility = 'visible';
+        c.style.left = Math.round((q.left - b.left) / sx - 6) + 'px';
+        c.style.right = 'auto';
+        c.style.top = Math.round(((q.top + q.bottom) / 2 - b.top) / sy) + 'px';
+        c.style.setProperty('--rad-bredd', Math.round((q.right - q.left) / sx + 12) + 'px');
+        c.style.setProperty('--rad-i', String(i));
+        el.append(c);
+      });
+    }
+  }
+  let passaIgen = 0;
   function passaPlattan() {
     if (plattan.hidden) return;
+    strykRader(plattan);
+    // plattan flyger in med en skalning: strecken mäts en gång till när den står still
+    window.clearTimeout(passaIgen); passaIgen = window.setTimeout(() => { if (!plattan.hidden) strykRader(plattan); }, 450);
     plattan.classList.remove('tat');
     plattan.style.removeProperty('translate');
     const vv = window.visualViewport;
@@ -833,12 +889,14 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
 
   /**
    * Handen vid föremålet hjälten står vid: här kan du göra något. Ett tryck på handen använder föremålet.
-   * @param {{ x: number, y: number } | null} punkt @param {() => void} [vidTryck] @param {Plats} [plats]
+   * @param {{ x: number, y: number } | null} punkt @param {(e?: MouseEvent) => void} [vidTryck] @param {Plats} [plats]
    */
   const hand = $('#handknapp');
   /** @type {() => void} */
+  /** @type {(e?: MouseEvent) => void} */
   let handTryck = () => {};
-  hand.addEventListener('click', (e) => { e.stopPropagation(); handTryck(); });
+  // 168.2.3: trycket följer med, så att spelet kan se om fingret låg närmare en annan sak än bubblans
+  hand.addEventListener('click', (e) => { e.stopPropagation(); handTryck(e); });
   /**
    * @param {{ x: number, y: number } | null} punkt @param {() => void} [vidTryck] @param {Plats} [plats]
    * @param {{ x: number, y: number, b: number, h: number, px: number, mitt?: boolean } | null} [yta] sakens ruta på
@@ -1091,7 +1149,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
     handVisas: () => !hand.hidden,
     handTryckNu: () => handTryck,
     ljudord, visaTanke, placeraTanke, pulseraTanke, tankeRyms, passaTanke, ordskylt, skyltar, stigord, rumsskyltar, skyltHjalte, sattDorrRutor, ordnaSkyltar, skyltStor, pulseraSkylt, skyltNara, ropa, ikonOverUngen,
-    ui, $, plattan, rader, esc, visaPlatta, passaPlattan, doljPlatta, vidPapper, vantaFortsatt, visaRegi, doljRegi, visaFest, visaFynd,
+    ui, $, plattan, rader, esc, visaPlatta, passaPlattan, strykRader, radRutor, doljPlatta, vidPapper, vantaFortsatt, visaRegi, doljRegi, visaFest, visaFynd,
     uppdateraHud, sattLappknapp, glimta, pulsera, ikonKnappar, visaSkarm, doljSkarm, iris, visaMeny, doljMeny, visaPausmeny, doljPausmeny, etiketter, sattNos, vaxlaNos, ljuda, arHelord,
     fanga, tandNos, markeraOrd,
     /** @param {(vad: 'tand' | 'ord', ord?: string) => void} f @returns {() => void} */
