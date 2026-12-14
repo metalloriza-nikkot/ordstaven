@@ -3450,7 +3450,7 @@ export class Rum extends Phaser.Scene {
       this.regiLjud('on_stiger', 3500);
       this.regiLjud('droppar', 8200);
       ramar.forEach((r, i) => {
-        if (i > 0) this.time.delayedCall(tider[i], () => { const fb = foremalsbild(this, r); if (img.active && fb) { img.setTexture(fb.nyckel, fb.ram); smuts(); } });
+        if (i > 0) this.time.delayedCall(tider[i], () => { if (img.active) { this.satsForeRam(img, 'on', r); smuts(); } });
       });
       const t = tider[tider.length - 1];
       if (u?.active) this.tweens.add({ targets: u, x: p.x - 30, y: p.y - 60, duration: 700, delay: 7600, onUpdate: smuts, onComplete: () => { u.destroy(); smuts(); } });
@@ -4923,6 +4923,7 @@ export class Rum extends Phaser.Scene {
       // 158.4: kartans regi_<id>_efter_<pussel> är var en figur står när pusslet är löst (byborna går ned till elden när
       // lyktorna är tända). Fötterna, mitt i nederkanten
       this.pusselLost = v.lost ?? null;
+      this.kartan = v.karta ?? null;
       // bara när han kommer in i rummet: i rummet går de dit själva (byborJublarOchGar), och sedan håller flyttade dem kvar
       if (v.nyttRum) for (const o of this.objekt) { const p = this.efterPunkt(o.id); if (p) { o.x = Math.round(p.x - o.b / 2); o.y = Math.round(p.y - o.h); } }
       // tussarna som står kvar efter fältet (75.3) ersätter det hela föremålet, också i ett annat tillstånd
@@ -5237,6 +5238,31 @@ export class Rum extends Phaser.Scene {
     return { fotter, vaggar, tommaFormer, grabox, bilder };
   }
 
+  /**
+   * 168.2.1: föremålets bild före läsvalet som den visar svaret på (kartans fore_pussel). Stils <bild>_fore när den
+   * finns, annars samma bild beskuren från fore_klipp. Efter valet, eller utan fore_pussel, den vanliga bilden.
+   * @param {any} o @param {string | undefined} bild @returns {{ bild: string | undefined, klipp: number }}
+   */
+  foreBild(o, bild) {
+    if (!o?.forePussel || !bild || this.pusselLost?.(o.forePussel)) return { bild, klipp: 0 };
+    if (foremalsbild(this, `${bild}_fore`)) return { bild: `${bild}_fore`, klipp: 0 };
+    return { bild, klipp: o.foreKlipp || 0 };
+  }
+
+  /**
+   * En bild ur en regi som visar samma föremål (ön som stiger visar sköldpaddans huvud): samma regel som foreBild.
+   * @param {Phaser.GameObjects.Image} img @param {string} foremal kartans id @param {string} ram
+   */
+  satsForeRam(img, foremal, ram) {
+    const o = this.kartan?.objekt?.find((/** @type {any} */ x) => x.id === foremal);
+    const f = this.foreBild(o, ram);
+    const fb = f.bild ? foremalsbild(this, f.bild) : null;
+    if (!fb) return;
+    img.setTexture(fb.nyckel, fb.ram);
+    if (f.klipp) img.setCrop(f.klipp, 0, img.width - f.klipp, img.height); else img.setCrop();
+    /** @type {any} */ (img).foreKlipp = f.klipp;
+  }
+
   /** @param {import('../karna/rumslayout.js').Objekt} o */
   ritaObjekt(o) {
     this.smutsig = true;
@@ -5265,12 +5291,15 @@ export class Rum extends Phaser.Scene {
     // ett föremål som är ett alternativ i ett läsval i rummet (dinomatens lådor) har alternativets bild, i den
     // variant spelaren får (lada_rod, lada_bla_stor …), när Stil har ritat den. Är föremålet alternativets eget
     // (gläntans träd i L3) visar kartans bild alternativet (66.2).
-    const valt = foremaletsBild({ kartbild: bildNamn, delar: this.delar[o.id] }, (n) => !!foremalsbild(this, n));
+    // 168.2.1: en bild som visar svaret på ett läsval syns inte före valet (bild_fore, annars beskuren)
+    const fore = this.foreBild(o, bildNamn);
+    const valt = foremaletsBild({ kartbild: fore.bild, delar: this.delar[o.id] }, (n) => !!foremalsbild(this, n));
     const fb = valt ? foremalsbild(this, valt) : null;
     if (fb) {
       const pa = (o.bildPa && this.objekt.find((x) => x.id === o.bildPa)) || o;
       const tex = fb.nyckel === 'hjalte' ? this.hjalteTextur || 'hjalte' : fb.nyckel;
       const img = this.add.image(Math.round(pa.x + pa.b / 2), pa.y + pa.h, tex, fb.ram).setOrigin(0.5, 1);
+      if (fore.klipp) img.setCrop(fore.klipp, 0, img.width - fore.klipp, img.height);
       // en figur med skugga (kartans `skugga`, byborna i kapitel 2): skuggan i figurens rutstorlek under bilden
       if (o.skugga && o.sort === 'figur' && this.textures.exists('skugga')) {
         const ram = this.textures.get('skugga').has(`skugga_${img.width}x24`) ? `skugga_${img.width}x24` : 'skugga_16x24';

@@ -66,7 +66,7 @@ FOREMALSBILDER = {
     'hjul': {'bild': 'vattenhjul_01', 'bild_tillstand': 'morgon=vattenhjul_stilla', 'bild_pa': 'hjul_plats',
              'bild_anim': ','.join(f'vattenhjul_0{i}' for i in range(1, 7)), 'anim_ms': 250, 'anim_i': 'hjul,rent,on,kvall'},
     # ön vid kvarnens brygga (103.2), under bryggan och figurerna
-    'on': {'bild': 'on_floden', 'bild_pa': 'on_plats', 'under': True},
+    'on': {'bild': 'on_floden', 'bild_pa': 'on_plats', 'under': True, 'fore_klipp': 112, 'fore_pussel': 'k3_skylten_2'},
     # sköldpaddans huvud och fena på sandbanken, där Stil ritade dem (halsen står i rummets bild)
     'skoldpadda_huvud': {'bild': 'skoldpadda_huvud_vilar', 'bild_pa': 'huvud_plats'},
     'skoldpadda_fena': {'bild': 'skoldpadda_fena_sanden', 'bild_tillstand': 'fena_uppe=skoldpadda_fena_lyft,luftskepp=skoldpadda_fena_lyft',

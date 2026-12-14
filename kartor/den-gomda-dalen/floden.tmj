@@ -1102,6 +1102,16 @@
        "value": "on_plats"
       },
       {
+       "name": "fore_klipp",
+       "type": "int",
+       "value": 112
+      },
+      {
+       "name": "fore_pussel",
+       "type": "string",
+       "value": "k3_skylten_2"
+      },
+      {
        "name": "sida",
        "type": "string",
        "value": "over"

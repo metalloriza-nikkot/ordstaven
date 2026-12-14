@@ -180,6 +180,9 @@ export function lasKarta(tmj) {
       if (egen.bild_lagen) ut.bildLagen = String(egen.bild_lagen).split(',').map((t) => t.trim()).filter(Boolean);
       if (egen.bild_ord) ut.bildOrd = String(egen.bild_ord);
       if (egen.bild_pa) ut.bildPa = String(egen.bild_pa);
+      // fore_pussel (168.2.1) = föremålets bild visar svaret på ett läsval (sköldpaddans huvud i ön): tills det pusslet
+      // är löst visas Stils <bild>_fore i stället, eller, om den inte finns, bilden beskuren från fore_klipp (x i bilden)
+      if (egen.fore_pussel) { ut.forePussel = String(egen.fore_pussel); if (Number.isFinite(Number(egen.fore_klipp))) ut.foreKlipp = Number(egen.fore_klipp); }
       // det stora hornet (103.3.2): hjälten blåser i det vid varje tryck
       if (egen.blas) ut.blas = true;
       // blas_vid (109.1) = platsen vid munstycket där han står när han blåser, "x,y" (fötterna)
