@@ -93,6 +93,14 @@ export function skapaSpel(d) {
   // 149.2: under en mellanscen, och när en sidovy eller slutbild täcker rummet, syns inga närlappar, ingen hand och
   // inga ikoner från rummet. Textlagret döljer dem med en klass (style.css).
   const uiRot = document.getElementById('ui');
+  // 168.3.1: tankebubblan över hjälten (svärdet från trädet vid lianerna), i textlagret ovanför huvudet en stund
+  let tankeHjalteTimer = 0;
+  rum.tankeOverHjalten = (/** @type {string} */ id, /** @type {number} */ ms) => {
+    window.clearTimeout(tankeHjalteTimer);
+    ui.bildOverHjalten(bilder.html(id), varldTillSkarm(layout.skala, rum.kamera, rum.pos.x, rum.pos.y - 26));
+    logg.handelse('regi', `tankebubbla över hjälten: ${id}`);
+    tankeHjalteTimer = window.setTimeout(() => ui.bildOverHjalten(null), ms);
+  };
   rum.vidTackt = (/** @type {boolean} */ t) => { uiRot?.classList.toggle('rummet-tackt', t); if (t) ui.styrhjalp(null); };
   // Stils bilder i 9-slice för pausmenyns kort och INSTÄLLNINGAR (F4) som CSS-variabler
   satt9slice(document.documentElement);
@@ -615,7 +623,7 @@ export function skapaSpel(d) {
     const pos = /** @type {[number, number]} */ (lappPos());
     for (const u of b.kapitel.uppdrag || []) for (const steg of u.steg || []) {
       const r = stegRaknare(steg, b.kapitel);
-      if (r?.sort !== 'pussel' || jamfor(r.pos[0], pos) > 0 || jamfor(pos, r.pos[r.pos.length - 1]) > 0) continue;
+      if (!r || r.sort === 'foremal' || jamfor(r.pos[0], pos) > 0 || jamfor(pos, r.pos[r.pos.length - 1]) > 0) continue;
       const gjorda = r.pos.filter((p) => jamfor(p, pos) < 0).length;
       return { bilder: r.ids.map((_, i) => (i < gjorda ? '' : null)), gjorda };
     }

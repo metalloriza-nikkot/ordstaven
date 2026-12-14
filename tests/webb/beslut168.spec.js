@@ -353,3 +353,52 @@ for (const [bredd, hojd, fonster] of [[1280, 800, 'helskärm'], [1180, 820, 'ipa
     });
   });
 }
+
+// 168.3.1 och 169.3.4: vid lianerna studsar hjälten tillbaka, ungen biter i en lian, och över hjälten syns
+// tankebubblan med Farfars ristade svärd från trädet (lev168). Ordet SVÄRD sägs inte
+test('169: vid lianerna studsar hjälten, ungen biter och tankebubblan visar svärdet från trädet', async ({ page }) => {
+  test.setTimeout(120000);
+  const sc = kap('kap-01').scener.find((s) => s.id === 'k1s02_lianerna');
+  const i = sc.steg.findIndex((s) => s.typ === 'mellanscen' && s.bild === 'unge_biter');
+  expect(sc.steg[i - 1]).toMatchObject({ typ: 'ga_till', mal: 'lianer' });
+  await starta(page, 'kap-01', 'k1s02_lianerna', i);
+  await rum(page, (R) => { R.regiLogg.length = 0; });
+  // "Var var vi?" först, sedan mellanscenen
+  for (let k = 0; k < 60 && !(await page.locator('#hjalteikon:not([hidden])').count()); k++) { await vidare(page); await page.waitForTimeout(250); }
+  await expect(page.locator('#hjalteikon img, #hjalteikon .bild')).toBeVisible({ timeout: 5000 });
+  expect(await page.locator('#hjalteikon').innerHTML()).toContain('tankebubbla_svard_trad');
+  await page.screenshot({ path: 'test-results/beslut169-lianerna-bubblan.png' });
+  const r = await rum(page, (R) => R.regiLogg.join('\n'));
+  expect(r).toContain('hjälten studsar mot lianerna');
+  expect(r).toMatch(/ungen biter i lianer/);
+  expect(r).toContain('tankebubbla_svard_trad');
+  await expect(page.locator('#hjalteikon')).toBeHidden({ timeout: 10000 });
+});
+
+// 168.3.3 och 169.3.4: ropet och kramen står nu på ön i slutet av pass 2 (rummet on). Ön har inget huvud i rummet, så
+// regin lägger huvudet i vattnet framför skalet. Huvudet och berget som ryker syns därifrån, inom kamerans bild
+test('169: på ön syns sköldpaddans huvud och berget när den visar berget', async ({ page }) => {
+  test.setTimeout(120000);
+  const sc = kap('kap-03').scener.find((s) => s.id === 'k3s04_on');
+  expect(sc.rum).toBe('on');
+  const i = sc.steg.findIndex((s) => s.bild === 'skoldpadda_visar_berget');
+  expect(i).toBeGreaterThan(0);
+  await starta(page, 'kap-03', 'k3s04_on', i);
+  await rum(page, (R) => { R.regiLogg.length = 0; });
+  for (let k = 0; k < 60 && !(await rum(page, (R) => R.regiLogg.includes('sköldpaddan visar berget'))); k++) { await vidare(page); await page.waitForTimeout(250); }
+  await page.waitForTimeout(2300); // berget har tonats in (1,6 s + 0,6 s), och passets slut har inte kommit än
+  // bilden till den vuxne: passets slutruta döljs i bilden (den kommer efter regin)
+  await page.addStyleTag({ content: '.pass-slut, #skarm { visibility: hidden !important; }' });
+  await page.screenshot({ path: 'test-results/beslut169-on-berget.png' });
+  const syns = await rum(page, (R) => {
+    // huvudets bild har 9 px genomskinligt överst (Stils skoldpadda_huvud_*), så luften får ligga utanför
+    const k = R.kamera, inne = (g, luft = 0) => { const b = g.getBounds(); return b.x >= k.x - 1 && b.y + luft >= k.y - 1 && b.right <= k.x + 321 && b.bottom <= k.y + 193; };
+    const bilder = R.lagda.filter((g) => g.active && g.frame);
+    const huvud = bilder.find((g) => /^skoldpadda_huvud/.test(g.frame.name)), berg = bilder.find((g) => /^berget_ryker/.test(g.frame.name));
+    return { logg: [...R.regiLogg], huvud: huvud ? inne(huvud, 9) && huvud.visible : null, berg: berg ? inne(berg) && berg.alpha > 0.5 : null, bergX: berg?.x, rum: R.rumId };
+  });
+  expect(syns.rum).toBe('on');
+  expect(syns.logg).toEqual(expect.arrayContaining(['huvudet vid ön', 'kramen', 'sköldpaddan visar berget']));
+  expect(syns.huvud, 'huvudet syns').toBe(true);
+  expect(syns.berg, 'berget syns').toBe(true);
+});

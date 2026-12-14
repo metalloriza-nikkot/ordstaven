@@ -227,12 +227,15 @@ export function molnetsInstruktioner(kapitel) {
  *   som är lyfta vet bara spelet, när pusslet pågår.
  * - `pussel`: bokens steg klaras av det sista i en rad pussel i samma scen med samma namn och ett nummer (äggen:
  *   k5_bo1, k5_bo2, k5_bo3): en ram per pussel, och de som är lösta före läget är fyllda.
+ * - `steg` (169.1, 168.3.4): samma sak med gå-steg, när bokens steg klaras av det sista av flera gå-steg i samma scen
+ *   med samma stam och ett nummer (gåtans rader i isgrottan: gata_1, gata_2, gata_3).
  * null när steget är en enda sak.
  * @param {any} steg bokens steg @param {any} kapitel
- * @returns {{ sort: 'foremal', pussel: string, ids: string[], bild: string | null } | { sort: 'pussel', ids: string[], pos: Pos[], bild: string | null } | null}
+ * @returns {{ sort: 'foremal', pussel: string, ids: string[], bild: string | null } | { sort: 'pussel' | 'steg', ids: string[], pos: Pos[], bild: string | null } | null}
  */
 export function stegRaknare(steg, kapitel) {
-  const pid = steg?.klart?.pussel;
+  const gaTill = !steg?.klart?.pussel && typeof steg?.klart?.ga_till === 'string' ? steg.klart.ga_till : null;
+  const pid = steg?.klart?.pussel ?? gaTill;
   if (!pid) return null;
   const p = (kapitel?.pussel || []).find((/** @type {any} */ x) => x.id === pid);
   // alla sakerna är likadana (tre pinnar), inte ett letande där en av dem är det han söker (mossan, snön)
@@ -245,10 +248,12 @@ export function stegRaknare(steg, kapitel) {
   const si = (kapitel?.scener || []).findIndex((/** @type {any} */ s) => s.id === steg.klart.scen);
   if (si < 0) return null;
   /** @type {string[]} */ const ids = []; /** @type {Pos[]} */ const pos = [];
+  const stam = new RegExp(`^${m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\d+$`);
   kapitel.scener[si].steg.forEach((/** @type {any} */ st, /** @type {number} */ j) => {
-    if (st.typ === 'pussel' && new RegExp(`^${m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\d+$`).test(st.pussel_id)) { ids.push(st.pussel_id); pos.push([si, j]); }
+    const id = gaTill ? (st.typ === 'ga_till' ? st.mal : null) : (st.typ === 'pussel' ? st.pussel_id : null);
+    if (typeof id === 'string' && stam.test(id)) { ids.push(id); pos.push([si, j]); }
   });
-  // ett annat steg i boken som klaras av ett av pusslen (tavlans två rader: LÄS TAVLAN och ÅK UPP) gör dem till olika saker
-  const andra = (kapitel.uppdrag || []).some((/** @type {any} */ u) => (u.steg || []).some((/** @type {any} */ x) => x !== steg && ids.includes(x?.klart?.pussel)));
-  return ids.length > 1 && !andra ? { sort: 'pussel', ids, pos, bild: null } : null;
+  // ett annat steg i boken som klaras av ett av dem (tavlans två rader: LÄS TAVLAN och ÅK UPP) gör dem till olika saker
+  const andra = (kapitel.uppdrag || []).some((/** @type {any} */ u) => (u.steg || []).some((/** @type {any} */ x) => x !== steg && ids.includes(gaTill ? x?.klart?.ga_till : x?.klart?.pussel)));
+  return ids.length > 1 && !andra ? { sort: gaTill ? 'steg' : 'pussel', ids, pos, bild: null } : null;
 }

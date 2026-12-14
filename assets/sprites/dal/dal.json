@@ -600,10 +600,270 @@
     "h": 28
    }
   },
-  "hornnos_glad_hoger_01": {
+  "flygodla_hoger_01": {
    "frame": {
     "x": 0,
     "y": 464,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "flygodla_hoger_02": {
+   "frame": {
+    "x": 41,
+    "y": 464,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "flygodla_hoger_03": {
+   "frame": {
+    "x": 82,
+    "y": 464,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "flygodla_skugga": {
+   "frame": {
+    "x": 0,
+    "y": 489,
+    "w": 40,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 8
+   }
+  },
+  "flygodla_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 498,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "flygodla_vanster_02": {
+   "frame": {
+    "x": 41,
+    "y": 498,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "flygodla_vanster_03": {
+   "frame": {
+    "x": 82,
+    "y": 498,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   }
+  },
+  "hornnos_gaspar_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 523,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_gaspar_hoger_02": {
+   "frame": {
+    "x": 65,
+    "y": 523,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_gaspar_hoger_03": {
+   "frame": {
+    "x": 130,
+    "y": 523,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_gaspar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 572,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_gaspar_vanster_02": {
+   "frame": {
+    "x": 65,
+    "y": 572,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_gaspar_vanster_03": {
+   "frame": {
+    "x": 130,
+    "y": 572,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_glad_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 621,
     "w": 64,
     "h": 48
    },
@@ -623,7 +883,87 @@
   "hornnos_glad_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 513,
+    "y": 670,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_sover_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 719,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_sover_hoger_02": {
+   "frame": {
+    "x": 65,
+    "y": 719,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_sover_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 768,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "hornnos_sover_vanster_02": {
+   "frame": {
+    "x": 65,
+    "y": 768,
     "w": 64,
     "h": 48
    },
@@ -643,7 +983,7 @@
   "hornnos_trott_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 562,
+    "y": 817,
     "w": 64,
     "h": 48
    },
@@ -663,7 +1003,7 @@
   "hornnos_trott_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 611,
+    "y": 866,
     "w": 64,
     "h": 48
    },
@@ -680,10 +1020,130 @@
     "h": 48
    }
   },
+  "langhals_ater_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 915,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
+  "langhals_ater_hoger_02": {
+   "frame": {
+    "x": 65,
+    "y": 915,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
+  "langhals_ater_hoger_03": {
+   "frame": {
+    "x": 130,
+    "y": 915,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
+  "langhals_ater_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 988,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
+  "langhals_ater_vanster_02": {
+   "frame": {
+    "x": 65,
+    "y": 988,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
+  "langhals_ater_vanster_03": {
+   "frame": {
+    "x": 130,
+    "y": 988,
+    "w": 64,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 72
+   }
+  },
   "langhals_glad_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 660,
+    "y": 1061,
     "w": 64,
     "h": 64
    },
@@ -703,7 +1163,7 @@
   "langhals_glad_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 725,
+    "y": 1126,
     "w": 64,
     "h": 64
    },
@@ -723,7 +1183,7 @@
   "langhals_trott_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 790,
+    "y": 1191,
     "w": 64,
     "h": 64
    },
@@ -743,7 +1203,7 @@
   "langhals_trott_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 855,
+    "y": 1256,
     "w": 64,
     "h": 64
    },
@@ -763,7 +1223,7 @@
   "mamma_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 920,
+    "y": 1321,
     "w": 64,
     "h": 48
    },
@@ -783,7 +1243,7 @@
   "mamma_hoppar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 969,
+    "y": 1370,
     "w": 64,
     "h": 56
    },
@@ -803,7 +1263,7 @@
   "mamma_hoppar_hoger_02": {
    "frame": {
     "x": 65,
-    "y": 969,
+    "y": 1370,
     "w": 64,
     "h": 56
    },
@@ -823,7 +1283,7 @@
   "mamma_hoppar_hoger_03": {
    "frame": {
     "x": 130,
-    "y": 969,
+    "y": 1370,
     "w": 64,
     "h": 56
    },
@@ -843,7 +1303,7 @@
   "mamma_hoppar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1026,
+    "y": 1427,
     "w": 64,
     "h": 56
    },
@@ -863,7 +1323,7 @@
   "mamma_hoppar_vanster_02": {
    "frame": {
     "x": 65,
-    "y": 1026,
+    "y": 1427,
     "w": 64,
     "h": 56
    },
@@ -883,7 +1343,7 @@
   "mamma_hoppar_vanster_03": {
    "frame": {
     "x": 130,
-    "y": 1026,
+    "y": 1427,
     "w": 64,
     "h": 56
    },
@@ -903,7 +1363,7 @@
   "mamma_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1083,
+    "y": 1484,
     "w": 64,
     "h": 48
    },
@@ -923,7 +1383,7 @@
   "mamma_nosar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1132,
+    "y": 1533,
     "w": 64,
     "h": 48
    },
@@ -943,7 +1403,7 @@
   "mamma_nosar_hoger_02": {
    "frame": {
     "x": 65,
-    "y": 1132,
+    "y": 1533,
     "w": 64,
     "h": 48
    },
@@ -963,7 +1423,7 @@
   "mamma_nosar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1181,
+    "y": 1582,
     "w": 64,
     "h": 48
    },
@@ -983,7 +1443,7 @@
   "mamma_nosar_vanster_02": {
    "frame": {
     "x": 65,
-    "y": 1181,
+    "y": 1582,
     "w": 64,
     "h": 48
    },
@@ -1003,7 +1463,7 @@
   "mamma_och_ungen_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1230,
+    "y": 1631,
     "w": 80,
     "h": 48
    },
@@ -1023,7 +1483,7 @@
   "mamma_och_ungen_hoger_02": {
    "frame": {
     "x": 81,
-    "y": 1230,
+    "y": 1631,
     "w": 80,
     "h": 48
    },
@@ -1043,7 +1503,7 @@
   "mamma_och_ungen_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1279,
+    "y": 1680,
     "w": 80,
     "h": 48
    },
@@ -1063,7 +1523,7 @@
   "mamma_och_ungen_vanster_02": {
    "frame": {
     "x": 81,
-    "y": 1279,
+    "y": 1680,
     "w": 80,
     "h": 48
    },
@@ -1083,7 +1543,7 @@
   "mamma_ropar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1328,
+    "y": 1729,
     "w": 64,
     "h": 48
    },
@@ -1103,7 +1563,7 @@
   "mamma_ropar_hoger_02": {
    "frame": {
     "x": 65,
-    "y": 1328,
+    "y": 1729,
     "w": 64,
     "h": 48
    },
@@ -1123,7 +1583,7 @@
   "mamma_ropar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1377,
+    "y": 1778,
     "w": 64,
     "h": 48
    },
@@ -1143,7 +1603,7 @@
   "mamma_ropar_vanster_02": {
    "frame": {
     "x": 65,
-    "y": 1377,
+    "y": 1778,
     "w": 64,
     "h": 48
    },
@@ -1163,7 +1623,7 @@
   "mamma_slickar_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1426,
+    "y": 1827,
     "w": 64,
     "h": 48
    },
@@ -1183,7 +1643,7 @@
   "mamma_slickar_hoger_02": {
    "frame": {
     "x": 65,
-    "y": 1426,
+    "y": 1827,
     "w": 64,
     "h": 48
    },
@@ -1203,7 +1663,7 @@
   "mamma_slickar_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1475,
+    "y": 1876,
     "w": 64,
     "h": 48
    },
@@ -1223,7 +1683,7 @@
   "mamma_slickar_vanster_02": {
    "frame": {
     "x": 65,
-    "y": 1475,
+    "y": 1876,
     "w": 64,
     "h": 48
    },
@@ -1243,7 +1703,7 @@
   "mamma_sned_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1524,
+    "y": 1925,
     "w": 64,
     "h": 48
    },
@@ -1263,7 +1723,7 @@
   "mamma_sned_ner_02": {
    "frame": {
     "x": 65,
-    "y": 1524,
+    "y": 1925,
     "w": 64,
     "h": 48
    },
@@ -1283,7 +1743,7 @@
   "mamma_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1573,
+    "y": 1974,
     "w": 64,
     "h": 48
    },
@@ -1303,7 +1763,127 @@
   "mamma_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1622,
+    "y": 2023,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 2072,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_hoger_02": {
+   "frame": {
+    "x": 65,
+    "y": 2072,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_hoger_03": {
+   "frame": {
+    "x": 130,
+    "y": 2072,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 2121,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_vanster_02": {
+   "frame": {
+    "x": 65,
+    "y": 2121,
+    "w": 64,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 48
+   }
+  },
+  "taggrygg_dricker_vanster_03": {
+   "frame": {
+    "x": 130,
+    "y": 2121,
     "w": 64,
     "h": 48
    },
@@ -1323,7 +1903,7 @@
   "taggrygg_glad_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1671,
+    "y": 2170,
     "w": 64,
     "h": 48
    },
@@ -1343,7 +1923,7 @@
   "taggrygg_glad_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1720,
+    "y": 2219,
     "w": 64,
     "h": 48
    },
@@ -1363,7 +1943,7 @@
   "taggrygg_trott_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1769,
+    "y": 2268,
     "w": 64,
     "h": 48
    },
@@ -1383,7 +1963,7 @@
   "taggrygg_trott_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1818,
+    "y": 2317,
     "w": 64,
     "h": 48
    },
@@ -1403,7 +1983,7 @@
   "unge_hornnos_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1867,
+    "y": 2366,
     "w": 24,
     "h": 24
    },
@@ -1423,7 +2003,167 @@
   "unge_hornnos_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1892,
+    "y": 2391,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 2416,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_hoger_02": {
+   "frame": {
+    "x": 25,
+    "y": 2416,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_ner_01": {
+   "frame": {
+    "x": 0,
+    "y": 2441,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_ner_02": {
+   "frame": {
+    "x": 25,
+    "y": 2441,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_upp_01": {
+   "frame": {
+    "x": 0,
+    "y": 2466,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_upp_02": {
+   "frame": {
+    "x": 25,
+    "y": 2466,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 2491,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_hornnos_skuttar_vanster_02": {
+   "frame": {
+    "x": 25,
+    "y": 2491,
     "w": 24,
     "h": 24
    },
@@ -1443,7 +2183,7 @@
   "unge_hornnos_upp_01": {
    "frame": {
     "x": 0,
-    "y": 1917,
+    "y": 2516,
     "w": 24,
     "h": 24
    },
@@ -1463,7 +2203,7 @@
   "unge_hornnos_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 1942,
+    "y": 2541,
     "w": 24,
     "h": 24
    },
@@ -1483,7 +2223,7 @@
   "unge_langhals_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 1967,
+    "y": 2566,
     "w": 24,
     "h": 24
    },
@@ -1503,7 +2243,167 @@
   "unge_langhals_ner_01": {
    "frame": {
     "x": 0,
-    "y": 1992,
+    "y": 2591,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 2616,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_hoger_02": {
+   "frame": {
+    "x": 25,
+    "y": 2616,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_ner_01": {
+   "frame": {
+    "x": 0,
+    "y": 2641,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_ner_02": {
+   "frame": {
+    "x": 25,
+    "y": 2641,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_upp_01": {
+   "frame": {
+    "x": 0,
+    "y": 2666,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_upp_02": {
+   "frame": {
+    "x": 25,
+    "y": 2666,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 2691,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_langhals_skuttar_vanster_02": {
+   "frame": {
+    "x": 25,
+    "y": 2691,
     "w": 24,
     "h": 24
    },
@@ -1523,7 +2423,7 @@
   "unge_langhals_upp_01": {
    "frame": {
     "x": 0,
-    "y": 2017,
+    "y": 2716,
     "w": 24,
     "h": 24
    },
@@ -1543,7 +2443,7 @@
   "unge_langhals_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 2042,
+    "y": 2741,
     "w": 24,
     "h": 24
    },
@@ -1563,7 +2463,7 @@
   "unge_taggrygg_hoger_01": {
    "frame": {
     "x": 0,
-    "y": 2067,
+    "y": 2766,
     "w": 24,
     "h": 24
    },
@@ -1583,7 +2483,167 @@
   "unge_taggrygg_ner_01": {
    "frame": {
     "x": 0,
-    "y": 2092,
+    "y": 2791,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_hoger_01": {
+   "frame": {
+    "x": 0,
+    "y": 2816,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_hoger_02": {
+   "frame": {
+    "x": 25,
+    "y": 2816,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_ner_01": {
+   "frame": {
+    "x": 0,
+    "y": 2841,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_ner_02": {
+   "frame": {
+    "x": 25,
+    "y": 2841,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_upp_01": {
+   "frame": {
+    "x": 0,
+    "y": 2866,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_upp_02": {
+   "frame": {
+    "x": 25,
+    "y": 2866,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_vanster_01": {
+   "frame": {
+    "x": 0,
+    "y": 2891,
+    "w": 24,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 24
+   }
+  },
+  "unge_taggrygg_skuttar_vanster_02": {
+   "frame": {
+    "x": 25,
+    "y": 2891,
     "w": 24,
     "h": 24
    },
@@ -1603,7 +2663,7 @@
   "unge_taggrygg_upp_01": {
    "frame": {
     "x": 0,
-    "y": 2117,
+    "y": 2916,
     "w": 24,
     "h": 24
    },
@@ -1623,7 +2683,7 @@
   "unge_taggrygg_vanster_01": {
    "frame": {
     "x": 0,
-    "y": 2142,
+    "y": 2941,
     "w": 24,
     "h": 24
    },
@@ -1646,7 +2706,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 195,
-   "h": 2167
+   "h": 2966
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

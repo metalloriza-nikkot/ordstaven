@@ -100,10 +100,130 @@
     "h": 10
    }
   },
-  "buske_skata": {
+  "blomma_bla_01": {
    "frame": {
     "x": 0,
     "y": 124,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "blomma_bla_02": {
+   "frame": {
+    "x": 12,
+    "y": 124,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "blomma_bla_03": {
+   "frame": {
+    "x": 24,
+    "y": 124,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "blomma_ros_01": {
+   "frame": {
+    "x": 0,
+    "y": 136,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "blomma_ros_02": {
+   "frame": {
+    "x": 12,
+    "y": 136,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "blomma_ros_03": {
+   "frame": {
+    "x": 24,
+    "y": 136,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   }
+  },
+  "buske_skata": {
+   "frame": {
+    "x": 0,
+    "y": 148,
     "w": 52,
     "h": 36
    },
@@ -123,7 +243,7 @@
   "buske_skata_dis": {
    "frame": {
     "x": 0,
-    "y": 161,
+    "y": 185,
     "w": 52,
     "h": 36
    },
@@ -138,12 +258,52 @@
    "sourceSize": {
     "w": 52,
     "h": 36
+   }
+  },
+  "dalen_damm": {
+   "frame": {
+    "x": 0,
+    "y": 222,
+    "w": 48,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 20
+   }
+  },
+  "dalen_sten": {
+   "frame": {
+    "x": 49,
+    "y": 222,
+    "w": 22,
+    "h": 16
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 16
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 16
    }
   },
   "duken": {
    "frame": {
     "x": 0,
-    "y": 198,
+    "y": 243,
     "w": 24,
     "h": 14
    },
@@ -160,10 +320,70 @@
     "h": 14
    }
   },
+  "efx_ring_dal_01": {
+   "frame": {
+    "x": 0,
+    "y": 258,
+    "w": 16,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 8
+   }
+  },
+  "efx_ring_dal_02": {
+   "frame": {
+    "x": 17,
+    "y": 258,
+    "w": 16,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 8
+   }
+  },
+  "efx_ring_dal_03": {
+   "frame": {
+    "x": 34,
+    "y": 258,
+    "w": 16,
+    "h": 8
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 8
+   },
+   "sourceSize": {
+    "w": 16,
+    "h": 8
+   }
+  },
   "farfars_teckning": {
    "frame": {
     "x": 0,
-    "y": 213,
+    "y": 267,
     "w": 12,
     "h": 8
    },
@@ -183,7 +403,7 @@
   "hatt_baronen": {
    "frame": {
     "x": 0,
-    "y": 222,
+    "y": 276,
     "w": 14,
     "h": 10
    },
@@ -203,7 +423,7 @@
   "lov_regnbage": {
    "frame": {
     "x": 0,
-    "y": 233,
+    "y": 287,
     "w": 12,
     "h": 8
    },
@@ -223,7 +443,7 @@
   "mast_molnkant": {
    "frame": {
     "x": 0,
-    "y": 242,
+    "y": 296,
     "w": 24,
     "h": 72
    },
@@ -243,7 +463,7 @@
   "medalj_baronen": {
    "frame": {
     "x": 0,
-    "y": 315,
+    "y": 369,
     "w": 12,
     "h": 16
    },
@@ -263,7 +483,7 @@
   "ordtradet": {
    "frame": {
     "x": 0,
-    "y": 332,
+    "y": 386,
     "w": 156,
     "h": 132
    },
@@ -283,7 +503,7 @@
   "ordtradet_frost": {
    "frame": {
     "x": 157,
-    "y": 332,
+    "y": 386,
     "w": 156,
     "h": 132
    },
@@ -303,7 +523,7 @@
   "skatbo_fjader": {
    "frame": {
     "x": 0,
-    "y": 465,
+    "y": 519,
     "w": 16,
     "h": 7
    },
@@ -323,7 +543,7 @@
   "skatbo_nyckel": {
    "frame": {
     "x": 17,
-    "y": 465,
+    "y": 519,
     "w": 12,
     "h": 7
    },
@@ -343,7 +563,7 @@
   "skatbo_sked": {
    "frame": {
     "x": 30,
-    "y": 465,
+    "y": 519,
     "w": 12,
     "h": 6
    },
@@ -363,7 +583,7 @@
   "skylt_baronen_var_har": {
    "frame": {
     "x": 0,
-    "y": 473,
+    "y": 527,
     "w": 18,
     "h": 22
    },
@@ -383,7 +603,7 @@
   "skylt_baronen_var_har_dis": {
    "frame": {
     "x": 0,
-    "y": 496,
+    "y": 550,
     "w": 18,
     "h": 22
    },
@@ -403,7 +623,7 @@
   "skylt_baronens_dal": {
    "frame": {
     "x": 0,
-    "y": 519,
+    "y": 573,
     "w": 22,
     "h": 46
    },
@@ -423,7 +643,7 @@
   "skylt_luftskeppet": {
    "frame": {
     "x": 0,
-    "y": 566,
+    "y": 620,
     "w": 18,
     "h": 14
    },
@@ -443,7 +663,7 @@
   "sten_duken": {
    "frame": {
     "x": 0,
-    "y": 581,
+    "y": 635,
     "w": 24,
     "h": 14
    },
@@ -463,7 +683,7 @@
   "trad_120_200": {
    "frame": {
     "x": 0,
-    "y": 596,
+    "y": 650,
     "w": 78,
     "h": 80
    },
@@ -483,7 +703,7 @@
   "trad_120_200_dis": {
    "frame": {
     "x": 0,
-    "y": 677,
+    "y": 731,
     "w": 78,
     "h": 80
    },
@@ -503,7 +723,7 @@
   "trad_200_320": {
    "frame": {
     "x": 0,
-    "y": 758,
+    "y": 812,
     "w": 89,
     "h": 91
    },
@@ -523,7 +743,7 @@
   "trad_200_320_dis": {
    "frame": {
     "x": 0,
-    "y": 850,
+    "y": 904,
     "w": 89,
     "h": 91
    },
@@ -543,7 +763,7 @@
   "trad_240_160": {
    "frame": {
     "x": 0,
-    "y": 942,
+    "y": 996,
     "w": 84,
     "h": 110
    },
@@ -563,7 +783,7 @@
   "trad_240_160_dis": {
    "frame": {
     "x": 0,
-    "y": 1053,
+    "y": 1107,
     "w": 84,
     "h": 110
    },
@@ -583,7 +803,7 @@
   "trad_380_90": {
    "frame": {
     "x": 0,
-    "y": 1164,
+    "y": 1218,
     "w": 84,
     "h": 114
    },
@@ -603,7 +823,7 @@
   "trad_380_90_dis": {
    "frame": {
     "x": 0,
-    "y": 1279,
+    "y": 1333,
     "w": 84,
     "h": 114
    },
@@ -623,7 +843,7 @@
   "trad_420_230": {
    "frame": {
     "x": 0,
-    "y": 1394,
+    "y": 1448,
     "w": 84,
     "h": 106
    },
@@ -643,7 +863,7 @@
   "trad_420_230_dis": {
    "frame": {
     "x": 0,
-    "y": 1501,
+    "y": 1555,
     "w": 84,
     "h": 106
    },
@@ -663,7 +883,7 @@
   "trad_470_330": {
    "frame": {
     "x": 0,
-    "y": 1608,
+    "y": 1662,
     "w": 84,
     "h": 116
    },
@@ -683,7 +903,7 @@
   "trad_470_330_dis": {
    "frame": {
     "x": 0,
-    "y": 1725,
+    "y": 1779,
     "w": 84,
     "h": 116
    },
@@ -703,7 +923,7 @@
   "trad_520_150": {
    "frame": {
     "x": 0,
-    "y": 1842,
+    "y": 1896,
     "w": 95,
     "h": 96
    },
@@ -723,7 +943,7 @@
   "trad_520_150_dis": {
    "frame": {
     "x": 0,
-    "y": 1939,
+    "y": 1993,
     "w": 95,
     "h": 96
    },
@@ -743,7 +963,7 @@
   "trad_560_280": {
    "frame": {
     "x": 0,
-    "y": 2036,
+    "y": 2090,
     "w": 84,
     "h": 85
    },
@@ -763,7 +983,7 @@
   "trad_560_280_dis": {
    "frame": {
     "x": 0,
-    "y": 2122,
+    "y": 2176,
     "w": 84,
     "h": 85
    },
@@ -783,7 +1003,7 @@
   "trad_580_60": {
    "frame": {
     "x": 0,
-    "y": 2208,
+    "y": 2262,
     "w": 84,
     "h": 100
    },
@@ -803,7 +1023,7 @@
   "trad_580_60_dis": {
    "frame": {
     "x": 0,
-    "y": 2309,
+    "y": 2363,
     "w": 84,
     "h": 100
    },
@@ -823,7 +1043,7 @@
   "trad_80_300": {
    "frame": {
     "x": 0,
-    "y": 2410,
+    "y": 2464,
     "w": 84,
     "h": 102
    },
@@ -843,7 +1063,7 @@
   "trad_80_300_dis": {
    "frame": {
     "x": 0,
-    "y": 2513,
+    "y": 2567,
     "w": 84,
     "h": 102
    },
@@ -863,7 +1083,7 @@
   "trad_90_90": {
    "frame": {
     "x": 0,
-    "y": 2616,
+    "y": 2670,
     "w": 89,
     "h": 91
    },
@@ -883,7 +1103,7 @@
   "trad_90_90_dis": {
    "frame": {
     "x": 0,
-    "y": 2708,
+    "y": 2762,
     "w": 89,
     "h": 91
    },
@@ -906,7 +1126,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 314,
-   "h": 2800
+   "h": 2854
   },
   "scale": "1",
   "om": "Skrivs av verktyg/grafik/inkorg.py. Bildens namn är filens namn i inkorgen."

@@ -1345,6 +1345,9 @@ export class Rum extends Phaser.Scene {
     if (bild === 'luftskepp_river_brevet') return this.luftskeppRiverBrevet();
     if (bild === 'bubblor_fran_blommorna') return this.bubblorFranBlommorna();
     if (bild === 'halvan_flyger_till_handen') return this.halvanFlygerTillHanden();
+    // 168.3.1: vid lianerna (kapitel 1, utan unge_till): hjälten studsar tillbaka, ungen biter, och tankebubblan visar
+    // svärdet från trädet
+    if (bild === 'unge_biter' && !mal) { const ms = this.lianerStudsar(); if (ms) return ms; }
     // ungen biter i det som unge_till pekar på (vassen, 72.3): den springer dit först och biter sedan
     if (bild === 'unge_biter' && mal && this.ruta(mal) && this.unge.visible) {
       this.biterMal = mal;
@@ -1645,6 +1648,32 @@ export class Rum extends Phaser.Scene {
     }
     if (bild === 'stav_ristas') return this.stavRistas();
     return 0;
+  }
+
+  /**
+   * 168.3.1 (kapitel 1): hjälten försöker gå in bland lianerna och studsar tillbaka, ungen biter i en lian men det går
+   * inte, och över hjälten syns tankebubblan med svärdet från trädet (Stils tankebubbla_svard_trad, i textlagret).
+   * Ger 0 när rummet inte har några lianer. @returns {number}
+   */
+  lianerStudsar() {
+    const lianer = this.objekt.filter((x) => /^lianer/.test(x.id) && this.ritade.has(x.id) && !this.dolda.has(x.id));
+    const lian = lianer.sort((a, c) => Math.hypot(a.x + a.b / 2 - this.pos.x, a.y + a.h - this.pos.y) - Math.hypot(c.x + c.b / 2 - this.pos.x, c.y + c.h - this.pos.y))[0];
+    if (!lian) return 0;
+    const fran = { ...this.pos }, tx = lian.x + lian.b / 2, ty = lian.y + lian.h;
+    const d = Math.hypot(tx - fran.x, ty - fran.y) || 1;
+    this.vandMot(lian.id);
+    // ett kliv mot lianerna, och han studsar tillbaka med ett boing
+    const mot = { x: Math.round(fran.x + ((tx - fran.x) / d) * 7), y: Math.round(fran.y + ((ty - fran.y) / d) * 7) };
+    const p = { ...fran };
+    this.tweens.add({ targets: p, x: mot.x, y: mot.y, duration: 160, ease: 'Quad.easeIn', yoyo: true, hold: 40,
+      onUpdate: () => { this.pos = { x: Math.round(p.x), y: Math.round(p.y) }; this.placera(); this.smutsig = true; },
+      onYoyo: () => { this.regiLjud('boing'); this.regiLogg.push('hjälten studsar mot lianerna'); },
+      onComplete: () => { this.pos = fran; this.placera(); this.smutsig = true; } });
+    // ungen biter i lianen, men det går inte
+    this.time.delayedCall(500, () => { if (!this.unge.visible) return; this.biterMal = lian.id; this.stilsRegi('unge_biter'); this.regiLogg.push(`ungen biter i ${lian.id}`); });
+    // och han tänker på bilden i trädet
+    this.time.delayedCall(1100, () => { this.tankeOverHjalten?.('tankebubbla_svard_trad', 2600); this.regiLogg.push('tankebubbla_svard_trad'); });
+    return 3800;
   }
 
   /** Åt vilket håll ungen gör sitt läge: biter mot närmaste lian, annars dit den tittar. @param {string} lage */
@@ -3036,9 +3065,25 @@ export class Rum extends Phaser.Scene {
   }
 
   skoldpaddaVisarBerget() {
-    const { o, r } = this.foremalOchBild('skoldpadda_huvud');
-    if (!o || !r?.active) return 0;
+    let { o, r } = this.foremalOchBild('skoldpadda_huvud');
     const smuts = () => { this.smutsig = true; };
+    let bergX = 13;
+    // 169.1 (168.3.3): på ön (sköldpaddans rygg, rummet on) finns inget huvud i rummet. Huvudet sticker då upp ur vattnet
+    // framför skalet, överst i mitten, och står kvar tills rummet byts. Där puffar det och vänder sig mot berget
+    if (!o) {
+      const v = foremalsbild(this, 'skoldpadda_huvud_vilar');
+      if (!v) return 0;
+      // foten på y 55: huvudets pixlar (bilden har 9 px luft överst) står inne i bild, och skylten på skalet (y 56) är fri
+      const k = this.kamera, x = Math.round(k.x + 160), y = Math.round(k.y + 55);
+      const img = this.add.image(x, y, v.nyckel, v.ram).setOrigin(0.5, 1);
+      this.lagerObjekt.add(img); this.lagda.push(img);
+      const byt = (/** @type {string} */ n, /** @type {number} */ ms) => this.time.delayedCall(ms, () => { const b = foremalsbild(this, n); if (b && img.active) { img.setTexture(b.nyckel, b.ram); smuts(); } });
+      byt('skoldpadda_huvud_puffar', 400); byt('skoldpadda_huvud_vilar', 1100); byt('skoldpadda_huvud_tittar', 1500);
+      o = { id: 'skoldpadda_huvud', x: x - 48, y: y - 64, b: 96, h: 64 }; r = img;
+      this.regiLogg.push('huvudet vid ön');
+      bergX = 28; // på ön syns hela berget i vattnet uppe till vänster (pixlarna 4–45 i Stils bild)
+    }
+    if (!o || !r?.active) return 0;
     // kramen (Stils hjalte_kramar_unge_ner_01–02, 24 × 28): hjälten och ungen blir en bild en stund
     const kram = ['hjalte_kramar_unge_ner_01', 'hjalte_kramar_unge_ner_02'].map((n) => foremalsbild(this, n));
     if (kram.every(Boolean) && this.unge.visible) {
@@ -3062,7 +3107,7 @@ export class Rum extends Phaser.Scene {
     if (bergBilder.every(Boolean)) {
       const b0 = /** @type {any} */ (bergBilder[0]);
       // 112.2: foten i vattnet uppe till vänster, längre ut i hörnet än gråboxens triangel (toppen ryms fortfarande i bild)
-      const img = this.add.image(Math.round(k.x + 13), Math.round(k.y + 40), b0.nyckel, b0.ram).setOrigin(0.5, 1).setAlpha(0); this.lagerLuft.add(img); this.lagda.push(img); // står kvar tills rummet byts
+      const img = this.add.image(Math.round(k.x + bergX), Math.round(k.y + 40), b0.nyckel, b0.ram).setOrigin(0.5, 1).setAlpha(0); this.lagerLuft.add(img); this.lagda.push(img); // står kvar tills rummet byts
       this.tweens.add({ targets: img, alpha: 1, duration: 600, delay: 1600, onUpdate: smuts });
       let nr = 0;
       const ev = this.time.addEvent({ delay: 400, loop: true, callback: () => { if (!img.active) { ev.remove(); return; } nr = (nr + 1) % 3; const b = /** @type {any} */ (bergBilder[nr]); img.setTexture(b.nyckel, b.ram); smuts(); } });
