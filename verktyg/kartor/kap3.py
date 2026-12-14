@@ -372,7 +372,10 @@ RUMMEN = {
             sak('skylt_skal', 262, 60, 36, 18, sida='alla'),
             sak('skoldpadda_huvud', 134, 54, 72, 50, sida='alla'),
             sak('skoldpadda_fena', 206, 120, 44, 46, sida='alla'),
-            plats('under_fenan', 230, 160), plats('bakom_fenan', 254, 146),
+            plats('under_fenan', 230, 160),
+            # 172.3.1 (Innehåll 14/12 22:40): BAKOM FENAN norr om fenan, i sanden mellan halsen, skalet och armen.
+            # Stils punkt (254, 146) låg till höger om fenan, och då gick UNDER och BAKOM inte att skilja vid fenan
+            plats('bakom_fenan', 225, 101),
             plats('under_huvudet', 150, 126), plats('bakom_huvudet', 156, 28),
             # tången under fenan, med plats att gå runt tussarna (Stils tussar är 16 breda)
             sak('tang_1', 176, 172, 16, 14, sida='alla'), sak('tang_2', 244, 172, 16, 14, sida='alla'),

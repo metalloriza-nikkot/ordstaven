@@ -50,7 +50,13 @@ test('172: sandbankens karta passar Stils nya huvud och fena, och han kan gå ti
   expect(mitt('under_huvudet')).toEqual([150, 126]);
   expect(mitt('bakom_huvudet')).toEqual([156, 28]);
   expect(mitt('under_fenan')).toEqual([230, 160]);
-  expect(mitt('bakom_fenan')).toEqual([254, 146]);
+  expect(mitt('bakom_fenan')).toEqual([225, 101]);
+  // 172.3.1 (Innehåll): BAKOM ligger norr om sin sak och UNDER söder om den, både vid huvudet och vid fenan
+  const nedre = (id) => o[id].y + o[id].height, ovre = (id) => o[id].y;
+  expect(mitt('bakom_huvudet')[1]).toBeLessThan(ovre('skoldpadda_huvud'));
+  expect(mitt('under_huvudet')[1]).toBeGreaterThan(nedre('skoldpadda_huvud'));
+  expect(mitt('bakom_fenan')[1]).toBeLessThan(ovre('skoldpadda_fena'));
+  expect(mitt('under_fenan')[1]).toBeGreaterThan(mitt('skoldpadda_fena')[1]);
   // läsvalet har de fyra platserna (lägesorden avgör: UNDER två, FENAN två, UNDER FENAN en)
   const fenan = kap('kap-03').pussel.find((p) => p.id === 'k3_fenan');
   const alt = JSON.stringify(fenan);
@@ -77,6 +83,8 @@ test('172: sandbankens karta passar Stils nya huvud och fena, och han kan gå ti
     const mal = await rum(page, (R, i) => { const f = R.standplats(R.ruta(i)); window.__ORDSTAVEN.gaMot(f.x, f.y); return f; }, id);
     // framme = spelet säger att han står vid platsen (bubblan står där, och ett tryck väljer den)
     await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.nara()), { timeout: 15000, message: `${id}: kommer inte fram till ${JSON.stringify(mal)}` }).toBe(id);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `test-results/beslut172-plats-${id}.png` });
   }
 });
 
