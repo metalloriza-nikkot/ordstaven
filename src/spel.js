@@ -5327,7 +5327,7 @@ export function skapaSpel(d) {
   };
   /** Ordet läses upp vid tryck (stilguiden §6). @param {string} nyckel */
   const lasOrd = (nyckel) => { const ord = gransnittsOrd(nyckel); if (ord) sag({ talare: 'berattare', text: ord, upplast: true }); };
-  const BILD = { kartan: ikon('karta', 'stor'), hjalteboken: ikon('bok', 'stor'), nu: uiBild('ikon_penna') ? ikon('penna', 'stor') : ikon('lapp', 'stor'), staven: '<span class="stav-ikon ikon-px"></span>', garderoben: ikon('klader', 'stor'), dinoboken: ikon('dinobok', 'stor'), klart: ikon('uppdrag', 'stor') };
+  const BILD = { kartan: ikon('karta', 'stor'), hjalteboken: ikon('bok', 'stor'), nu: uiBild('ikon_penna') ? ikon('penna', 'stor') : ikon('lapp', 'stor'), staven: ikon('stav', 'stor') || '<span class="stav-ikon ikon-px"></span>' /* 171.1: Stils ikon_stav */, garderoben: ikon('klader', 'stor'), dinoboken: ikon('dinobok', 'stor'), klart: ikon('uppdrag', 'stor') };
   /**
    * Uppdragets bild i boken, eller '' när det inte finns någon (168.4.6: rutan med "?" såg ut som en platshållare).
    * @param {string | undefined} id
