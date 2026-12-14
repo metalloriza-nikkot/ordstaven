@@ -264,7 +264,8 @@ test('141.7: raderna han har gjort står strukna på lappen när han läser den 
   await expect(page.locator('#plattan .lapp .rad.struken')).toHaveCount(2);
   await expect(page.locator('#plattan .lapp .rad').nth(0)).toHaveClass(/struken/);
   await expect(page.locator('#plattan .lapp .rad').nth(2)).not.toHaveClass(/struken/);
-  await expect(page.locator('#plattan .lapp .rad.struken .lapp-streck').first()).toBeVisible();
+  // 168.2.4: bryts raden döljs mallen, och varje rad på skärmen får ett eget streck
+  await expect(page.locator('#plattan .lapp .rad.struken .lapp-streck:visible').first()).toBeVisible();
   await page.screenshot({ path: 'test-results/kap5-141-lappen-struken.png' });
 });
 
