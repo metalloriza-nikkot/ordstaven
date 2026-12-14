@@ -54,11 +54,19 @@ test('168.2.1: det en bild avslöjar om ett läsval syns inte före valet, i all
     expect(k, `${x.pussel} finns inte i något kapitel`).toBeTruthy();
     const scen = kap(k).scener[0].id;
     await starta(page, k, scen, 0);
+    // spelet ritar sitt eget rum när scenen har laddat (kapitel 3 börjar med en mellanscen i floden): vänta tills det
+    // står still, och visa om rummet om spelet ändå hann rita sitt (som beslut164)
+    await page.waitForTimeout(2000);
     const r = kap(k).rum.find((y) => y.id === x.rum);
     const tillstand = (r.tillstand || []).find((t) => r.innehall.some((y) => typeof y !== 'string' && y.id === x.id && (y.syns_i || []).includes(t))) ?? r.tillstand?.at(-1) ?? null;
     const visa = async (lost) => {
-      await page.evaluate((a) => window.__ORDSTAVEN.provaVisa(a), { rum: x.rum, tillstand, visade: r.innehall.map((y) => (typeof y === 'string' ? y : y.id)), mitt: { x: 0, y: 0 }, lost });
-      return rum(page, (R, id) => { const g = R.ritade.get(id); return g?.frame ? { ram: g.frame.name, klipp: g.isCropped ? g._crop.x : 0, b: g.width } : null; }, x.id);
+      let ut = null;
+      for (let i = 0; i < 8 && !ut; i++) {
+        await page.evaluate((a) => window.__ORDSTAVEN.provaVisa(a), { rum: x.rum, tillstand, visade: r.innehall.map((y) => (typeof y === 'string' ? y : y.id)), mitt: { x: 0, y: 0 }, lost });
+        ut = await rum(page, (R, id) => { const g = R.ritade.get(id); return g?.frame ? { ram: g.frame.name, klipp: g.isCropped ? g._crop.x : 0, b: g.width } : null; }, x.id);
+        if (!ut) await page.waitForTimeout(400);
+      }
+      return ut;
     };
     const fore = await visa([]);
     expect(fore, `${x.rum}/${x.id}: ritas inte`).not.toBeNull();
@@ -151,18 +159,35 @@ test.describe('168.2.4 i iPadens fönster', () => {
     await starta(page, 'kap-05', 'k5s01_molnkanten', 6);
     const p = kap('kap-05').pussel.find((x) => x.id === 'k5_faktning');
     const ratt = new Map(p.ronder.flatMap((r) => r.utfall.map((u) => [u.ropar[0].text.replace(/\|/g, '').toUpperCase(), u.alternativ.find((a) => a.ratt).text.replace(/\|/g, '').toUpperCase()])));
+    // snabbläget kortar tiden som strecket står till en bråkdel av en sekund: sidan mäter själv i samma ögonblick som
+    // påståendet stryks, och testet läser mätningarna. Testet gäller var strecket står, inte hur det ritas fram, så
+    // animationerna är avstängda (annars är strecket kort mitt i animationen)
+    await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+    await page.evaluate((src) => {
+      const mat = new Function(`return (${src})`)();
+      window.__streck = [];
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          const el = /** @type {HTMLElement} */ (m.target);
+          if (el.classList?.contains('duell-pastaende') && el.classList.contains('struken') && !el.dataset.matt) {
+            el.dataset.matt = '1';
+            window.__streck.push(mat());
+          }
+        }
+      }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }, strecketPaRaderna.toString());
     let provade = 0;
     for (let i = 0; i < 120 && provade < 3; i++) {
       const pa = await page.locator('#plattan:not([hidden]) .duell-pastaende:not(.struken) .text').textContent({ timeout: 200 }).catch(() => null);
       if (!pa) { await vidare(page); await page.waitForTimeout(300); continue; }
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(600); // som spelaren: plattan har stått en stund (raderna mäts om efter 450 ms)
       const ord = ratt.get(pa.replace(/\s+/g, ' ').trim());
       await page.evaluate((ord) => [...document.querySelectorAll('#plattan .duell-kort .kort')].find((k) => k.textContent.replace(/\s+/g, ' ').trim() === ord)?.click(), ord);
-      // snabbläget kortar tiden som strecket står: mät så fort det är struket
-      await page.locator('#plattan .duell-pastaende.struken').waitFor({ timeout: 3000 }).catch(() => {});
-      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const r = await page.evaluate(strecketPaRaderna);
-      if (r.antal) { provade++; expect(r.fel).toEqual([]); if (provade === 1) await page.screenshot({ path: 'test-results/beslut168-duell-streck.png' }); }
+      await expect.poll(() => page.evaluate(() => window.__streck.length), { timeout: 5000 }).toBeGreaterThan(provade);
+      const r = await page.evaluate((n) => window.__streck[n], provade);
+      provade++;
+      expect(r.antal).toBe(1);
+      expect(r.fel).toEqual([]);
       await page.waitForTimeout(1500);
     }
     expect(provade).toBeGreaterThan(0);
@@ -178,3 +203,39 @@ test.describe('168.2.4 i iPadens fönster', () => {
     expect(r.fel).toEqual([]);
   });
 });
+
+// 168.2.5: tunna grå rektanglar vid hålet i häcken, på isväggen och runt stigarna. Det som är målat i rummets bild är
+// en osynlig ruta, och när den markerades (målet, knuffen) fick den en kant som stod kvar grå. Testet markerar och
+// avmarkerar varje osynlig ruta i varje rum i alla kapitel: ingen får ha en kant, och markerad har den Stils vita glimt
+for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']) {
+  test(`168.2.5: inget målat i rummets bild får en kant när det markeras, ${kapId}`, async ({ page }) => {
+    test.setTimeout(300000);
+    const k = kap(kapId);
+    await starta(page, kapId, k.scener[0].id, 0);
+    const fel = [];
+    let provade = 0;
+    for (const r of k.rum || []) {
+      for (const t of [null, ...(r.tillstand || [])]) {
+        await page.evaluate((a) => window.__ORDSTAVEN.provaVisa(a), { rum: r.id, tillstand: t, visade: r.innehall.map((y) => (typeof y === 'string' ? y : y.id)), mitt: { x: 0, y: 0 } });
+        const f = await rum(page, (R) => {
+          const ut = []; let n = 0;
+          for (const [id, g] of R.ritade) {
+            if (!(g?.type === 'Rectangle' && !g.isFilled && !g.isStroked)) continue;
+            n++;
+            R.markera(id, true);
+            if (g.isStroked) ut.push(`${id}: kant när den är markerad`);
+            if (R.regiram('efx_glimt_01') && !R.vitaGlimtar?.get(id)?.img?.active) ut.push(`${id}: ingen vit glimt när den är markerad`);
+            R.markera(id, false);
+            if (g.isStroked) ut.push(`${id}: kant kvar efter markeringen`);
+            if (R.vitaGlimtar?.get(id)) ut.push(`${id}: glimten kvar efter markeringen`);
+          }
+          return { ut, n };
+        });
+        provade += f.n;
+        for (const x of f.ut) fel.push(`${r.id}${t ? ` (${t})` : ''} ${x}`);
+      }
+    }
+    expect(fel, fel.join('\n')).toEqual([]);
+    console.log(`${kapId}: ${provade} osynliga rutor prövade`);
+  });
+}

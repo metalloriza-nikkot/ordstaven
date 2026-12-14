@@ -4943,7 +4943,7 @@ export class Rum extends Phaser.Scene {
       for (const g of this.hogaBilder) g.destroy(); this.hogaBilder.clear(); this.animerade = []; this.figurSkuggor = [];
       // 158.3: formeln vid roten står kvar när rummet ritas om efter svaret (baronen flyttar till marken)
       const rotImg = this.rotFormel?.img; if (rotImg) this.lagerObjekt.remove(rotImg, false);
-      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); if (rotImg?.active) this.lagerObjekt.add(rotImg); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear();
+      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); if (rotImg?.active) this.lagerObjekt.add(rotImg); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear(); this.vitaGlimtar?.forEach((g) => g.slinga?.remove()); this.vitaGlimtar?.clear();
       this.sysslaNu = null; // sysslorna startas igen med de nya bilderna (livTick)
       this.ringarNu = null; this.ringSlinga?.remove(); this.ringSlinga = null; this.lagerRingar.removeAll(true);
       this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
@@ -5036,6 +5036,23 @@ export class Rum extends Phaser.Scene {
     return true;
   }
 
+  /**
+   * 168.2.5: Stils vita glimt mitt på en sak som är målad i rummets bild, tills den tas bort. @param {string} id
+   * @param {boolean} pa
+   */
+  glimtVid(id, pa) {
+    this.vitaGlimtar = this.vitaGlimtar || new Map();
+    const fore = this.vitaGlimtar.get(id); fore?.slinga?.remove(); fore?.img?.destroy(); this.vitaGlimtar.delete(id);
+    this.smutsig = true;
+    const o = pa ? this.ruta(id) : null, gb = this.regiram('efx_glimt_01');
+    if (!o || !gb) return;
+    const img = this.add.image(Math.round(o.x + o.b / 2), Math.round(o.y + o.h / 2), gb.nyckel, gb.ram).setOrigin(0.5, 0.5);
+    this.lagerLjust.add(img);
+    let i = 0;
+    const slinga = this.time.addEvent({ delay: 400, loop: true, callback: () => { if (!img.active) return; i++; img.setFrame(i % 3 === 2 ? 'efx_glimt_02' : 'efx_glimt_01').setAlpha(i % 3 === 0 ? 1 : 0.55); this.smutsig = true; } });
+    this.vitaGlimtar.set(id, { img, slinga });
+  }
+
   /** Föremålen som går att använda just nu får en glimt. @param {string[]} ids */
   sattInteraktiva(ids) {
     this.interaktiva = ids; this.smutsig = true;
@@ -5100,6 +5117,7 @@ export class Rum extends Phaser.Scene {
   osynligRuta(o) {
     const r = this.add.rectangle(o.x, o.y, o.b, o.h).setOrigin(0, 0);
     r.isFilled = false; r.isStroked = false;
+    /** @type {any} */ (r).osynlig = true;
     return r;
   }
 
@@ -5546,6 +5564,10 @@ export class Rum extends Phaser.Scene {
     const r = this.ritade.get(id);
     if (!r) return;
     if (pa) this.markerade.add(id); else this.markerade.delete(id);
+    // 168.2.5: en osynlig ruta (det som är målat i rummets bild: hålet i häcken, isväggen, stigarna) får aldrig en kant.
+    // setStrokeStyle slog på kanten, och när markeringen togs bort stod en tunn grå ram kvar. Den markeras med Stils
+    // vita glimt i stället, som en målad utgång (162.8)
+    if (/** @type {any} */ (r).osynlig) { this.glimtVid(id, pa); return; }
     if (r.setStrokeStyle) { r.setStrokeStyle(pa ? 2 : 1, pa ? FARG.markerad : FARG.sakKant); return; }
     // en bild: en ram runt föremålet i ett eget lager
     this.markramar = this.markramar || new Map();
