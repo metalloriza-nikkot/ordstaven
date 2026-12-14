@@ -8,7 +8,7 @@ import { skapaOrdduell } from './karna/ordduell.js';
 import { egenskaper, egetForemal, synligaEgenskaper, PALETT } from './karna/egenskaper.js';
 import { skapaValj, skapaFormel, skapaDop, skapaKrukor, skapaRaddning, skapaTryck, skapaMeddelande } from './karna/pussel.js';
 import { forSkarm, versaler } from './karna/text.js';
-import { rumTillSkarm, varldTillSkarm, skarmTillVarld, RUM, textskala } from './karna/skalning.js';
+import { rumTillSkarm, varldTillSkarm, skarmTillVarld, RUM } from './karna/skalning.js';
 import { framfor, lasplats, vidObjekt, aktivSak, genom, stigStart, RACKVIDD } from './karna/rumslayout.js';
 import { aventyrFor, spelareAttVisa } from './karna/sparning.js';
 import { varVarVi, senastSpelad } from './karna/varvarvi.js';
@@ -5289,7 +5289,12 @@ export function skapaSpel(d) {
   };
   /** Ordet läses upp vid tryck (stilguiden §6). @param {string} nyckel */
   const lasOrd = (nyckel) => { const ord = gransnittsOrd(nyckel); if (ord) sag({ talare: 'berattare', text: ord, upplast: true }); };
-  const BILD = { kartan: ikon('karta', 'stor'), hjalteboken: ikon('bok', 'stor'), nu: uiBild('ikon_penna') ? ikon('penna', 'stor') : ikon('lapp', 'stor'), staven: '<span class="stav-ikon"></span>', garderoben: ikon('klader', 'stor'), dinoboken: ikon('dinobok', 'stor'), klart: ikon('uppdrag', 'stor') };
+  const BILD = { kartan: ikon('karta', 'stor'), hjalteboken: ikon('bok', 'stor'), nu: uiBild('ikon_penna') ? ikon('penna', 'stor') : ikon('lapp', 'stor'), staven: '<span class="stav-ikon ikon-px"></span>', garderoben: ikon('klader', 'stor'), dinoboken: ikon('dinobok', 'stor'), klart: ikon('uppdrag', 'stor') };
+  /**
+   * Uppdragets bild i boken, eller '' när det inte finns någon (168.4.6: rutan med "?" såg ut som en platshållare).
+   * @param {string | undefined} id
+   */
+  const uppdragsBild = (id) => { if (!id) return ''; const h = bilder.html(id); return /❔/.test(h) ? '' : h; };
   /** @type {number | null} uppslaget i fliken KLART som visas (null = det senaste) */
   let klartUppslagNu = null;
   const KLART_PER_SIDA = 5;
@@ -5306,15 +5311,16 @@ export function skapaSpel(d) {
     klartUppslagNu = nu;
     const stampel = uiBild('stampel');
     const rad = (/** @type {any} */ u, /** @type {number} */ i) => `<button type="button" class="klart-rad${i >= settFore ? ' ny' : ''}" data-text="${ui.esc(lappTal(u.rubrik))}">`
-      + `<span class="klart-bild">${bilder.html(u.bild)}</span><span class="klart-rubrik">${ui.rader(lappText(u.rubrik), varden(), 'kort-ord')}</span>`
+      + `${uppdragsBild(u.bild) ? `<span class="klart-bild">${uppdragsBild(u.bild)}</span>` : ''}<span class="klart-rubrik">${ui.rader(lappText(u.rubrik), varden(), 'kort-ord')}</span>`
       + `${stampel ? `<img class="klart-stampel" src="${stampel}" alt="" draggable="false">` : ikon('uppdrag')}</button>`;
     const sida = (/** @type {number} */ n) => `<div class="klart-sida">${klara.slice(n * KLART_PER_SIDA, (n + 1) * KLART_PER_SIDA).map((u, j) => rad(u, n * KLART_PER_SIDA + j)).join('')}</div>`;
     const pil = (/** @type {'bak' | 'fram'} */ hall) => `<button type="button" class="hud-knapp klart-blad ${hall}" aria-label="${hall === 'fram' ? 'Nästa uppslag' : 'Förra uppslaget'}">${ikon(hall, 'hud')}</button>`;
     const prickar = antal > 1 ? `<div class="klart-prickar">${Array.from({ length: antal }, (_, i) => `<span class="${i === nu ? 'vald' : ''}"></span>`).join('')}</div>` : '';
-    // raderna ryms i fönstret (fem per sida, inget skärs av), och bilderna står i hela steg (fysiska pixlar)
-    const t = textskala(layout.skala.cssBredd);
-    const radH = Math.max(56, Math.min(112 * t, (window.innerHeight * 0.92 - 250) / KLART_PER_SIDA));
-    const bildPx = 48 * Math.max(1, Math.floor(Math.min(96 * t, radH) / 48)), stampelPx = 32 * Math.max(1, Math.floor(Math.min(96 * t, radH) / 32));
+    // 168.4: raderna ryms på arkets papper (fem per sida, under dem bladen och prickarna), och bilderna står i hela
+    // steg i världens pixlar
+    const vpx = layout.skala.cssSkala;
+    const radH = Math.floor(((ARK.h - ARK.flikar + 1 - 8 - 28) * vpx) / KLART_PER_SIDA);
+    const bildPx = 16 * vpx * Math.max(1, Math.floor(radH / (16 * vpx * 1.15))), stampelPx = 16 * vpx * Math.max(1, Math.floor(radH / (16 * vpx * 1.3)));
     return `<div class="paus-klart" data-uppslag="${nu}" style="--klart-rad:${Math.floor(radH)}px;--klart-bild:${bildPx}px;--klart-stampel:${stampelPx}px">${sida(2 * nu)}${sida(2 * nu + 1)}${nu > 0 ? pil('bak') : ''}${nu < antal - 1 ? pil('fram') : ''}${prickar}</div>`;
   }
   /**
@@ -5334,7 +5340,7 @@ export function skapaSpel(d) {
     let vanster = '';
     if (l) {
       const u = l.k.u;
-      vanster = `<div class="nu-rubrik"><span class="nu-bild">${bilder.html(u.bild)}</span><span class="nu-titel">${ui.rader(lappText(u.rubrik), varden(), 'kort-ord')}</span>${hog(lappTal(u.rubrik))}</div>`
+      vanster = `<div class="nu-rubrik">${uppdragsBild(u.bild) ? `<span class="nu-bild">${uppdragsBild(u.bild)}</span>` : ''}<span class="nu-titel">${ui.rader(lappText(u.rubrik), varden(), 'kort-ord')}</span>${hog(lappTal(u.rubrik))}</div>`
         + l.gjorda.map((/** @type {any} */ x) => `<div class="nu-steg gjort${streck ? ' med-streck' : ''}"><span class="nu-text">${ui.rader(lappText(x.text), varden(), 'kort-ord')}${streckHtml}</span></div>`).join('')
         + (l.nu ? `<div class="nu-steg nu">${uiBild('ikon_penna') ? `<span class="nu-penna">${ikon('penna', 'hud')}</span>` : ''}<span class="nu-text">${ui.rader(lappText(l.nu.text), varden(), 'kort-ord')}</span>${hog(lappTal(l.nu.text))}</div>` : '')
         + Array.from({ length: Math.max(0, l.kvar - (l.nu ? 1 : 0)) }, () => '<div class="nu-steg ring"><span class="nu-ring"></span></div>').join('');
@@ -5342,7 +5348,9 @@ export function skapaSpel(d) {
     // papperen i kapitlet: lapparna han har fått och kan läsa igen, med en bild per sort (inga ord på korten)
     const papper = (av.lappar || []).filter((/** @type {string} */ id) => b?.pussel(id));
     const bildFor = (/** @type {any} */ p) => (p.papper && bilder.harKort(p.papper) ? p.papper : /brev/.test(p.papper || '') ? 'brev' : p.skylt || p.papper === 'traskylt' ? 'skylt_farfar' : p.papper ? 'lapp' : 'papper_gatan');
-    const hoger = papper.map((/** @type {string} */ id) => `<button type="button" class="kort nu-papper" data-pussel="${ui.esc(id)}" aria-label="Läs papperet">${bilder.html(bildFor(b?.pussel(id)))}</button>`).join('');
+    // 168.4.6: ett papper utan bildkort visar Stils lapp, inte rutan med "?"
+    const papperBild = (/** @type {any} */ p) => uppdragsBild(bildFor(p)) || ikon('lapp', 'stor');
+    const hoger = papper.map((/** @type {string} */ id) => `<button type="button" class="kort nu-papper" data-pussel="${ui.esc(id)}" aria-label="Läs papperet">${papperBild(b?.pussel(id))}</button>`).join('');
     return `<div class="paus-nu"><div class="nu-sida vanster">${vanster}</div><div class="nu-sida hoger">${hoger}</div></div>`;
   }
   /**
@@ -5358,37 +5366,44 @@ export function skapaSpel(d) {
     pausa('pausmeny');
     ritaPaus(vy);
   }
+  /**
+   * 168.4 (granskning 16): pausmenyn, KARTAN och MIN BOK är ett ark med samma läderram, storlek och läge. Allt mäts i
+   * världens pixlar innanför ramen (272 × 152, se .pausmeny.ark i stil.css). Papperet står till vänster och ▶ nere
+   * till höger i en egen remsa av läder, så att utgången står på samma plats överallt och aldrig täcker något.
+   */
+  const ARK = { b: 272, h: 152, papper: 232, flikar: 30 };
+  /** ▶ nere till höger inne i ramen: Stils pil (32 × 32) i en knapp som är 36 × 36. */
+  const ARK_PIL = { x: ARK.b - 36, y: ARK.h - 36, b: 36 };
   /** En vy i pausmenyn (menyn är redan öppen). @param {'start' | 'kartan' | typeof FLIKAR[number]} vy */
   function ritaPaus(vy) {
     logg.handelse('pausmeny', vy);
-    // Stils pilar (F4, 10e *Pausmenyn*): den stora pilen tillbaka till spelet, och pilen bakåt
+    // Stils pil (F4, 10e *Pausmenyn*): den stora pilen tillbaka till spelet, samma knapp och samma plats i alla vyer
     const pilBild = (/** @type {string} */ n) => { const u = startBild(n); return u ? `<img class="sb" src="${u}" alt="" draggable="false">` : ''; };
-    const stang = `<button type="button" class="knapp stor paus-stang bildpil" aria-label="Fortsätt">${pilBild('pil') || '▶'}</button>`;
-    const tillbaka = `<button type="button" class="knapp paus-tillbaka bildpil" aria-label="Tillbaka">${pilBild('bak') || '◀'}</button>`;
+    const stang = `<button type="button" class="paus-stang bildpil" aria-label="Fortsätt" style="${vlage(ARK_PIL.x, ARK_PIL.y, ARK_PIL.b, ARK_PIL.b)}">${pilBild('pil') || '▶'}</button>`;
+    const bok = FLIKAR.includes(/** @type {any} */ (vy));
     let html = '';
     if (vy === 'start') {
-      // tre papperskort på läder (10e v0.4): panelen vid (36, 40), korten vid x 48, 124 och 200, och pilen vid (264, 118)
+      // tre papperskort på läder (10e v0.4), mitt i arket ovanför pilen
       const ny = FLIKAR.some(nyFlik);
       const steg = tillstand.spelare.unge?.steg || 1;
       const sover = rum.ungeBildUrl?.(`unge${steg}_sover_ner_01`) ?? rum.ungeBildUrl?.('unge1_sover_ner_01') ?? null;
       const kort = [['kartan', uiBild('ikon_karta'), 48, ''], ['hjalteboken', uiBild('ikon_bok'), 48, ny ? 'ny' : ''],
         ...(aventyr.sluta_for_idag ? [['sluta_for_idag', sover, 48, 'sluta']] : [])];
-      html = `<img class="sb" src="${menyBild('paus_panel') || ''}" alt="" draggable="false" style="${vlage(36, 40, 251, 103)}">`
-        + kort.map(([nyckel, url, px, klass], i) => {
-          const ord = gransnittsOrd(/** @type {string} */ (nyckel));
-          return `<button type="button" class="paus-val paus-kort ${klass}" data-val="${nyckel}" aria-label="${ui.esc(ord ?? /** @type {string} */ (nyckel))}" style="${vlage(48 + 76 * i, 50, 66, 74)}">`
-            + `<img class="sb" src="${menyBild('paus_kort') || ''}" alt="" draggable="false" style="${vlage(0, 0, 66, 74)}">`
-            + (url ? `<img class="sb paus-bild" src="${url}" alt="" draggable="false" style="${vlage(8, 4, /** @type {number} */ (px), /** @type {number} */ (px))}">` : `<span class="paus-bild">${nyckel === 'sluta_for_idag' ? SOVER : ''}</span>`)
-            + (ord ? `<span class="paus-ord">${ui.rader(ord, varden(), 'kort-ord')}</span>` : '') + '</button>';
-        }).join('')
-        + `<button type="button" class="paus-stang bildpil" aria-label="Fortsätt" style="${vlage(264, 118, 32, 32)}">${pilBild('pil') || '▶'}</button>`;
+      const x0 = Math.round((ARK.b - (76 * kort.length - 10)) / 2);
+      html = kort.map(([nyckel, url, px, klass], i) => {
+        const ord = gransnittsOrd(/** @type {string} */ (nyckel));
+        return `<button type="button" class="paus-val paus-kort ${klass}" data-val="${nyckel}" aria-label="${ui.esc(ord ?? /** @type {string} */ (nyckel))}" style="${vlage(x0 + 76 * i, 30, 66, 74)}">`
+          + `<img class="sb" src="${menyBild('paus_kort') || ''}" alt="" draggable="false" style="${vlage(0, 0, 66, 74)}">`
+          + (url ? `<img class="sb paus-bild" src="${url}" alt="" draggable="false" style="${vlage(8, 4, /** @type {number} */ (px), /** @type {number} */ (px))}">` : `<span class="paus-bild">${nyckel === 'sluta_for_idag' ? SOVER : ''}</span>`)
+          + (ord ? `<span class="paus-ord">${ui.rader(ord, varden(), 'kort-ord')}</span>` : '') + '</button>';
+      }).join('');
     } else if (vy === 'kartan') {
       const bitar = (av.kartbitar || []).slice().sort((x, y) => x - y);
-      // de ritade bitarna ihop som en karta; en bit utan bild (bit 3–7 är skisser) som en emoji med sitt nummer
-      const s2 = layout.skala;
-      const ritad = kartbitarHtml(bitar, { hojd: s2.cssHojd * 0.6, bredd: s2.cssBredd * 0.8 });
+      // de ritade bitarna ihop som en karta på papperet; en bit utan bild (bit 3–7 är skisser) som en ikon med sitt nummer
+      const vpx = layout.skala.cssSkala;
+      const ritad = kartbitarHtml(bitar, { hojd: (ARK.h - 16) * vpx, bredd: (ARK.papper - 16) * vpx });
       const ritade = new Set((ritad?.match(/data-bitar="([^"]*)"/)?.[1] || '').split(',').filter(Boolean).map(Number));
-      html = `${tillbaka}<div class="paus-karta">${ritad ?? ''}${bitar.filter((n) => !ritade.has(n)).map((n) => `<span class="kartbit" aria-label="Kartbit ${n}">${ikon('karta', 'stor')}<b>${n}</b></span>`).join('')}</div>${stang}`;
+      html = `<div class="ark-papper paus-karta" style="${vlage(0, 0, ARK.papper, ARK.h)}">${ritad ?? ''}${bitar.filter((n) => !ritade.has(n)).map((n) => `<span class="kartbit" aria-label="Kartbit ${n}">${ikon('karta', 'stor')}<b>${n}</b></span>`).join('')}</div>`;
     } else {
       const settFore = sett()[vy] || 0; // raderna efter dessa är nya (fliken KLART)
       sett()[vy] = antalI(vy); spara(); // han har tittat: stjärnan släcks
@@ -5402,13 +5417,14 @@ export function skapaSpel(d) {
       if (vy === 'dinoboken') sida = `<div class="paus-dinobok">${(tillstand.spelare.dinobok || []).map((x) => `<button type="button" class="kort dinosida" data-text="${ui.esc(x.bildtext || '')}">${bilder.html(x.bild)}${x.bildtext ? `<span class="kort-etikett">${ui.rader(x.bildtext, varden(), 'kort-ord')}</span>` : ''}</button>`).join('')}</div>`;
       if (vy === 'klart') sida = klartUppslag(settFore);
       if (vy === 'nu') sida = sidaNu();
-      html = `${tillbaka}<div class="paus-flikar">${flikar}</div><div class="paus-sida">${sida}</div>${stang}`;
+      // den valda fliken har papperets färg och sitter ihop med sidan (168.4.6)
+      html = `<div class="paus-flikar" style="${vlage(0, 0, ARK.papper, ARK.flikar)}">${flikar}</div><div class="ark-papper paus-sida" style="${vlage(0, ARK.flikar - 1, ARK.papper, ARK.h - ARK.flikar + 1)}">${sida}</div>`;
     }
-    const m = ui.visaPausmeny(`<div class="pausmeny vy-${vy}${FLIKAR.includes(/** @type {any} */ (vy)) ? ' bok' : ''}${vy === 'start' ? ' paus-bord' : ''}">${html}</div>`);
+    html += stang;
+    const m = ui.visaPausmeny(`<div class="pausmeny ark vy-${vy}${bok ? ' bok' : ''}${vy === 'start' ? ' paus-bord' : ''}"><div class="ark-innehall">${html}</div></div>`);
     // 168.2.4: ett pennstreck per rad i boken, när en rad bryts
     requestAnimationFrame(() => ui.strykRader(m)); window.setTimeout(() => ui.strykRader(m), 300);
     m.querySelector('.paus-stang')?.addEventListener('click', stangPaus);
-    m.querySelector('.paus-tillbaka')?.addEventListener('click', () => { rost.tyst(); ljud.spela('klick'); ritaPaus('start'); });
     m.querySelectorAll('.paus-val').forEach((el) => el.addEventListener('click', () => {
       const val = /** @type {HTMLElement} */ (el).dataset.val || '';
       ljud.spela('klick');
@@ -5442,6 +5458,8 @@ export function skapaSpel(d) {
   }
   function stangPaus() { rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik(); }
   ui.$('#hud-paus').addEventListener('click', () => { if (pausad || !ui.plattan.hidden) return; ljud.spela('klick'); oppnaPaus(); });
+  // 168.4.1: ett tryck på den nedtonade världen runt arket fortsätter spelet, som ▶
+  ui.$('#pausmeny').addEventListener('click', (e) => { if (e.target === e.currentTarget && !ui.$('#pausmeny').hidden) { ljud.spela('klick'); stangPaus(); } });
   // 158.10: Esc öppnar och stänger pausmenyn på dator, men öppnar bara när pausknappen syns och går att trycka på (inte
   // när läsplattan visar en replik eller ett pussel, när nosen är tänd eller i den vuxnes meny). Esc hoppar aldrig
   // över en replik och svarar aldrig på ett pussel

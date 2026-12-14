@@ -239,3 +239,96 @@ for (const kapId of ['kap-00', 'kap-01', 'kap-02', 'kap-03', 'kap-04', 'kap-05']
     console.log(`${kapId}: ${provade} osynliga rutor prövade`);
   });
 }
+
+// 168.4 (granskning 16): pausmenyn, KARTAN och MIN BOK är ett ark med samma ram, storlek och läge, och ▶ nere till
+// höger inne i ramen är den enda utgången. Inga rundade hörn, ingen text utanför arket eller avklippt, och ett tryck
+// på den nedtonade världen fortsätter spelet. Prövas i fönstren från textkapas (dator och iPad)
+function arketsMatt() {
+  const ark = document.querySelector('#pausmeny .pausmeny.ark');
+  if (!ark) return null;
+  const r = (el) => { const q = el.getBoundingClientRect(); return { x: Math.round(q.left), y: Math.round(q.top), b: Math.round(q.width), h: Math.round(q.height) }; };
+  const a = ark.getBoundingClientRect();
+  const fel = [];
+  for (const el of ark.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    // ett rundat hörn syns bara på något med bakgrund, kant eller skugga (ordens spann är rundade för nosen men tomma)
+    const syns = !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none' || el.tagName === 'IMG';
+    if (syns && ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius'].some((p) => parseFloat(cs[p]) > 0)) fel.push(`rundat hörn: ${el.className || el.tagName}`);
+  }
+  // all text i arket står innanför arket och skärs inte av (radbrytning går bra)
+  const w = document.createTreeWalker(ark, NodeFilter.SHOW_TEXT); const rr = document.createRange();
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    rr.selectNodeContents(n);
+    for (const q of rr.getClientRects()) {
+      if (q.width < 1) continue;
+      if (q.left < a.left - 1 || q.right > a.right + 1 || q.top < a.top - 1 || q.bottom > a.bottom + 1) fel.push(`utanför arket: "${n.textContent.trim()}"`);
+      // inte avklippt av en förälder med overflow hidden
+      for (let p = n.parentElement; p && p !== ark; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const pr = p.getBoundingClientRect();
+        if (q.left < pr.left - 1 || q.right > pr.right + 1 || q.top < pr.top - 1 || q.bottom > pr.bottom + 1) { fel.push(`avklippt: "${n.textContent.trim()}"`); break; }
+      }
+    }
+  }
+  const stang = ark.querySelectorAll('.paus-stang');
+  return { ark: r(ark), stang: stang.length === 1 ? r(stang[0]) : null, antalStang: stang.length, tillbaka: ark.querySelectorAll('.paus-tillbaka').length, fel };
+}
+for (const [bredd, hojd, fonster] of [[1280, 800, 'helskärm'], [1180, 820, 'ipad-10'], [1133, 744, 'ipad-mini'], [1024, 704, 'ipad-safari'], [1024, 748, 'ipad-hemskarm']]) {
+  test.describe(`168.4 i fönstret ${fonster}`, () => {
+    test.use({ viewport: { width: bredd, height: hojd } });
+    test(`168.4: pausmenyn, kartan och boken är ett ark med en utgång (${fonster})`, async ({ page }) => {
+      test.setTimeout(120000);
+      await starta(page, 'kap-03', 'k3s01_floden', 14, undefined, { kartbitar: [1, 2, 3, 4, 5], lappar: ['k3_skylten_1', 'k3_skylten_2'] });
+      await page.waitForTimeout(2500);
+      for (let i = 0; i < 6 && await page.locator('#plattan:not([hidden])').count(); i++) { await vidare(page); await page.waitForTimeout(400); }
+      const oppna = async () => { await page.evaluate(() => document.querySelector('#hud-paus').click()); await expect(page.locator('#pausmeny .pausmeny.ark')).toBeVisible(); await page.waitForTimeout(300); };
+      await oppna();
+      const vyer = [['start', null], ['kartan', '[data-val="kartan"]'], ['nu', '[data-val="nu"]'], ['staven', '[data-val="staven"]'], ['garderoben', '[data-val="garderoben"]'], ['dinoboken', '[data-val="dinoboken"]'], ['klart', '[data-val="klart"]']];
+      let forsta = null;
+      for (const [vy, val] of vyer) {
+        if (val) {
+          if (vy === 'nu' && !(await page.locator('#pausmeny .paus-val[data-val="nu"]').count())) await page.click('#pausmeny .paus-val[data-val="hjalteboken"]');
+          else await page.click(`#pausmeny .paus-val${val}`);
+          await page.waitForTimeout(400);
+        }
+        const m = await page.evaluate(arketsMatt);
+        expect(m, vy).not.toBeNull();
+        expect(m.fel, `${vy}:\n${m.fel.join('\n')}`).toEqual([]);
+        expect(m.antalStang, `${vy}: en utgång`).toBe(1);
+        expect(m.tillbaka, `${vy}: ingen ◀`).toBe(0);
+        // ▶ inne i arket
+        expect(m.stang.x >= m.ark.x && m.stang.y >= m.ark.y && m.stang.x + m.stang.b <= m.ark.x + m.ark.b && m.stang.y + m.stang.h <= m.ark.y + m.ark.h, `${vy}: ▶ inne i arket`).toBe(true);
+        if (!forsta) forsta = m;
+        expect(m.ark, `${vy}: samma ark som pausmenyn`).toEqual(forsta.ark);
+        expect(m.stang, `${vy}: ▶ på samma plats`).toEqual(forsta.stang);
+        if (vy === 'kartan') { await page.click('#pausmeny .paus-stang'); await expect(page.locator('#pausmeny')).toBeHidden(); await oppna(); }
+        if (vy === 'start' && fonster === 'ipad-hemskarm') await page.screenshot({ path: 'test-results/beslut168-pausmenyn.png' });
+        if (vy === 'nu' && fonster === 'ipad-hemskarm') await page.screenshot({ path: 'test-results/beslut168-boken-nu.png' });
+      }
+      // den valda fliken sitter ihop med sidan: samma färg som papperet, och dess underkant går ned över papperets kant
+      const flik = await page.evaluate(() => {
+        const f = document.querySelector('#pausmeny .paus-flikar .paus-val.vald'), p = document.querySelector('#pausmeny .ark-papper');
+        return { farg: getComputedStyle(f).backgroundColor, papper: getComputedStyle(p).backgroundColor, under: f.getBoundingClientRect().bottom, topp: p.getBoundingClientRect().top };
+      });
+      expect(flik.farg).toBe(flik.papper);
+      expect(flik.under).toBeGreaterThan(flik.topp);
+      // ett tryck sjunker en spelpixel
+      const sjunker = await page.evaluate(() => {
+        const k = document.querySelector('#pausmeny .paus-val[data-val="staven"]');
+        const fore = k.getBoundingClientRect().top;
+        k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        const efter = k.getBoundingClientRect().top;
+        k.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+        return efter - fore;
+      });
+      expect(sjunker).toBeGreaterThan(0);
+      // ett tryck på den nedtonade världen fortsätter spelet
+      const ark = await page.evaluate(arketsMatt);
+      await page.mouse.click(ark.ark.x + ark.ark.b / 2, Math.max(2, ark.ark.y - 4));
+      await expect(page.locator('#pausmeny')).toBeHidden();
+      expect(await page.evaluate(() => window.__ORDSTAVEN.pausad())).toBe(false);
+    });
+  });
+}

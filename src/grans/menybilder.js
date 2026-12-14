@@ -19,7 +19,7 @@ export const vlage = (x, y, b, h) => `left:calc(${x} * var(--vpx));top:calc(${y}
  * i border-image. @param {HTMLElement} rot
  */
 export function satt9slice(rot) {
-  for (const n of ['fonster9', 'fonster9_rubrik', 'knapp9', 'knapp9_pa', 'paus_kort']) {
+  for (const n of ['fonster9', 'fonster9_rubrik', 'knapp9', 'knapp9_pa', 'paus_kort', 'paus_panel']) {
     const u = menyBild(n);
     if (u) rot.style.setProperty(`--${n.replace('_', '-')}`, `url("${u}")`);
   }

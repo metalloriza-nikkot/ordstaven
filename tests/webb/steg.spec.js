@@ -1024,11 +1024,14 @@ test('gåvor tas på direkt, pausknappen glimtar, och hjälteboken har garderobe
   await page.click('#pausmeny .paus-val[data-val="dinoboken"]');
   await expect(page.locator('#pausmeny .dinosida .kort-etikett')).toHaveText('FOSSIL');
   await expect(page.locator('#pausmeny .paus-val[data-val="dinoboken"]')).not.toHaveClass(/ny/);
-  await page.click('#pausmeny .paus-tillbaka');
-  await expect(page.locator('#pausmeny .paus-val[data-val="hjalteboken"]')).not.toHaveClass(/ny/);
+  // 168.4: ▶ är den enda utgången (◀ är borta). Öppnas pausmenyn igen har MIN BOK ingen stjärna
   await page.click('#pausmeny .paus-stang');
   await expect(page.locator('#pausmeny')).toBeHidden();
   expect(await page.evaluate(() => window.__ORDSTAVEN.pausad())).toBe(false);
+  await page.click('#hud-paus');
+  await expect(page.locator('#pausmeny .paus-val[data-val="hjalteboken"]')).not.toHaveClass(/ny/);
+  await page.click('#pausmeny .paus-stang');
+  await expect(page.locator('#pausmeny')).toBeHidden();
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().spelare.sett)).toMatchObject({ garderoben: 1, dinoboken: 1 });
 });
 

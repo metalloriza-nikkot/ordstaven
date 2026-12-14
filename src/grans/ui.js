@@ -443,8 +443,40 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   function visaMeny(html) { const m = $('#vuxenmeny'); m.innerHTML = html; m.hidden = false; return m; }
   function doljMeny() { const m = $('#vuxenmeny'); m.hidden = true; m.innerHTML = ''; }
   /** Spelarens pausmeny (kartan och hjälteboken). @param {string} html */
-  function visaPausmeny(html) { const m = $('#pausmeny'); m.innerHTML = html; m.hidden = false; ikonKnappar(m); return m; }
-  function doljPausmeny() { const m = $('#pausmeny'); m.hidden = true; m.innerHTML = ''; }
+  // 168.4.4: pausmenyn, kartan och boken tonas in och ut på samma sätt (150 ms). Arket står kvar när han byter vy,
+  // och bara innehållet tonas in. Ett tryck sjunker en spelpixel i minst 100 ms (.trycks, stil.css)
+  const PAUS_TONING = 150;
+  let pausStangs = 0;
+  /** @param {string} html */
+  function visaPausmeny(html) {
+    const m = $('#pausmeny');
+    const ny = m.hidden || m.classList.contains('stangs');
+    window.clearTimeout(pausStangs); m.classList.remove('stangs');
+    m.innerHTML = html; m.hidden = false; ikonKnappar(m);
+    if (ny) { m.classList.remove('oppnas'); void m.offsetWidth; m.classList.add('oppnas'); }
+    return m;
+  }
+  function doljPausmeny() {
+    const m = $('#pausmeny');
+    if (m.hidden) return;
+    m.classList.remove('oppnas'); m.classList.add('stangs');
+    window.clearTimeout(pausStangs);
+    pausStangs = window.setTimeout(() => { m.hidden = true; m.innerHTML = ''; m.classList.remove('stangs'); }, PAUS_TONING);
+  }
+  {
+    const m = $('#pausmeny');
+    /** @type {Map<Element, number>} */ const nere = new Map();
+    m.addEventListener('pointerdown', (e) => {
+      const k = /** @type {HTMLElement} */ (e.target)?.closest?.('button');
+      if (!k || !m.contains(k)) return;
+      k.classList.add('trycks'); nere.set(k, performance.now());
+    });
+    const upp = () => {
+      for (const [k, t] of nere) window.setTimeout(() => k.classList.remove('trycks'), Math.max(0, 100 - (performance.now() - t)));
+      nere.clear();
+    };
+    for (const h of ['pointerup', 'pointercancel', 'pointerleave']) m.addEventListener(h, upp);
+  }
 
   /** Etiketter över rummets objekt (gråbox, för den vuxne). @param {{ id: string, x: number, y: number, b: number }[]} objekt @param {(x: number, y: number) => { x: number, y: number }} tillSkarm @param {boolean} visa */
   function etiketter(objekt, tillSkarm, visa) {

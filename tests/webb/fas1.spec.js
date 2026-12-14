@@ -683,11 +683,10 @@ test('krukorna går sönder med Stils bilder: spricker, delar sig och skärvorna
   const id = 'sex_krukor_0';
   expect(await page.evaluate((x) => window.__ORDSTAVEN.bildFor(x), id)).toBe('kruka');
   const o = await page.evaluate((x) => window.__ORDSTAVEN.objekt(x), id);
-  await page.mouse.click(o.x, o.y);
-  await expect(page.locator(`#handknapp[data-objekt="${id}"]`)).toBeVisible({ timeout: 10000 });
+  // 168.2.3: ett tryck på något huggbart betyder gå dit och hugg (förut handen och sedan mellanslag)
   const bilder = page.evaluate((x) => new Promise((klar) => { const sett = []; const t0 = performance.now();
-    const steg = () => { const b = window.__ORDSTAVEN.bildFor(x); if (b && sett[sett.length - 1] !== b) sett.push(b); if (b === 'kruka_skarvor' || performance.now() - t0 > 4000) klar(sett); else requestAnimationFrame(steg); }; steg(); }), id);
-  await page.keyboard.press('Space');
+    const steg = () => { const b = window.__ORDSTAVEN.bildFor(x); if (b && sett[sett.length - 1] !== b) sett.push(b); if (b === 'kruka_skarvor' || performance.now() - t0 > 10000) klar(sett); else requestAnimationFrame(steg); }; steg(); }), id);
+  await page.mouse.click(o.x, o.y);
   const sett = await bilder;
   expect(sett).toEqual(['kruka', 'kruka_spricker_01', 'kruka_spricker_02', 'kruka_spricker_03', 'kruka_skarvor']);
   await page.screenshot({ path: 'test-results/kruka-skarvor.png' });
