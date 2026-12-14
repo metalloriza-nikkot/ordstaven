@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -36,7 +36,8 @@
   "andrat_v0310": "2026-12-02 (beslut 151.2): syns_redan på 11 mellanscener och på duellens hjälp, som nu är som i kapitel 5 (ungen viskar, rätt kort glimtar), och berättaren säger \"Nu går kvarnen!\".",
   "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern.",
   "andrat_v0312": "2026-12-05 (beslut 158.6 och 158.8): skepparen säger Frukost! efter de tre tutarna (en replik han läser själv), och fem ställen säger skylten i stället för hornet. Texten på skylten är densamma, Fem tut. och Inte tre.",
-  "andrat_v0313": "2026-12-08 (beslut 164.4–164.5): duellen får Farfars regel \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\", en kort replik av baronen vid fel kort, och ronderna skrivna om så att inget kort delar nyckelord med påståendet."
+  "andrat_v0313": "2026-12-08 (beslut 164.4–164.5): duellen får Farfars regel \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\", en kort replik av baronen vid fel kort, och ronderna skrivna om så att inget kort delar nyckelord med påståendet.",
+  "andrat_v0314": "2026-12-14 (beslut 168.3): sköldpaddans rop, \"Men mamma svarar inte\" och kramen flyttade till ön efter UNDER FENAN, med ropets ljud (3.3)."
  },
  "var_var_vi": [
   {
@@ -634,7 +635,7 @@
     "text": "Var var vi? Ni är på ön.",
     "upplast": true
    },
-   "anteckning": "Hjälten hittar skylten själv (84.4). Mossan är P26 med verb lyfta, och skylten är alltid fjärde tuvan. Skylten läses i två steg (86.4.1), och huvudet lyfts först efter båda. Farfar minns flaskan (Farfar har glömt, 99.5). Snäckorna och chiffret ligger på ön (manus 19 v0.4.1), och passet slutar när UNDER FENAN lyser. Regierna skoldpadda_huvud och skylt_tecken kommer när Stil har ritat.",
+   "anteckning": "Hjälten hittar skylten själv (84.4). Mossan är P26 med verb lyfta, och skylten är alltid fjärde tuvan. Skylten läses i två steg (86.4.1), och huvudet lyfts först efter båda. Farfar minns flaskan (Farfar har glömt, 99.5). Snäckorna och chiffret ligger på ön (manus 19 v0.4.1), och passet slutar när UNDER FENAN lyser. Regierna skoldpadda_huvud och skylt_tecken kommer när Stil har ritat. 168.3.3: sköldpaddans rop, \"Men mamma svarar inte\" och kramen står här, efter UNDER FENAN och före sparpunkten. Ropet hörs (skoldpadda_rop på mellanscenen), och ungen tittar sig omkring innan repliken. Förut stod de efter fenan i pass 3, där ropet inte syntes.",
    "steg": [
     {
      "typ": "mellanscen",
@@ -705,37 +706,12 @@
      "pussel_id": "k3_chiffret"
     },
     {
-     "typ": "sparpunkt",
-     "pass_slut": true,
-     "valfri": false
-    }
-   ]
-  },
-  {
-   "id": "k3s05_sandbanken",
-   "pass": 3,
-   "rum": "sandbanken",
-   "tillstand": "dag",
-   "vid_omstart": {
-    "talare": "farfar",
-    "text": "Var var vi? Du läste mina tecken.",
-    "upplast": true
-   },
-   "anteckning": "Pass 3 börjar med att gå dit det står. Sköldpaddans rop är inte mamma, och kramen är kapitlets omsorg. Det slutar i en vinst: sköldpaddan visar berget (99.2.5: repliken om att sköldpaddan ropar är struken, och KRAMA {UNGE}! säger varför han går dit, 99.2.6). Regin skoldpadda_visar_berget kommer när Stil har ritat.",
-   "steg": [
-    {
-     "typ": "mellanscen",
-     "beskrivning": "Sköldpaddan simmar långsamt till en sandbank nära marknaden och lägger framfenorna på sanden. Hjälten och ungen hoppar ner i sanden.",
-     "bild": "skoldpadda_simmar"
-    },
-    {
-     "typ": "pussel",
-     "pussel_id": "k3_fenan"
-    },
-    {
      "typ": "mellanscen",
      "beskrivning": "Sköldpaddan lyfter huvudet och ropar, djupt och länge, som hornet. Ungen spetsar öronen och tittar åt alla håll. Inget svar. Ungen sätter sig och hänger med huvudet.",
-     "syns_redan": true
+     "syns_redan": true,
+     "ljud": [
+      "skoldpadda_rop"
+     ]
     },
     {
      "typ": "replik",
@@ -754,6 +730,34 @@
      "typ": "mellanscen",
      "beskrivning": "Hjälten kramar ungen. Sköldpaddan sträcker fram sitt gamla huvud och puffar försiktigt på ungen med nosen. Sedan vänder den huvudet nedströms, mot ett berg långt borta som ryker. Ungen tittar dit, reser sig och viftar med svansklubban.",
      "bild": "skoldpadda_visar_berget"
+    },
+    {
+     "typ": "sparpunkt",
+     "pass_slut": true,
+     "valfri": false
+    }
+   ]
+  },
+  {
+   "id": "k3s05_sandbanken",
+   "pass": 3,
+   "rum": "sandbanken",
+   "tillstand": "dag",
+   "vid_omstart": {
+    "talare": "farfar",
+    "text": "Var var vi? Du läste mina tecken.",
+    "upplast": true
+   },
+   "anteckning": "Pass 3 börjar med att gå dit det står. Sköldpaddans rop är inte mamma, och kramen är kapitlets omsorg. Det slutar i en vinst: sköldpaddan visar berget (99.2.5: repliken om att sköldpaddan ropar är struken, och KRAMA {UNGE}! säger varför han går dit, 99.2.6). Regin skoldpadda_visar_berget kommer när Stil har ritat. 168.3.3: ropet och kramen flyttade till slutet av pass 2 (k3s04_on). Efter fenan kommer tången direkt.",
+   "steg": [
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Sköldpaddan simmar långsamt till en sandbank nära marknaden och lägger framfenorna på sanden. Hjälten och ungen hoppar ner i sanden.",
+     "bild": "skoldpadda_simmar"
+    },
+    {
+     "typ": "pussel",
+     "pussel_id": "k3_fenan"
     },
     {
      "typ": "pussel",

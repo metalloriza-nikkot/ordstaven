@@ -6,7 +6,7 @@ dal_glantan (2 × 2) och dal_dalen (3 × 1). De större rummen är ett undantag 
 Kartorna har bara id:n, aldrig text som spelaren läser. Stil skissar ovanpå skärmdumparna när gråboxen är spelad
 (kedjan i 07, steg 4), och ritar mot den kartversion som Teknik namnger.
 
-Mästarprovet (k5_rad1–3): de fyra stigarna i gläntan ryms på en skärm (ett läsval ryms alltid på en skärm), och varje
+Mästarprovet (k5_stigen, ett val sedan 168.3.6): de fyra stigarna i gläntan ryms på en skärm (ett läsval ryms alltid på en skärm), och varje
 drag syns i gråboxen: vattnet i väster vid stig A, stenarna som grå block vid stigens början, och blommorna bakom
 stenarna (blå eller gula, objektFarg). Varje drag finns på tre av fyra stigar.
 

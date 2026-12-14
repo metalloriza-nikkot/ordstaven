@@ -200,6 +200,14 @@ export function kontrollera({ aventyr, kapitel, ordlistor, kartor }) {
       const m = (p.knuff.handling || '').match(PEKORD);
       if (m) varningar.push(`${k.id} ${p.id}: knuffen "${p.knuff.handling}" verkar peka på svaret (${m[0]}). Lägg till "pekar": true, så kommer den inte före läsningen.`);
     }
+    // 2.69 (168.3.6): `avgor` på ett fel alternativ i ett läsval pekar på en rad på en lapp i kapitlet, och raden har ordet
+    const lappRader = k.pussel.filter((p) => p.typ === 'P1_las_och_valj').flatMap((p) => Object.values(p.varianter || {}).map((v) => v.text).filter((t) => Array.isArray(t)));
+    for (const p of k.pussel) if (p.typ === 'P1_las_och_valj') for (const [n, v] of Object.entries(p.varianter || {})) for (const a of v.alternativ || []) {
+      if (!a.avgor) continue;
+      if (a.ratt) fel.push(var_(`${p.id} ${n}/${a.id}: avgor står bara på ett fel alternativ`));
+      const ord = String(a.avgor.ord).toLowerCase();
+      if (!lappRader.some((t) => typeof t[a.avgor.rad] === 'string' && t[a.avgor.rad].toLowerCase().split(/[^a-zåäöé]+/).includes(ord))) fel.push(var_(`${p.id} ${n}/${a.id}: ingen lapp i kapitlet har ordet "${a.avgor.ord}" på raden ${a.avgor.rad} (räknat från 0)`));
+    }
     const anvanda = new Set();
 
     // Formler i kapitlet (får stå i versaler i text)

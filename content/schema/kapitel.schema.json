@@ -1690,6 +1690,26 @@
                   "struken"
                 ],
                 "description": "Mästarprovet (kapitel 5, 132.4): när han väljer det här rätta alternativet i rummet drar staven ett streck av ljus över platsen (objekt), och den står kvar struken, också när han kommer tillbaka till rummet."
+              },
+              "avgor": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rad",
+                  "ord"
+                ],
+                "properties": {
+                  "rad": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "raden på lappen (från 0) som säger varför alternativet är fel. Den glimtar när han väljer det"
+                  },
+                  "ord": {
+                    "type": "string",
+                    "description": "ordet i raden som avgör. Det glimtar från det andra felet i läsvalet"
+                  }
+                },
+                "description": "2.69 (168.3.6, mästarprovet): varför ett fel alternativ är fel, på lappen han har (k5_bit_bak)."
               }
             }
           }

@@ -244,7 +244,9 @@ describe('mellanscenernas bilder och bildkorten', () => {
     'ungen_slar_isen', 'blocket_driva', 'svansarna', 'kartbit5_molnkant', 'skata_harmar_molnkant', 'resan_molnkant',
     // 139.8: kapitel 5:s gråbox, med kameran och figurerna som finns (Rum.js, k5FigurGar och kameranVisar)
     'ankomst_molnkant', 'baronen_bugar', 'baronen_in_i_dimman', 'fotspar_syns', 'skatans_bo', 'baronen_pa_roten', 'baronen_klattrar_ner',
-    'kryper_under_roten', 'baronen_gar_tillbaka', 'en_stig_kvar', 'ungen_ropar', 'bona_frost', 'fler_agg', 'dalen_frost']);
+    'kryper_under_roten', 'baronen_gar_tillbaka', 'en_stig_kvar', 'ungen_ropar', 'bona_frost', 'fler_agg', 'dalen_frost',
+    // 168.3.7: kameran visar vägen ut ur dalen (kameranVisar)
+    'vagen_ut']);
   // 139.8: kapitel 5:s mellanscener som visar beskrivningen för den vuxne i gråboxen, tills Stil har ritat (139.9).
   // Listan får bara krympa, och kapitel 5 är inte klart förrän den är tom (ingen text för den vuxne, 65 och 133.8)
   // 145.4: floden och apan i epilogen ritas sist, när den vuxne har sagt om slutets längd (145.6). Inget annat (146.2)

@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.19",
+  "version": "0.20",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -39,7 +39,8 @@
   "andrat_v016": "2026-12-05 (beslut 159.4): marken_skakar tillbaka på k5s05, baronen tar sig ner på det hjälten skrev, och Ta biten! före gå-steget i gläntan.",
   "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken.",
   "andrat_v018": "2026-12-08 (beslut 164.4–164.7): fäktningen får regeln \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\" och rader utan delade nyckelord, och tre repliker före gå-steg är kortade så att de ryms i molnet på iPad.",
-  "andrat_v019": "2026-12-08 (beslut 165.4): instruktionen vid roten är \"Läs biten!\". Frågan står i läsvalet och stod två gånger i molnet."
+  "andrat_v019": "2026-12-08 (beslut 165.4): instruktionen vid roten är \"Läs biten!\". Frågan står i läsvalet och stod två gånger i molnet.",
+  "andrat_v020": "2026-12-14 (beslut 168.3): stövlarna med en fisk (3.5), mästarprovet som ett val k5_stigen (3.6), Farfar och kameran vid vägen ut (3.7) och \"Ni hittade mamma! Håll fram radion!\" (3.8)."
  },
  "var_var_vi": [
   {
@@ -775,27 +776,7 @@
     },
     {
      "typ": "pussel",
-     "pussel_id": "k5_rad1",
-     "stryker": {
-      "lapp": "k5_bit_bak",
-      "rad": 0
-     }
-    },
-    {
-     "typ": "pussel",
-     "pussel_id": "k5_rad2",
-     "stryker": {
-      "lapp": "k5_bit_bak",
-      "rad": 1
-     }
-    },
-    {
-     "typ": "pussel",
-     "pussel_id": "k5_rad3",
-     "stryker": {
-      "lapp": "k5_bit_bak",
-      "rad": 2
-     }
+     "pussel_id": "k5_stigen"
     },
     {
      "typ": "ga_till",
@@ -915,7 +896,7 @@
     {
      "typ": "replik",
      "talare": "farfar",
-     "text": "Håll fram radion. Jag vill hälsa!",
+     "text": "Ni hittade mamma! Håll fram radion!",
      "upplast": true,
      "via": "radio"
     },
@@ -1124,6 +1105,18 @@
     {
      "typ": "pussel",
      "pussel_id": "k5_hej_da"
+    },
+    {
+     "typ": "mellanscen",
+     "beskrivning": "Kameran glider till molnkanten där de kom in, och tillbaka till hjälten.",
+     "bild": "vagen_ut"
+    },
+    {
+     "typ": "replik",
+     "talare": "farfar",
+     "text": "Gå hem samma väg som ni kom!",
+     "upplast": true,
+     "via": "radio"
     },
     {
      "typ": "ga_till",
@@ -1614,11 +1607,11 @@
        ],
        "alternativ": [
         {
-         "text": "Blöta och har en snigel",
+         "text": "Blöta och har en fisk",
          "ratt": true
         },
         {
-         "text": "Torra och har en snigel",
+         "text": "Torra och har en fisk",
          "vid_fel": {
           "replik": {
            "talare": "baronen",
@@ -1781,7 +1774,7 @@
     "bild": "paraplyet_faller_ihop",
     "syns_redan": true
    },
-   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3. 164.4–164.5 (granskning 15): regeln är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar medan han väljer och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet: spindeln (\"Men där är…\", inte RÄDD), hatten (påståendet \"fin och ny\", korten platt/hög och bo/sko) och stövlarna (påståendet \"fina och rena\", korten blöta/torra och snigel/groda). Vid fel kort säger baronen en kort replik.",
+   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3. 164.4–164.5 (granskning 15): regeln är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar medan han väljer och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet: spindeln (\"Men där är…\", inte RÄDD), hatten (påståendet \"fin och ny\", korten platt/hög och bo/sko) och stövlarna (påståendet \"fina och rena\", korten blöta/torra och snigel/groda). Vid fel kort säger baronen en kort replik. 168.3.5: i stöveln sticker en fisk upp (Stil), och snigeln är borta. Två egenskaper står kvar (L3).",
    "instruktion": {
     "talare": "berattare",
     "text": "Vad är rätt?",
@@ -1819,7 +1812,7 @@
      ]
     }
    },
-   "anteckning": "Bitens baksida (129.4), som baronen aldrig såg. Kommer fram när ungen nyser i gläntan. I mästarprovet står alla tre raderna kvar, och de rader han har klarat är överstrukna (141.7): rad 1 efter k5_rad1, rad 2 efter k5_rad2 och rad 3 efter k5_rad3."
+   "anteckning": "Bitens baksida (129.4), som baronen aldrig såg. Kommer fram när ungen nyser i gläntan. I mästarprovet (k5_stigen, 168.3.6) står alla tre raderna på lappen, och ingen stryks. Raden som säger varför en stig är fel glimtar när han väljer den."
   },
   {
    "id": "k5_medaljen",
@@ -2227,104 +2220,66 @@
    "anteckning": "Läsval i rummet med lägesord (L4). Svaret står på biten (KRYP UNDER DEN STORA ROTEN.), som han just har fått och kan öppna igen. Baronen sa UPP PÅ i pass 1, så den som bara minns honom väljer fel. Två platser, så hjälpen är en replik efter första felet. Regin kryper_under_roten kommer efter."
   },
   {
-   "id": "k5_rad1",
+   "id": "k5_stigen",
    "typ": "P1_las_och_valj",
    "i_rummet": true,
    "instruktion": {
     "typ": "replik",
     "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
+    "text": "Läs biten!",
     "upplast": true
    },
    "varianter": {
-    "L6": {
-     "text": "Stigen går inte vid vattnet.",
+    "L7": {
+     "text": "Vilken stig ska vi gå?",
      "alternativ": [
       {
        "id": "a",
        "objekt": "stig_a",
        "bild": "stig_a",
-       "ratt": true,
-       "tillstand_efter": "struken"
+       "avgor": {
+        "rad": 0,
+        "ord": "vattnet"
+       },
+       "vid_valj": {
+        "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
+        "bild": "ut_ur_fel_stig",
+        "syns_redan": true
+       }
       },
       {
        "id": "b",
        "objekt": "stig_b",
-       "bild": "stig_b"
-      },
-      {
-       "id": "c",
-       "objekt": "stig_c",
-       "bild": "stig_c"
-      },
-      {
-       "id": "d",
-       "objekt": "stig_d",
-       "bild": "stig_d"
-      }
-     ]
-    }
-   },
-   "hjalptrappa": [
-    {
-     "efter_fel": 1,
-     "replik": {
-      "talare": "farfar",
-      "text": "Läs raden igen!",
-      "upplast": true
-     }
-    },
-    {
-     "efter_fel": 2,
-     "ord": "vattnet"
-    },
-    {
-     "efter_fel": 3,
-     "ratt": true
-    }
-   ],
-   "vid_fel": {
-    "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
-    "bild": "ut_ur_fel_stig",
-    "syns_redan": true
-   },
-   "vid_ratt": {
-    "handling": "staven drar ett streck av ljus över stigen",
-    "fest": "liten",
-    "syns_redan": true
-   },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
-  },
-  {
-   "id": "k5_rad2",
-   "typ": "P1_las_och_valj",
-   "i_rummet": true,
-   "instruktion": {
-    "typ": "replik",
-    "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
-    "upplast": true
-   },
-   "varianter": {
-    "L6": {
-     "text": "Den går mellan två stora stenar.",
-     "alternativ": [
-      {
-       "id": "b",
-       "objekt": "stig_b",
-       "bild": "stig_b"
+       "bild": "stig_b",
+       "avgor": {
+        "rad": 2,
+        "ord": "blå"
+       },
+       "vid_valj": {
+        "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
+        "bild": "ut_ur_fel_stig",
+        "syns_redan": true
+       }
       },
       {
        "id": "c",
        "objekt": "stig_c",
        "bild": "stig_c",
-       "ratt": true,
-       "tillstand_efter": "struken"
+       "avgor": {
+        "rad": 1,
+        "ord": "två"
+       },
+       "vid_valj": {
+        "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
+        "bild": "ut_ur_fel_stig",
+        "syns_redan": true
+       }
       },
       {
        "id": "d",
        "objekt": "stig_d",
-       "bild": "stig_d"
+       "bild": "stig_d",
+       "ratt": true
       }
      ]
     }
@@ -2334,90 +2289,22 @@
      "efter_fel": 1,
      "replik": {
       "talare": "farfar",
-      "text": "Läs raden igen!",
+      "text": "Läs alla tre raderna!",
       "upplast": true
      }
-    },
-    {
-     "efter_fel": 2,
-     "ord": "två"
     },
     {
      "efter_fel": 3,
      "ratt": true
     }
    ],
-   "vid_fel": {
-    "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
-    "bild": "ut_ur_fel_stig",
-    "syns_redan": true
-   },
    "vid_ratt": {
-    "handling": "staven drar ett streck av ljus över stigen",
-    "fest": "liten",
-    "syns_redan": true
-   },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
-  },
-  {
-   "id": "k5_rad3",
-   "typ": "P1_las_och_valj",
-   "i_rummet": true,
-   "instruktion": {
-    "typ": "replik",
-    "talare": "berattare",
-    "text": "Läs raden. Vilken stig är fel?",
-    "upplast": true
-   },
-   "varianter": {
-    "L7": {
-     "text": "Bakom stenarna växer blå blommor.",
-     "alternativ": [
-      {
-       "id": "b",
-       "objekt": "stig_b",
-       "bild": "stig_b",
-       "ratt": true,
-       "tillstand_efter": "struken"
-      },
-      {
-       "id": "d",
-       "objekt": "stig_d",
-       "bild": "stig_d"
-      }
-     ]
-    }
-   },
-   "hjalptrappa": [
-    {
-     "efter_fel": 1,
-     "replik": {
-      "talare": "farfar",
-      "text": "Läs raden igen!",
-      "upplast": true
-     }
-    },
-    {
-     "efter_fel": 2,
-     "ord": "blå"
-    },
-    {
-     "efter_fel": 3,
-     "ratt": true
-    }
-   ],
-   "vid_fel": {
-    "reaktion": "hjälten går en bit in på stigen, dimman vänder honom, och han kommer ut ur en annan. Ungen nyser.",
-    "bild": "ut_ur_fel_stig",
-    "syns_redan": true
-   },
-   "vid_ratt": {
-    "handling": "staven drar ett streck av ljus över stigen",
-    "fest": "liten",
+    "handling": "staven drar ett streck av ljus över de tre andra stigarna, och stig D är kvar",
+    "fest": "mellan",
     "bild": "en_stig_kvar",
     "syns_redan": true
    },
-   "anteckning": "Mästarprovet (132.4, 134.3 och 141.7): lappen visar alla tre raderna, och de klarade är överstrukna. Raden som gäller står som frågan i molnet, och han trycker på den stig som inte stämmer. Den står kvar struken. Varje drag finns på tre av fyra stigar, så det går inte att se svaret utan att läsa. Hjälpen per rad: Farfar, ordet som avgör, och sist stigen. Frågan i molnet är samma på alla tre raderna och har ingen negation (145.2): INTE finns bara i raden, så det är en negation och inte två."
+   "anteckning": "Mästarprovet som ett val (168.3.6): en slutledning ur tre ledtrådar på en gång. Alla tre raderna står på lappen (k5_bit_bak), och frågan \"Vilken stig ska vi gå?\" står i molnet som läsvalets text (instruktionen är \"Läs biten!\", som vid roten). Han väljer stig D direkt. Fel stig: dimman vänder honom, och raden som säger varför glimtar på lappen (`avgor.rad`). Hjälpen: efter ett fel Farfar \"Läs alla tre raderna!\", från det andra felet glimtar ordet som avgör för den stig han valde (`avgor.ord`), och efter tre fel glimtar stigen. A går vid vattnet (rad 1), C går inte mellan två stenar (rad 2), och bakom B växer inga blå blommor (rad 3). Ersätter k5_rad1–3 (132.4, 134.3, 141.7 och 144.6.1), där han tryckte på den stig som var fel."
   },
   {
    "id": "k5_bo1",
@@ -2883,9 +2770,9 @@
      "text": "VÄLJ RÄTT STIG",
      "klart": {
       "scen": "k5s04_glantan",
-      "pussel": "k5_rad3"
+      "pussel": "k5_stigen"
      },
-     "knep": "Läs en rad i taget!"
+     "knep": "Läs alla tre raderna!"
     },
     {
      "text": "LÄS SISTA RADEN",

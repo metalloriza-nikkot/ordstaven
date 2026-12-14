@@ -1462,6 +1462,8 @@ export class Rum extends Phaser.Scene {
       // kapitel 5 i gråbox (139.8): kameran visar det beskrivningen talar om, och figurerna går. Det som inte står här
       // visar beskrivningen för den vuxne tills Stil har ritat (kapitlet är i gråbox)
       ankomst_molnkant: () => this.kameranVisar(['mast_luftskepp', 'skylt_baronens_dal'], 'ankomst_molnkant'),
+      // 168.3.7: före vägen ut ur dalen glider kameran till ingången där de kom in (molnen_ut), glittret visar den, och tillbaka
+      vagen_ut: () => this.kameranVisar(['molnen_ut'], 'vagen_ut'),
       // lev149b (149.7 och 150.3): ankomsterna från sidan, i samma form som kapitel 4:s slutbild. Hjälten och ungen
       // vandrar åt höger medan kameran glider. Vid molnkanten stannar de före masten, så att luftskeppet syns på håll
       ankomst_trasket: () => this.slutbildFranSidan({ bak: ['sidovy_k2_ankomst_bakgrund_01', 'sidovy_k2_ankomst_bakgrund_02'],

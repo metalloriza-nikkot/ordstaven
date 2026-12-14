@@ -3377,6 +3377,9 @@ export function skapaSpel(d) {
             }
           }
           if (nySpikad) ljud.spela('bonk'); // en fel dörr spikas igen: två komiska bonk (10c)
+          // 168.3.6 (2.69): varför stigen var fel. Raden på lappen som säger det glimtar, och från det andra felet
+          // glimtar också ordet som avgör
+          if (alt?.avgor) await visaAvgor(alt.avgor, v.s.fel >= 2, p.id);
           await trappa();
           // varianten kan ha bytts (förenkling): lådorna visar de nya alternativens färg och storlek
           for (const a of v.s.alternativ) { if (a.objekt && synligaEgenskaper(a.bild || a.id)) rum.visaDelar(a.objekt, delarAv([a], p)); }
@@ -4787,6 +4790,28 @@ export function skapaSpel(d) {
     }
   }
 
+  /**
+   * 168.3.6 (schema 2.69, mästarprovet): raden på lappen som säger varför ett alternativ är fel glimtar, och med `ord`
+   * glimtar också ordet som avgör. Lappen är den han har (senast först) med ordet på raden. Står tills han trycker.
+   * @param {{ rad: number, ord: string }} avgor @param {boolean} medOrd @param {string} pid läsvalet
+   */
+  async function visaAvgor(avgor, medOrd, pid) {
+    const ord = versaler(String(avgor.ord));
+    const harOrdet = (/** @type {any} */ t) => Array.isArray(t) && typeof t[avgor.rad] === 'string' && versaler(t[avgor.rad]).split(/[^A-ZÅÄÖÉ]+/).includes(ord);
+    const lappar = [...(av.lappar || [])].reverse().map((id) => b.pussel(id)).filter(Boolean);
+    const lp = [...lappar, ...(b.kapitel.pussel || [])].find((x) => x?.typ === 'P1_las_och_valj' && Object.values(x.varianter || {}).some((vv) => harOrdet(/** @type {any} */ (vv).text)));
+    if (!lp) { logg.handelse('FEL', `${pid}: ingen lapp har ${ord} på raden ${avgor.rad + 1}`); return; }
+    const v = skapaValj(lp, { niva: nivaFor(lp) });
+    const text = harOrdet(v.s.text) ? v.s.text : /** @type {any} */ (Object.values(lp.varianter).find((vv) => harOrdet(/** @type {any} */ (vv).text))).text;
+    logg.handelse('hjälp', `${pid}: raden ${avgor.rad + 1} på ${lp.id} glimtar${medOrd ? `, och ${ord}` : ''}`);
+    rum.frys(true);
+    const el = ui.visaPlatta(`<div class="pussel-ruta"><div class="lapp p-${ui.esc(lp.papper || 'lapp')}">${lasText(lp, text)}</div><button type="button" class="vidare synlig" aria-label="Stäng">▶</button></div>`, 'pussel lapp-vy');
+    const rad = /** @type {HTMLElement | undefined} */ ([...el.querySelectorAll('.lapp .rad')][avgor.rad]);
+    rad?.classList.add('avgor');
+    if (medOrd && rad) for (const e of /** @type {HTMLElement[]} */ ([...rad.querySelectorAll('.ord')])) if (versaler(e.dataset.ord || e.textContent || '') === ord) e.classList.add('glimtar');
+    await ui.vantaFortsatt(/** @type {HTMLElement} */ (el.querySelector('.vidare')), lyssnaHandling);
+    ui.doljPlatta(); rum.frys(false);
+  }
   async function visaLapp(p, forsta) {
     if (!p) return;
     // mästarprovet (141.7): ett läsval som stryker en rad på en lapp visar hela lappen, med de gjorda raderna strukna

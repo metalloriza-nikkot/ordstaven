@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Träsket",
-  "version": "0.7.21",
+  "version": "0.7.22",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 17-kapitel2-manus.md v0.4 (beslut 60–64). Ny fil.",
@@ -49,7 +49,8 @@
   "andrat_v0718": "2026-12-02 (beslut 151.2): syns_redan på 17 mellanscener, och berättaren säger \"Draken flyger igen!\" och \"Kartbiten satt bakom tavlan!\".",
   "andrat_v0719": "2026-12-03 (beslut 154): torgets skyltar pekar på det de talar om (pekar_pa), brevets fråga är inte en kopia, fjädern svävar (fjadern_svavar) och baronen i leran visar biten (baronen_lera_visar_biten).",
   "andrat_v0720": "2026-12-05 (beslut 158.4): byborna står på torget när lyktorna tänds och går ner till udden efteråt. Ingen replik är ändrad.",
-  "andrat_v0721": "2026-12-08 (beslut 164.7.2): \"Baronen läste inte. Han sitter fast!\"."
+  "andrat_v0721": "2026-12-08 (beslut 164.7.2): \"Baronen läste inte. Han sitter fast!\".",
+  "andrat_v0722": "2026-12-14 (beslut 168.3): skyltarna: VASSEN ÄR INTE RÖD, frågan som läsvalets text i molnet och steget HITTA SKYLTEN SOM LJUGER (3.2)."
  },
  "var_var_vi": [
   {
@@ -1943,12 +1944,12 @@
    "tillstand_efter": "fri",
    "instruktion": {
     "talare": "berattare",
-    "text": "Vilken skylt ljuger?",
+    "text": "Läs skyltarna!",
     "upplast": true
    },
    "varianter": {
     "L3": {
-     "bild": "skylt_baronen",
+     "text": "Vilken skylt ljuger?",
      "alternativ": [
       {
        "id": "skylt_vassen",
@@ -1992,17 +1993,17 @@
      ]
     },
     "L4": {
-     "bild": "skylt_baronen",
+     "text": "Vilken skylt ljuger?",
      "alternativ": [
       {
        "id": "skylt_vassen",
-       "ord": "Vassen är inte låg.",
+       "ord": "Vassen är inte röd.",
        "objekt": "skylt_vassen",
        "vid_valj": {
         "reaktion": "vassen vajar i vinden bakom repet",
         "replik": {
          "talare": "berattare",
-         "text": "Vassen är hög. Den stämmer!",
+         "text": "Vassen är grön. Den stämmer!",
          "upplast": true
         },
         "syns_redan": true
@@ -2055,7 +2056,7 @@
     "efter_fel": 2,
     "andring": "ungen springer till bryggans skylt och nosar på den"
    },
-   "anteckning": "Hitta baronens lögn (08 P4) som ett vanligt läsval i rummet, där alternativen är skyltar med en mening var. Bara L3, två egenskaper per skylt, ingen negation (63.5). Lögnen står i den andra egenskapen: bryggan är gammal, som skylten säger, men inte sönder, så han måste läsa hela meningen. 64.1: läsvalet börjar när pass 2 börjar på torget, innan han har valt väg, och alla tre repen spärrar en väg han kan vilja ta (vassen, dammen förbi brunnen, bryggan). Felreaktionen säger det som är sant (63.5). En prövad skylt tonas ut och går inte att välja igen. Varianten L3 gäller också den som står på L4. 76.4 (C2): L4 har en negation på varje skylt, och lögnen är att bryggan inte skulle vara hel. Felrepliken säger det som är sant om världen och läser inte upp skylten. Bryggan, brunnen och vassen syns från torget (granskning 5)."
+   "anteckning": "Hitta baronens lögn (08 P4) som ett vanligt läsval i rummet, där alternativen är skyltar med en mening var. Bara L3, två egenskaper per skylt, ingen negation (63.5). Lögnen står i den andra egenskapen: bryggan är gammal, som skylten säger, men inte sönder, så han måste läsa hela meningen. 64.1: läsvalet börjar när pass 2 börjar på torget, innan han har valt väg, och alla tre repen spärrar en väg han kan vilja ta (vassen, dammen förbi brunnen, bryggan). Felreaktionen säger det som är sant (63.5). En prövad skylt tonas ut och går inte att välja igen. Varianten L3 gäller också den som står på L4. 76.4 (C2): L4 har en negation på varje skylt, och lögnen är att bryggan inte skulle vara hel. Felrepliken säger det som är sant om världen och läser inte upp skylten. Bryggan, brunnen och vassen syns från torget (granskning 5). 168.3.2: L4 vassen är \"inte röd\" (syns utan att jämföra, och är sann). Frågan \"Vilken skylt ljuger?\" står i molnet som läsvalets text, medan instruktionen är \"Läs skyltarna!\" (som vid roten, 165; bilden skylt_baronen är borta), och bokens steg är HITTA SKYLTEN SOM LJUGER, så att frågan står där hela tiden. Två skyltar är sanna och en ljuger."
   },
   {
    "id": "k2_flyg",
@@ -3167,7 +3168,7 @@
    "pass": 2,
    "steg": [
     {
-     "text": "VÄLJ RÄTT REP",
+     "text": "HITTA SKYLTEN SOM LJUGER",
      "klart": {
       "scen": "k2s03_torget",
       "pussel": "k2_skyltarna"

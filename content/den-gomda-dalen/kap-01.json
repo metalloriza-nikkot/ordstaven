@@ -22,7 +22,7 @@
  },
  "meta": {
   "namn": "Skogen",
-  "version": "0.7.19",
+  "version": "0.7.20",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 15-kapitel1-manus.md v0.18. Byggd på repots kap-01.json från 0.29.0.",
@@ -48,7 +48,8 @@
   "andrat_v0716": "2026-11-18 (beslut 105.3–105.5): skrivpusslen med ordkraft efter trappan i 104.3. k1_svard: Vad är det? Skriv ordet! -> En ny formel! Med den kan du hugga. Skriv den! k1_svard_igen: (ingen) -> Hugg bort lianen! Skriv en formel! Inga nya steg, och inga id:n är ändrade.",
   "andrat_v0717": "2026-11-25 (beslut 125 och 127.5): stegen SKRIV EN FORMEL och KRAMA {UNGE}, hackspetten med en kram, Farfars knep, och buskarna och fossilet som hemligheter med samma lockelse som i kapitel 4.",
   "andrat_v0718": "2026-12-01 (beslut 149.6.2): kramen lärs ut. Berättaren säger \"{unge} är ledsen.\", och Farfar \"{unge} vill ha en kram. Tryck på {unge}!\", och efter kramen jublar ungen och snurrar ett varv.",
-  "andrat_v0719": "2026-12-01 (beslut 150.2): ungen jublar och snurrar efter kramen (regin ungen_jublar_snurrar)."
+  "andrat_v0719": "2026-12-01 (beslut 150.2): ungen jublar och snurrar efter kramen (regin ungen_jublar_snurrar).",
+  "andrat_v0720": "2026-12-14 (beslut 168.3): lianerna: \"Gå till lianerna!\", hjälten studsar tillbaka och tankebubblan med svärdsbilden, och sedan \"Lianerna är för täta.\" (3.1)."
  },
  "var_var_vi": [
   {
@@ -450,8 +451,18 @@
      "mal": "stig_genom_hacken"
     },
     {
+     "typ": "replik",
+     "talare": "berattare",
+     "text": "Gå till lianerna!",
+     "upplast": true
+    },
+    {
+     "typ": "ga_till",
+     "mal": "lianer"
+    },
+    {
      "typ": "mellanscen",
-     "beskrivning": "Hjälten kryper genom hålet. På andra sidan står ett träd med en ristad bild av ett svärd. Bakom trädet: täta lianer. Ungen biter i en lian, men det går inte.",
+     "beskrivning": "Hjälten försöker gå in bland lianerna och studsar tillbaka. Ungen biter i en lian, men det går inte. Över hjälten syns en tankebubbla med svärdsbilden från trädet.",
      "bild": "unge_biter"
     },
     {
@@ -536,7 +547,7 @@
      "fri_vag": true
     }
    ],
-   "anteckning": "Östra skärmen av skogsbrynet. Farfar säger på radion var formeln är (beslut 18.7, ingen lista). Fritt vägval: scenen går vidare när han går ut genom stig_glantan, och stig_buskarna leder till den frivilliga scenen k1s03. Han kan också gå tillbaka till buskarna senare i kapitlet (beslut 26.2). k1_svard_igen startar när han använder liten_lian. v0.7.5 (34.6): \"Kryp genom hålet!\" först. Farfar slutar med \"Gå till trädet! Där finns formeln.\", som radion upprepar. \"Gå dit gråten hörs!\" före vägvalet: molnet pekar på huvudvägen, och buskarna har sin skylt BÄR. v0.7.6 (38.3): \"Ordkraft!\" när SVÄRD har ristats in, så att ordet sägs i stunden då det händer. v0.7.7 (39.3): spelaren hugger själv. SVÄRD gör staven till ett svärd, och han hugger ner tre lianer med samma knapp som mot buskarna (k1_lianerna, P26). Varje hugg fäller en lian. v0.7.10 (50.2, 52.2): lianerna står i en gång mellan två snår, sex efter varandra, och han hugger sig norrut genom dem. Huggen växlar, och snurrhugget fäller den sista (51.5)."
+   "anteckning": "Östra skärmen av skogsbrynet. Farfar säger på radion var formeln är (beslut 18.7, ingen lista). Fritt vägval: scenen går vidare när han går ut genom stig_glantan, och stig_buskarna leder till den frivilliga scenen k1s03. Han kan också gå tillbaka till buskarna senare i kapitlet (beslut 26.2). k1_svard_igen startar när han använder liten_lian. v0.7.5 (34.6): \"Kryp genom hålet!\" först. Farfar slutar med \"Gå till trädet! Där finns formeln.\", som radion upprepar. \"Gå dit gråten hörs!\" före vägvalet: molnet pekar på huvudvägen, och buskarna har sin skylt BÄR. v0.7.6 (38.3): \"Ordkraft!\" när SVÄRD har ristats in, så att ordet sägs i stunden då det händer. v0.7.7 (39.3): spelaren hugger själv. SVÄRD gör staven till ett svärd, och han hugger ner tre lianer med samma knapp som mot buskarna (k1_lianerna, P26). Varje hugg fäller en lian. v0.7.10 (50.2, 52.2): lianerna står i en gång mellan två snår, sex efter varandra, och han hugger sig norrut genom dem. Huggen växlar, och snurrhugget fäller den sista (51.5). 168.3.1: efter hålet i häcken \"Gå till lianerna!\" och ett gå-steg dit. Vid lianerna studsar hjälten tillbaka, ungen biter i en lian, och en tankebubbla med svärdsbilden från trädet syns (regin unge_biter). Sedan \"Lianerna är för täta.\" och Farfar. Ordet SVÄRD sägs inte (69.3). Ett gå-steg i scenen och inte en zon i rummet: zonen spelas varje gång han går in, också när lianerna är nere."
   },
   {
    "id": "k1s03_buskarna",

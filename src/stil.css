@@ -1144,6 +1144,10 @@ html, body {
 .lapp .rad.struken.nyss .lapp-streck { width: 0; transition: width 0.4s linear; }
 .lapp .rad.struken.nyss.dras .lapp-streck { width: calc(100% + 12px); }
 /* mästarprovet (141.7): raden som gäller nu på hela lappen */
+/* 168.3.6: raden som säger varför stigen var fel glimtar vitt (glimten är vit i hela spelet, 147) */
+.lapp .rad.avgor { width: fit-content; position: relative; z-index: 0; }
+.lapp .rad.avgor::before { content: ''; position: absolute; inset: -4px -8px; z-index: -1; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 4px rgba(255, 255, 255, .5); animation: glodpuls 1.4s ease-in-out infinite; pointer-events: none; }
+.snabb .lapp .rad.avgor::before { animation: none; }
 .lapp .rad.nu-rad { width: fit-content; background: rgba(242, 193, 78, .45); border-radius: 6px; box-shadow: 0 0 0 4px rgba(242, 193, 78, .45); }
 
 /* 145.4: titeln och eftertexten över slutbilden slut_staven (320 × 192): titeln på den gula skylten (x 95–225, y 7–26)

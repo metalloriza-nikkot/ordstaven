@@ -190,7 +190,7 @@ test('kapitel 5 pass 2: dimman, LJUS, spåren, roten med STEGE, mästarprovet oc
   expect(scener).toEqual(expect.arrayContaining(['k5s02_dimman', 'k5s03_roten', 'k5s04_glantan']));
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   writeFileSync('test-results/kap5-pass2-logg.txt', logg);
-  for (const id of ['k5_ljus', 'k5_stege', 'k5_roten', 'k5_rad1', 'k5_rad2', 'k5_rad3', 'k5_gomman', 'k5_lagret']) expect(logg, id).toContain(id);
+  for (const id of ['k5_ljus', 'k5_stege', 'k5_roten', 'k5_stigen', 'k5_gomman', 'k5_lagret']) expect(logg, id).toContain(id);
   // 154: varje mellanscen med bild spelar sin regi, och ingen visar text för den vuxne (den vuxnes genomspelning på 0.134.0)
   expect(logg).not.toMatch(/text för den vuxne|regin gav inget/);
   // diset före LJUS (grått, inte svart), och gläntans vita dimma
@@ -281,7 +281,7 @@ test('142.5: loggen skriver rummet och scenen när han trycker på en piltangent
   expect(rader.length).toBe(2);
 });
 
-test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skärmdumpar till Stil)', async ({ page }, info) => {
+test('144: Stils målade rum i kapitel 5, och mästarprovet som ett val (skärmdumpar till Stil)', async ({ page }, info) => {
   // skärmdumparna till Stil tas i en profil: det är bilderna och kameran som prövas, inte skärmen eller pekskärmen
   test.skip(info.project.name !== 'mac-helskarm', 'skärmdumparna tas på mac-helskarm');
   test.setTimeout(180000);
@@ -300,33 +300,62 @@ test('144: Stils målade rum i kapitel 5, och mästarprovet en rad i taget (skä
   }
   const regi = (await page.evaluate(() => window.__ORDSTAVEN.grafik())).regi.join('\n');
   expect(regi).not.toMatch(/^diset$/m);
-  // mästarprovet: raden som gäller i molnet, de fyra stigarna i den målade gläntan, och de klarade raderna strukna
+  // 168.3.6: mästarprovet är ett val. Frågan står i molnet, och alla fyra stigarna och vattnet syns på skärmen
   const glanta = kap.scener.find((s) => s.id === 'k5s04_glantan').steg;
-  for (const [nr, id] of [[1, 'k5_rad1'], [2, 'k5_rad2'], [3, 'k5_rad3']]) {
-    const steg = glanta.findIndex((s) => s.pussel_id === id);
-    const strukna = [...Array(nr - 1).keys()];
-    const stigar = Object.fromEntries(['stig_a', 'stig_c'].slice(0, nr - 1).map((id) => [id, 'struken']));
-    await starta(page, 'k5s04_glantan', steg, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2], k5_bit_bak: strukna }, platstillstand: { dal_glantan: stigar } });
-    // läsplattan med hela lappen kommer först, med raden som gäller markerad
-    for (let i = 0; i < 40 && !(await page.locator('#plattan .lapp .rad.nu-rad').isVisible().catch(() => false)); i++) {
-      for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible').all()) await v.click({ timeout: 300 }).catch(() => {});
-      await page.waitForTimeout(400);
-    }
-    await expect(page.locator('#plattan .lapp .rad.nu-rad')).toBeVisible({ timeout: 5000 });
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `test-results/kap5-144-mastarprovet-rad${nr}-lappen.png` });
-    // sedan stigarna och molnet: alla fyra stigarna och vattnet på skärmen
-    for (let i = 0; i < 30; i++) {
-      if (await page.locator('#moln:not([hidden]), .moln:visible').first().isVisible().catch(() => false) && await page.locator('#plattan').isHidden()) break;
-      for (const v of await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta, .stang), #eftertext .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
-      await page.waitForTimeout(400);
-    }
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: `test-results/kap5-144-mastarprovet-rad${nr}.png` });
-    const syns = await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const k = r.cameras.main; const v = r.ruta('vattnet'), d = r.ruta('stig_d'); return { vanster: k.scrollX, hoger: k.scrollX + 320, vatten: v.x, d: d.x + d.b }; });
-    expect(syns.vatten, `rad ${nr}: vattnet syns`).toBeGreaterThanOrEqual(syns.vanster);
-    expect(syns.d, `rad ${nr}: stig D syns`).toBeLessThanOrEqual(syns.hoger);
+  const steg = glanta.findIndex((s) => s.pussel_id === 'k5_stigen');
+  await starta(page, 'k5s04_glantan', steg, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2] } });
+  for (let i = 0; i < 30; i++) {
+    if (await page.locator('#tanke:not([hidden])').isVisible().catch(() => false) && await page.locator('#plattan').isHidden()) break;
+    for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible, #plattan:not([hidden]) .vidare').all()) await v.click({ timeout: 300 }).catch(() => {});
+    await page.waitForTimeout(400);
   }
+  await expect(page.locator('#tanke')).toContainText('VILKEN STIG SKA VI GÅ?');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'test-results/kap5-144-mastarprovet.png' });
+  const syns = await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const k = r.cameras.main; const v = r.ruta('vattnet'), d = r.ruta('stig_d'); return { vanster: k.scrollX, hoger: k.scrollX + 320, vatten: v.x, d: d.x + d.b }; });
+  expect(syns.vatten, 'vattnet syns').toBeGreaterThanOrEqual(syns.vanster);
+  expect(syns.d, 'stig D syns').toBeLessThanOrEqual(syns.hoger);
+});
+
+// 168.3.6 (schema 2.69): en fel stig visar raden på lappen som säger varför, och från det andra felet också ordet som
+// avgör. Efter det första felet säger Farfar "Läs alla tre raderna!"
+test('168.3.6: mästarprovet, fel stig visar raden som säger varför, och ordet från det andra felet', async ({ page }) => {
+  test.setTimeout(150000);
+  const glanta = kap.scener.find((s) => s.id === 'k5s04_glantan').steg;
+  const steg = glanta.findIndex((s) => s.pussel_id === 'k5_stigen');
+  await starta(page, 'k5s04_glantan', steg, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2] } });
+  const tillValet = async () => {
+    for (let i = 0; i < 40; i++) {
+      if (await page.locator('#tanke:not([hidden])').isVisible().catch(() => false) && await page.locator('#plattan').isHidden() && !(await page.evaluate(() => window.__ORDSTAVEN.fryst()))) return;
+      for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible').all()) await v.click({ timeout: 300 }).catch(() => {});
+      await page.waitForTimeout(300);
+    }
+  };
+  const valj = async (id) => {
+    await tillValet();
+    // det som prövas är avgor, inte vägen dit: han ställs vid stigens mynning och väljer den med handen
+    await page.waitForFunction(() => !window.__ORDSTAVEN.fryst(), null, { timeout: 10000 });
+    await page.evaluate((m) => { const R = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const f = R.standplats(R.ruta(m)); R.pos = { x: f.x, y: f.y }; R.vand = { x: 0, y: -1 }; R.placera(); }, id);
+    await expect.poll(() => page.locator('#handknapp').isVisible(), { timeout: 5000 }).toBe(true);
+    await page.keyboard.press('Space');
+    await expect(page.locator('#plattan .lapp .rad.avgor')).toBeVisible({ timeout: 30000 });
+    return page.evaluate(() => {
+      const rader = [...document.querySelectorAll('#plattan .lapp .rad')];
+      const r = document.querySelector('#plattan .lapp .rad.avgor');
+      return { rad: rader.indexOf(r), ord: [...r.querySelectorAll('.ord.glimtar')].map((e) => e.textContent.trim()) };
+    });
+  };
+  // A går vid vattnet: raden 1 glimtar, inget ord än
+  expect(await valj('stig_a')).toEqual({ rad: 0, ord: [] });
+  await page.screenshot({ path: 'test-results/kap5-168-avgor-rad.png' });
+  await page.click('#plattan .vidare');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg()), { timeout: 15000 }).toContain('k5_stigen: trappans steg 1');
+  // C går inte mellan två stenar: raden 2, och ordet TVÅ glimtar (andra felet)
+  expect(await valj('stig_c')).toEqual({ rad: 1, ord: ['TVÅ'] });
+  await page.screenshot({ path: 'test-results/kap5-168-avgor-ord.png' });
+  const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
+  expect(logg).toContain('k5_stigen: raden 1 på k5_bit_bak glimtar');
+  expect(logg).toContain('k5_stigen: raden 2 på k5_bit_bak glimtar, och TVÅ');
 });
 
 test('144.5: efter STORT LJUS kan han gå inom ca 6 s från att regin har spelat klart', async ({ page }) => {
