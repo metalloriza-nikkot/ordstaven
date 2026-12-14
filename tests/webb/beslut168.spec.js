@@ -395,15 +395,24 @@ test('169: på ön syns sköldpaddans huvud och berget när den visar berget', a
   await page.addStyleTag({ content: '.pass-slut, #skarm { visibility: hidden !important; }' });
   await page.screenshot({ path: 'test-results/beslut169-on-berget.png' });
   const syns = await rum(page, (R) => {
-    // huvudets bild har 9 px genomskinligt överst (Stils skoldpadda_huvud_*), så luften får ligga utanför
     const k = R.kamera, inne = (g, luft = 0) => { const b = g.getBounds(); return b.x >= k.x - 1 && b.y + luft >= k.y - 1 && b.right <= k.x + 321 && b.bottom <= k.y + 193; };
     const bilder = R.lagda.filter((g) => g.active && g.frame);
     const huvud = bilder.find((g) => /^skoldpadda_huvud/.test(g.frame.name)), berg = bilder.find((g) => /^berget_ryker/.test(g.frame.name));
-    return { logg: [...R.regiLogg], huvud: huvud ? inne(huvud, 9) && huvud.visible : null, berg: berg ? inne(berg) && berg.alpha > 0.5 : null, bergX: berg?.x, rum: R.rumId };
+    // 172.3.2: huvudet ur vattnet (_vatten_01) utan vattenraden. Ön fyller skärmen, så hjässan går ut över överkanten:
+    // det som syns ska stå i bild, underkanten vid skalets kant och inte nere på gräset, och minst hälften ska synas
+    let h = null;
+    if (huvud) {
+      // getBounds räknar hela bilden: det som syns är bildens rader 0 till beskärningens höjd
+      const b = huvud.getBounds(), hojd = huvud.isCropped ? huvud._crop.height : huvud.height, under = b.y + hojd;
+      h = { ram: huvud.frame.name, klippt: huvud.isCropped, x: b.x >= k.x - 1 && b.right <= k.x + 321, under: under - k.y, synligt: (under - Math.max(b.y, k.y)) / hojd, visible: huvud.visible };
+    }
+    return { logg: [...R.regiLogg], huvud: h, berg: berg ? inne(berg) && berg.alpha > 0.5 : null, bergX: berg?.x, rum: R.rumId };
   });
   expect(syns.rum).toBe('on');
   expect(syns.logg).toEqual(expect.arrayContaining(['huvudet vid ön', 'kramen', 'sköldpaddan visar berget']));
-  expect(syns.huvud, 'huvudet syns').toBe(true);
+  expect(syns.huvud, 'huvudet syns').toMatchObject({ ram: expect.stringMatching(/^skoldpadda_huvud_vatten_0[12]$/), klippt: true, x: true, visible: true });
+  expect(syns.huvud.under, 'underkanten vid skalets kant, inte på gräset').toBeLessThanOrEqual(30);
+  expect(syns.huvud.synligt, 'minst hälften av huvudet syns').toBeGreaterThanOrEqual(0.5);
   expect(syns.berg, 'berget syns').toBe(true);
 });
 

@@ -361,26 +361,28 @@ RUMMEN = {
             # vattnet i Stils bild, utom i söder under fenan, där sanden går ned till y 188 så att han kommer runt tången
             *vatten_093('sandbanken'),
             *skalets_kant(),
-            vagg(186, 80, 46, 34),                      # nacken, från huvudet in under skalet
-            vagg(288, 150, 32, 14),                     # den andra framfenan, delvis utanför bild
+            # 172 (lev171): Stils nya sköldpadda. Den korta tjocka halsen ur skalets västra spets, och armen till fenan
+            vagg(172, 50, 60, 44),                      # halsen, från huvudet in under skalet
+            vagg(232, 108, 40, 24),                     # armen till fenan
             # skalet och halsen står i rummets bild, och sköldpaddan (rummets innehåll) är en markör baktill på skalet
             sak('skoldpadda', 262, 24, 30, 14),
-            # huvudet och fenan där Stil ritade dem (mitt 150, 92 och 222, 150)
-            bildplats('huvud_plats', 98, 64, 96, 64),
-            bildplats('fena_plats', 186, 132, 72, 36),
+            # huvudet (96 × 80) och fenan (72 × 64) där Stil ritade dem (LASMIG_171)
+            bildplats('huvud_plats', 120, 46, 96, 80),
+            bildplats('fena_plats', 196, 106, 72, 64),
             sak('skylt_skal', 262, 60, 36, 18, sida='alla'),
-            sak('skoldpadda_huvud', 114, 72, 72, 42, sida='alla'),
-            sak('skoldpadda_fena', 192, 138, 60, 16, sida='alla'),
-            plats('under_fenan', 222, 162), plats('bakom_fenan', 236, 130),
-            plats('under_huvudet', 148, 128), plats('bakom_huvudet', 160, 60),
+            sak('skoldpadda_huvud', 134, 54, 72, 50, sida='alla'),
+            sak('skoldpadda_fena', 206, 120, 44, 46, sida='alla'),
+            plats('under_fenan', 230, 160), plats('bakom_fenan', 254, 146),
+            plats('under_huvudet', 150, 126), plats('bakom_huvudet', 156, 28),
             # tången under fenan, med plats att gå runt tussarna (Stils tussar är 16 breda)
             sak('tang_1', 176, 172, 16, 14, sida='alla'), sak('tang_2', 244, 172, 16, 14, sida='alla'),
             sak('tang_3', 268, 170, 16, 14, sida='alla'),
             sak('skalkant', 250, 128, 34, 12, sida='under'),
-            # fenan som trappa: målet står vid fenans framkant, där Stils bild visar den (fena_plats 186, 132, 72 × 36).
+            # fenan som trappa: målet står vid fenans framkant, där Stils bild visar den (fena_plats 196, 106, 72 × 64).
+            # 172: Stils förslag (200, 140, 40, 12) för den nya fenan.
             # Förut stod det vid handleden bakom skalkanten, och han fick gå runt för att nå det (den vuxnes spelning 19/11). Hindren
             # är desamma: rutan ligger inne i fenan, som redan är ett hinder.
-            sak('fena_trappa', 206, 146, 32, 10, sida='under'),
+            sak('fena_trappa', 200, 140, 40, 12, sida='under'),
             # 110.6 och 112.2: öppen sand i nordväst, så att ankaret studsar i en synlig båge från där han står vid SKÖLD
             sak('ankare', 36, 64, 24, 22, sida='alla'),
         ],

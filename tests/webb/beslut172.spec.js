@@ -1,0 +1,112 @@
+// Beslut 171 och 172: lev170 (ön utan huvud före PADDA) och lev171 (sköldpaddan ritad om), med sandbankens nya karta.
+// Skärmdumparna (ön före och efter PADDA, sandbanken och eftertextens kort) går till den vuxne.
+import { test, expect } from './hjalp/klocka.js';
+import { readFileSync } from 'node:fs';
+
+const kap = (id) => JSON.parse(readFileSync(new URL(`../../content/den-gomda-dalen/${id}.json`, import.meta.url), 'utf8'));
+const karta = (id) => JSON.parse(readFileSync(new URL(`../../kartor/den-gomda-dalen/${id}.tmj`, import.meta.url), 'utf8'));
+
+test.beforeEach(({}, info) => { test.skip(!['mac-helskarm', 'ipad-10', 'mac-safari'].includes(info.project.name), 'tre projekt räcker'); });
+
+/** En sparning i en scen, och spelet startat där. */
+async function starta(page, kapitelId, scenId, steg = 0) {
+  const k = kap(kapitelId);
+  const scen = k.scener.findIndex((s) => s.id === scenId);
+  await page.goto(`./?snabb&ny&kapitel=${kapitelId}`);
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.evaluate(({ kapitelId, scenId, scen, steg, pass }) => {
+    const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
+    Object.assign(av, { kapitelId, scen, scenId, steg, startad: steg > 0, pass });
+    t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'];
+    t.installningar = { ...(t.installningar || {}), allaKapitelOppna: true };
+    t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
+    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+  }, { kapitelId, scenId, scen, steg, pass: k.scener[scen].pass });
+  await page.goto(`./?snabb&kapitel=${kapitelId}`);
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.click('.start-knapp');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe(scenId);
+}
+const rum = (page, fn, arg) => page.evaluate(([f, a]) => new Function('r', 'a', `return (${f})(r, a)`)(window.__ORDSTAVEN.spel.scene.getScene('Rum'), a), [fn.toString(), arg]);
+/** Visar ett rum med spelets provaVisa, igen om spelets egen start hann rita sitt rum. */
+async function visa(page, a, klar) {
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate((x) => window.__ORDSTAVEN.provaVisa(x), a);
+    await page.waitForTimeout(400);
+    if (await rum(page, klar.f, klar.arg)) return;
+  }
+  throw new Error(`rummet ${a.rum} visades inte`);
+}
+const dold = { content: '.pass-slut, #skarm, #plattan, #tanke, #molnet { visibility: hidden !important; }' };
+
+test('172: sandbankens karta passar Stils nya huvud och fena, och han kan gå till alla fyra platserna i k3_fenan', async ({ page }) => {
+  test.setTimeout(180000);
+  // kartan efter LASMIG_171
+  const o = Object.fromEntries(karta('sandbanken').layers.flatMap((l) => l.objects || []).filter((x) => x.name).map((x) => [x.name, x]));
+  expect([o.huvud_plats.x, o.huvud_plats.y, o.huvud_plats.width, o.huvud_plats.height]).toEqual([120, 46, 96, 80]);
+  expect([o.fena_plats.x, o.fena_plats.y, o.fena_plats.width, o.fena_plats.height]).toEqual([196, 106, 72, 64]);
+  // platsernas mitt där Stil ritade korten
+  const mitt = (id) => [o[id].x + o[id].width / 2, o[id].y + o[id].height / 2];
+  expect(mitt('under_huvudet')).toEqual([150, 126]);
+  expect(mitt('bakom_huvudet')).toEqual([156, 28]);
+  expect(mitt('under_fenan')).toEqual([230, 160]);
+  expect(mitt('bakom_fenan')).toEqual([254, 146]);
+  // läsvalet har de fyra platserna (lägesorden avgör: UNDER två, FENAN två, UNDER FENAN en)
+  const fenan = kap('kap-03').pussel.find((p) => p.id === 'k3_fenan');
+  const alt = JSON.stringify(fenan);
+  for (const id of ['under_huvudet', 'bakom_huvudet', 'under_fenan', 'bakom_fenan']) expect(alt).toContain(id);
+
+  const sc = kap('kap-03').scener.find((s) => s.id === 'k3s05_sandbanken');
+  await starta(page, 'kap-03', 'k3s05_sandbanken', sc.steg.findIndex((s) => s.pussel_id === 'k3_fenan'));
+  // instruktionen ("Var är flaskan? Gå dit det står!") står på läsplattan: förbi den, så att han kan gå
+  for (let i = 0; i < 30 && (await page.evaluate(() => window.__ORDSTAVEN.fryst())); i++) { await page.locator('#plattan:not([hidden]) :is(.vidare, .replik-ruta)').first().click({ timeout: 300 }).catch(() => {}); await page.waitForTimeout(300); }
+  expect(await page.evaluate(() => window.__ORDSTAVEN.fryst())).toBe(false);
+  await page.waitForTimeout(1000);
+  // bilderna: Stils nya mått, på sina platser
+  const bilder = await rum(page, (R) => ['skoldpadda_huvud', 'skoldpadda_fena'].map((id) => { const g = R.ritade.get(id); return g?.frame ? { id, ram: g.frame.name, b: g.frame.width, h: g.frame.height } : { id }; }));
+  expect(bilder).toEqual([
+    { id: 'skoldpadda_huvud', ram: 'skoldpadda_huvud_vilar', b: 96, h: 80 },
+    { id: 'skoldpadda_fena', ram: 'skoldpadda_fena_sanden', b: 72, h: 64 },
+  ]);
+  await page.addStyleTag({ content: '.pass-slut, #skarm { visibility: hidden !important; }' });
+  await page.screenshot({ path: 'test-results/beslut172-sandbanken.png' });
+  // han går från starten till varje plats (som spelaren: dit han trycker), och kommer fram
+  const start = await page.evaluate(() => window.__ORDSTAVEN.position());
+  for (const id of ['under_huvudet', 'bakom_huvudet', 'under_fenan', 'bakom_fenan']) {
+    await rum(page, (R, s) => { R.pos.x = s.x; R.pos.y = s.y; }, start);
+    const mal = await rum(page, (R, i) => { const f = R.standplats(R.ruta(i)); window.__ORDSTAVEN.gaMot(f.x, f.y); return f; }, id);
+    // framme = spelet säger att han står vid platsen (bubblan står där, och ett tryck väljer den)
+    await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.nara()), { timeout: 15000, message: `${id}: kommer inte fram till ${JSON.stringify(mal)}` }).toBe(id);
+  }
+});
+
+test('171.1: ön före och efter PADDA (lev170 och lev171), och huvudet på ön i pass 2', async ({ page }) => {
+  test.setTimeout(120000);
+  await starta(page, 'kap-03', 'k3s03_hornet', 0);
+  await page.waitForTimeout(2000);
+  const r = kap('kap-03').rum.find((x) => x.id === 'floden');
+  const a = { rum: 'floden', tillstand: 'on', visade: r.innehall.map((y) => (typeof y === 'string' ? y : y.id)), mitt: { x: 455, y: 290 } };
+  const ram = { f: (R) => R.ritade.get('on')?.frame?.name ?? null };
+  await visa(page, { ...a, lost: [] }, ram);
+  expect(await rum(page, ram.f)).toBe('on_floden_fore');
+  await page.addStyleTag(dold);
+  await page.screenshot({ path: 'test-results/beslut172-on-fore-padda.png' });
+  await visa(page, { ...a, lost: ['k3_skylten_2'] }, { f: (R) => R.ritade.get('on')?.frame?.name === 'on_floden' });
+  await page.screenshot({ path: 'test-results/beslut172-on-efter-padda.png' });
+});
+
+test('171.3: eftertextens kort för sköldpaddan har det nya huvudet', async ({ page }) => {
+  test.setTimeout(240000);
+  const sc = kap('kap-05').scener.find((s) => s.id === 'k5s08_slutet');
+  await starta(page, 'kap-05', 'k5s08_slutet', sc.steg.findIndex((st) => st.bild === 'slut_staven'));
+  const titel = () => page.locator('#eftertext.eftertext-kort .titel').textContent({ timeout: 300 }).catch(() => null);
+  for (let i = 0; i < 120 && (await titel()) !== 'SKÖLDPADDAN'; i++) {
+    if (await page.locator('#plattan:not([hidden]) .vidare').isVisible().catch(() => false)) await page.locator('#plattan .vidare').click({ timeout: 500 }).catch(() => {});
+    else await page.locator('#eftertext .vidare').click({ timeout: 500 }).catch(() => {});
+    await page.waitForTimeout(400);
+  }
+  expect(await titel()).toBe('SKÖLDPADDAN');
+  await page.waitForTimeout(800);
+  expect(await rum(page, (R) => R.kort?.c.list[1]?.frame?.name ?? null)).toBe('skoldpadda_huvud_vatten_01');
+  await page.screenshot({ path: 'test-results/beslut172-eftertext-skoldpaddan.png' });
+});
