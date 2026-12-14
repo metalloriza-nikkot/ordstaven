@@ -402,3 +402,59 @@ test('169: på ön syns sköldpaddans huvud och berget när den visar berget', a
   expect(syns.huvud, 'huvudet syns').toBe(true);
   expect(syns.berg, 'berget syns').toBe(true);
 });
+
+// 168.5.4 och 169.2 (lev168): dalen vaknar. När äggen har kläckts äter långhalsen ur kronan, taggryggen dricker vid
+// dammen och hornnosen gäspar och sover (kartans sysslor). I dalen i färg står blommorna runt trädet, två ungar jagar
+// varandra runt stenen, och flygödlan glider över
+test('169: dalen lever när den har vaknat', async ({ page }) => {
+  test.setTimeout(120000);
+  await starta(page, 'kap-05', 'k5s07_avskedet', 0);
+  await page.waitForTimeout(2000);
+  const visa = async (mitt) => {
+    for (let i = 0; i < 8; i++) {
+      await page.evaluate((m) => window.__ORDSTAVEN.provaVisa({ rum: 'dal_dalen', tillstand: 'farg', visade: ['k5_bo1', 'k5_bo2', 'k5_bo3'], mitt: m, lost: ['k5_bo1', 'k5_bo2', 'k5_bo3'] }), mitt);
+      if ((await rum(page, (R) => R.rumId)) === 'dal_dalen') return;
+      await page.waitForTimeout(400);
+    }
+  };
+  await visa({ x: 172, y: 70 });
+  await rum(page, (R) => { R.regiLogg.length = 0; R.sysslaNu = null; });
+  await page.waitForTimeout(1500);
+  const ramar = new Set();
+  for (let i = 0; i < 12; i++) { ramar.add(await rum(page, (R) => R.ritade.get('langhals')?.frame?.name)); await page.waitForTimeout(200); }
+  expect([...ramar].filter((n) => /^langhals_ater_hoger_0[123]$/.test(n)).length, `långhalsen äter: ${[...ramar]}`).toBeGreaterThanOrEqual(2);
+  const lh = await rum(page, (R) => { const g = R.ritade.get('langhals'); return { botten: Math.round(g.getBounds().bottom) }; });
+  expect(lh.botten, 'långhalsens fot 12 px högre än förut (78)').toBe(78);
+  await page.screenshot({ path: 'test-results/beslut169-dalen-langhalsen.png' });
+  await visa({ x: 690, y: 90 });
+  await page.waitForTimeout(1500);
+  const tg = new Set();
+  for (let i = 0; i < 10; i++) { tg.add(await rum(page, (R) => R.ritade.get('taggrygg')?.frame?.name)); await page.waitForTimeout(200); }
+  expect([...tg].some((n) => /^taggrygg_dricker_hoger_0[23]$/.test(n)), `taggryggen dricker: ${[...tg]}`).toBe(true);
+  expect(await rum(page, (R) => !!R.ritade.get('dalen_damm')?.active)).toBe(true);
+  await page.screenshot({ path: 'test-results/beslut169-dalen-dammen.png' });
+  await visa({ x: 540, y: 140 });
+  await page.waitForTimeout(5000);
+  const logg = await rum(page, (R) => R.regiLogg.join('\n'));
+  expect(logg).toContain('blommorna står utslagna');
+  expect(logg).toContain('ungarna skuttar runt stenen');
+  expect(logg).toContain('flygödlan glider över dalen');
+  await page.screenshot({ path: 'test-results/beslut169-dalen-stenen.png' });
+});
+
+// 168.3.4 och 169 (lev168): i isgrottans galleri står Farfars kompassros i isen vid gåtans tre rader och glimtar, och
+// molnet har en räknare med en ram per rad (gå-stegen gata_1–3)
+test('169: kompassrosorna vid gåtans rader och räknaren i molnet', async ({ page }) => {
+  test.setTimeout(120000);
+  const steg = kap('kap-04').scener.find((s) => s.id === 'k4s03_galleriet').steg.findIndex((s) => s.mal === 'gata_1');
+  await starta(page, 'kap-04', 'k4s03_galleriet', steg);
+  await expect.poll(async () => { await vidare(page); return page.locator('#tanke:not([hidden]) .moln-ramar').count(); }, { timeout: 20000, intervals: [400] }).toBe(1);
+  await expect(page.locator('#tanke .moln-ramar')).toHaveAttribute('data-antal', '3');
+  await expect(page.locator('#tanke .moln-ramar')).toHaveAttribute('data-gjorda', '0');
+  const rosor = await rum(page, (R) => R.rumsLiv?.bilder.filter((b) => b.active && /^kompassros_is_/.test(b.frame.name)).map((b) => [b.x, b.y]));
+  expect(rosor).toEqual([[20, 74], [322, 22], [430, 180]]);
+  const ramar = new Set();
+  for (let i = 0; i < 30; i++) { ramar.add(await rum(page, (R) => R.rumsLiv?.bilder[0]?.frame?.name)); await page.waitForTimeout(100); }
+  expect([...ramar].sort()).toEqual(['kompassros_is_01', 'kompassros_is_02', 'kompassros_is_03']);
+  await page.screenshot({ path: 'test-results/beslut169-galleriet.png' });
+});

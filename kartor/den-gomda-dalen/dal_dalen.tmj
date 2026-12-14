@@ -11,7 +11,7 @@
  "infinite": false,
  "compressionlevel": -1,
  "nextlayerid": 2,
- "nextobjectid": 26,
+ "nextobjectid": 29,
  "properties": [
   {
    "name": "bild",
@@ -137,7 +137,7 @@
      "name": "langhals",
      "type": "figur",
      "x": 140,
-     "y": 26,
+     "y": 14,
      "width": 64,
      "height": 64,
      "rotation": 0,
@@ -151,7 +151,7 @@
       {
        "name": "bild_sedan",
        "type": "string",
-       "value": "langhals_glad_hoger_01"
+       "value": "langhals_ater_hoger_01"
       },
       {
        "name": "dekor",
@@ -162,6 +162,21 @@
        "name": "sedan",
        "type": "string",
        "value": "k5_bo1"
+      },
+      {
+       "name": "syssla",
+       "type": "string",
+       "value": "langhals_ater_hoger_01,langhals_ater_hoger_01,langhals_ater_hoger_02,langhals_ater_hoger_03,langhals_ater_hoger_02"
+      },
+      {
+       "name": "syssla_ms",
+       "type": "int",
+       "value": 400
+      },
+      {
+       "name": "syssla_sedan",
+       "type": "bool",
+       "value": true
       }
      ]
     },
@@ -169,8 +184,8 @@
      "id": 8,
      "name": "taggrygg",
      "type": "figur",
-     "x": 652,
-     "y": 42,
+     "x": 646,
+     "y": 50,
      "width": 64,
      "height": 48,
      "rotation": 0,
@@ -184,7 +199,7 @@
       {
        "name": "bild_sedan",
        "type": "string",
-       "value": "taggrygg_glad_vanster_01"
+       "value": "taggrygg_dricker_hoger_01"
       },
       {
        "name": "dekor",
@@ -195,6 +210,21 @@
        "name": "sedan",
        "type": "string",
        "value": "k5_bo2"
+      },
+      {
+       "name": "syssla",
+       "type": "string",
+       "value": "taggrygg_dricker_hoger_01,taggrygg_dricker_hoger_02,taggrygg_dricker_hoger_03"
+      },
+      {
+       "name": "syssla_ms",
+       "type": "int",
+       "value": 400
+      },
+      {
+       "name": "syssla_sedan",
+       "type": "bool",
+       "value": true
       }
      ]
     },
@@ -217,7 +247,7 @@
       {
        "name": "bild_sedan",
        "type": "string",
-       "value": "hornnos_glad_vanster_01"
+       "value": "hornnos_gaspar_vanster_01"
       },
       {
        "name": "dekor",
@@ -228,6 +258,21 @@
        "name": "sedan",
        "type": "string",
        "value": "k5_bo3"
+      },
+      {
+       "name": "syssla",
+       "type": "string",
+       "value": "hornnos_gaspar_vanster_01,hornnos_gaspar_vanster_01,hornnos_gaspar_vanster_02,hornnos_gaspar_vanster_03,hornnos_sover_vanster_01,hornnos_sover_vanster_01,hornnos_sover_vanster_02,hornnos_sover_vanster_02,hornnos_sover_vanster_01,hornnos_sover_vanster_01,hornnos_sover_vanster_02,hornnos_sover_vanster_02,hornnos_sover_vanster_01,hornnos_sover_vanster_01,hornnos_sover_vanster_02,hornnos_sover_vanster_02"
+      },
+      {
+       "name": "syssla_ms",
+       "type": "int",
+       "value": 450
+      },
+      {
+       "name": "syssla_sedan",
+       "type": "bool",
+       "value": true
       }
      ]
     },
@@ -654,6 +699,90 @@
      "height": 32,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 26,
+     "name": "dalen_damm",
+     "type": "sak",
+     "x": 702,
+     "y": 86,
+     "width": 48,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "dalen_damm"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "dalen_ring",
+     "type": "sak",
+     "x": 700,
+     "y": 95,
+     "width": 16,
+     "height": 8,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bara_i",
+       "type": "string",
+       "value": "farg"
+      },
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "efx_ring_dal_01"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "syssla",
+       "type": "string",
+       "value": "efx_ring_dal_01,efx_ring_dal_02,efx_ring_dal_03"
+      },
+      {
+       "name": "syssla_ms",
+       "type": "int",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "name": "dalen_sten",
+     "type": "sak",
+     "x": 529,
+     "y": 144,
+     "width": 22,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bild",
+       "type": "string",
+       "value": "dalen_sten"
+      },
+      {
+       "name": "dekor",
+       "type": "bool",
+       "value": true
+      }
+     ]
     }
    ]
   }

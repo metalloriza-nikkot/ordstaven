@@ -4992,7 +4992,7 @@ export class Rum extends Phaser.Scene {
       for (const g of this.hogaBilder) g.destroy(); this.hogaBilder.clear(); this.animerade = []; this.figurSkuggor = [];
       // 158.3: formeln vid roten står kvar när rummet ritas om efter svaret (baronen flyttar till marken)
       const rotImg = this.rotFormel?.img; if (rotImg) this.lagerObjekt.remove(rotImg, false);
-      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); if (rotImg?.active) this.lagerObjekt.add(rotImg); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear(); this.vitaGlimtar?.forEach((g) => g.slinga?.remove()); this.vitaGlimtar?.clear();
+      this.lagerObjekt.removeAll(true); this.lagerLjust.removeAll(true); if (rotImg?.active) this.lagerObjekt.add(rotImg); this.ritade.clear(); this.markerade.clear(); this.ritadeDelar.clear(); this.markramar?.clear(); this.vitaGlimtar?.forEach((g) => g.slinga?.remove()); this.vitaGlimtar?.clear(); this.rumsLivStopp();
       this.sysslaNu = null; // sysslorna startas igen med de nya bilderna (livTick)
       this.ringarNu = null; this.ringSlinga?.remove(); this.ringSlinga = null; this.lagerRingar.removeAll(true);
       this.pekarRingNu?.slinga?.remove(); this.pekarRingNu = null;
@@ -5065,6 +5065,10 @@ export class Rum extends Phaser.Scene {
     if (this.sitter) { const id = this.sitter.id; this.sitter = null; if (!v.nyttRum) this.sattSig(id); }
     this.ritaLjus();
     this.placera();
+    // 169 (lev168): dalen lever när den har vaknat
+    if (this.harRum && this.rumId === 'dal_dalen' && this.tillstand === 'farg' && !this.rumsLiv) this.k5DalensLiv(false);
+    // 168.3.4 (lev168): Farfars kompassros i isen vid gåtans tre rader
+    if (this.harRum && this.rumId === 'berget_galleriet' && !this.rumsLiv) this.k4Kompassrosor();
     this.b.vidAndring?.();
   }
 
@@ -7155,10 +7159,116 @@ export class Rum extends Phaser.Scene {
     if (boll?.active) this.tweens.add({ targets: boll, alpha: 0, delay: TONA - 300, duration: 600, onUpdate: smuts, onComplete: () => boll.destroy() });
     // äggen i dalen kläcks (154.1.5): de står frostiga tills ljuset når dem, spricker, vickar, och en unge kliver ut
     const ms = this.k5AggenKlacks(TONA);
+    // 169 (lev168): dalen lever, och blommorna slår ut i en våg från trädet när ljuset når dem
+    this.time.delayedCall(Math.round(TONA / 2), () => { if (this.rumId === 'dal_dalen') this.k5DalensLiv(true); });
     this.regiFokus = this.k4Punkt('ordtradet');
     this.time.delayedCall(TONA + 600, () => { this.regiFokus = null; });
     this.k4Logg(namn);
     return Math.max(TONA + 600, ms);
+  }
+
+  /**
+   * 169 (lev168, LASMIG_168 §5): dalen lever när den har vaknat. De vuxna har sina sysslor i kartan (långhalsen äter,
+   * taggryggen dricker, hornnosen gäspar och sover), och här är det som inte står still på en plats:
+   * - blommorna runt Ordträdet (blomma_ros och blomma_bla, 11 × 11): med `vag` slår de ut i en våg från trädet
+   *   (01, 02, 03 i 150 ms), annars står de utslagna;
+   * - två ungar som jagar varandra runt stenen (unge_<art>_skuttar_<håll>_01–02, 160 ms per bild);
+   * - flygödlan som glider över dalen från öst till väst (flygodla_<håll>_01–03, 150 ms per bild) med skuggan på marken
+   *   ca 70 px under, ungefär var fjortonde sekund.
+   * Allt står i `dalLiv` och tas bort när rummet ritas om. @param {boolean} vag
+   */
+  k5DalensLiv(vag) {
+    this.rumsLivStopp();
+    const fb = (/** @type {string} */ n) => /** @type {any} */ (foremalsbild(this, n));
+    if (!fb('blomma_ros_03')) return;
+    const liv = /** @type {{ bilder: any[], timrar: any[] }} */ ({ bilder: [], timrar: [] });
+    this.rumsLiv = liv;
+    const smuts = () => { this.smutsig = true; };
+    const lagg = (/** @type {string} */ n, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ lager) => { const b = fb(n); const img = this.add.image(Math.round(x), Math.round(y), b.nyckel, b.ram).setOrigin(0.5, 1); lager.add(img); liv.bilder.push(img); return img; };
+    // blommorna: runt trädets fot och längs stigen västerut
+    const t = this.ruta('ordtradet');
+    if (t) {
+      const tx = t.x + t.b / 2, ty = t.y + t.h;
+      const PLATSER = [[-38, 8], [-24, 18], [30, 12], [44, 4], [-56, -4], [60, -2], [-12, 26], [20, 28], [-74, 18], [78, 18], [-96, 30], [100, 30], [-124, 36]];
+      PLATSER.forEach(([dx, dy], i) => {
+        const sort = i % 2 ? 'bla' : 'ros', x = tx + dx, y = ty + dy;
+        const img = lagg(`blomma_${sort}_${vag ? '01' : '03'}`, x, y, this.lagerObjekt);
+        if (!vag) return;
+        const fore = Math.round(Math.hypot(dx, dy) * 8);
+        [2, 3].forEach((n, k) => liv.timrar.push(this.time.delayedCall(fore + k * 150, () => { const b = fb(`blomma_${sort}_0${n}`); if (img.active && b) { img.setTexture(b.nyckel, b.ram); smuts(); } })));
+      });
+      this.regiLogg.push(`blommorna ${vag ? 'slår ut' : 'står utslagna'}`);
+    }
+    // två ungar som jagar varandra runt stenen
+    const sten = this.ruta('dalen_sten');
+    const ARTER = ['langhals', 'taggrygg'].filter((a) => fb(`unge_${a}_skuttar_hoger_01`));
+    if (sten && ARTER.length) {
+      const sx = sten.x + sten.b / 2, sy = sten.y + sten.h - 4;
+      const ungar = ARTER.map((a, i) => ({ a, v: i * Math.PI, img: lagg(`unge_${a}_skuttar_hoger_01`, sx, sy, this.lagerFigurer) }));
+      let bild = 0, tid = 0;
+      liv.timrar.push(this.time.addEvent({ delay: 80, loop: true, callback: () => {
+        tid += 80; if (tid % 160 === 0) bild = 1 - bild;
+        for (const u of ungar) {
+          if (!u.img.active) continue;
+          const v0 = u.v; u.v += 0.11;
+          const x = sx + Math.cos(u.v) * 26, y = sy + Math.sin(u.v) * 10;
+          const dx = Math.cos(u.v) - Math.cos(v0), dy = Math.sin(u.v) - Math.sin(v0);
+          const hall = Math.abs(dx) * 26 >= Math.abs(dy) * 10 ? (dx > 0 ? 'hoger' : 'vanster') : (dy > 0 ? 'ner' : 'upp');
+          const b = fb(`unge_${u.a}_skuttar_${hall}_0${bild + 1}`) ?? fb(`unge_${u.a}_skuttar_hoger_0${bild + 1}`);
+          u.img.setPosition(Math.round(x), Math.round(y)); u.img.fot = Math.round(y);
+          if (b) u.img.setTexture(b.nyckel, b.ram);
+        }
+        this.sorteraFigurer(); smuts();
+      } }));
+      this.regiLogg.push('ungarna skuttar runt stenen');
+    }
+    // flygödlan glider över dalen, med skuggan på marken
+    if (fb('flygodla_vanster_01')) {
+      const B = this.storlek?.bredd ?? 960;
+      const flyg = () => {
+        const f = lagg('flygodla_vanster_01', B + 30, 44, this.lagerLuft);
+        const sk = fb('flygodla_skugga') ? lagg('flygodla_skugga', B + 30, 114, this.lagerObjekt).setAlpha(0.6) : null;
+        const ramar = ['01', '02', '03', '02']; let i = 0;
+        const slag = this.time.addEvent({ delay: 150, loop: true, callback: () => { i = (i + 1) % 4; const b = fb(`flygodla_vanster_${ramar[i]}`); if (f.active && b) f.setTexture(b.nyckel, b.ram); } });
+        liv.timrar.push(slag);
+        this.tweens.add({ targets: sk ? [f, sk] : [f], x: -40, duration: 7000, onUpdate: () => { f.x = Math.round(f.x); if (sk) sk.x = f.x; smuts(); },
+          onComplete: () => { slag.remove(); f.destroy(); sk?.destroy(); } });
+        this.regiLogg.push('flygödlan glider över dalen');
+      };
+      liv.timrar.push(this.time.delayedCall(vag ? 2500 : 4000, flyg));
+      liv.timrar.push(this.time.addEvent({ delay: 14000, loop: true, callback: flyg }));
+    }
+    smuts();
+  }
+
+  /**
+   * 168.3.4 (lev168, LASMIG_168 §2): Farfars kompassros ristad i isen vid gåtans tre rader i isgrottans galleri, där
+   * rummet har hans lilla stjärna (21 × 21, centrerad). Rosen syns hela tiden och glimtar: 01 i 1200 ms, sedan 02, 03
+   * och 02 i 90 ms var. Ingen glimt i snabbläget (bara rosen).
+   */
+  k4Kompassrosor() {
+    this.rumsLivStopp();
+    const fb = (/** @type {string} */ n) => /** @type {any} */ (foremalsbild(this, n));
+    if (!fb('kompassros_is_01')) return;
+    const liv = /** @type {{ bilder: any[], timrar: any[] }} */ ({ bilder: [], timrar: [] });
+    this.rumsLiv = liv;
+    const PLATSER = [[20, 74], [322, 22], [430, 180]];
+    const rosor = PLATSER.map(([x, y]) => { const b = fb('kompassros_is_01'); const img = this.add.image(x, y, b.nyckel, b.ram).setOrigin(0.5, 0.5); this.lagerObjekt.add(img); liv.bilder.push(img); return img; });
+    const satt = (/** @type {string} */ n) => { const b = fb(n); for (const r of rosor) if (r.active && b) r.setTexture(b.nyckel, b.ram); this.smutsig = true; };
+    const TAKT = [[1200, '02'], [90, '03'], [90, '02'], [90, '01']];
+    let i = 0;
+    const steg = () => { const [ms, n] = TAKT[i]; i = (i + 1) % TAKT.length; liv.timrar.push(this.time.delayedCall(ms, () => { if (this.rumsLiv !== liv) return; satt(`kompassros_is_${n}`); steg(); })); };
+    steg();
+    this.regiLogg.push('kompassrosorna i isen');
+    this.smutsig = true;
+  }
+
+  /** Rummets liv (dalen som vaknar, kompassrosorna i isgrottan) tas bort: bilderna och timrarna. */
+  rumsLivStopp() {
+    const liv = this.rumsLiv; this.rumsLiv = null;
+    if (!liv) return;
+    for (const t of liv.timrar) t?.remove?.();
+    for (const b of liv.bilder) { this.tweens.killTweensOf(b); if (b.active) b.destroy(); }
   }
 
   /**
@@ -8289,7 +8399,8 @@ export class Rum extends Phaser.Scene {
    */
   livTick() {
     const syns = (/** @type {any} */ o) => o.x + o.b > this.kamera.x && o.x < this.kamera.x + RUM.bredd && o.y + o.h > this.kamera.y && o.y < this.kamera.y + RUM.hojd;
-    const med = this.objekt.filter((o) => o.syssla && /** @type {any} */ (this.ritade.get(o.id))?.active && foremalsbild(this, o.syssla[0]));
+    // 169 (lev168): en syssla med syssla_sedan börjar först när figuren har fått sin bild_sedan (dalens vuxna)
+    const med = this.objekt.filter((o) => o.syssla && (!o.sysslaSedan || this.bytta.has(o.id)) && /** @type {any} */ (this.ritade.get(o.id))?.active && foremalsbild(this, o.syssla[0]));
     const ror = med.filter(syns).slice(0, 2).map((o) => o.id);
     const nyckel = `${this.rumId}:${ror.join(',')}`;
     if (med.length && nyckel !== this.sysslaNu) {

@@ -189,6 +189,8 @@ export function lasKarta(tmj) {
       if (egen.blas_vid) { const [bx, by] = String(egen.blas_vid).split(',').map(Number); if (Number.isFinite(bx) && Number.isFinite(by)) ut.blasVid = { x: bx, y: by }; }
       // en figurs syssla (103.3.6): bilderna som växlar (minst 400 ms per bild), och att den vinkar när han kommer nära
       if (egen.syssla) { ut.syssla = String(egen.syssla).split(',').map((x) => x.trim()).filter(Boolean); ut.sysslaMs = Math.max(400, Number(egen.syssla_ms) || 500); }
+      // 169 (lev168): syssla_sedan = sysslan gäller bara när figuren har fått sin bild_sedan (dalens vuxna när ägget har kläckts)
+      if (egen.syssla_sedan) ut.sysslaSedan = true;
       if (egen.nara) ut.nara = true;
       // ring (104.7) = en plats han kan välja i ett läsval i rummet: Stils vita ring syns där medan läsvalet pågår
       if (egen.ring) ut.ring = true;

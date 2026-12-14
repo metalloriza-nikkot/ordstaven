@@ -2378,8 +2378,9 @@ export function skapaSpel(d) {
     // efter en dialog står målet kvar i molnet nere till vänster, med en bild och instruktionen, tills han är
     // framme. Efter ca 15 s nosar ungen mot målet, och följer ungen inte med än glimtar målet (beslut 31.2, 39.4)
     const instr = molnetsRad(instruktionFore(st));
-    // 158.7: mellan pussel som är flera av samma sak (äggen) står ramarna i molnet, också utan instruktion
-    const ramarNu = instr ? null : raknareISteget();
+    // 158.7: mellan pussel som är flera av samma sak (äggen) står ramarna i molnet, också utan instruktion. 169.1:
+    // också med instruktionen, och för gå-steg (gåtans rader: "Tre rader glimmar i isen. Hitta alla tre!")
+    const ramarNu = raknareISteget();
     const iMolnet = !!instr || !!ramarNu;
     if (ramarNu) logg.handelse('moln', `räknaren: ${ramarNu.gjorda} av ${ramarNu.bilder.length} ramar fyllda`);
     malNu = st.mal;
