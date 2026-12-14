@@ -215,7 +215,10 @@ test.describe('168.2.4 i iPadens fönster', () => {
   });
   test('168.2.4: de strukna raderna på lappen i mästarprovet har ett streck per rad', async ({ page }) => {
     test.setTimeout(120000);
-    await starta(page, 'kap-05', 'k5s04_glantan', 12, undefined, { strukna: { k5_bit_bak: [0, 1] } });
+    // 168.3.6: mästarprovet stryker inga rader längre. Lappen med strukna rader är framsidan (k5_bit_fram), som öppnas
+    // efter mästarprovet med de tre första raderna strukna
+    const steg = kap('kap-05').scener.find((s) => s.id === 'k5s04_glantan').steg.findIndex((s) => s.typ === 'oppna_lasplatta' && s.pussel_id === 'k5_bit_fram');
+    await starta(page, 'kap-05', 'k5s04_glantan', steg, undefined, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2] } });
     for (let i = 0; i < 40 && !(await page.locator('#plattan .lapp .rad.struken').count()); i++) { await vidare(page); await page.waitForTimeout(300); }
     await page.evaluate(() => new Promise((r) => setTimeout(r, 900)));
     const r = await page.evaluate(strecketPaRaderna);
