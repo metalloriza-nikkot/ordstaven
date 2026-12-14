@@ -188,7 +188,7 @@ test('kapitel 3 pass 2: FEM TUT. INTE TRE., ön vid bryggan, mossan, skylten, sn
   const chiffer = pussel.get('k3_chiffret').chiffer;
   const nyckel = new Map(chiffer.nyckel.map((n) => [n.tecken, n.bokstav]));
   const scener = [];
-  let hornet = 0, chifferBild = false, felSkrivet = false, onSedd = false;
+  let hornet = 0, chifferBild = false, felSkrivet = false, onSedd = false, kramad = false;
   for (let i = 0; i < 500; i++) {
     const [scen, st] = await ev(() => [window.__ORDSTAVEN.scen(), window.__ORDSTAVEN.steg()]);
     if (scen && scener.at(-1) !== scen) scener.push(scen);
@@ -211,6 +211,12 @@ test('kapitel 3 pass 2: FEM TUT. INTE TRE., ön vid bryggan, mossan, skylten, sn
       const p = pussel.get(st.pussel_id); const ratt = (p.varianter[v] || Object.values(p.varianter)[0]).alternativ.find((a) => a.ratt);
       await page.locator(`#plattan .kort[data-id="${ratt.id}"]`).click({ timeout: 1000 }).catch(() => {});
       await page.waitForTimeout(600); continue;
+    }
+    // 169: kramen på ön (skript 168). Ett tryck på ungen kramar den, och passet tar slut
+    if (st?.vantar_pa === 'krama_ungen' && !(await page.locator('#plattan').isVisible())) {
+      await page.waitForFunction(() => !window.__ORDSTAVEN.fryst(), null, { timeout: 10000 }).catch(() => {});
+      const u = await ev(() => { const q = window.__ORDSTAVEN.ungePos(); return window.__ORDSTAVEN.varldTillSkarm(q.x, q.y - 8); });
+      await page.mouse.click(u.x, u.y); kramad = true; await page.waitForTimeout(1200); continue;
     }
     if (await page.locator('#plattan').isVisible()) { await vidare(); await page.waitForTimeout(150); continue; }
     const p = st?.typ === 'pussel' ? pussel.get(st.pussel_id) : null;
@@ -235,6 +241,9 @@ test('kapitel 3 pass 2: FEM TUT. INTE TRE., ön vid bryggan, mossan, skylten, sn
     await page.waitForTimeout(250);
   }
   expect(scener).toEqual(['k3s03_hornet', 'k3s03_bryggan', 'k3s04_on']);
+  // passet tog slut efter kramen (förut räckte det att loopen tog slut)
+  await expect(page.locator('.pass-slut .fortsatt')).toBeVisible();
+  expect(kramad).toBe(true);
   const loggen = await ev(() => window.__ORDSTAVEN.logg());
   // hornet: tre tut var frukost, fem löste pusslet
   expect(loggen).toContain('k3_hornet: 3 tryck');

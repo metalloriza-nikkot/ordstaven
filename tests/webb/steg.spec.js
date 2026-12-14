@@ -1358,11 +1358,21 @@ test('SVÄRD gör staven till ett svärd, och spelaren hugger sig igenom liangå
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 10000 }).toBe('k1s02_lianerna');
   await framTill(page, () => window.__ORDSTAVEN.steg()?.mal === 'stig_genom_hacken' && !window.__ORDSTAVEN.fryst());
   await tryckPa(page, 'stig_genom_hacken');
+  // 168.3.1: "Gå till lianerna!", och där studsar han tillbaka och tänker på bilden i trädet
+  await framTill(page, () => window.__ORDSTAVEN.steg()?.mal === 'lianer' && !window.__ORDSTAVEN.fryst());
+  // lianerna står i högra kanten av rummet, utanför skärmen: han går mot dem (runt den lilla lianen vid hålet), och
+  // när de syns trycker spelaren på dem
+  await page.evaluate(() => { const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const f = r.standplats(r.ruta('lianer')); window.__ORDSTAVEN.gaMot(f.x, f.y); });
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.position().x), { timeout: 15000 }).toBeGreaterThan(440);
+  await tryckPa(page, 'lianer');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.mal !== 'lianer'), { timeout: 15000 }).toBe(true);
   await framTill(page, () => window.__ORDSTAVEN.steg()?.mal === 'trad_med_formel' && !window.__ORDSTAVEN.fryst());
   await tryckPa(page, 'trad_med_formel');
-  await expect(page.locator('#handknapp')).toBeVisible({ timeout: 8000 });
-  await page.keyboard.press('Space');
-  await expect(page.locator('#plattan .replik-ruta .text')).toHaveText(SVARD_INSTR, { timeout: 10000 });
+  // 168.2.3: trycket på trädet betyder gå dit och läs: formeln öppnas direkt, eller med handen om han stod kvar
+  const instr = page.locator('#plattan .replik-ruta .text');
+  await expect(page.locator('#handknapp:not([hidden]), #plattan:not([hidden]) .replik-ruta').first()).toBeVisible({ timeout: 8000 });
+  if (await page.locator('#handknapp').isVisible()) await page.keyboard.press('Space');
+  await expect(instr).toHaveText(SVARD_INSTR, { timeout: 10000 });
   await page.click('#plattan .vidare');
   await expect(page.locator('#plattan .formel-bild')).toBeVisible({ timeout: 8000 });
   for (const b of 'SVÄRD') await bricka(page, b).click();
@@ -2505,7 +2515,7 @@ test('skogsbrynet efter hugget (beslut 66.1): från liangången norrut och öste
   // (så att han kan gå tillbaka direkt)
   await page.evaluate(() => {
     const t = window.__ORDSTAVEN.tillstand(); const a = t.aventyr['den-gomda-dalen'];
-    a.scenId = 'k1s02_lianerna'; a.scen = 1; a.steg = 17; a.visade = { ...(a.visade || {}), skogsbrynet: ['stig_genom_hacken'] };
+    a.scenId = 'k1s02_lianerna'; a.scen = 1; a.steg = 19 /* 168.3.1: två steg till vid lianerna */; a.visade = { ...(a.visade || {}), skogsbrynet: ['stig_genom_hacken'] };
     a.frivilligt = [...new Set([...(a.frivilligt || []), 'k1s03_buskarna'])];
     t.spelare.hjalte.formler = [...new Set([...(t.spelare.hjalte.formler || []), 'SVÄRD'])];
     localStorage.setItem('ordstaven_spar', JSON.stringify(t));

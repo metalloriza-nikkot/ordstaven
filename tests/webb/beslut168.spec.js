@@ -145,8 +145,9 @@ test.describe('168.5.1 med finger', () => {
     const typer = [...(await page.evaluate(() => window.__ORDSTAVEN.logg())).matchAll(/\[hugg\] (\w+): vass_tat_/g)].map((m) => m[1]);
     expect(typer.slice(0, 6)).toEqual(['sida', 'uppifran', 'virvel', 'uppifran', 'sida', 'hopp']);
     const poser = await rum(page, (R) => R.regiLogg.filter((x) => /^pose:hjalte_(virvel|hopp)_/.test(x)));
-    expect(poser.filter((x) => /virvel/.test(x)).length).toBe(8); // två varv
-    expect(poser.filter((x) => /hopp/.test(x)).length).toBe(3);
+    // två varv och hoppets tre bilder, minst: ett tryck i kön kan hinna ge ett hugg till (CI)
+    expect(poser.filter((x) => /virvel/.test(x)).length).toBeGreaterThanOrEqual(8);
+    expect(poser.filter((x) => /hopp/.test(x)).length).toBeGreaterThanOrEqual(3);
   });
 });
 

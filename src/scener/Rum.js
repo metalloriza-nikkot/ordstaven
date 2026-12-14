@@ -1670,7 +1670,7 @@ export class Rum extends Phaser.Scene {
       onYoyo: () => { this.regiLjud('boing'); this.regiLogg.push('hjälten studsar mot lianerna'); },
       onComplete: () => { this.pos = fran; this.placera(); this.smutsig = true; } });
     // ungen biter i lianen, men det går inte
-    this.time.delayedCall(500, () => { if (!this.unge.visible) return; this.biterMal = lian.id; this.stilsRegi('unge_biter'); this.regiLogg.push(`ungen biter i ${lian.id}`); });
+    this.time.delayedCall(200, () => { if (!this.unge.visible) return; this.biterMal = lian.id; this.stilsRegi('unge_biter'); this.regiLogg.push(`ungen biter i ${lian.id}`); });
     // och han tänker på bilden i trädet
     this.time.delayedCall(1100, () => { this.tankeOverHjalten?.('tankebubbla_svard_trad', 2600); this.regiLogg.push('tankebubbla_svard_trad'); });
     return 3800;
