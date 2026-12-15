@@ -118,3 +118,31 @@ test('171.3: eftertextens kort för sköldpaddan har det nya huvudet', async ({ 
   expect(await rum(page, (R) => R.kort?.c.list[1]?.frame?.name ?? null)).toBe('skoldpadda_huvud_vatten_01');
   await page.screenshot({ path: 'test-results/beslut172-eftertext-skoldpaddan.png' });
 });
+
+// 173.4: platskorten säger samma sak som kartan. Ringen (Stils vita ram) står på BAKOM-korten ovanför sakens mitt och på
+// UNDER-korten nedanför, vid fenan och vid huvudet. Det gamla kortet bakom_fenan (lev171) hade ringen till höger om fenan
+test('173.4: ringen på sandbankens platskort står där platsen står i kartan', async ({ page }) => {
+  await page.goto('./?snabb&ny');
+  const ringar = {};
+  for (const id of ['under_huvudet', 'bakom_huvudet', 'under_fenan', 'bakom_fenan']) {
+    const url = 'data:image/png;base64,' + readFileSync(new URL(`../../assets/bildkort/${id}.png`, import.meta.url)).toString('base64');
+    ringar[id] = await page.evaluate(async (src) => {
+      const im = new Image(); im.src = src; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let n = 0, sx = 0, sy = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 230 && d[i + 3] > 200) { const p = i / 4; sx += p % c.width; sy += Math.floor(p / c.width); n++; }
+      return n ? { x: sx / n, y: sy / n, n } : null;
+    }, url);
+  }
+  // korten är utsnittet (100, 14)–(270, 184) av sandbanken, 170 × 170 i 48 × 48: kartans punkt räknas om till kortet
+  const iKort = ([x, y]) => [((x - 100) * 48) / 170, ((y - 14) * 48) / 170];
+  const plats = { under_huvudet: [150, 126], bakom_huvudet: [156, 28], under_fenan: [230, 160], bakom_fenan: [225, 101] };
+  for (const [id, p] of Object.entries(plats)) {
+    expect(ringar[id], `${id}: kortet har en ring`).not.toBeNull();
+    const [kx, ky] = iKort(p);
+    expect(Math.hypot(ringar[id].x - kx, ringar[id].y - ky), `${id}: ringen på kortet står där platsen står i kartan`).toBeLessThanOrEqual(4);
+  }
+  expect(ringar.bakom_fenan.y, 'BAKOM FENAN ovanför UNDER FENAN').toBeLessThan(ringar.under_fenan.y - 8);
+});
