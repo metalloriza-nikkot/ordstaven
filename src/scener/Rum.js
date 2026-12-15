@@ -3067,26 +3067,26 @@ export class Rum extends Phaser.Scene {
   skoldpaddaVisarBerget() {
     let { o, r } = this.foremalOchBild('skoldpadda_huvud');
     const smuts = () => { this.smutsig = true; };
-    let bergX = 13;
-    // 169.1 (168.3.3): på ön (sköldpaddans rygg, rummet on) finns inget huvud i rummet. Huvudet sticker då upp ur vattnet
-    // framför skalet, överst i mitten, och står kvar tills rummet byts. Där puffar det och vänder sig mot berget
+    let bergX = 13, paOn = false;
+    // 169.1 (168.3.3): på ön (sköldpaddans rygg, rummet on) finns inget huvud i kartan. Huvudet är det som regin
+    // skoldpadda_huvud lade i vattnet efter PADDA (Stils läge vid skalets västra kant, 106.3). Den vuxne såg två huvuden
+    // i 0.145.0, eftersom den här regin inte hittade det och lade ett till överst. Finns det inte (efter en omstart mitt
+    // i passet), läggs huvudet där det huvudet står när det har stigit: _vatten_01 med övre vänstra hörnet i (−40, 64)
     if (!o) {
-      // 172.3.2: huvudet ur vattnet (Stils _vatten_01, 96 × 64). _vilar är sedan lev171 80 px högt och har sand under sig
-      const v = foremalsbild(this, 'skoldpadda_huvud_vatten_01') || foremalsbild(this, 'skoldpadda_huvud_vilar');
-      if (!v) return 0;
-      // Ön fyller skärmen, och ovanför skalets främre kant finns bara 2–3 px vatten. _vatten_01 visas därför utan sin
-      // vattenrad (rad 45 och nedåt: ytan och stänken), med underkanten där kanten möter gräset (y 26): huvudet sträcks
-      // upp över skalets kant, och hjässan går ut över skärmens överkant. Ingen sand och inget vatten på gräset
-      const VATTENRAD = 45, UNDERKANT = 26;
-      const k = this.kamera, x = Math.round(k.x + 160), y = Math.round(k.y + UNDERKANT + 64 - VATTENRAD); // bilderna är 96 × 64
-      const img = this.add.image(x, y, v.nyckel, v.ram).setOrigin(0.5, 1);
-      if (/_vatten_/.test(v.ram)) img.setCrop(0, 0, img.width, VATTENRAD);
-      this.lagerObjekt.add(img); this.lagda.push(img);
-      const byt = (/** @type {string} */ n, /** @type {number} */ ms) => this.time.delayedCall(ms, () => { const b = foremalsbild(this, n); if (b && img.active) { img.setTexture(b.nyckel, b.ram); if (/_vatten_/.test(b.ram)) img.setCrop(0, 0, img.width, VATTENRAD); smuts(); } });
-      byt('skoldpadda_huvud_vatten_02', 400); byt('skoldpadda_huvud_vatten_01', 1100); // puffen (Stil: _vatten_02), sedan lugnt igen
-      o = { id: 'skoldpadda_huvud', x: x - 48, y: k.y + UNDERKANT - VATTENRAD, b: 96, h: VATTENRAD }; r = img;
-      this.regiLogg.push('huvudet vid ön');
-      bergX = 28; // på ön syns hela berget i vattnet uppe till vänster (pixlarna 4–45 i Stils bild)
+      let h = /** @type {any} */ (this.k3Huvud);
+      if (!h?.active || !h.frame) {
+        const v = foremalsbild(this, 'skoldpadda_huvud_vatten_01');
+        if (!v) return 0;
+        h = this.add.image(-40, 64, v.nyckel, v.ram).setOrigin(0, 0);
+        this.lagerLuft.add(h); this.k3Huvud = h;
+        this.regiLogg.push('huvudet vid ön');
+      }
+      o = { id: 'skoldpadda_huvud', x: h.x, y: h.y, b: h.width, h: h.height }; r = h;
+      // puffen (Stil: _vatten_02), sedan lugnt igen
+      const byt = (/** @type {string} */ n, /** @type {number} */ ms) => this.time.delayedCall(ms, () => { const b = foremalsbild(this, n); if (b && h.active) { h.setTexture(b.nyckel, b.ram); smuts(); } });
+      byt('skoldpadda_huvud_vatten_02', 400); byt('skoldpadda_huvud_vatten_01', 1100);
+      bergX = 28; // på ön syns hela berget i vattnet uppe till vänster (pixlarna 4–45 i Stils bild), ovanför huvudet
+      paOn = true;
     }
     if (!o || !r?.active) return 0;
     // kramen (Stils hjalte_kramar_unge_ner_01–02, 24 × 28): hjälten och ungen blir en bild en stund
@@ -3104,7 +3104,8 @@ export class Rum extends Phaser.Scene {
     const hem = { x: r.x, y: r.y };
     const dx = Math.sign(this.ungePos.x - (o.x + o.b / 2)) * 6, dy = Math.sign(this.ungePos.y - (o.y + o.h / 2)) * 4;
     this.tweens.add({ targets: r, x: hem.x + dx, y: hem.y + dy, duration: 400, yoyo: true, hold: 250, onUpdate: smuts });
-    this.tweens.add({ targets: r, x: hem.x - 6, duration: 700, delay: 1400, onUpdate: smuts });
+    // på ön står huvudet i skärmens kant: där puffar det bara, och glider inte ut ur bild mot berget
+    if (!paOn) this.tweens.add({ targets: r, x: hem.x - 6, duration: 700, delay: 1400, onUpdate: smuts });
     const k = this.kamera, bx = Math.round(k.x + 26), by = Math.round(k.y + 34);
     // berget som ryker långt bort (109.8, Stils berget_ryker_01–03, 48 × 40): foten där gråboxens triangel hade sin
     // bas, och röken stiger i bilderna (ca 400 ms per bild). Utan Stils bild står gråboxens triangel och rök

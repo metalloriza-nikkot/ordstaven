@@ -381,40 +381,51 @@ test('169: vid lianerna studsar hjälten, ungen biter och tankebubblan visar sv�
 
 // 168.3.3 och 169.3.4: ropet och kramen står nu på ön i slutet av pass 2 (rummet on). Ön har inget huvud i rummet, så
 // regin lägger huvudet i vattnet framför skalet. Huvudet och berget som ryker syns därifrån, inom kamerans bild
-test('169: på ön syns sköldpaddans huvud och berget när den visar berget', async ({ page }) => {
-  test.setTimeout(120000);
-  const sc = kap('kap-03').scener.find((s) => s.id === 'k3s04_on');
-  expect(sc.rum).toBe('on');
-  const i = sc.steg.findIndex((s) => s.bild === 'skoldpadda_visar_berget');
-  expect(i).toBeGreaterThan(0);
-  await starta(page, 'kap-03', 'k3s04_on', i);
-  await rum(page, (R) => { R.regiLogg.length = 0; });
-  for (let k = 0; k < 60 && !(await rum(page, (R) => R.regiLogg.includes('sköldpaddan visar berget'))); k++) { await vidare(page); await page.waitForTimeout(250); }
-  await page.waitForTimeout(2300); // berget har tonats in (1,6 s + 0,6 s), och passets slut har inte kommit än
-  // bilden till den vuxne: passets slutruta döljs i bilden (den kommer efter regin)
-  await page.addStyleTag({ content: '.pass-slut, #skarm { visibility: hidden !important; }' });
-  await page.screenshot({ path: 'test-results/beslut169-on-berget.png' });
-  const syns = await rum(page, (R) => {
-    const k = R.kamera, inne = (g, luft = 0) => { const b = g.getBounds(); return b.x >= k.x - 1 && b.y + luft >= k.y - 1 && b.right <= k.x + 321 && b.bottom <= k.y + 193; };
-    const bilder = R.lagda.filter((g) => g.active && g.frame);
-    const huvud = bilder.find((g) => /^skoldpadda_huvud/.test(g.frame.name)), berg = bilder.find((g) => /^berget_ryker/.test(g.frame.name));
-    // 172.3.2: huvudet ur vattnet (_vatten_01) utan vattenraden. Ön fyller skärmen, så hjässan går ut över överkanten:
-    // det som syns ska stå i bild, underkanten vid skalets kant och inte nere på gräset, och minst hälften ska synas
-    let h = null;
-    if (huvud) {
-      // getBounds räknar hela bilden: det som syns är bildens rader 0 till beskärningens höjd
-      const b = huvud.getBounds(), hojd = huvud.isCropped ? huvud._crop.height : huvud.height, under = b.y + hojd;
-      h = { ram: huvud.frame.name, klippt: huvud.isCropped, x: b.x >= k.x - 1 && b.right <= k.x + 321, under: under - k.y, synligt: (under - Math.max(b.y, k.y)) / hojd, visible: huvud.visible };
+// 169 och 0.145.1: på ön finns ett enda sköldpaddshuvud, i vattnet vid skalets västra kant där Stil lade det (106.3).
+// I 0.145.0 lade berg-regin ett andra huvud överst, eftersom den inte hittade det som PADDA-regin hade lagt. Testet
+// startade då vid berget och såg aldrig PADDA-regin. Nu spelas båda i spelets ordning, och också en omstart vid berget
+for (const [namn, fran] of [['efter PADDA, i spelets ordning', 'skoldpadda_huvud'], ['efter en omstart vid berget', 'skoldpadda_visar_berget']]) {
+  test(`169: på ön syns ett sköldpaddshuvud och berget när den visar berget (${namn})`, async ({ page }) => {
+    test.setTimeout(150000);
+    const sc = kap('kap-03').scener.find((s) => s.id === 'k3s04_on');
+    expect(sc.rum).toBe('on');
+    const i = sc.steg.findIndex((s) => s.bild === fran);
+    expect(i).toBeGreaterThan(0);
+    await starta(page, 'kap-03', 'k3s04_on', i);
+    await rum(page, (R) => { R.regiLogg.length = 0; });
+    if (fran === 'skoldpadda_huvud') {
+      // PADDA-regin i spelet, och sedan berg-regin i samma besök i rummet (som efter snäckorna, chiffret och kramen)
+      for (let k = 0; k < 60 && !(await rum(page, (R) => R.regiLogg.includes('sköldpaddans huvud'))); k++) { await vidare(page); await page.waitForTimeout(250); }
+      await page.waitForTimeout(3600);
+      await rum(page, (R) => { R.skoldpaddaVisarBerget(); });
+    } else {
+      for (let k = 0; k < 60 && !(await rum(page, (R) => R.regiLogg.includes('sköldpaddan visar berget'))); k++) { await vidare(page); await page.waitForTimeout(250); }
     }
-    return { logg: [...R.regiLogg], huvud: h, berg: berg ? inne(berg) && berg.alpha > 0.5 : null, bergX: berg?.x, rum: R.rumId };
+    await page.waitForTimeout(2300); // berget har tonats in (1,6 s + 0,6 s), och passets slut har inte kommit än
+    // bilden till den vuxne: passets slutruta döljs i bilden (den kommer efter regin)
+    await page.addStyleTag({ content: '.pass-slut, #skarm { visibility: hidden !important; }' });
+    await page.screenshot({ path: `test-results/beslut169-on-berget${fran === 'skoldpadda_huvud' ? '' : '-omstart'}.png` });
+    const syns = await rum(page, (R) => {
+      const k = R.kamera, inne = (g, luft = 0) => { const b = g.getBounds(); return b.x >= k.x - 1 && b.y + luft >= k.y - 1 && b.right <= k.x + 321 && b.bottom <= k.y + 193; };
+      // alla bilder i scenen, också inne i lager och behållare
+      const alla = [], ga = (l) => { for (const g of l) { if (g.list) ga(g.list); else alla.push(g); } };
+      ga(R.children.list);
+      const huvuden = alla.filter((g) => g.active && g.visible && g.alpha > 0.1 && /^skoldpadda_huvud/.test(g.frame?.name ?? ''));
+      const berg = alla.find((g) => g.active && /^berget_ryker/.test(g.frame?.name ?? ''));
+      return {
+        logg: [...R.regiLogg], rum: R.rumId,
+        huvuden: huvuden.map((g) => ({ ram: g.frame.name, x: Math.round(g.x), y: Math.round(g.y), klippt: !!g.isCropped })),
+        berg: berg ? inne(berg) && berg.alpha > 0.5 : null,
+      };
+    });
+    expect(syns.rum).toBe('on');
+    expect(syns.logg).toEqual(expect.arrayContaining(['kramen', 'sköldpaddan visar berget']));
+    // ett huvud, ur vattnet (_vatten_01 eller puffen _vatten_02), där Stil lade det och utan beskärning
+    expect(syns.huvuden).toEqual([{ ram: expect.stringMatching(/^skoldpadda_huvud_vatten_0[12]$/), x: expect.any(Number), y: 64, klippt: false }]);
+    expect(syns.huvuden[0].x, 'vid skalets västra kant, och kvar där när regin är klar (ögat i bild)').toBe(-40);
+    expect(syns.berg, 'berget syns').toBe(true);
   });
-  expect(syns.rum).toBe('on');
-  expect(syns.logg).toEqual(expect.arrayContaining(['huvudet vid ön', 'kramen', 'sköldpaddan visar berget']));
-  expect(syns.huvud, 'huvudet syns').toMatchObject({ ram: expect.stringMatching(/^skoldpadda_huvud_vatten_0[12]$/), klippt: true, x: true, visible: true });
-  expect(syns.huvud.under, 'underkanten vid skalets kant, inte på gräset').toBeLessThanOrEqual(30);
-  expect(syns.huvud.synligt, 'minst hälften av huvudet syns').toBeGreaterThanOrEqual(0.5);
-  expect(syns.berg, 'berget syns').toBe(true);
-});
+}
 
 // 168.5.4 och 169.2 (lev168): dalen vaknar. När äggen har kläckts äter långhalsen ur kronan, taggryggen dricker vid
 // dammen och hornnosen gäspar och sover (kartans sysslor). I dalen i färg står blommorna runt trädet, två ungar jagar
