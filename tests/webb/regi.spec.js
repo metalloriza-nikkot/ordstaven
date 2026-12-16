@@ -690,9 +690,11 @@ test('brevhalvan på bryggan (95.7): han tar den, och den ligger inte kvar på b
   await page.screenshot({ path: 'test-results/regi-brevhalvan-tagen.png' });
 });
 
-// @ostadig sedan 16/12: föll två gånger på ipad-10 i den stora kontrollen 49832541170 med samma kod som gick igenom i
-// 49810145533. Lockelsen kom aldrig efter att hjälten ställdes vid fossilet. Följs upp i nattens körningar
-test('lockelsen vid fossilet i gläntan (2.58): ett frivilligt föremål lockar med glimten och klangen, utan text för den vuxne', { tag: '@ostadig' }, async ({ page }) => {
+// 176.3: testet ställde hjälten direkt vid fossilet (r.pos), från kullen till marken nedanför. Spelet byter nivå
+// först vid nästa bildruta, och på en långsam iPad hann lockelsen pröva vägen på kullens nivå före den. Då fanns
+// ingen väg, och lockelsen prövade inte igen medan han stod kvar. En spelare går dit, och då byts nivån i samma
+// bildruta som han flyttar sig. Nu går hjälten dit som när spelaren trycker (175.2: ett test gör det spelaren gör)
+test('lockelsen vid fossilet i gläntan (2.58): ett frivilligt föremål lockar med glimten och klangen, utan text för den vuxne', async ({ page }) => {
   test.setTimeout(60000);
   // stigarna i gläntan: han går mot Farfars skylt (ett mål, alltså går han fritt)
   await sparadI(page, 'kap-01', 'k1s07_stigarna', 1);
@@ -701,12 +703,12 @@ test('lockelsen vid fossilet i gläntan (2.58): ett frivilligt föremål lockar 
     await page.locator('#plattan:not([hidden]) .replik-ruta').click({ timeout: 300 }).catch(() => {});
     return page.evaluate(() => window.__ORDSTAVEN.steg()?.typ);
   }, { timeout: 15000 }).toBe('ga_till');
-  // hjälten ställs en bit från fossilet
+  // hjälten går till en plats en bit från fossilet, som när spelaren trycker där
   await page.evaluate(() => {
     const r = window.__ORDSTAVEN.spel.scene.getScene('Rum'); const o = r.ruta('fossil');
-    r.pos = { x: o.x + o.b / 2 + 30, y: o.y + o.h + 10 }; r.placera();
+    window.__ORDSTAVEN.gaMot(o.x + o.b / 2 + 30, o.y + o.h + 10);
   });
-  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg()), { timeout: 8000 }).toContain('glantan/fossil vid fossil');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg()), { timeout: 20000 }).toContain('glantan/fossil vid fossil');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/lockar-fossil.png' });
   // syns_redan: ingen text för den vuxne
