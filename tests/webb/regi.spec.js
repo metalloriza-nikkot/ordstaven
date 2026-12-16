@@ -690,7 +690,9 @@ test('brevhalvan på bryggan (95.7): han tar den, och den ligger inte kvar på b
   await page.screenshot({ path: 'test-results/regi-brevhalvan-tagen.png' });
 });
 
-test('lockelsen vid fossilet i gläntan (2.58): ett frivilligt föremål lockar med glimten och klangen, utan text för den vuxne', async ({ page }) => {
+// @ostadig sedan 16/12: föll två gånger på ipad-10 i den stora kontrollen 49832541170 med samma kod som gick igenom i
+// 49810145533. Lockelsen kom aldrig efter att hjälten ställdes vid fossilet. Följs upp i nattens körningar
+test('lockelsen vid fossilet i gläntan (2.58): ett frivilligt föremål lockar med glimten och klangen, utan text för den vuxne', { tag: '@ostadig' }, async ({ page }) => {
   test.setTimeout(60000);
   // stigarna i gläntan: han går mot Farfars skylt (ett mål, alltså går han fritt)
   await sparadI(page, 'kap-01', 'k1s07_stigarna', 1);
