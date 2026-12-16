@@ -2,7 +2,7 @@
  "$schema": "schema/ordlistor.schema.json",
  "format": 1,
  "meta": {
-  "version": "0.31",
+  "version": "0.32",
   "datum": "2026-12-05",
   "agare": "Innehåll",
   "textform": "Orden lagras med små bokstäver, formler i versaler. Böjda former (skogen, bron) står med när de används som alternativ.",
@@ -34,7 +34,8 @@
   "andrat_v028": "Beslut 154: ja, nej.",
   "andrat_v029": "Beslut 158.8: frukost.",
   "andrat_v030": "2026-12-08 (beslut 164): ordet djur (lista 3, berättelseord) till ordduellen i kapitel 3.",
-  "andrat_v031": "2026-12-14 (beslut 168.3): orden ljuger, rader, ska och skylt."
+  "andrat_v031": "2026-12-14 (beslut 168.3): orden ljuger, rader, ska och skylt.",
+  "andrat_v032": "2026-12-16 (beslut 174.4): orden håller och munnen."
  },
  "listor": {
   "1": "Korta ljudenliga ord, 2-3 bokstaver, ingen konsonantgrupp, ingen dubbelteckning",
@@ -3897,6 +3898,26 @@
     "berattelseord"
    ],
    "varfor": "Beslut 168.3.2: frågan VILKEN SKYLT LJUGER? står i molnet som läsvalets text."
+  },
+  {
+   "ord": "håller",
+   "lista": 4,
+   "bild": null,
+   "tema": "lästext",
+   "flaggor": [
+    "berattelseord"
+   ],
+   "varfor": "Beslut 174.4: korten i rond 3B i fäktningen (Men du håller den upp och ner!)."
+  },
+  {
+   "ord": "munnen",
+   "lista": 4,
+   "bild": null,
+   "tema": "lästext",
+   "flaggor": [
+    "berattelseord"
+   ],
+   "varfor": "Beslut 174.4: korten i rond 3B i fäktningen (Men du håller den upp och ner!)."
   }
  ]
 }

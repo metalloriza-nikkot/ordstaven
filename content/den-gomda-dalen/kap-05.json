@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Dalen bakom molnen",
-  "version": "0.20",
+  "version": "0.21",
   "datum": "2026-11-27",
   "agare": "Innehåll",
   "kalla": "Berättelsen 22 v0.2.3 och manus 22 v0.2, godkända av den vuxne (130.1 och 2026-11-27).",
@@ -40,7 +40,8 @@
   "andrat_v017": "2026-12-07 (beslut 162.7): efter läsningen vid ROPA en replik som förklarar handgreppet, i samma form som kramen. Väntan och strykningen flyttade till den nya repliken.",
   "andrat_v018": "2026-12-08 (beslut 164.4–164.7): fäktningen får regeln \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\" och rader utan delade nyckelord, och tre repliker före gå-steg är kortade så att de ryms i molnet på iPad.",
   "andrat_v019": "2026-12-08 (beslut 165.4): instruktionen vid roten är \"Läs biten!\". Frågan står i läsvalet och stod två gånger i molnet.",
-  "andrat_v020": "2026-12-14 (beslut 168.3): stövlarna med en fisk (3.5), mästarprovet som ett val k5_stigen (3.6), Farfar och kameran vid vägen ut (3.7) och \"Ni hittade mamma! Håll fram radion!\" (3.8)."
+  "andrat_v020": "2026-12-14 (beslut 168.3): stövlarna med en fisk (3.5), mästarprovet som ett val k5_stigen (3.6), Farfar och kameran vid vägen ut (3.7) och \"Ni hittade mamma! Håll fram radion!\" (3.8).",
+  "andrat_v021": "2026-12-16 (beslut 174.4): rond 3B i fäktningen: \"Jag läser kartan fortare än alla!\" och korten upp och ner, på hatten och i munnen."
  },
  "var_var_vi": [
   {
@@ -1707,17 +1708,17 @@
        "ropar": [
         {
          "talare": "baronen",
-         "text": "Ingen läser fortare än en baron!",
+         "text": "Jag läser kartan fortare än alla!",
          "upplast": true
         }
        ],
        "alternativ": [
         {
-         "text": "Men den är upp och ner!",
+         "text": "Men du håller den upp och ner!",
          "ratt": true
         },
         {
-         "text": "Men den är en hatt!",
+         "text": "Men du håller den på hatten!",
          "vid_fel": {
           "handling": "baronen lägger biten på hatten och poserar",
           "replik": {
@@ -1729,12 +1730,12 @@
          }
         },
         {
-         "text": "Men den är en fisk!",
+         "text": "Men du håller den i munnen!",
          "vid_fel": {
-          "handling": "Herr Skata nafsar efter biten",
+          "handling": "baronen smakar försiktigt på biten och grimaserar",
           "replik": {
            "talare": "baronen",
-           "text": "Skata! Släpp! Den är min!",
+           "text": "Blä! Inte god!",
            "upplast": true
           },
           "syns_redan": true
@@ -1774,7 +1775,7 @@
     "bild": "paraplyet_faller_ihop",
     "syns_redan": true
    },
-   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3. 164.4–164.5 (granskning 15): regeln är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar medan han väljer och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet: spindeln (\"Men där är…\", inte RÄDD), hatten (påståendet \"fin och ny\", korten platt/hög och bo/sko) och stövlarna (påståendet \"fina och rena\", korten blöta/torra och snigel/groda). Vid fel kort säger baronen en kort replik. 168.3.5: i stöveln sticker en fisk upp (Stil), och snigeln är borta. Två egenskaper står kvar (L3).",
+   "anteckning": "Fäktningen (manus 22 v0.2, den vuxne 27/11): fin och artig med bugningar och utfall, men en stav mot ett paraply, och baronen tar det på blodigt allvar. Två utfall per rond, och motorn slumpar ett (ordduell.js), så den som spelar om får oftast andra skryt. Samma nivå i båda utfallen: ord, mening med två egenskaper, och repliken där slutet avgör. Korten läses aldrig upp. Staven rör aldrig baronen, bara paraplyet. Varje fel kort har baronens eget svar (alternativ[].vid_fel, schema 2.63), och utfallets vid_fel är reserven. Segern är att paraplyet fäller ihop sig över baronen (paraplyet_faller_ihop), inte ut och in som i kapitel 3. 164.4–164.5 (granskning 15): regeln är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar medan han väljer och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet: spindeln (\"Men där är…\", inte RÄDD), hatten (påståendet \"fin och ny\", korten platt/hög och bo/sko) och stövlarna (påståendet \"fina och rena\", korten blöta/torra och snigel/groda). Vid fel kort säger baronen en kort replik. 168.3.5: i stöveln sticker en fisk upp (Stil), och snigeln är borta. Två egenskaper står kvar (L3). 174.4 (rond 3B): baronen säger \"Jag läser kartan fortare än alla!\", så DEN i korten pekar på kartan i påståendet. Korten är lika fram till slutet, och slutet avgör (upp och ner, på hatten, i munnen), som i 3A. Bilden bit_upp_och_ner visar biten i baronens händer med något som tydligt har ett upp (Stil, 174.4), så HATTEN och MUNNEN syns vara fel. Inget kort delar ord med påståendet.",
    "instruktion": {
     "talare": "berattare",
     "text": "Vad är rätt?",

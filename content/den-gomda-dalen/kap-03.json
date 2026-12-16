@@ -16,7 +16,7 @@
  },
  "meta": {
   "namn": "Floden",
-  "version": "0.3.14",
+  "version": "0.3.15",
   "datum": "2026-11-25",
   "agare": "Innehåll",
   "kalla": "Manus 19 v0.4.1 (Ön som simmade), godkänt 17/11 (beslut 98–99).",
@@ -37,7 +37,8 @@
   "andrat_v0311": "2026-12-03 (beslut 154): räddningsmusiken i ordduellen, och flodens slinga efter segern.",
   "andrat_v0312": "2026-12-05 (beslut 158.6 och 158.8): skepparen säger Frukost! efter de tre tutarna (en replik han läser själv), och fem ställen säger skylten i stället för hornet. Texten på skylten är densamma, Fem tut. och Inte tre.",
   "andrat_v0313": "2026-12-08 (beslut 164.4–164.5): duellen får Farfars regel \"Baronen säger fel. Visa vad som är rätt!\", frågan \"Vad är rätt?\", en kort replik av baronen vid fel kort, och ronderna skrivna om så att inget kort delar nyckelord med påståendet.",
-  "andrat_v0314": "2026-12-14 (beslut 168.3): sköldpaddans rop, \"Men mamma svarar inte\" och kramen flyttade till ön efter UNDER FENAN, med ropets ljud (3.3)."
+  "andrat_v0314": "2026-12-14 (beslut 168.3): sköldpaddans rop, \"Men mamma svarar inte\" och kramen flyttade till ön efter UNDER FENAN, med ropets ljud (3.3).",
+  "andrat_v0315": "2026-12-16 (beslut 174.4): duellens rond 2: baronen säger \"Den är liten och blå!\", eftersom det nya huvudet är grågrönt."
  },
  "var_var_vi": [
   {
@@ -2009,7 +2010,7 @@
        "ropar": [
         {
          "talare": "baronen",
-         "text": "Den är liten och grå!",
+         "text": "Den är liten och blå!",
          "upplast": true
         }
        ],
@@ -2097,7 +2098,7 @@
     "fest": "stor",
     "syns_redan": true
    },
-   "anteckning": "Ordduellen, övning (manus 19, Tekniks P16_ordduell, 87.4). Reglerna ligger utanför Phaser, så att testrummet kör samma kod med halmdockan (61.1). Det baronen ropar om syns hela tiden: sköldpaddan ligger där (pekar_pa), och det han ser är sanningen. Korten läses aldrig upp. Regeln sägs av Farfar före rond 1. Bubblan från k3_skold (skrivs i steget före, skold) står kvar hela duellen och rör aldrig baronen (86.4.2): vid rätt kort blir han förvirrad, något trillar av honom och han klättrar själv ett steg upp. Vid fel klättrar han ett steg ned. Herr Skata (harmare) ropar efter med en egen pratbubbla. I rond 3 delar strecket i sköld|padda ordet för nosen, och det rätta kortet är det längre (78.6). Vinsten är hjältens sista kort (granskning 8, fynd 1). Räknas som läsval i budgeten. 106.5: baronen utmanar, ORDDUELL! (ordduell_start), och sedan Farfars regel direkt före första kortet. Segern är ordduell_seger och \"Du vann ordduellen!\". 110.4 (paraplyet, 109.7): baronen petar med ett paraply en gång per kort. Vid rätt kort parerar SKÖLD och paraplyet vänds ut och in, och vid fel klättrar han ned mot flaskan. Bubblan rör aldrig baronen, bara paraplyet. 164.4–164.5 (granskning 15): Farfars regel är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar överst medan han väljer, och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet, och rätt kort är aldrig en kopia av det: rond 1 är sköldpaddan som DJUR (inte HUS), rond 2 STOR och GRÖN (inte RÖD), och rond 3 sköld|padda (inte stor padda), med påståendet \"ö\". I rond 1 gungar sköldpaddan en gång, för att visa var sanningen finns. Vid fel kort säger baronen en kort replik och klättrar ett steg ned.",
+   "anteckning": "Ordduellen, övning (manus 19, Tekniks P16_ordduell, 87.4). Reglerna ligger utanför Phaser, så att testrummet kör samma kod med halmdockan (61.1). Det baronen ropar om syns hela tiden: sköldpaddan ligger där (pekar_pa), och det han ser är sanningen. Korten läses aldrig upp. Regeln sägs av Farfar före rond 1. Bubblan från k3_skold (skrivs i steget före, skold) står kvar hela duellen och rör aldrig baronen (86.4.2): vid rätt kort blir han förvirrad, något trillar av honom och han klättrar själv ett steg upp. Vid fel klättrar han ett steg ned. Herr Skata (harmare) ropar efter med en egen pratbubbla. I rond 3 delar strecket i sköld|padda ordet för nosen, och det rätta kortet är det längre (78.6). Vinsten är hjältens sista kort (granskning 8, fynd 1). Räknas som läsval i budgeten. 106.5: baronen utmanar, ORDDUELL! (ordduell_start), och sedan Farfars regel direkt före första kortet. Segern är ordduell_seger och \"Du vann ordduellen!\". 110.4 (paraplyet, 109.7): baronen petar med ett paraply en gång per kort. Vid rätt kort parerar SKÖLD och paraplyet vänds ut och in, och vid fel klättrar han ned mot flaskan. Bubblan rör aldrig baronen, bara paraplyet. 164.4–164.5 (granskning 15): Farfars regel är \"Baronen säger fel. Visa vad som är rätt!\" och duellen har frågan \"Vad är rätt?\" (instruktion), i samma form i alla ronder. Baronens påstående står kvar överst medan han väljer, och stryks över vid rätt kort. Inget kort delar nyckelord med påståendet, och rätt kort är aldrig en kopia av det: rond 1 är sköldpaddan som DJUR (inte HUS), rond 2 STOR och GRÖN (inte RÖD), och rond 3 sköld|padda (inte stor padda), med påståendet \"ö\". I rond 1 gungar sköldpaddan en gång, för att visa var sanningen finns. Vid fel kort säger baronen en kort replik och klättrar ett steg ned. 174.4 (genomgången): i rond 2 säger baronen \"liten och blå\". Sköldpaddans nya huvud är grågrönt (lev171), så GRÅ var halvsant. BLÅ syns vara fel, och inget kort har ordet.",
    "instruktion": {
     "talare": "berattare",
     "text": "Vad är rätt?",
