@@ -624,3 +624,50 @@ test('149.1: efter en omstart vid gå-steget till dimman går han själv in i di
   const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
   expect(logg).toContain('[framme] dimman_kant');
 });
+
+test('0.145.3: boken öppnad under mellanscenen före bitens framsida, och papperet läst därifrån, låser inte berättelsen', async ({ page }) => {
+  test.setTimeout(90000);
+  // iPad 16/12: han öppnade boken (sidan NU) medan dimman glesnade. Bitens framsida öppnades bakom boken, och när han
+  // läste papperet från boken ersattes den. Berättelsen väntade på en ▶ som inte fanns längre, och ROPA kom aldrig
+  const glanta = kap.scener.find((s) => s.id === 'k5s04_glantan').steg;
+  const fore = glanta.findIndex((s) => s.typ === 'mellanscen' && s.bild === 'dimman_glesnar');
+  await starta(page, 'k5s04_glantan', fore, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1, 2] } });
+  // förbi VAR VAR VI, och boken öppnas medan dimman glesnar
+  // (mellanscenen är kort med ?snabb, så boken öppnas i samma ögonblick som den börjar)
+  await page.evaluate(() => new Promise((klar) => {
+    const t = setInterval(() => {
+      if (window.__ORDSTAVEN.steg()?.typ === 'mellanscen') { clearInterval(t); /** @type {HTMLElement} */ (document.querySelector('#hud-lapp')).click(); klar(true); return; }
+      document.querySelectorAll('.replik-ruta').forEach((e) => /** @type {HTMLElement} */ (e).click());
+    }, 20);
+  }));
+  await expect(page.locator('#pausmeny .nu-papper').first()).toBeVisible({ timeout: 5000 });
+  // berättelsen går vidare bakom boken: bitens framsida öppnas på plattan
+  await page.waitForFunction(() => window.__ORDSTAVEN.steg()?.typ === 'oppna_lasplatta', null, { timeout: 15000 });
+  await page.locator('#pausmeny .nu-papper[data-pussel="k5_bit_fram"]').click();
+  await expect(page.locator('#pausmeny')).toBeHidden();
+  await expect(page.locator('#plattan .lapp .rad').first()).toBeVisible({ timeout: 5000 });
+  await page.locator('#plattan:not([hidden]) .vidare').click();
+  // berättelsen går vidare till ROPA, och ett tryck på ungen ropar på mamma
+  await expect.poll(async () => { for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible').all()) await v.click({ timeout: 300 }).catch(() => {}); return page.evaluate(() => window.__ORDSTAVEN.steg()?.vantar_pa ?? null); }, { timeout: 20000 }).toBe('ropa');
+  await tryckPaUngen(page);
+  const ropa = glanta.findIndex((s) => s.vantar_pa === 'ropa');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg()), { timeout: 10000 }).toMatch(/papper: k5_bit_fram, plattan är redan öppen/);
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.stegIndex() ?? -1), { timeout: 10000 }).toBeGreaterThan(ropa);
+});
+
+test('0.145.3: papperet från boken öppnas som förut när plattan är stängd, och världen går igen efter ▶', async ({ page }) => {
+  test.setTimeout(60000);
+  const glanta = kap.scener.find((s) => s.id === 'k5s04_glantan').steg;
+  const ga = glanta.findIndex((s) => s.typ === 'ga_till' && s.mal === 'stig_d');
+  await starta(page, 'k5s04_glantan', ga, { lappar: ['k5_bit_fram', 'k5_bit_bak'], strukna: { k5_bit_fram: [0, 1] } });
+  await expect.poll(async () => { for (const v of await page.locator(':is(#plattan, #remsa, body) .replik-ruta:visible').all()) await v.click({ timeout: 300 }).catch(() => {}); return page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till' && !window.__ORDSTAVEN.fryst()); }, { timeout: 15000 }).toBe(true);
+  await page.locator('#hud-lapp').click();
+  await page.locator('#pausmeny .nu-papper[data-pussel="k5_bit_bak"]').click();
+  await expect(page.locator('#pausmeny')).toBeHidden();
+  await expect(page.locator('#plattan .lapp .rad').first()).toBeVisible({ timeout: 5000 });
+  await page.locator('#plattan:not([hidden]) .vidare').click();
+  await expect(page.locator('#plattan')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.fryst()), { timeout: 5000 }).toBe(false);
+  expect(await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ)).toBe('ga_till');
+  expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toMatch(/papper: k5_bit_bak(?!,)/);
+});

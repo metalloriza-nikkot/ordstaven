@@ -5475,6 +5475,10 @@ export function skapaSpel(d) {
     m.querySelectorAll('.nu-hogtalare').forEach((el) => el.addEventListener('click', () => { const t = /** @type {HTMLElement} */ (el).dataset.text; if (t) sag({ talare: 'berattare', text: t, upplast: true }); }));
     m.querySelectorAll('.nu-papper').forEach((el) => el.addEventListener('click', () => {
       const p = b?.pussel(/** @type {HTMLElement} */ (el).dataset.pussel || ''); if (!p) return;
+      // 0.145.3 (iPad 16/12): berättelsen kan ha gått vidare bakom boken och öppnat läsplattan (bitens framsida efter
+      // dimman). Papperet från boken får aldrig ersätta den, för då väntar berättelsen på en ▶ som inte finns längre.
+      // Boken stängs, och det som står på plattan syns
+      if (!ui.plattan.hidden) { logg.handelse('boken', `papper: ${p.id}, plattan är redan öppen`); stangPaus(); return; }
       logg.handelse('boken', 'papper: ' + p.id);
       stangPaus(); visaLapp(p, false);
     }));
