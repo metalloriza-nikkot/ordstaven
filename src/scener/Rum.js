@@ -439,7 +439,11 @@ export class Rum extends Phaser.Scene {
     this.malKors.fillStyle(0x1a1410).fillRect(-4, -1, 9, 3).fillRect(-1, -4, 3, 9);
     this.malKors.fillStyle(0xffffff).fillRect(-3, 0, 7, 1).fillRect(0, -3, 1, 7);
     // sidovyn (en mellanscen från sidan, t.ex. in i skogen) täcker hela skärmen ovanför allt i rummet
-    this.sidovy = this.add.container(0, 0).setVisible(false);
+    // 177.2.3: sidovyn och epilogens bilder ligger ovanför allt i rummet, också det som läggs till senare utan lager
+    // (en gnista med djup 5). Bara eftertextens kort (djup 100) ligger över. Förut låg epilogens bilder i luftlagret,
+    // och dalens flygödla, som läggs där senare, flög över Farfars bok
+    this.sidovy = this.add.container(0, 0).setVisible(false).setDepth(50);
+    this.lagerSlut = this.add.container(0, 0).setDepth(50);
     /** @type {{ c: any, byte: any } | null} eftertexternas kort (153.4) */
     this.kort = null;
     // tryck på ett objekt = gå fram till det
@@ -3847,6 +3851,7 @@ export class Rum extends Phaser.Scene {
     if (![...o.bak, ...o.figur].every((n) => this.textures.exists(n))) return 0;
     const smuts = () => { this.smutsig = true; };
     this.rensaSidovy();
+    this.rumsLivPaus(true);
     const k = this.kamera, c = this.sidovy;
     c.setPosition(k.x, k.y).setVisible(true).setAlpha(0);
     const GLID = 7500, ms = GLID + 600;
@@ -3975,8 +3980,10 @@ export class Rum extends Phaser.Scene {
     const smuts = () => { this.smutsig = true; };
     const forra = this.slutbild?.epilog ? this.slutbild : null;
     const k = this.kamera;
+    // 177.2.3: inget av rummets liv (dalens flygödla, ungarna, blommorna) fortsätter under epilogen
+    this.rumsLivStopp();
     const c = this.add.container(k.x, k.y).setAlpha(0);
-    this.lagerLuft.add(c);
+    this.lagerSlut.add(c);
     const img = this.add.image(0, 0, `sidovy_${bild}_01`).setOrigin(0, 0);
     c.add(img);
     let n = 0;
@@ -3986,7 +3993,7 @@ export class Rum extends Phaser.Scene {
     if (enGang) {
       const sida = this.add.image(0, 0, `sidovy_${bild}_02`).setOrigin(0, 0).setAlpha(0);
       c.add(sida);
-      this.tweens.add({ targets: sida, alpha: 1, delay: 1400, duration: 700, onUpdate: smuts });
+      this.tweens.add({ targets: sida, alpha: 1, delay: 1000, duration: 700, onUpdate: smuts });
       this.k4Logg(`epilogen: ${bild} tonar in sidan en gång`);
     }
     const byte = this.time.addEvent({ delay: 600, loop: !enGang, paused: enGang, callback: () => { if (!img.active) return; n = 1 - n; img.setTexture(`sidovy_${bild}_0${n + 1}`); smuts(); } });
@@ -3994,7 +4001,9 @@ export class Rum extends Phaser.Scene {
     this.slutbild = { c, solar: [], byten: [byte], epilog: bild, tillSlut: () => { c.setAlpha(1); } };
     this.lagda.push(c);
     this.k4Logg(`epilogen: ${bild}`);
-    return 700;
+    // 177.2.2: bilden står ensam i ca 2 s efter att den har tonat in (400 ms) innan någon säger något, och i läsrummet
+    // ca 2 s efter att bokens sida har tonat in (1000 + 700 ms). Förut kom texten efter 0,7 s, innan sidan syntes
+    return enGang ? 3700 : 2400;
   }
 
   /**
@@ -4474,6 +4483,8 @@ export class Rum extends Phaser.Scene {
    */
   visaSidovy(bild, ms = 3600) {
     this.rensaSidovy();
+    // 177.2.3: rummets liv står still och syns inte medan sidovyn visas
+    this.rumsLivPaus(true);
     this.senasteSidovy = bild;
     const k = this.kamera, c = this.sidovy;
     c.setPosition(k.x, k.y).setVisible(true).setAlpha(0);
@@ -4795,6 +4806,7 @@ export class Rum extends Phaser.Scene {
   rensaSidovy() {
     this.sidovy.each((/** @type {any} */ x) => this.tweens.killTweensOf(x));
     this.sidovy.removeAll(true); this.sidovy.setVisible(false);
+    this.rumsLivPaus(false);
   }
 
   /**
@@ -5072,9 +5084,11 @@ export class Rum extends Phaser.Scene {
     this.ritaLjus();
     this.placera();
     // 169 (lev168): dalen lever när den har vaknat
-    if (this.harRum && this.rumId === 'dal_dalen' && this.tillstand === 'farg' && !this.rumsLiv) this.k5DalensLiv(false);
+    // (177.2.3: inte medan epilogen eller en sidovy visas, till exempel när iPaden vrids mitt i epilogen)
+    const ovanpa = !!this.slutbild?.epilog || this.sidovy.visible;
+    if (this.harRum && this.rumId === 'dal_dalen' && this.tillstand === 'farg' && !this.rumsLiv && !ovanpa) this.k5DalensLiv(false);
     // 168.3.4 (lev168): Farfars kompassros i isen vid gåtans tre rader
-    if (this.harRum && this.rumId === 'berget_galleriet' && !this.rumsLiv) this.k4Kompassrosor();
+    if (this.harRum && this.rumId === 'berget_galleriet' && !this.rumsLiv && !ovanpa) this.k4Kompassrosor();
     this.b.vidAndring?.();
   }
 
@@ -7270,6 +7284,23 @@ export class Rum extends Phaser.Scene {
   }
 
   /** Rummets liv (dalen som vaknar, kompassrosorna i isgrottan) tas bort: bilderna och timrarna. */
+  /**
+   * 177.2.3: rummets liv (dalens flygödla, ungarna och blommorna, kompassrosorna) står still och syns inte medan en
+   * sidovy eller slutbild visas, och går igen efteråt. @param {boolean} paus
+   */
+  rumsLivPaus(paus) {
+    const liv = this.rumsLiv;
+    if (!liv || !!liv.pausad === paus) return;
+    liv.pausad = paus;
+    for (const t of liv.timrar) if (t) t.paused = paus;
+    for (const b of liv.bilder) {
+      if (!b.active) continue;
+      b.setVisible(!paus);
+      for (const tw of this.tweens.getTweensOf(b)) { if (paus) tw.pause(); else tw.resume(); }
+    }
+    this.smutsig = true;
+  }
+
   rumsLivStopp() {
     const liv = this.rumsLiv; this.rumsLiv = null;
     if (!liv) return;
