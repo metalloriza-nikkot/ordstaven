@@ -50,11 +50,17 @@ test.describe('med finger', () => {
         const c = document.querySelector('#spel canvas, canvas').getBoundingClientRect();
         const h = window.__ORDSTAVEN.position(); const hs = window.__ORDSTAVEN.varldTillSkarm(h.x, h.y);
         const m = window.__ORDSTAVEN.varldTillSkarm(o.x + o.b / 2, o.y + o.h / 2);
-        const kant = 24, inne = (x, y) => x >= c.left + kant && x <= c.right - kant && y >= c.top + kant && y <= c.bottom - kant;
+        // fingret trycker där rummet syns: inom skärmen och inte på molnet, en replik eller en knapp ovanpå
+        const kanvas = document.querySelector('#spel canvas, canvas');
+        const kant = 24, inne = (x, y) => x >= c.left + kant && x <= c.right - kant && y >= c.top + kant && y <= c.bottom - kant
+          && document.elementFromPoint(x, y) === kanvas;
         if (inne(m.x, m.y)) return m;
-        // längs linjen från hjälten mot målet, så långt det går inom skärmen
-        let t = 1; for (; t > 0 && !inne(hs.x + (m.x - hs.x) * t, hs.y + (m.y - hs.y) * t); t -= 0.02);
-        return { x: hs.x + (m.x - hs.x) * t, y: hs.y + (m.y - hs.y) * t };
+        // en bit framför hjälten mot målet, högst 60 spelpixlar bort, där rummet syns (inte i ramen med bären och boken)
+        const skala = window.__ORDSTAVEN.varldTillSkarm(h.x + 1, h.y).x - hs.x;
+        const langd = Math.hypot(m.x - hs.x, m.y - hs.y) || 1;
+        let t = Math.min(1, (60 * skala) / langd);
+        for (; t > 0.05 && !inne(hs.x + (m.x - hs.x) * t, hs.y + (m.y - hs.y) * t); t -= 0.02);
+        return t > 0.05 ? { x: hs.x + (m.x - hs.x) * t, y: hs.y + (m.y - hs.y) * t } : null;
       }, id);
       if (q) await page.touchscreen.tap(q.x, q.y);
     };
