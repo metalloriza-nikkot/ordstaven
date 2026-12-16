@@ -1103,11 +1103,15 @@ html, body {
 
 /* Sidan NU i hjältens bok (125.1, Stils skiss125_nu): uppdraget och stegen till vänster, kapitlets papper till höger.
    I arket (168.4) mäts allt i världens pixlar, utan rundade hörn */
-.paus-sida > .paus-nu { display: grid; grid-template-columns: 3fr 2fr; gap: 0 calc(4 * var(--vpx)); width: 100%; height: 100%; }
+/* 0.145.3 (beslut 174.3): arkets regel för sidorna (.ark .paus-sida > div, flex med radbrytning) vann över rutnätet,
+   så att papperen hamnade under uppdragets rader och klipptes längst ned i arket. Sidan NU är två spalter, som KLART */
+.paus-sida > .paus-nu, .ark .paus-sida > .paus-nu { display: grid; grid-template-columns: minmax(0, 1fr) calc(81 * var(--vpx)); gap: 0 calc(4 * var(--vpx)); width: 100%; height: 100%; flex-wrap: nowrap; justify-content: stretch; align-content: stretch; box-sizing: border-box; }
 .paus-nu .nu-sida { display: flex; flex-direction: column; gap: calc(2 * var(--vpx)); min-width: 0; padding: calc(2 * var(--vpx)); box-sizing: border-box; }
-.paus-nu .nu-sida.hoger { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: calc(4 * var(--vpx)); border-left: var(--vpx) solid #dccaa0; padding-left: calc(4 * var(--vpx)); }
-.paus-nu .nu-rubrik { display: flex; align-items: center; gap: calc(4 * var(--vpx)); padding-bottom: calc(3 * var(--vpx)); border-bottom: var(--vpx) solid #b8a57a; font-weight: 800; font-size: calc(11 * var(--vpx)); line-height: 1.1; }
-.paus-nu .nu-bild { width: calc(32 * var(--vpx)); height: calc(32 * var(--vpx)); flex: none; display: grid; place-items: center; }
+/* högst fyra papper i ett kapitel (kapitel 2), två per rad (174.3) */
+.paus-nu .nu-sida.hoger { display: grid; grid-template-columns: repeat(2, calc(36 * var(--vpx))); grid-auto-rows: calc(32 * var(--vpx)); align-content: start; gap: calc(4 * var(--vpx)); border-left: var(--vpx) solid #dccaa0; padding-left: calc(4 * var(--vpx)); }
+.paus-nu .nu-rubrik { display: flex; align-items: center; gap: calc(3 * var(--vpx)); padding-bottom: calc(3 * var(--vpx)); border-bottom: var(--vpx) solid #b8a57a; font-weight: 800; font-size: calc(11 * var(--vpx)); line-height: 1.1; }
+/* 24 px: bildkortet (48 px) i halva storleken, så att den längsta rubriken (MOLNKANTEN) ryms bredvid papperen (174.3) */
+.paus-nu .nu-bild { width: calc(24 * var(--vpx)); height: calc(24 * var(--vpx)); flex: none; display: grid; place-items: center; }
 .paus-nu .nu-bild > * { max-width: 100%; max-height: 100%; }
 .paus-nu .nu-titel { flex: 1; min-width: 0; }
 .paus-nu .nu-steg { display: flex; align-items: center; gap: calc(3 * var(--vpx)); min-height: calc(18 * var(--vpx)); padding: 0 calc(3 * var(--vpx)); font-weight: 700; font-size: calc(10 * var(--vpx)); line-height: 1.15; }
@@ -1125,7 +1129,7 @@ html, body {
 .paus-nu .nu-steg.nu .nu-text { flex: 1; min-width: 0; }
 .paus-nu .nu-ring { width: calc(6 * var(--vpx)); height: calc(6 * var(--vpx)); border: var(--vpx) solid #b8a57a; margin-left: calc(3 * var(--vpx)); }
 .paus-nu .nu-hogtalare { flex: none; margin-left: auto; padding: 0; border: 0; background: none; width: calc(18 * var(--vpx)); height: calc(18 * var(--vpx)); cursor: pointer; display: grid; place-items: center; }
-.paus-nu .nu-papper { width: calc(40 * var(--vpx)); height: calc(36 * var(--vpx)); display: grid; place-items: center; overflow: hidden; }
+.paus-nu .nu-papper { width: calc(36 * var(--vpx)); height: calc(32 * var(--vpx)); box-sizing: border-box; display: grid; place-items: center; overflow: hidden; }
 .paus-nu .nu-papper .bild, .paus-nu .nu-papper img { max-width: 100%; max-height: 100%; }
 
 /* Strecket över raden i molnet (125.3): raden står kvar en stund där molnet var, pennan stryker, och raden flyger till boken */

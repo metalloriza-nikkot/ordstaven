@@ -172,6 +172,11 @@ export function skapaSpel(d) {
     passBorjar();
     return `${Math.round((vagg - bort) / 1000)} s utan paus (${Math.round(bort / 1000)} s pausat eller utan fokus)`;
   };
+  /** @type {Promise<void> | null} ett papper som han har öppnat ur boken, tills han stänger det (174) */
+  let bokLapp = null;
+  /** @type {(() => void)[]} de som väntar på att spelet går igen (174: nästa steg väntar medan boken är öppen) */
+  const efterPaus = [];
+  const pausSlut = () => new Promise((/** @type {(v?: any) => void} */ r) => efterPaus.push(r));
   function pausa(orsak) {
     if (!pausorsaker.size) { rum.sattPaus(true); rost.tyst(); ui.avbrytLjudning(); spara(); bortaBorjar('paus'); }
     pausorsaker.add(orsak); pausad = true;
@@ -184,6 +189,7 @@ export function skapaSpel(d) {
     pausad = false; rum.sattPaus(false);
     const ms = bortaSlutar('paus');
     logg.handelse('paus', 'slut', { sek: Math.round(ms / 100) / 10 });
+    efterPaus.splice(0).forEach((f) => f());
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) pausa('dold'); else fortsatt('dold'); });
   // fönstret utan fokus (106.9): räknas bort ur tiderna, men världen går som förut
@@ -1967,6 +1973,12 @@ export function skapaSpel(d) {
     // den sovande ungen. Nu väntar nästa steg tills han har tryckt ▶
     const efterSomnen = !!soverNu;
     if (soverNu) { logg.handelse('sluta för idag', 'nästa steg väntar på ▶'); await soverNu; }
+    // 0.145.3 (beslut 174, iPad 16/12): boken öppnades medan dimman glesnade, och bitens framsida öppnades bakom boken.
+    // Inget nytt steg börjar medan spelet står pausat (boken, INSTÄLLNINGAR eller en dold flik): det väntar tills han
+    // är tillbaka, så att inget händer bakom boken och inget läses upp medan han inte ser det
+    if (pausad) { logg.handelse('paus', `nästa steg (${st.typ}) väntar tills spelet går igen`); while (pausad) await pausSlut(); }
+    // ett papper han har öppnat ur boken läser han klart först, som skylten ovan
+    while (bokLapp) { logg.handelse('boken', `nästa steg (${st.typ}) väntar tills papperet är stängt`); await bokLapp; }
     // var nästa steg passets slut har han redan valt att sluta och sedan ▶: frågan kommer inte en gång till
     passSlutBesvarat = efterSomnen && st.typ === 'sparpunkt' && !!st.pass_slut;
     aktuelltSteg = st;
@@ -4825,18 +4837,30 @@ export function skapaSpel(d) {
     if (!p) return;
     // mästarprovet (141.7): ett läsval som stryker en rad på en lapp visar hela lappen, med de gjorda raderna strukna
     // och raden som gäller nu markerad, så att han ser hela slutledningen och inte en rad i taget
-    const sr = aktuelltSteg?.pussel_id === p.id && aktuelltSteg.stryker ? [].concat(aktuelltSteg.stryker)[0] : null;
+    // (174.3: också när steget själv stryker en rad på den här lappen, som ROPA på bitens framsida)
+    const sr0 = aktuelltSteg?.stryker ? [].concat(aktuelltSteg.stryker)[0] : null;
+    const sr = sr0 && (aktuelltSteg.pussel_id === p.id || sr0.lapp === p.id) ? sr0 : null;
     const hel = sr ? b.pussel(sr.lapp) : null;
     if (hel) { logg.handelse('lappen', `${p.id}: hela ${hel.id}, rad ${sr.rad + 1} gäller`); p = hel; }
     const niva = nivaFor(p);
     const v = skapaValj(p, { niva });
+    const varFryst = rum.fryst;
+    /** @type {() => void} */ let stangd = () => {};
+    if (!forsta) bokLapp = new Promise((r) => { stangd = () => { bokLapp = null; r(undefined); }; });
     rum.frys(true);
     const el = ui.visaPlatta(`<div class="pussel-ruta"><div class="lapp p-${ui.esc(p.papper || 'lapp')}">${v.s.text ? lasText(p, v.s.text, [], hel ? sr.rad : -1) : ''}</div><button type="button" class="vidare synlig" aria-label="Stäng">▶</button></div>`, 'pussel lapp-vy');
     tillatNos(p, { hjalp: false });
     const vidare = /** @type {HTMLElement} */ (el.querySelector('.vidare'));
     await ui.vantaFortsatt(vidare, lyssnaHandling);
-    ui.doljPlatta(); if (!forsta) rum.frys(false);
+    ui.doljPlatta(); if (!forsta) rum.frys(varFryst);
+    stangd();
     ui.uppdateraHud(av);
+  }
+  /** 174.3: lappen som steget handlar om, när steget stryker en rad på en lapp han har (ROPA: bitens framsida). */
+  function stegetsLapp() {
+    const sr = aktuelltSteg?.stryker ? [].concat(aktuelltSteg.stryker)[0] : null;
+    const id = sr?.lapp;
+    return id && (av.lappar || []).includes(id) && b?.pussel(id) ? id : null;
   }
   // Bärräknaren matar ungen: ett bär flyger till ungen, ungen hoppar och låter glad, räknaren går ned.
   // Vid 0 bär rycker ungen på axlarna, utan straff. Bara när världen går (inte med läsplattan öppen).
@@ -4868,6 +4892,10 @@ export function skapaSpel(d) {
   ui.$('#hud-lapp').addEventListener('click', () => {
     if (!ui.plattan.hidden || pausad || !b) return;
     // lappen i läsvalet som pågår (brevet i Tant Rosas hus), annars den senaste lappen han har
+    // 174.3: stryker steget en rad på en lapp han har (LÄS SISTA RADEN och ROPA på bitens framsida), öppnar boken den
+    // lappen direkt, med raden som gäller markerad
+    const steget = stegetsLapp();
+    if (steget) { logg.handelse('lappen', 'papperet för steget: ' + steget); visaLapp(b.pussel(steget), false); return; }
     const id = lappPussel && b.pussel(lappPussel) ? lappPussel : (av.lappar || [])[(av.lappar || []).length - 1];
     // medan ett läsval pågår och han har en lapp i kapitlet öppnar knappen den senaste lappen, som före 2g (51.2):
     // vid skyltarna (s22) står svaret på Farfars lista. Utanför pusslen öppnar den uppdragslappen
@@ -5368,8 +5396,10 @@ export function skapaSpel(d) {
    * läsa igen (`av.lappar`: Farfars lappar, skyltar, brev och gåtan), som kort med bara bilden. Ett tryck öppnar
    * papperet på läsplattan, och nosen fungerar där. Papperen läses inte upp.
    */
+  /** @type {{ l: any, papper: any[] } | null} 174.3, för testet: sidan NU med ett givet uppdrag och givna papper */
+  let provaNu = null;
   function sidaNu() {
-    const l = radioNu();
+    const l = provaNu ? provaNu.l : radioNu();
     const hog = (/** @type {string} */ t) => `<button type="button" class="nu-hogtalare" data-text="${ui.esc(t)}" aria-label="Läs upp">${ikon('hogtalare')}</button>`;
     // pennstrecket i tre delar (Stils streck_vanster/_mitt/_hoger, 3 + 8 + 4 × 5) i skala 3, mitten upprepas
     const [sv, sm, sh] = ['streck_vanster', 'streck_mitt', 'streck_hoger'].map((n) => uiBild(n));
@@ -5384,11 +5414,12 @@ export function skapaSpel(d) {
         + Array.from({ length: Math.max(0, l.kvar - (l.nu ? 1 : 0)) }, () => '<div class="nu-steg ring"><span class="nu-ring"></span></div>').join('');
     }
     // papperen i kapitlet: lapparna han har fått och kan läsa igen, med en bild per sort (inga ord på korten)
-    const papper = (av.lappar || []).filter((/** @type {string} */ id) => b?.pussel(id));
+    const papper = provaNu ? provaNu.papper.map((/** @type {any} */ p) => p.id) : (av.lappar || []).filter((/** @type {string} */ id) => b?.pussel(id));
+    const pusselFor = (/** @type {string} */ id) => provaNu?.papper.find((/** @type {any} */ p) => p.id === id) ?? b?.pussel(id);
     const bildFor = (/** @type {any} */ p) => (p.papper && bilder.harKort(p.papper) ? p.papper : /brev/.test(p.papper || '') ? 'brev' : p.skylt || p.papper === 'traskylt' ? 'skylt_farfar' : p.papper ? 'lapp' : 'papper_gatan');
     // 168.4.6: ett papper utan bildkort visar Stils lapp, inte rutan med "?"
     const papperBild = (/** @type {any} */ p) => uppdragsBild(bildFor(p)) || ikon('lapp', 'stor');
-    const hoger = papper.map((/** @type {string} */ id) => `<button type="button" class="kort nu-papper" data-pussel="${ui.esc(id)}" aria-label="Läs papperet">${papperBild(b?.pussel(id))}</button>`).join('');
+    const hoger = papper.map((/** @type {string} */ id) => `<button type="button" class="kort nu-papper" data-pussel="${ui.esc(id)}" aria-label="Läs papperet">${papperBild(pusselFor(id))}</button>`).join('');
     return `<div class="paus-nu"><div class="nu-sida vanster">${vanster}</div><div class="nu-sida hoger">${hoger}</div></div>`;
   }
   /**
@@ -6114,6 +6145,15 @@ export function skapaSpel(d) {
     /** Öppna en skylt i rummet på läsplattan, som när han går dit (testet för text som kapas, 79.2). @param {string} id */
     lasSkylt(id) { const sk = skyltarIRummet().find((x) => x.id === id); if (sk) lasSkyltText(sk); return !!sk; },
     get stegIndex() { return b?.stegIndex ?? null; },
+    /**
+     * 174.3, för testet: boken på sidan NU med ett uppdrag (raderna före `nu` gjorda, resten kvar) och papper. Rutorna
+     * på sidan mäts sedan mot arket. @param {any} u uppdraget @param {number} nu raden som gäller @param {any[]} papper pussel
+     */
+    provaSidaNu(u, nu, papper) {
+      const steg = u.steg || [];
+      provaNu = { l: { k: { u }, gjorda: steg.slice(0, nu), nu: steg[nu] ?? null, kvar: steg.length - nu }, papper };
+      try { if (!pausad) oppnaPaus('nu'); else ritaPaus('nu'); } finally { provaNu = null; }
+    },
     lasmotor,
     /**
      * 158.3, för testet: visa ett rum i kapitlet i ett tillstånd med de dolda föremål som har visats, utan hjälten och
