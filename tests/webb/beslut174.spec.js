@@ -36,7 +36,10 @@ const stegNu = (page) => page.evaluate(() => ({ i: window.__ORDSTAVEN.stegIndex(
 test.describe('med finger', () => {
   test.use({ hasTouch: true });
 
-  test('174.2: spelarens väg med finger från mästarprovet genom LÄS SISTA RADEN till ROPA och mamma, med boken öppnad som på iPad', async ({ page }, info) => {
+  // @ostadig (178): i WebKit (Safari och ipad-10) har det nått testets tak på 4 min i hälften av körningarna sedan
+  // 0.146.0, och i Chromium fastnade det en gång på TA BITEN! när det gick bredvid ett annat test. Orsaken är inte
+  // hittad. Den söks efter frysningen
+  test('174.2: spelarens väg med finger från mästarprovet genom LÄS SISTA RADEN till ROPA och mamma, med boken öppnad som på iPad @ostadig', async ({ page }, info) => {
     test.setTimeout(240000);
     // utan ?snabb: mellanscenerna tar sin riktiga tid, som på iPad
     await starta(page, 'k5s04_glantan', 0, { lappar: ['k5_bit_fram'], strukna: { k5_bit_fram: [0, 1] } }, { finger: true, snabb: false });

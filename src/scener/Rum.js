@@ -3998,12 +3998,28 @@ export class Rum extends Phaser.Scene {
     }
     const byte = this.time.addEvent({ delay: 600, loop: !enGang, paused: enGang, callback: () => { if (!img.active) return; n = 1 - n; img.setTexture(`sidovy_${bild}_0${n + 1}`); smuts(); } });
     this.tweens.add({ targets: c, alpha: 1, duration: 400, onUpdate: smuts, onComplete: () => { if (forra) { forra.byten.forEach((/** @type {any} */ b) => b.remove(false)); forra.c.destroy(); } } });
-    this.slutbild = { c, solar: [], byten: [byte], epilog: bild, tillSlut: () => { c.setAlpha(1); } };
+    // 177.2.2: bilden står ca 2 s i spelets tid efter att den är hel. Berättelsen väntar i verklig tid, och på en
+    // långsam dator går spelets tid långsammare (Safari och iPad i testerna), så den väntar också på det här
+    /** @type {() => void} */
+    let klar = () => {};
+    const vantar = new Promise((r) => { klar = () => r(undefined); });
+    this.time.delayedCall((enGang ? 1700 : 400) + 2000, () => klar());
+    this.slutbild = { c, solar: [], byten: [byte], epilog: bild, vantar, tillSlut: () => { c.setAlpha(1); klar(); } };
     this.lagda.push(c);
     this.k4Logg(`epilogen: ${bild}`);
     // 177.2.2: bilden står ensam i ca 2 s efter att den har tonat in (400 ms) innan någon säger något, och i läsrummet
     // ca 2 s efter att bokens sida har tonat in (1000 + 700 ms). Förut kom texten efter 0,7 s, innan sidan syntes
     return enGang ? 3700 : 2400;
+  }
+
+  /**
+   * 177.2.2: tills epilogens bild har stått ca 2 s i spelets tid, högst `max` ms till (allt som väntar har en maxtid).
+   * @param {number} [max] @returns {Promise<void>}
+   */
+  epilogVantar(max = 3000) {
+    const p = this.slutbild?.vantar;
+    if (!p) return Promise.resolve();
+    return Promise.race([p, new Promise((r) => setTimeout(r, max))]).then(() => {});
   }
 
   /**

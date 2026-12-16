@@ -69,7 +69,7 @@ const MATT = `(R) => {
       // på skärmen, minus det en figur som ritas efter den (framför) täcker av rutan
       const pa = yta(b, v) / hel;
       const tackt = Math.max(0, ...R.sidovy.list.slice(i + 1).filter(fig).map((d) => yta(b, d.getBounds()) / hel));
-      figurer.push({ k: c.texture.key, del: Math.round(Math.max(0, pa - tackt) * 100) / 100 });
+      figurer.push({ k: c.texture.key, del: Math.round(Math.max(0, pa - tackt) * 100) / 100, iBild: pa > 0 });
     });
   }
   return { ovan: ovan === R.sidovy ? 'sidovy' : 'epilog', epilog: R.slutbild?.epilog ?? null, over, livGar, livSyns, figurer };
@@ -129,7 +129,8 @@ test('177.3: epilogen i vanlig takt med dalens liv igång. Bilderna står ca 2 s
     if (!text) { fel.push(`${b}: ingen text kom efter bilden`); continue; }
     const ms = text.t - logg[hel].t;
     console.log(`177.3 ${b}: hel bild till text ${ms} ms`);
-    if (ms < 1900) fel.push(`${b}: texten kom ${ms} ms efter att bilden var hel (minst ca 2 s)`);
+    // ca 2 s: testet tittar var 100:e ms, så både bilden och texten kan ses upp till 100 ms sent
+    if (ms < 1800) fel.push(`${b}: texten kom ${ms} ms efter att bilden var hel (minst ca 2 s)`);
   }
   expect(fel, fel.join('\n')).toEqual([]);
 });
@@ -181,7 +182,9 @@ for (const s of SIDOVYER) {
       if (m.livGar || m.livSyns) fel.push('rummets liv går eller syns');
       // en figur som flyger in eller ut (luftskeppet, skatan) syns inte hela tiden: den ska synas till minst hälften
       // när den syns som mest, som formlerna i 162.1. Det som aldrig syns mer än en bit är kapat eller dolt
-      for (const f of m.figurer) minst[f.k] = Math.max(minst[f.k] ?? 0, f.del);
+      // en figur som aldrig har varit i bild när testet tittade (skatan som flyger förbi i en långsam webbläsare) mäts
+      // inte: den är varken kapad eller dold, testet såg den bara inte
+      for (const f of m.figurer) if (f.iBild) minst[f.k] = Math.max(minst[f.k] ?? 0, f.del);
       if (i === 8) await page.screenshot({ path: `test-results/beslut177/${info.project.name}-${s.bild}.png` });
       await page.waitForTimeout(150);
     }

@@ -1947,6 +1947,8 @@ export function skapaSpel(d) {
     if (regiMs && await regiMedText(st.bild, regiMs)) return;
     if (regiMs) {
       logg.handelse('mellanscen', st.bild); await vanta(tid(regiMs));
+      // 177.2.2: epilogens bild står ca 2 s i spelets tid innan text kommer, också på en långsam dator
+      if (!snabb && st.bild?.startsWith('slut_')) await rum.epilogVantar?.();
       const knapp = titelVantar ? /** @type {HTMLElement | null} */ (ui.$('#eftertext .vidare')) : null;
       if (knapp) await ui.vantaFortsatt(knapp, lyssnaHandling);
       return;
