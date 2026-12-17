@@ -628,8 +628,10 @@ export class Rum extends Phaser.Scene {
     const f = this.malFor?.(o) ?? this.standplats(o);
     // 179.2: en sak som är golv (fotspåren i dimman, 40 × 200) går man på. Står han redan vid den, eller är dess plats
     // där han redan står, går han dit han tryckte. Förut gick han till sakens plats, som var där han stod, och ett
-    // tryck på fotspåren gjorde ingenting
-    if (o.golv && o.sort !== 'utgang' && (vidObjekt(this.pos, o) || Math.hypot(f.x - this.pos.x, f.y - this.pos.y) < 8)) {
+    // tryck på fotspåren gjorde ingenting. Är saken något han ska använda (målet för ett gå-steg, en stig i
+    // mästarprovet), går han till dess plats som förut, så att steget blir klart när han är framme (179.5)
+    if (o.golv && o.sort !== 'utgang' && !(this.interaktiva || []).includes(o.id)
+      && (vidObjekt(this.pos, o) || Math.hypot(f.x - this.pos.x, f.y - this.pos.y) < 8)) {
       this.b.inmatning.sattGaTill(h.x, h.y);
       return;
     }
