@@ -3,8 +3,12 @@ name: Snabb kontroll och publicering
 # textkapas när text eller layout har ändrats. Publiceras inom ca 10–15 minuter.
 # Hela webbsviten i hela matrisen är "Stora kontrollen" (stora.yml): när den vuxne ska spela, och varje natt.
 # Namnkontrollen körs före push på datorn som pushar (verktyg/git-krokar/pre-push).
+# Sedan frysningen (179, 181.5) publiceras bara en tagg v1.*. En push till main kontrolleras men publiceras inte, så att
+# det frysta spelet står kvar medan 1.1 byggs.
 on:
   push:
+    branches: ['**']
+    tags: ['v1.*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -72,13 +76,13 @@ jobs:
             test-results-textkapas-rapport/
           retention-days: 14
       - name: Förbered publicering
-        if: github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v1.')
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   publicera:
-    # Publiceras bara från main, och bara om röktestet gick igenom.
-    if: github.ref == 'refs/heads/main'
+    # Publiceras bara från en tagg v1.*, och bara om röktestet gick igenom.
+    if: startsWith(github.ref, 'refs/tags/v1.')
     needs: testa
     runs-on: ubuntu-24.04
     environment:
