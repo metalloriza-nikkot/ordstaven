@@ -1672,8 +1672,16 @@ test('sparfilen: den vuxne sparar hela sparningen som en fil och läser in den i
   const data = JSON.parse(readFileSync(fil, 'utf8'));
   expect(data).toMatchObject({ app: 'ORDSTAVEN', spelare: { hjalte: { namn: 'TESTA' }, unge: { namn: 'KNOPP' } } });
   await expect(page.locator('#vuxenmeny .sparfil-svar')).toContainText('Sparad');
-  // börja om: sparningen är tom
+  // börja om (181.4): ett tryck byter bara text, och efter 4 s går knappen tillbaka och sparningen står kvar
   await page.click('#vuxenmeny .nollstall');
+  await expect(page.locator('#vuxenmeny .nollstall')).toHaveText('Tryck igen för att börja om');
+  await page.screenshot({ path: 'test-results/borja-om-tva-tryck.png' });
+  await page.waitForTimeout(4500);
+  await expect(page.locator('#vuxenmeny .nollstall')).toHaveText('Börja om från början');
+  expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.namn)).toBe('TESTA');
+  // två tryck: sparningen är tom
+  await page.click('#vuxenmeny .nollstall');
+  await Promise.all([page.waitForEvent('load'), page.click('#vuxenmeny .nollstall')]);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.namn ?? null)).toBeFalsy();
   // en fil som inte är en sparning: ett svar, och inget byts

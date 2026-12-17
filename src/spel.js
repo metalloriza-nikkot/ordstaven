@@ -6133,7 +6133,18 @@ export function skapaSpel(d) {
         svar.textContent = ` Filen gick inte att läsa: ${String(/** @type {any} */ (e)?.message ?? e)}`;
       }
     });
-    s.querySelector('.nollstall')?.addEventListener('click', () => { sparning.nollstall(); location.reload(); });
+    // 181.4: Börja om från början tömmer sparningen, så den kräver två tryck. Första trycket byter text, och ett andra
+    // tryck inom 4 s börjar om. Annars går knappen tillbaka och inget händer
+    const nollKnapp = /** @type {HTMLButtonElement | null} */ (s.querySelector('.nollstall'));
+    nollKnapp?.addEventListener('click', () => {
+      if (nollKnapp.dataset.redo !== 'ja') {
+        nollKnapp.dataset.redo = 'ja'; nollKnapp.textContent = 'Tryck igen för att börja om';
+        window.setTimeout(() => { if (nollKnapp.isConnected) { delete nollKnapp.dataset.redo; nollKnapp.textContent = 'Börja om från början'; } }, 4000);
+        return;
+      }
+      logg.handelse('inställning', 'börja om från början');
+      sparning.nollstall(); location.reload();
+    });
     s.querySelector('.stang')?.addEventListener('click', stangMeny);
   }
 
