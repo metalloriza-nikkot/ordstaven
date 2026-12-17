@@ -53,6 +53,10 @@ jobs:
         run: npm run kontroll
       - name: Bygg
         run: npm run build
+      - name: Inget provbygge på den vanliga adressen (186.1)
+        run: |
+          if [ -e dist/PROVBYGGE.txt ]; then echo "dist är ett provbygge och får inte publiceras här"; cat dist/PROVBYGGE.txt; exit 1; fi
+          if grep -q "PROV 1.1" dist/index.html; then echo "dist/index.html har provets märke"; exit 1; fi
       - name: Röktest i varje profil
         run: npm run test:rok
         env:

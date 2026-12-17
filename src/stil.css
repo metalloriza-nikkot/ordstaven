@@ -1224,3 +1224,9 @@ html, body {
 /* 1.1 (183.7.6): raden för den vuxne när spelet inte har kunnat spara */
 .installningar .sparfel { color: #b3261e; margin: 0 0 6px; }
 .installningar .kopia-rad, .installningar .las-in-val label { display: block; }
+
+/* Provbygget (186.1): en röd snedremsa i hörnet som alltid syns, också i fullskärm och över menyerna */
+.prov-remsa { position: fixed; top: 34px; left: -54px; z-index: 20000; width: 250px; padding: 4px 0; transform: rotate(-35deg);
+  background: #b3261e; color: #fff; font: 700 11px/1.2 Lexend, sans-serif; letter-spacing: 0.06em; text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); pointer-events: none; }
+.installningar .menyversion .prov { color: #ff8a80; }

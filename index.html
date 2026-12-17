@@ -17,6 +17,7 @@
     // 1.1 (185.4): egna nycklar. 1.0:s ordstaven_startfel och ordstaven_logg läses inte och skrivs aldrig.
     // Med ?logg i adressen visas en ruta för den vuxne som sparar loggen som fil. Ingen spelartext, inget om spelaren.
     (function () {
+      if (window.__PROV_STOPP) return; // provbygget på den vanliga adressen läser och skriver ingenting (186.1)
       var NYCKEL = 'ordstaven_v2_startfel', fel = [];
       try { fel = JSON.parse(localStorage.getItem(NYCKEL) || '[]') || []; } catch (e) { fel = []; }
       function notera(text) {

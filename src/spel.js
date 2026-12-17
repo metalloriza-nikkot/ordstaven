@@ -6121,7 +6121,7 @@ export function skapaSpel(d) {
     ];
     if (!delar.some(([id]) => id === menyDel)) menyDel = 'spelare';
     const s = ui.visaMeny(`<div class="meny vuxen installningar" data-del="${menyDel}">
-      <div class="fonster rubrik" style="${vlage(4, 3, 312, 22)}"><h2>INSTÄLLNINGAR</h2><small class="menyversion">Ordstaven ${ui.esc(String(d.version))}</small><button type="button" class="menyval stang">◀ TILLBAKA</button></div>
+      <div class="fonster rubrik" style="${vlage(4, 3, 312, 22)}"><h2>INSTÄLLNINGAR</h2><small class="menyversion">${d.prov ? `<b class="prov">${ui.esc(d.prov)}</b> ` : ''}Ordstaven ${ui.esc(String(d.version))}</small><button type="button" class="menyval stang">◀ TILLBAKA</button></div>
       <div class="fonster delar" style="${vlage(4, 28, 98, 160)}">${delar.map(([id, namn], i) => `<button type="button" class="del ${id === menyDel ? 'vald' : ''}" data-del="${id}" style="top:calc(${i * (delar.length > 8 ? 16 : 18) - 1} * var(--vpx))"><img class="markor" src="${menyBild('markor') || ''}" alt="" draggable="false">${namn}</button>`).join('')}</div>
       <div class="fonster innehall" style="${vlage(106, 28, 208, 160)}">${delar.map(([id, , html]) => `<section class="menydel" data-del="${id}"${id === menyDel ? '' : ' hidden'}>${html}</section>`).join('')}</div></div>`);
     s.querySelectorAll('.del').forEach((el) => el.addEventListener('click', () => {

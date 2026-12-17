@@ -50,6 +50,15 @@ import { skapaSpel } from './spel.js';
 import { testrumKapitel, testrumAventyr, TESTRUM, testrumDuellKapitel, testrumDuellAventyr, TESTRUM_DUELL, testrumStigKapitel, testrumStigAventyr, TESTRUM_STIG } from './karna/testrum.js';
 
 const VERSION = __VERSION__;
+/** Provbygget (186.1): "PROV 1.1 · STEG n", annars tomt. */
+const PROV = __PROV__;
+// provbygget på den vanliga adressen: inget startar, inget läses och inget skrivs (index.html visar den röda skärmen)
+if (/** @type {any} */ (window).__PROV_STOPP) throw new Error('provbygget hör inte hemma på den här adressen');
+if (PROV) {
+  const remsa = document.createElement('div');
+  remsa.className = 'prov-remsa'; remsa.textContent = PROV; remsa.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(remsa);
+}
 const parametrar = new URLSearchParams(location.search);
 const allaAventyr = Object.entries(aventyrsfiler).map(([fil, a]) => ({ mapp: mappAv(fil), data: /** @type {any} */ (a) })).sort((x, y) => x.mapp.localeCompare(y.mapp));
 const valt = allaAventyr.find((a) => a.data.id === parametrar.get('aventyr')) ?? allaAventyr[0];
@@ -263,7 +272,7 @@ function utanIntro() {
 }
 const spelet = skapaSpel({
   aventyr, kartor, kapitel, ordlistor, tillstand, sparning, platser, logg, rost, ljud, ui, rum, layout, inmatning, tangentbord, bilder,
-  snabb, pek: () => pek.matches, version: VERSION, exporteraLogg: () => exportera(logg),
+  snabb, pek: () => pek.matches, version: VERSION, prov: PROV, exporteraLogg: () => exportera(logg),
   // sparfilen i INSTÄLLNINGAR: hela sparningen som en fil, och tillbaka
   filer: { laddaNed, tidsstampel, meddelande },
   // ?kapitel=kap-01: börja i ett kapitel som ännu saknar kartor (gråbox för den vuxne)

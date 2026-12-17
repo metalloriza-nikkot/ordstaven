@@ -63,7 +63,8 @@ ordstaven/
 │  │  ├─ inmatning.js
 │  │  ├─ handelser.js      liten händelsebuss
 │  │  ├─ logg.js           felsökningslogg (porterad)
-│  │  ├─ sparning.js       sparformat, migreringar, fil-export (porterad)
+│  │  ├─ sparning.js       sparformat och migreringar (porterad)
+│  │  ├─ forrad.js         förrådet i 1.1: spelarna, kopiorna, flytten från 1.0, två fönster
 │  │  ├─ lasmotor.js       (fas 2)  ord, anpassning, distraktorer
 │  │  ├─ ljudning.js       (fas 2)
 │  │  ├─ rost.js           (fas 2)
@@ -137,19 +138,40 @@ En modul (`karna/inmatning.js`) översätter tangentbord och pekskärm till **ha
 
 ## 7. Sparning
 
-### Nycklar
-**Prefix `ordstaven_`** (briefens beslutslogg 2026-10-24 ersätter `dino_`). Spelet delar ursprung med TURBO-RACE på `metalloriza-nikkot.github.io`, så prefixet är nödvändigt. ❓ Uppdraget i chatten sa `dino_` – jag följer dokumenten.
+### Förrådet i 1.1 (`karna/forrad.js`, beslut 183.7, 185.4 och 186.4)
+**1.1 skriver bara i nycklar med prefixet `ordstaven_v2_`.** 1.0:s nycklar läses men skrivs aldrig: `ordstaven_spar`, `ordstaven_spar_p<n>`, `ordstaven_platser`, deras `_backup`, `_trasig` och `_foto`, `ordstaven_logg`, `ordstaven_ritning` och `ordstaven_startfel`. Ett enhetstest och ett webbtest jämför dem byte för byte efter allt som 1.1 gör (`tests/enhet/forrad.test.js`, `tests/webb/forrad.spec.js`). 1.0 tömmer en sparning i ett format den inte känner igen, och 1.0 och 1.1 kan vara öppna samtidigt.
 
-Nycklar: `ordstaven_spar`, `ordstaven_spar_backup` (före laddning från fil, för ångra), `ordstaven_logg`, `ordstaven_installningar`.
+| Nyckel | Vad |
+|---|---|
+| `ordstaven_v2_index` | Spelarna i ordning (stabila id `s1`, `s2` …), vem som spelas, de borttagna, `nasta` (ett id används aldrig igen) och flytten från 1.0 (en summa per 1.0-nyckel och vilken 1.0-plats som blev vilken spelare) |
+| `ordstaven_v2_spelare_<id>` | Spelarens sparning, format 5. Texten börjar med `"skrivning":n`, en räknare som skyddar mot två fönster |
+| `ordstaven_v2_kopior_<id>` | Kopiorna: `passstart`, `sov`, `fore` (före en riskabel åtgärd, med orsaken) och `fran10` (det som 1.0 skrev, en per 1.0-nyckel) |
+| `ordstaven_v2_foto_<id>` | Startskärmens foto |
+| `ordstaven_v2_enhet` | Enhetens och den vuxnes del: `installningar` och `foraldra` (183.7.2) |
+| `ordstaven_v2_logg` | Felsökningsloggen, högst ca 100 kB i lagringen |
+| `ordstaven_v2_sparfel` | När spelet började misslyckas med att spara |
+| `ordstaven_v2_ritning`, `ordstaven_v2_startfel` | Canvas i stället för WebGL, och startloggen (`main.js`, `index.html`) |
 
-OBS: **localStorage-kvoten (ca 5 MB) delas med TURBO-RACE** eftersom ursprunget är detsamma. Sparfilen ska hållas liten (räknare och nivåer, inte rålogg per försök). Felsökningsloggen kapas som i TURBO-RACE. Spelet anropar `navigator.storage.persist()` vid start.
+- **Flytten:** första gången 1.1 startar finns inget index. Varje 1.0-plats som går att läsa blir en spelare, enhetens del tas ur den aktiva platsen, och en kopia av varje sparning läggs som `fran10`. Indexet skrivs sist. Faller en skrivning, görs flytten om nästa gång. En sparning som inte går att läsa står kvar orörd och står i `index.flytt.trasiga`.
+- **Det som ett 1.0-fönster skriver efter flytten** blir en kopia (`fran10`) hos den spelaren, vid start och vid storage-händelsen. En ny 1.0-plats blir en ny spelare. Den vuxne kan ta tillbaka kopian i INSTÄLLNINGAR → SPARFIL.
+- **Två fönster:** ett fönster sparar bara om räknaren i lagringen är den det själv läste eller skrev. Annars, och när storage-händelsen säger att ett annat fönster har skrivit, sparar det inget mer och visar sovskärmen. ▶ laddar om.
+- **Full lagring:** går en skrivning inte, stryks loggen, fotona (andra spelares först) och de äldsta kopiorna, aldrig `fran10`, och sedan försöks det igen. Går det ändå inte, står det i `sparfel` och i INSTÄLLNINGAR.
+- **Kopior** görs när ett pass börjar, vid SOV och före inläsning, börja om, hoppa till scen, börja ett pass, borttagning och återställning.
+- **Säkerhetskopian** (INSTÄLLNINGAR → SPARFIL) har alla spelare, också de borttagna, och enhetens del utan pin, foto och logg (`app: ORDSTAVEN-SAKERHETSKOPIA`). Inläsningen tar både den och en sparfil från 1.0 (format 1–4), och den vuxne väljer spelare och plats. Det som var där läggs som en kopia först.
+- **Testerna** sparar spelets tillstånd med `__ORDSTAVEN.sparaNu()` och läser lagringen med `__ORDSTAVEN.sparat()`. Fixturerna för 1.0 görs med en fryst kopia av 1.0:s kod (`tests/fixturer/sparning-1.0.js`, `gor-lagring-1.0.mjs`).
+
+### Provbygget (beslut 186.1)
+`npm run build:prov` (med `STEG=n`) bygger för `ordstaven-prov.github.io`, ett eget ursprung med egen lagring. Det har en röd snedremsa "PROV 1.1 · STEG n", heter ORDSTAVEN PROV med röd ikon, och har en egen cache och ett eget app-id. Öppnas det på `metalloriza-nikkot.github.io` visar det en röd skärm och läser och skriver ingenting. `pages.yml` stoppar ett bygge som har `PROVBYGGE.txt`.
+
+### Nycklarna i 1.0 (läses bara)
+**Prefix `ordstaven_`.** Spelet delar ursprung med TURBO-RACE på `metalloriza-nikkot.github.io`, så prefixet är nödvändigt. localStorage-kvoten (ca 5 MB) delas med TURBO-RACE. Spelet anropar `navigator.storage.persist()` vid start.
 
 ### Format
 ```json
 {
   "app": "ORDSTAVEN",
-  "format": 3,
-  "spelversion": "0.5.2",
+  "format": 5,
+  "spelversion": "1.1.0",
   "sparad": "2026-10-24T10:00:00Z",
   "spelare": {
     "hjalte": { "format": 1, "id": "…", "namn": "…", "utseende": {}, "grad": "LARLING", "formler": ["LJUS"] },
@@ -158,11 +180,10 @@ OBS: **localStorage-kvoten (ca 5 MB) delas med TURBO-RACE** eftersom ursprunget 
   },
   "aventyr": {
     "den-gomda-dalen": { "kapitel": 0, "scenId": "…", "steg": 0, "flaggor": {}, "bar": 0, "kartbitar": [] }
-  },
-  "foraldra": { "pin": null, "veckansBokstav": null, "egnaOrd": [] },
-  "installningar": {}
+  }
 }
 ```
+- **Format 5** (1.1): `installningar` och `foraldra` ligger inte längre i spelarens sparning utan i `ordstaven_v2_enhet`. Migreringen 4 → 5 tar bort dem, och förrådet tar dem ur sparningen innan (`delaUpp`). `migrera()` ändrar sin indata.
 - **`spelare.hjalte` har eget formatfält** och kan exporteras som egen fil till kommande äventyr (briefens krav).
 - **Format 3** (0.5.2): gråboxens etiketter för den vuxne heter `installningar.vuxenEtiketter` och är avstängda från början. Den gamla nyckeln `etiketter` hade förvalet på och tas bort i migreringen 2 → 3.
 - **`spelare.unge` ligger hos spelaren** (format 2): namn, växtsteg och förmågor följer med till nästa äventyr, eller inte, om äventyret säger så. Eget formatfält som hjälten. Migreringen 1 → 2 flyttar `aventyr.<id>.ungen` hit.
