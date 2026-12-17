@@ -126,7 +126,7 @@ async function spelaProlog(page, { dumpa = false, felFor = new Set(), stoppVid =
     });
     // inget som är till för den vuxne syns under ett pass (gråboxens etiketter är avstängda från början)
     expect(lage.vuxen, `etiketter för den vuxne syns i ${lage.scen}`).toBe(false);
-    // prologen är klar när slutskärmen kommer, när slutrutan för det låsta kapitlet kommer, eller när kapitel 1 börjar
+    // prologen är klar när slutskärmen kommer, när slutrutan för ett låst kapitel kommer, eller när kapitel 1 börjar
     if (lage.slut || /^k1s/.test(lage.scen || '') || (stoppVid && lage.scen === stoppVid)) {
       if (process.env.PW_TIDER) console.log('varv', varv);
       return sett;
@@ -410,10 +410,11 @@ test.describe('genomspelning av prologen', () => {
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
     const sett = await spelaProlog(page, { dumpa, satt, felFor: new Set(['p0_packlista', 'p0_skylten', 'p0_sangen']), stangI: new Set(['s12_pasarna', 's21_uppdraget']) });
     expect([...sett].filter(Boolean)[0]).toBe('s09_lappen');
-    // efter prologen är kapitel 1 låst (beslut 24.2): slutrutan i stället för frågan vid passets slut
-    await expect(page.locator('.pass-slut.kapitel-last')).toBeVisible();
-    expect(omstartRepliker).toContain('FORTSÄTTNING FÖLJER!');
-    expect(omstartRepliker.filter((t) => /VILL DU FORTSÄTTA/.test(t))).toEqual([]);
+    // efter prologen börjar kapitel 1 (179.3, spärren är borta): frågan vid passets slut, FORTSÄTT, och kapitel 1:s
+    // första scen. Ingen slutruta och inget "Fortsättning följer".
+    await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.tillstand().aventyr['den-gomda-dalen'].kapitelId), { timeout: 20000 }).toBe('kap-01');
+    await expect(page.locator('.pass-slut.kapitel-last')).toHaveCount(0);
+    expect(omstartRepliker.filter((t) => /FORTSÄTTNING FÖLJER/.test(t))).toEqual([]);
     expect(forstaSett.has('s01b_hallen') && forstaSett.has('s01_natten')).toBe(true);
     expect(omstartRepliker.some((t) => /VAR VAR VI/.test(t))).toBe(true);
     // loggen visar varje val, och om en knuff eller pekning kom före det

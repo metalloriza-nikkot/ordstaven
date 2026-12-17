@@ -56,9 +56,9 @@ test('kapitel 2 går att spela från träsket till elden (gråbox, del 5)', { ta
     if (rb.rum && !bilder[rb.rum]) bilder[rb.rum] = rb;
     if (rb.vass.hjalte && !vassBild && !(await page.locator('#plattan').isVisible())) { vassBild = true; await page.screenshot({ path: 'test-results/kap2-vassen-fotterna.png' }); }
     if (scen && scener.at(-1) !== scen) scener.push(scen);
-    if (await page.locator('.pass-slut .fortsatt').isVisible()) { if (scen === 'k2s10_elden') break; await vidare(); continue; }
-    // kapitel 3 är låst från början (0.78.0): kapitel 2 slutar med slutrutan
-    if (scener.includes('k2s10_elden') && await page.locator('.pass-slut.kapitel-last').isVisible()) { slutruta = true; break; }
+    // kapitel 2 slutar med frågan vid passets slut, och FORTSÄTT går in i kapitel 3 (179.3, spärren är borta)
+    if (await page.locator('.pass-slut .fortsatt').isVisible()) { if (scen === 'k2s10_elden') { slutruta = true; break; } await vidare(); continue; }
+    expect(await page.locator('.pass-slut.kapitel-last').count(), 'slutrutan för ett låst kapitel').toBe(0);
     if (await page.locator('#plattan .formel-skriv').isVisible()) {
       const p = pussel.get(st?.pussel_id);
       await typ(p.svar); await page.keyboard.press('Enter'); await page.waitForTimeout(800); continue;
@@ -108,7 +108,7 @@ test('kapitel 2 går att spela från träsket till elden (gråbox, del 5)', { ta
   // kvällen i byn är en egen bild (82.7), och vasstopparna kom fram vid hans fötter i vassen (82.8)
   expect(await ev(() => window.__ORDSTAVEN.rumsbilder().golv)).toBe('rum_byn_kvall');
   expect((await ev(() => window.__ORDSTAVEN.vassVidFotter())).sedd).toBeGreaterThan(0);
-  // kapitel 3 är låst: kapitel 2 slutar med slutrutan, och genomspelningen slutar där (0.78.0)
+  // kapitel 2 slutar med frågan vid passets slut, och genomspelningen slutar där (179.3: inget kapitel är låst)
   expect(slutruta).toBe(true);
   expect(scener).toEqual(['k2s01_kanten', 'k2s02_byn', 'k2s03_torget', 'k2s05_vassen', 'k2s03_torget', 'k2s04_bryggan', 'k2s07_hela_brevet', 'k2s08_huset', 'k2s09_kartbiten', 'k2s10_elden']);
   // kapitel 2:s mellanscener och formler rör sig i gråboxen (Teknik 32 och 34, beslut 69 och 71)

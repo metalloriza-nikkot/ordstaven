@@ -1603,8 +1603,12 @@ async function prologenKlar(page, extra = null) {
   }, { i: kap00.scener.length - 1, steg: kap00.scener.at(-1).steg.length, extra: extra ? String(extra) : null });
 }
 const kap00 = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-00.json', import.meta.url), 'utf8'));
+/** Kapitlen som är låsta i datan (tom sedan frysningen, 179.3). */
+const SPARREN = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/aventyr.json', import.meta.url), 'utf8')).kapitel_last?.last || [];
 
 test('kapitel 1 är låst efter prologen: slutrutan kommer i stället, FORTSÄTT kommer dit igen, och den vuxne öppnar kapitlet', async ({ page }) => {
+  // 179.3: spärren är borta ur datan, så inget kapitel är låst. Testet kommer tillbaka om ett kapitel låses igen
+  test.skip(!SPARREN.includes('kap-01'), 'kapitel 1 är inte låst (179.3)');
   test.setTimeout(60000);
   await prologenKlar(page);
   await page.goto('./?snabb');
@@ -1779,6 +1783,8 @@ test('Herr Skata flyger förbi när han skrattar, och lätet får låta klart', 
 });
 
 test('Prologen, pass 3 i menyn: inget från kapitel 1 finns kvar, och kapitel 1 är låst igen (beslut 26.6)', async ({ page }) => {
+  // 179.3: spärren är borta ur datan, så inget kapitel är låst. Testet kommer tillbaka om ett kapitel låses igen
+  test.skip(!SPARREN.includes('kap-01'), 'kapitel 1 är inte låst (179.3)');
   test.setTimeout(60000);
   // en sparning där kapitel 1 är spelat på enheten: SVÄRD, kartbit 2, Dinoboken, ryggsäcken, hjälmdekoren, bären
   await page.goto('./?snabb&ny');
@@ -1911,16 +1917,18 @@ test('Pass 3 komplett: luftskeppet i trädgården, baronens porträtt, packlista
   expect(minerna.has('forvanad') && minerna.has('stolt')).toBe(true);
   expect((await grafik()).hjalm).toBe(true);
   expect((await grafik()).senasteSidovy).toBe('in_i_skogen');
-  // kapitel 1 är låst: rubriken "Kapitel 1. Skogen." kommer inte, utan slutrutans krok (granskningen A 21)
-  for (let i = 0; i < 40 && !texter.some((t) => t.includes('VART LEDER KARTAN NU')); i++) {
+  // passets slut (179.3: kapitel 1 är inte låst): rubriken "Kapitel 1. Skogen." kommer, slutrutans krok "Vart leder
+  // kartan nu?" hoppas över, och sedan frågan
+  for (let i = 0; i < 40 && !(await page.locator('.pass-slut .fortsatt').isVisible()); i++) {
     const t = await page.evaluate(() => document.querySelector('#plattan')?.textContent || '');
     if (t) texter.push(t);
     await page.locator('#plattan .replik-ruta').click({ timeout: 300 }).catch(() => {});
     await page.waitForTimeout(150);
   }
   texter.push(...(await page.evaluate(() => /** @type {any} */ (window).__texter)));
-  expect(texter.some((t) => t.includes('VART LEDER KARTAN NU'))).toBe(true);
-  expect(texter.some((t) => t.includes('KAPITEL 1'))).toBe(false);
+  await expect(page.locator('.pass-slut .fortsatt')).toBeVisible();
+  expect(texter.some((t) => t.includes('VART LEDER KARTAN NU'))).toBe(false);
+  expect(texter.some((t) => t.includes('KAPITEL 1. SKOGEN.'))).toBe(true);
 });
 
 test('Packlistans bildkort: Stils bilder i stället för emoji', async ({ page }) => {
@@ -2245,6 +2253,8 @@ test('menyn sätter tillbaka lärandet till passets början, utan spår av det s
 });
 
 test('menyn låser kapitel 1 igen: sparningen står i slutet av prologen, utan något från kapitlet, och slutrutan kommer (F3)', async ({ page }) => {
+  // 179.3: spärren är borta ur datan, så inget kapitel är låst. Testet kommer tillbaka om ett kapitel låses igen
+  test.skip(!SPARREN.includes('kap-01'), 'kapitel 1 är inte låst (179.3)');
   test.setTimeout(60000);
   await prologenKlar(page, (t) => {
     const av = t.aventyr['den-gomda-dalen'];
@@ -2321,14 +2331,11 @@ test('läsnivån följer med mellan kapitlen (14): prologen slutar på L4, kapit
   await prologenKlar(page, (t) => { t.spelare.larande.lasning = { P1_las_och_valj: { niva: 4, streak: 0, miss: 0, uppgifter: 6, forstaForsok: 6, hjalp: 0, aa: 0 }, P28_packa: { niva: 2, streak: 1, miss: 0, uppgifter: 1, forstaForsok: 1, hjalp: 0, aa: 0 } }; });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
-  // den vuxne öppnar kapitel 1, och spelet fortsätter dit
+  // menyn visar L4, och spelet fortsätter in i kapitel 1 (179.3: inget kapitel är låst)
   await page.keyboard.press('Control+Shift+KeyM');
   await page.click('#vuxenmeny .del[data-del="lasning"]');
   await expect(page.locator('#vuxenmeny .lasniva .niva.nu')).toHaveText('L4');
-  await page.click('#vuxenmeny .del[data-del="pass"]');
-  await page.locator('#vuxenmeny .kapitel-oppet[data-kapitel="kap-01"]').check();
-  await page.goto('./?snabb');
-  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.keyboard.press('Escape');
   await page.click('.start-knapp');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 10000 }).toBe('k1s01_brynet');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg())).toMatch(/\[lärandet\] bild vid kap-01 pass 1 .*"niva":"L4"/);
