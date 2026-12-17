@@ -625,7 +625,15 @@ export class Rum extends Phaser.Scene {
     if (vidObjekt(this.pos, o) && this.tryckPa && this.tryckPa(o.id)) return;
     // dialogregeln: ett tryck på en figur upprepar dess senaste instruktion (fråga igen)
     if (o.sort === 'figur' && this.fragaIgen?.(o)) return;
-    const f = this.malFor?.(o) ?? this.standplats(o); this.b.inmatning.sattGaTill(f.x, f.y);
+    const f = this.malFor?.(o) ?? this.standplats(o);
+    // 179.2: en sak som är golv (fotspåren i dimman, 40 × 200) går man på. Står han redan vid den, eller är dess plats
+    // där han redan står, går han dit han tryckte. Förut gick han till sakens plats, som var där han stod, och ett
+    // tryck på fotspåren gjorde ingenting
+    if (o.golv && o.sort !== 'utgang' && (vidObjekt(this.pos, o) || Math.hypot(f.x - this.pos.x, f.y - this.pos.y) < 8)) {
+      this.b.inmatning.sattGaTill(h.x, h.y);
+      return;
+    }
+    this.b.inmatning.sattGaTill(f.x, f.y);
     // ett tryck på en skylt på avstånd räknas när han är framme (109.2)
     this.tryckPaVag?.(o.id);
   }
