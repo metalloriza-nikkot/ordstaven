@@ -5837,7 +5837,9 @@ export function skapaSpel(d) {
   function slutskarm() {
     rum.frys(true);
     const s = ui.visaSkarm(`<div class="pass-slut"><div class="stor-ikon">${ikon('stjarna', 'stor')}</div><p class="vuxen">Slut på gråboxen. Kapitel 1 kommer i fas 3.</p><button type="button" class="knapp stor om" aria-label="Börja om">↺</button></div>`);
-    s.querySelector('.om')?.addEventListener('click', () => { sparning.nollstall(); location.reload(); });
+    // 179.4: ett tryck här tömde sparningen. Rutan nås inte i äventyret (sista sparpunkten går till startskärmen), men
+  // knappen går nu bara tillbaka till startskärmen, och sparningen står kvar
+  s.querySelector('.om')?.addEventListener('click', () => { logg.handelse('berättelse', 'slutskärmen: startskärmen'); laddaOm(); });
   }
 
   // INSTÄLLNINGAR (förut menyn för vuxna): håll inne ⚙ en stund (en ring fylls). Ett kort tryck visar att man ska hålla.
