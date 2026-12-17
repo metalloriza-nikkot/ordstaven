@@ -6245,7 +6245,8 @@ export function skapaSpel(d) {
       el.className = 'inaktuell';
       el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div><small>Spelet är öppet i ett annat fönster.</small><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`;
       document.body.appendChild(el);
-      el.querySelector('.fortsatt')?.addEventListener('click', () => { logg.spara?.(true); location.reload(); }, { once: true });
+      // utan ?ny (testläget), som annars börjar om
+      el.querySelector('.fortsatt')?.addEventListener('click', () => { logg.spara?.(true); const u = new URL(location.href); u.searchParams.delete('ny'); location.href = u.toString(); }, { once: true });
     },
     get variant() { return aktuellVariant; },
     /** Öppna en skylt i rummet på läsplattan, som när han går dit (testet för text som kapas, 79.2). @param {string} id */

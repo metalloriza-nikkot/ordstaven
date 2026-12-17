@@ -13,10 +13,11 @@
   <title>ORDSTAVEN</title>
   <script>
     // Startloggen (beslut 39.6, Teknik 1e). Ett vanligt skript före spelet, så att det fungerar också när spelet aldrig
-    // kommer igång (Safari visade bara en brun ram). Fel före och under starten sparas i ordstaven_startfel (högst 20).
+    // kommer igång (Safari visade bara en brun ram). Fel före och under starten sparas i ordstaven_v2_startfel (högst 20).
+    // 1.1 (185.4): egna nycklar. 1.0:s ordstaven_startfel och ordstaven_logg läses inte och skrivs aldrig.
     // Med ?logg i adressen visas en ruta för den vuxne som sparar loggen som fil. Ingen spelartext, inget om spelaren.
     (function () {
-      var NYCKEL = 'ordstaven_startfel', fel = [];
+      var NYCKEL = 'ordstaven_v2_startfel', fel = [];
       try { fel = JSON.parse(localStorage.getItem(NYCKEL) || '[]') || []; } catch (e) { fel = []; }
       function notera(text) {
         fel.push(new Date().toISOString() + '  ' + String(text).slice(0, 700));
@@ -44,7 +45,7 @@
         try { if (o && o.logg) egen = o.logg(); } catch (e) { /* ok */ }
         if (egen) { L.push('', '== SPELETS LOGG ==', egen); return L.join('\n'); }
         var g = null;
-        try { g = JSON.parse(localStorage.getItem('ordstaven_logg') || 'null'); } catch (e) { L.push('', 'Den sparade loggen gick inte att läsa: ' + e); }
+        try { g = JSON.parse(localStorage.getItem('ordstaven_v2_logg') || 'null'); } catch (e) { L.push('', 'Den sparade loggen gick inte att läsa: ' + e); }
         if (g) {
           L.push('', '== SENAST SPARADE LOGGEN (startade ' + g.start + ', ' + (g.version || '') + ') ==');
           if (g.ogonblick) L.push('Sista tillstånd:', JSON.stringify(g.ogonblick, null, 2));

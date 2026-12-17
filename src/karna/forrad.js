@@ -4,7 +4,7 @@
 // Regler (185.4, 186.4):
 // - 1.1 skriver ALDRIG i 1.0:s nycklar. Allt 1.1 skriver har prefixet `ordstaven_v2_`. 1.0:s nycklar
 //   (ordstaven_spar, ordstaven_spar_p<n>, ordstaven_platser och deras _backup, _trasig och _foto, ordstaven_logg och
-//   ordstaven_ritning) läses bara, och testet jämför dem byte för byte (tests/enhet/forrad.test.js).
+//   ordstaven_ritning och ordstaven_startfel) läses bara, och testet jämför dem byte för byte (tests/enhet/forrad.test.js).
 // - Flytten från 1.0 kopierar, raderar aldrig, och skriver indexet sist. Faller en skrivning görs flytten om nästa gång.
 // - Det som ett 1.0-fönster skriver efter flytten blir en kopia hos den spelaren (kopior.fran10). 1.1 minns en summa
 //   per 1.0-nyckel, och en ändrad nyckel läses in som en kopia. Den kastas aldrig (1.0-nyckeln står ju kvar).
@@ -18,7 +18,8 @@
 //   ordstaven_v2_foto_<id>       startskärmens foto (data-URL)
 //   ordstaven_v2_enhet           { format, installningar, foraldra } (enhetens och den vuxnes del, 183.7.2)
 //   ordstaven_v2_logg            felsökningsloggen, högst ca 100 kB (183.7.6)
-//   ordstaven_v2_sparfel         när spelet senast inte kunde spara (ISO-tid), och första gången i en följd
+//   ordstaven_v2_sparfel         när spelet började misslyckas med att spara (ISO-tid)
+//   ordstaven_v2_ritning, ordstaven_v2_startfel   main.js och index.html
 // Inga globaler: lagringen, klockan och loggen kommer in som argument.
 
 import { APP, FORMAT, migrera, nyttTillstand } from './sparning.js';

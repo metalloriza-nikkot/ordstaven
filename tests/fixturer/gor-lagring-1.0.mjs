@@ -39,7 +39,8 @@ function spela(l, plats, namn, kapitelId, scen, inst = {}) {
 function fyra() {
   const l = lagring(); const p = skapaPlatser({ lagring: l });
   spela(l, '1', 'TURE', 'kap-02', 4, { rost: false, oppnadeKapitel: ['kap-01', 'kap-02'], sparfilSparad: '2026-12-09T18:00:00.000Z' });
-  l.setItem('ordstaven_spar_foto', 'data:image/png;base64,Zm90bzE=');
+  // ett riktigt (litet) foto: 1 × 1 px
+  l.setItem('ordstaven_spar_foto', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
   const gammal = [1, 2, 3].map((n) => JSON.parse(fil(`spar-format-${n}.json`)));
   for (const [i, t] of gammal.entries()) {
     const plats = p.ny(null, '1.0.0');
@@ -72,6 +73,7 @@ function trasig() {
   l.setItem('ordstaven_platser', '{trasig');
   l.setItem('ordstaven_logg', JSON.stringify({ start: '2026-12-10', buf: [['09:00:00', 'start', 'ORDSTAVEN 1.0.0', '']] }));
   l.setItem('ordstaven_ritning', JSON.stringify({ typ: 'canvas', t: 1 }));
+  l.setItem('ordstaven_startfel', JSON.stringify(['2026-12-10T09:00:00.000Z  ett fel i 1.0']));
   return l;
 }
 
