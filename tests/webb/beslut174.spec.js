@@ -65,7 +65,11 @@ test.describe('med finger', () => {
         for (; t > 0.05 && !inne(hs.x + (m.x - hs.x) * t, hs.y + (m.y - hs.y) * t); t -= 0.02);
         return t > 0.05 ? { x: hs.x + (m.x - hs.x) * t, y: hs.y + (m.y - hs.y) * t } : null;
       }, id);
-      if (q) await page.touchscreen.tap(q.x, q.y);
+      if (q) { await page.touchscreen.tap(q.x, q.y); return; }
+      // 179.5: står han redan på saken när steget börjar (biten i gläntan, under hjälten), syns den inte att trycka på.
+      // Då trycker spelaren på bubblan över honom, som visar att han kan ta den. Förut stod testet still där
+      const bubbla = page.locator('#handknapp');
+      if (await bubbla.isVisible().catch(() => false)) await bubbla.tap({ timeout: 1000 }).catch(() => {});
     };
     let bokenOppnad = false, papperLast = false;
     for (let varv = 0; varv < 400; varv++) {
@@ -100,7 +104,7 @@ test.describe('med finger', () => {
       await page.waitForTimeout(500);
     }
     const logg = await page.evaluate(() => window.__ORDSTAVEN.logg());
-    writeFileSync(`test-results/beslut174-${info.project.name}-finger-logg.txt`, logg);
+    writeFileSync(`test-results/beslut174-${info.project.name}-finger-logg${info.repeatEachIndex ? "-" + info.repeatEachIndex : ""}.txt`, logg);
     expect(papperLast, 'boken öppnades medan dimman glesnade').toBe(true);
     expect(logg).toMatch(/\[val\] k5_stigen/);
     expect(logg).toMatch(/nästa steg \(oppna_lasplatta\) väntar tills spelet går igen/);
