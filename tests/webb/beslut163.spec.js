@@ -26,7 +26,7 @@ async function starta(/** @type {any} */ page, extra = '') {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     Object.assign(av, { kapitelId: 'kap-03', scen, scenId, steg: 0, startad: false, pass });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { scenId, scen, pass: kap.scener[scen].pass });
   await page.goto('./?snabb&kapitel=kap-03' + extra);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

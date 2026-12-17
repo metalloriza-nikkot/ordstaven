@@ -11,7 +11,7 @@ async function provscen(page, scen, extra = {}, sok = '?snabb&testscen&kapitel=k
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     av.scen = 0; delete av.scenId; delete av.steg; av.startad = false; t.spelare.unge.namn = 'KNOPP'; t.spelare.unge.folj = true;
     t.spelare.hjalte.formler = ['LJUS']; // pausknappen finns
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scen, extra]);
   await page.goto('./' + sok);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

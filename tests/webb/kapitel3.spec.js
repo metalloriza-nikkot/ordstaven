@@ -37,7 +37,7 @@ async function starta(page, scenId, scen = kap.scener.findIndex((s) => s.id === 
     Object.assign(av, { kapitelId: 'kap-03', scen, scenId, steg, startad: steg > 0, pass });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG'];
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { scenId, scen, steg, pass: kap.scener[scen].pass });
   await page.goto('./?snabb&kapitel=kap-03');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -543,10 +543,12 @@ for (const [scenId, stegNr, skylt, extra, sida] of [
     const sc = kap.scener.findIndex((x) => x.id === scenId);
     // det som redan har hänt i rummet (mjölet borta från hornet, skylten under mossan) står i sparningen
     await page.addInitScript((x) => {
-      const s = JSON.parse(localStorage.getItem('ordstaven_spar') || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
+      // 1.1: spelarens sparning i förrådet (räknaren står först och ändras inte)
+      const n = JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null')?.aktiv; const k = 'ordstaven_v2_spelare_' + n;
+      const s = JSON.parse(localStorage.getItem(k) || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
       if (!av || av.kapitelId !== 'kap-03') return;
-      for (const [k, v] of Object.entries(x)) av[k] = { ...(av[k] || {}), ...v };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(s));
+      for (const [k2, v] of Object.entries(x)) av[k2] = { ...(av[k2] || {}), ...v };
+      localStorage.setItem(k, JSON.stringify(s));
     }, extra);
     await starta(page, scenId, sc, stegNr);
     await expect.poll(() => ev(() => window.__ORDSTAVEN.scen()), { timeout: 20000 }).toBe(scenId);
@@ -631,9 +633,10 @@ test('kapitel 3 efter 0.99.0: det första tutet vid munstycket, hjälten ut ur h
 
   // 3. skylten på ön (k3s04_on, k3_skylten_1): Enter efter instruktionen öppnar aldrig skyltens text över korten
   await page.addInitScript(() => {
-    const s = JSON.parse(localStorage.getItem('ordstaven_spar') || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
+    const n = JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null')?.aktiv; const k = 'ordstaven_v2_spelare_' + n;
+    const s = JSON.parse(localStorage.getItem(k) || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
     if (!av || av.kapitelId !== 'kap-03') return;
-    av.visade = { ...(av.visade || {}), on: ['skylt_skal'] }; localStorage.setItem('ordstaven_spar', JSON.stringify(s));
+    av.visade = { ...(av.visade || {}), on: ['skylt_skal'] }; localStorage.setItem(k, JSON.stringify(s));
   });
   await starta(page, 'k3s04_on', sc('k3s04_on'), 4);
   // han står vid skylten när läsvalet börjar (han har just läst den, som i den vuxnes logg)
@@ -656,9 +659,10 @@ test('kapitel 3: skylten på ön som är öppen när läsvalet börjar gömmer a
   const mellan = steg.findIndex((x, i) => x.typ === 'mellanscen' && steg[i + 1]?.pussel_id === 'k3_skylten_1');
   expect(mellan).toBeGreaterThan(0);
   await page.addInitScript(() => {
-    const s = JSON.parse(localStorage.getItem('ordstaven_spar') || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
+    const n = JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null')?.aktiv; const k = 'ordstaven_v2_spelare_' + n;
+    const s = JSON.parse(localStorage.getItem(k) || 'null'); const av = s?.aventyr?.['den-gomda-dalen'];
     if (!av || av.kapitelId !== 'kap-03') return;
-    av.visade = { ...(av.visade || {}), on: ['skylt_skal'] }; localStorage.setItem('ordstaven_spar', JSON.stringify(s));
+    av.visade = { ...(av.visade || {}), on: ['skylt_skal'] }; localStorage.setItem(k, JSON.stringify(s));
   });
   // skylten öppnas mitt i mellanscenen, som när han gick dit och tryckte
   await page.addInitScript((idx) => {
@@ -844,7 +848,7 @@ test('kapitel 3 och 2: det höga i floden och byn sorteras efter foten, och de f
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     Object.assign(av, { kapitelId: 'kap-02', scen, scenId: 'k2s02_byn', steg: 0, startad: false, pass });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { scen, pass: kap2.scener[scen].pass });
   await page.goto('./?snabb&kapitel=kap-02');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

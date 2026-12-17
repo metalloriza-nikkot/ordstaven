@@ -23,7 +23,7 @@ test.describe('med finger', () => {
       Object.assign(av, { kapitelId: 'kap-05', scen: 0, scenId: 'k5s01_molnkanten', steg: 0, startad: false, pass: 1 });
       t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD', 'STEGE'];
       t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     });
     // i vanlig takt från kapitlets början
     await page.goto('./?test&kapitel=kap-05');

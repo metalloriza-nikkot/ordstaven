@@ -16,7 +16,7 @@ async function sparadI(page, scenId, steg, extra = {}, historik = []) {
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     t.spelare.hjalte.formler = [...new Set([...(t.spelare.hjalte.formler || []), 'LJUS', 'SVÄRD', 'FLYG'])];
     t.spelare.larande = t.spelare.larande || {}; t.spelare.larande.historik = [...(t.spelare.larande.historik || []), ...historik];
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scenId, kap2.scener.findIndex((s) => s.id === scenId), steg, extra, historik]);
   await page.goto('./?snabb&kapitel=kap-02');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

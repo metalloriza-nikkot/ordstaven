@@ -18,7 +18,7 @@ async function provscen(page, scen, stall, extra = {}, url = '') {
     av.scen = 0; delete av.scenId; delete av.steg; av.startad = false; t.spelare.unge.namn = 'KNOPP'; t.spelare.unge.folj = true;
     av.ui = { ...av.ui, barraknaren: true };
     if (fn) (0, eval)(`(${fn})`)(t);
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scen, stall ? String(stall) : null, extra]);
   // kapitel=kap-00: provrummen har ingen karta, och kapitlet spelas ändå
   await page.goto('./?snabb&testscen&kapitel=kap-00' + url);
@@ -541,7 +541,7 @@ async function kapitel1Vid(page, scenId) {
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge.namn = 'KNOPP'; t.spelare.unge.folj = true;
     Object.assign(av, { kapitelId: 'kap-01', scen: i, scenId: id, spolaTill: id, spolat: [], startad: false }); delete av.steg;
     t.installningar = { ...t.installningar, oppnadeKapitel: ['kap-01'] };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scenId, kap01.scener.findIndex((x) => x.id === scenId)]);
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -1043,7 +1043,9 @@ test('tappar webbläsaren WebGL startar spelet om med canvas och fortsätter dä
   await page.evaluate(() => window.__ORDSTAVEN.spel.renderer.gl.getExtension('WEBGL_lose_context').loseContext());
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && window.__ORDSTAVEN.ritning() === 'canvas', null, { timeout: 15000 });
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('canvas (WebGL tappades förut');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_ritning')).typ)).toBe('canvas');
+  // 1.1: spelet skriver i sin egen nyckel, och 1.0:s ordstaven_ritning rörs inte (185.4)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_ritning')).typ)).toBe('canvas');
+  expect(await page.evaluate(() => localStorage.getItem('ordstaven_ritning'))).toBeNull();
 });
 
 /** Ligger rutan a och b över varandra? */
@@ -1431,7 +1433,7 @@ test('den lilla lianen: SVÄRD ur minnet, sedan hugger han den, och den är bort
   await page.evaluate(() => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     av.scen = 1; av.scenId = 'k1s02_lianerna'; av.steg = 17; av.startad = true; // vid vägvalet, efter lianerna
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -1599,7 +1601,7 @@ async function prologenKlar(page, extra = null) {
     av.kapitelId = 'kap-00'; av.scenId = 's22_tradgarden'; av.scen = n.i; av.steg = n.steg; av.startad = true; av.spolat = [];
     av.ui = { nosknappen: true, barraknaren: true, radioramen: true };
     if (n.extra) (0, eval)(`(${n.extra})`)(t);
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { i: kap00.scener.length - 1, steg: kap00.scener.at(-1).steg.length, extra: extra ? String(extra) : null });
 }
 const kap00 = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-00.json', import.meta.url), 'utf8'));
@@ -1657,20 +1659,21 @@ test('menyn för vuxna startar ett pass: pass 3 börjar med morgonen, namnen och
   expect(t.spelare.hjalte.grad).toBe('Lärling');
 });
 
-test('sparfilen: den vuxne sparar hela sparningen som en fil och läser in den igen efter att ha börjat om', async ({ page }, info) => {
+test('säkerhetskopian (183.7.7): den vuxne sparar alla spelare som en fil och läser in den igen efter att ha börjat om', async ({ page }, info) => {
   test.setTimeout(60000);
   await prologenKlar(page);
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   await page.keyboard.press('Control+Shift+KeyM');
   await page.click('#vuxenmeny .del[data-del="sparfil"]');
-  // spara: en fil i Hämtade filer med hela sparningen
+  // spara: en fil med alla spelare
   const [hamtad] = await Promise.all([page.waitForEvent('download'), page.click('#vuxenmeny .spara-fil')]);
-  expect(hamtad.suggestedFilename()).toMatch(/^ordstaven-sparfil-\d{8}-\d{4}\.json$/);
+  expect(hamtad.suggestedFilename()).toMatch(/^ordstaven-sakerhetskopia-\d{8}-\d{4}\.json$/);
   const fil = info.outputPath('sparfil.json');
   await hamtad.saveAs(fil);
   const data = JSON.parse(readFileSync(fil, 'utf8'));
-  expect(data).toMatchObject({ app: 'ORDSTAVEN', spelare: { hjalte: { namn: 'TESTA' }, unge: { namn: 'KNOPP' } } });
+  expect(data).toMatchObject({ app: 'ORDSTAVEN-SAKERHETSKOPIA', format: 1 });
+  expect(data.spelare[0].tillstand).toMatchObject({ spelare: { hjalte: { namn: 'TESTA' }, unge: { namn: 'KNOPP' } } });
   await expect(page.locator('#vuxenmeny .sparfil-svar')).toContainText('Sparad');
   // börja om (181.4): ett tryck byter bara text, och efter 4 s går knappen tillbaka och sparningen står kvar
   await page.click('#vuxenmeny .nollstall');
@@ -1692,13 +1695,19 @@ test('sparfilen: den vuxne sparar hela sparningen som en fil och läser in den i
   // läs in: spelet startar om med sparningen från filen
   // (filen läses som innehåll: Chromium tar inte en sökväg med å, ä och ö här)
   await page.setInputFiles('#vuxenmeny .las-fil-val', { name: 'sparfil.json', mimeType: 'application/json', buffer: readFileSync(fil) });
+  // den vuxne väljer spelaren i filen och platsen: den spelare som spelas nu (den tomma)
+  await expect(page.locator('#vuxenmeny .las-in-val')).toBeVisible();
+  await page.screenshot({ path: 'test-results/las-in-val.png' });
+  await page.locator('#vuxenmeny .las-in-val input[name=mal]').first().check();
+  await page.click('#vuxenmeny .las-in-ok');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && window.__ORDSTAVEN.tillstand().spelare.hjalte.namn === 'TESTA', null, { timeout: 15000 });
   const t = await page.evaluate(() => window.__ORDSTAVEN.tillstand());
   expect(t.spelare.unge.namn).toBe('KNOPP');
-  expect(t.aventyr['den-gomda-dalen']).toMatchObject({ kapitelId: data.aventyr['den-gomda-dalen'].kapitelId, scenId: data.aventyr['den-gomda-dalen'].scenId });
-  expect(t.spelare.larande).toEqual(data.spelare.larande);
-  // den gamla (tomma) sparningen ligger i backup
-  expect(await page.evaluate(() => !!localStorage.getItem('ordstaven_spar_backup'))).toBe(true);
+  expect(t.aventyr['den-gomda-dalen']).toMatchObject({ kapitelId: data.spelare[0].tillstand.aventyr['den-gomda-dalen'].kapitelId, scenId: data.spelare[0].tillstand.aventyr['den-gomda-dalen'].scenId });
+  expect(t.spelare.larande).toEqual(data.spelare[0].tillstand.spelare.larande);
+  // den gamla (tomma) sparningen ligger som en kopia, och kopian från börja om står kvar
+  const kopior = await page.evaluate(() => window.__ORDSTAVEN.forrad.kopior(window.__ORDSTAVEN.spelareId()).map((k) => `${k.del} ${k.orsak}`));
+  expect(kopior).toContain('fore inläsning');
 });
 
 // ---------------------------------------------------------------- textgrammatiken (T4b, beslut 21)
@@ -1806,7 +1815,7 @@ test('Prologen, pass 3 i menyn: inget från kapitel 1 finns kvar, och kapitel 1 
     t.spelare.unge.tillagg = ['nosmonster'];
     Object.assign(av, { kapitelId: 'kap-01', scen: 10, scenId: 'k1s10', bar: 15, kartbitar: [1, 2], frivilligt: ['buskarna'] });
     t.installningar = { ...t.installningar, oppnadeKapitel: ['kap-01'] };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -1844,7 +1853,7 @@ test('Farfars hus i grafik: rummets bild, föremålen som bilder, och hjälten s
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge.namn = 'KNOPP';
     Object.assign(av, { kapitelId: 'kap-00', scenId: 's19_morgon', spolaTill: 's19_morgon', spolat: [], startad: false, scen: 21 }); delete av.steg;
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -1877,7 +1886,7 @@ test('Pass 3 komplett: luftskeppet i trädgården, baronens porträtt, packlista
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge.namn = 'KNOPP';
     Object.assign(av, { kapitelId: 'kap-00', scenId: 's22_tradgarden', spolaTill: 's22_tradgarden', spolat: [], startad: false, scen: 25 }); delete av.steg;
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -1946,7 +1955,7 @@ test('Packlistans bildkort: Stils bilder i stället för emoji', async ({ page }
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge.namn = 'KNOPP';
     Object.assign(av, { kapitelId: 'kap-00', scenId: 's21_uppdraget', spolaTill: 's21_uppdraget', spolat: [], startad: false, scen: 23 }); delete av.steg;
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -2169,7 +2178,7 @@ test('s21b: Farfar står vid ytterdörren, vänder sig mot hjälten och säger h
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge.namn = 'KNOPP';
     Object.assign(av, { kapitelId: 'kap-00', scenId: 's21b_hallen_ut', spolaTill: 's21b_hallen_ut', spolat: [], startad: false, scen: 23 }); delete av.steg;
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -2533,7 +2542,7 @@ test('skogsbrynet efter hugget (beslut 66.1): från liangången norrut och öste
     a.scenId = 'k1s02_lianerna'; a.scen = 1; a.steg = 19 /* 168.3.1: två steg till vid lianerna */; a.visade = { ...(a.visade || {}), skogsbrynet: ['stig_genom_hacken'] };
     a.frivilligt = [...new Set([...(a.frivilligt || []), 'k1s03_buskarna'])];
     t.spelare.hjalte.formler = [...new Set([...(t.spelare.hjalte.formler || []), 'SVÄRD'])];
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb&kapitel=kap-01');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -2602,7 +2611,7 @@ test('gläntans träd i L3 har Stils bilder (beslut 66.2): inget av de tre träd
     a.scenId = 'k1s07_stigarna'; a.scen = 5; a.steg = 0;
     const l = t.spelare.larande.lasning; l.P1_las_och_valj = { ...(l.P1_las_och_valj || {}), niva: 3 };
     t.spelare.hjalte.formler = [...new Set([...(t.spelare.hjalte.formler || []), 'SVÄRD'])];
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb&kapitel=kap-01');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -2868,7 +2877,7 @@ test('navet i kapitel 2 (del 3): dammen lockar, bryggan först, halvan bärs til
     Object.assign(av, { kapitelId: 'kap-02', scen: 2, scenId: 'k2s03_torget', steg: 6, pass: 2, startad: true, rumstillstand: { byn: 'fri' }, skrivet: { k2_over: 'BRO' }, visade: { byn: ['fjader', 'tant_rosa', 'brevram'] } });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     delete av.nav; delete av.effekt;
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb&kapitel=kap-02');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -2957,7 +2966,7 @@ test('brevet i Tant Rosas hus (kapitel 2, del 4): första meningen är redan lä
       const post = (niva) => ({ niva, streak: 0, miss: 0, uppgifter: 3, forstaForsok: 3, hjalp: 0, aa: 0 });
       t.spelare.larande.lasning = { P1_las_och_valj: post(niva) };
       t.spelare.larande.historik = grodan ? [{ pussel_id: 'k2_grodan', typ: 'P1_las_och_valj', niva: 'L4', ratt: true, nar: 1000 }] : [];
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     }, [grodan, niva]);
     await page.goto('./?snabb&kapitel=kap-02');
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -3001,7 +3010,7 @@ test('byborna (kapitel 2, del 5): ett tryck ger en vinkning och ordet i en bubbl
       const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
       Object.assign(av, { kapitelId: 'kap-02', scen: 2, scenId: 'k2s03_torget', steg: 6, pass: 2, startad: true, rumstillstand: { byn: tillstand }, skrivet: { k2_over: 'BRO' } });
       t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     }, tillstand);
     await page.goto('./?snabb&kapitel=kap-02');
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

@@ -5312,6 +5312,7 @@ export function skapaSpel(d) {
     await taFoto('sluta för idag', true);
     spelaMusik(null);
     spara();
+    sparning.kopia?.('sov', tillstand); // 183.7.3
     // världen står som steget lämnade den, inte som den stod (rum.fryst räknar med pausen, som just har stängts)
     const varFryst = !!rum.frysSteg;
     rum.frys(true);
@@ -5732,6 +5733,8 @@ export function skapaSpel(d) {
         if (passbildFor !== passNyckel && (av.steg ?? 0) === 0 && forstaIPasset(kapitel, b.scenIndex)) {
           passbildFor = passNyckel;
           passBorjar();
+          // 1.1 (183.7.3): en kopia av sparningen när ett pass börjar
+          sparning.kopia?.('passstart', tillstand);
           sparaPassbild({ tillstand, aventyrId: AVENTYR, kapitelOrdning: aventyr.kapitel, kapitelId: kapitel.id, pass: b.scen.pass, nu: Date.now() });
           logg.handelse('lärandet', `bild vid ${kapitel.id} pass ${b.scen.pass}`, { niva: lasNivaNu() });
           spara();
@@ -5882,7 +5885,10 @@ export function skapaSpel(d) {
       const namn = x.namn ? ui.esc(versaler(x.namn)) : (x.borjat ? '(utan namn)' : '(inte börjat)');
       return `<span class="spelare-rad" data-plats="${ui.esc(p)}"><b>${namn}</b>${p === aktiv ? ' <small>spelas nu</small>' : ` <button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>`}</span>`;
     };
-    return `<div class="menygrupp spelare"><b>Spelare:</b> ${platser.lista().map(rad).join('')}</div>`;
+    // 1.1: en borttagen spelare står kvar och kan tas tillbaka
+    const bort = platser.borttagna ? platser.borttagna() : [];
+    const bortRad = (/** @type {any} */ x) => `<span class="spelare-rad borttagen" data-plats="${ui.esc(x.plats)}"><b>${x.namn ? ui.esc(versaler(x.namn)) : '(utan namn)'}</b> <small>borttagen</small> <button type="button" class="menyval spelare-tillbaka">Ta tillbaka</button></span>`;
+    return `<div class="menygrupp spelare"><b>Spelare:</b> ${platser.lista().map(rad).join('')}${bort.length ? `<small>Borttagna:</small>${bort.map(bortRad).join('')}` : ''}</div>`;
   }
 
   function foraldravy() {
@@ -5915,7 +5921,9 @@ export function skapaSpel(d) {
    * @param {any} k kapitlet @param {number} i scenen
    * @param {{ las?: boolean }} [o] las: kapitlet låses igen, och sparningen står i slutet av kapitlet före (slutrutan)
    */
-  function sattTillbaka(k, i, { las = false } = {}) {
+  function sattTillbaka(k, i, { las = false, orsak = 'hoppa till scen' } = {}) {
+    // 1.1 (183.7.3): hoppet skriver över var han är och lärandet, så en kopia först
+    sparning.kopia?.('fore', tillstand, las ? 'kapitlet låst' : orsak);
     const ki = aventyr.kapitel.indexOf(k.id);
     if (las) inst.oppnadeKapitel = (inst.oppnadeKapitel || []).filter((/** @type {string} */ x) => x !== k.id);
     // den vuxne hoppar in i ett låst kapitel: det öppnas på den här enheten
@@ -5964,6 +5972,97 @@ export function skapaSpel(d) {
     } catch (e) { logg.handelse('inställning', 'helskärm gick inte', String(e)); }
   }
   /** När sparfilen senast hämtades (Safari kan rensa det som sparas i webbläsaren, 62.6). */
+  /** När spelet senast inte kunde spara (183.7.6), som en rad för den vuxne, eller ''. */
+  function sparfelRad() {
+    const f = d.platser?.sparfel?.();
+    if (!f) return '';
+    const t = new Date(f);
+    return `<p class="sparfel"><b>Spelet har inte kunnat spara sedan ${ui.esc(isNaN(t.getTime()) ? f : t.toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }))}.</b> Lagringen är troligen full. Spara säkerhetskopian nu.</p>`;
+  }
+  const KOPIA_NAMN = /** @type {Record<string, string>} */ ({ passstart: 'När passet började', sov: 'Vid SOV', fore: 'Före', fran10: 'Från 1.0' });
+  /**
+   * SPARFIL i 1.1 (183.7.3, 183.7.7): säkerhetskopian med alla spelare, inläsning av en fil (1.0 eller 1.1) där den
+   * vuxne väljer spelare och plats, och den här spelarens kopior att ta tillbaka. Gråbox: steg 3 gör om INSTÄLLNINGAR.
+   */
+  function sparfilDel() {
+    const p = d.platser;
+    const kopior = p?.kopior ? p.kopior(sparning.id ?? p.aktiv()) : [];
+    const nar = (/** @type {string} */ t) => { const x = new Date(t); return isNaN(x.getTime()) ? t : x.toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }); };
+    const kopiaRad = (/** @type {any} */ k, /** @type {number} */ i) => {
+      const slag = KOPIA_NAMN[String(k.del).split(':')[0]] ?? k.del;
+      const vad = k.del === 'fore' ? `${slag} ${k.orsak}` : slag;
+      const var_ = k.tillstand?.aventyr?.[AVENTYR]?.kapitelId ?? '';
+      return `<span class="kopia-rad" data-i="${i}"><small>${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka">Ta tillbaka</button></span>`;
+    };
+    return `${sparfelRad()}<div class="menygrupp sparfil"><b>Säkerhetskopian:</b> <button type="button" class="menyval spara-fil">Spara säkerhetskopian</button><button type="button" class="menyval las-fil">Läs in en fil</button><input type="file" class="las-fil-val" accept=".json,application/json" hidden>
+        <small>Säkerhetskopian har alla spelare på enheten, också namnen. Lägg den bara på ett privat ställe. En sparfil från 1.0 går också att läsa in.</small><span class="sparfil-svar" role="status"></span>
+        <small class="sparfil-senast">${sparfilSenast()}</small><div class="las-in-val" hidden></div></div>
+      <div class="menygrupp kopior"><b>Kopior av den här spelaren:</b> ${kopior.length ? kopior.map(kopiaRad).join('') : '<small>Inga kopior än.</small>'}<small>Ta tillbaka lägger det som är nu som en kopia först.</small></div>
+      <div class="menygrupp"><button type="button" class="menyval logg">Spara loggen</button><button type="button" class="menyval nollstall">Börja om från början</button></div>`;
+  }
+  /** @param {HTMLElement} s */
+  function kopplaSparfil(s) {
+    const svar = /** @type {HTMLElement} */ (s.querySelector('.sparfil-svar'));
+    const p = d.platser;
+    s.querySelector('.spara-fil')?.addEventListener('click', () => {
+      spara();
+      const namn = `ordstaven-sakerhetskopia-${d.filer?.tidsstampel() ?? 'nu'}.json`;
+      const text = p?.sakerhetskopia ? p.sakerhetskopia() : sparning.tillText?.(tillstand);
+      const ok = d.filer?.laddaNed(namn, text, 'application/json') ?? false;
+      logg.handelse('sparfil', ok ? 'säkerhetskopian sparad som fil' : 'säkerhetskopian kunde inte sparas som fil');
+      svar.textContent = ok ? ` Sparad: ${namn}.` : ' Det gick inte att spara filen.';
+      if (ok) { inst.sparfilSparad = new Date().toISOString(); spara(); const e = s.querySelector('.sparfil-senast'); if (e) e.textContent = sparfilSenast(); }
+    });
+    const filval = /** @type {HTMLInputElement} */ (s.querySelector('.las-fil-val'));
+    s.querySelector('.las-fil')?.addEventListener('click', () => filval.click());
+    filval.addEventListener('change', async () => {
+      const fil = filval.files?.[0];
+      filval.value = ''; // samma fil går att välja igen
+      if (!fil || !p?.lasFil) return;
+      svar.textContent = '';
+      /** @type {ReturnType<typeof p.lasFil>} */ let innehall;
+      try { innehall = p.lasFil(await fil.text()); }
+      catch (e) {
+        logg.handelse('sparfil', 'kunde inte läsas', String(e));
+        /** @type {HTMLElement} */ (s.querySelector('.las-in-val')).hidden = true;
+        svar.textContent = ` Filen gick inte att läsa: ${String(/** @type {any} */ (e)?.message ?? e)}`;
+        return;
+      }
+      logg.handelse('sparfil', 'fil vald', { fil: fil.name, slag: innehall.slag, spelare: innehall.spelare.length });
+      // den vuxne väljer spelare ur filen och plats på enheten
+      const val = /** @type {HTMLElement} */ (s.querySelector('.las-in-val'));
+      const mal = [...p.lista().map((id) => ({ id, namn: p.info(id).namn ? versaler(p.info(id).namn) : `(utan namn, ${id})` })), { id: 'ny', namn: 'en ny spelare' }];
+      val.hidden = false;
+      val.innerHTML = `<small>Spelare i filen:</small>${innehall.spelare.map((x, i) => `<label><input type="radio" name="fran" value="${i}" ${i === 0 ? 'checked' : ''}> ${ui.esc(x.namn || '(utan namn)')}</label>`).join('')}
+        <small>Lägg den på:</small>${mal.map((m, i) => `<label><input type="radio" name="mal" value="${ui.esc(m.id)}" ${i === mal.length - 1 ? 'checked' : ''}> ${ui.esc(m.namn)}</label>`).join('')}
+        <button type="button" class="menyval las-in-ok">Läs in</button>`;
+      val.querySelector('.las-in-ok')?.addEventListener('click', () => {
+        const i = Number(/** @type {HTMLInputElement | null} */ (val.querySelector('input[name=fran]:checked'))?.value ?? 0);
+        const m = /** @type {HTMLInputElement | null} */ (val.querySelector('input[name=mal]:checked'))?.value ?? 'ny';
+        const id = p.lasIn(innehall.spelare[i].tillstand, m);
+        if (!id) { svar.textContent = ' Det gick inte att läsa in (lagringen är kanske full).'; return; }
+        logg.handelse('sparfil', 'inläst', { fil: fil.name, till: id });
+        sparfilInlast = true;
+        p.valj(id);
+        svar.textContent = ' Inläst. Spelet startar om.';
+        logg.spara?.(true);
+        setTimeout(() => laddaOm(), 600);
+      });
+    });
+    s.querySelectorAll('.kopia-tillbaka').forEach((el) => el.addEventListener('click', () => {
+      const knapp = /** @type {HTMLElement} */ (el);
+      if (knapp.dataset.redo !== 'ja') { knapp.dataset.redo = 'ja'; knapp.textContent = 'Tryck igen'; setTimeout(() => { if (knapp.isConnected) { delete knapp.dataset.redo; knapp.textContent = 'Ta tillbaka'; } }, 4000); return; }
+      const i = Number(/** @type {HTMLElement} */ (el.closest('.kopia-rad')).dataset.i);
+      const k = p?.kopior(sparning.id ?? p.aktiv())[i];
+      if (!k || !sparning.aterstall) return;
+      spara();
+      sparfilInlast = true;
+      if (!sparning.aterstall(k, tillstand)) { sparfilInlast = false; svar.textContent = ' Kopian gick inte att ta tillbaka.'; return; }
+      logg.handelse('sparfil', 'kopia tagen tillbaka', { tid: k.tid, del: k.del, orsak: k.orsak });
+      logg.spara?.(true);
+      laddaOm();
+    }));
+  }
   function sparfilSenast() {
     const t = inst.sparfilSparad ? new Date(inst.sparfilSparad) : null;
     if (!t || isNaN(t.getTime())) return 'Sparfilen har inte hämtats på den här enheten. Safari kan rensa det som sparas i webbläsaren, så hämta den ibland.';
@@ -6013,10 +6112,7 @@ export function skapaSpel(d) {
         <div class="menygrupp rost-volym"><span class="etikett-vuxen">Röstens volym</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="pip ${i < rostVolym() ? 'pa' : ''}" data-n="${i + 1}" aria-label="Volym ${i + 1} av 10"><img src="${menyBild(i < rostVolym() ? 'pip_1' : 'pip_0') || ''}" alt="" draggable="false"></button>`).join('')}</span><small>Tio steg. Ändringen hörs direkt.</small></div>`],
       ['skarm', 'SKÄRM', `<div class="menygrupp helskarm-grupp">${helskarmKan() ? `<button type="button" class="menyval helskarm">${helskarmNu() ? 'Lämna helskärm' : 'Helskärm'}</button>` : ''}<small>${helskarmKan() ? 'Helskärm döljer webbläsarens ramar. Esc tar en ut.' : 'Den här webbläsaren kan inte visa helskärm härifrån. Lägg spelet på hemskärmen, så öppnas det utan ramar.'}</small></div>
         <div class="menygrupp provbilder-grupp"><button type="button" class="menyval provbilder">Pröva bilderna</button><small>Figurerna mot en färgad bakgrund, ritade som i spelet (163). Har någon en svart ruta runt sig, ritar den här enheten fel. Sparningen rörs inte.</small></div>`],
-      ['sparfil', 'SPARFIL', `<div class="menygrupp sparfil"><b>Sparfilen:</b> <button type="button" class="menyval spara-fil">Spara sparfilen</button><button type="button" class="menyval las-fil">Läs in en sparfil</button><input type="file" class="las-fil-val" accept=".json,application/json" hidden>
-        <small>Sparfilen har allt spelaren har gjort, också namnen. Lägg den bara på ett privat ställe.</small><span class="sparfil-svar" role="status"></span>
-        <small class="sparfil-senast">${sparfilSenast()}</small></div>
-        <div class="menygrupp"><button type="button" class="menyval logg">Spara loggen</button><button type="button" class="menyval nollstall">Börja om från början</button></div>`],
+      ['sparfil', 'SPARFIL', sparfilDel()],
       ['framsteg', 'FRAMSTEG', foraldravy()],
       ['om', 'OM SPELET', omSpelet()],
       // testläget (62.6): bara med ?test (och ?snabb, testernas läge)
@@ -6070,6 +6166,11 @@ export function skapaSpel(d) {
       spara();
       if (d.platser?.valj(p)) { logg.handelse('meny', 'byter till plats ' + p); logg.spara?.(true); laddaOm(); }
     }));
+    s.querySelectorAll('.spelare-tillbaka').forEach((el) => el.addEventListener('click', () => {
+      const p = /** @type {HTMLElement} */ (el.closest('.spelare-rad')).dataset.plats || '';
+      if (d.platser?.taTillbaka?.(p)) logg.handelse('meny', 'spelare tagen tillbaka ' + p);
+      oppnaMeny();
+    }));
     s.querySelectorAll('.spelare-bort').forEach((el) => el.addEventListener('click', () => {
       const knapp = /** @type {HTMLElement} */ (el);
       if (!knapp.classList.contains('redo')) { knapp.classList.add('redo'); knapp.textContent = 'Säker? Ta bort'; return; }
@@ -6102,37 +6203,10 @@ export function skapaSpel(d) {
     s.querySelectorAll('.scen').forEach((el) => el.addEventListener('click', () => {
       const i = Number(/** @type {HTMLElement} */ (el).dataset.i);
       const k = d.kapitel.find((x) => x.id === /** @type {HTMLElement} */ (el).dataset.kapitel);
-      if (k) sattTillbaka(k, i);
+      if (k) sattTillbaka(k, i, { orsak: /** @type {HTMLElement} */ (el).classList.contains('pass-start') ? 'börja ett pass' : 'hoppa till scen' });
     }));
     s.querySelector('.logg')?.addEventListener('click', () => d.exporteraLogg?.());
-    // sparfilen: hela sparningen ut som en fil, och in igen (den gamla sparningen läggs i backup och kan ångras i koden)
-    const svar = /** @type {HTMLElement} */ (s.querySelector('.sparfil-svar'));
-    s.querySelector('.spara-fil')?.addEventListener('click', () => {
-      spara();
-      const namn = `ordstaven-sparfil-${d.filer?.tidsstampel() ?? 'nu'}.json`;
-      const ok = d.filer?.laddaNed(namn, sparning.tillText(tillstand), 'application/json') ?? false;
-      logg.handelse('sparfil', ok ? 'sparad som fil' : 'kunde inte sparas som fil');
-      svar.textContent = ok ? ` Sparad: ${namn} (i Hämtade filer).` : ' Det gick inte att spara filen.';
-      if (ok) { inst.sparfilSparad = new Date().toISOString(); spara(); const e = s.querySelector('.sparfil-senast'); if (e) e.textContent = sparfilSenast(); }
-    });
-    const filval = /** @type {HTMLInputElement} */ (s.querySelector('.las-fil-val'));
-    s.querySelector('.las-fil')?.addEventListener('click', () => filval.click());
-    filval.addEventListener('change', async () => {
-      const fil = filval.files?.[0];
-      filval.value = ''; // samma fil går att välja igen
-      if (!fil) return;
-      try {
-        const text = await fil.text();
-        const ny = sparning.franText(text, tillstand);
-        sparfilInlast = true;
-        logg.handelse('sparfil', 'inläst', { fil: fil.name, kapitel: ny.aventyr?.[AVENTYR]?.kapitelId ?? null, scen: ny.aventyr?.[AVENTYR]?.scenId ?? null });
-        svar.textContent = ' Inläst. Spelet startar om.';
-        setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('ny'); location.href = u.toString(); }, 600);
-      } catch (e) {
-        logg.handelse('sparfil', 'kunde inte läsas', String(e));
-        svar.textContent = ` Filen gick inte att läsa: ${String(/** @type {any} */ (e)?.message ?? e)}`;
-      }
-    });
+    kopplaSparfil(s);
     // 181.4: Börja om från början tömmer sparningen, så den kräver två tryck. Första trycket byter text, och ett andra
     // tryck inom 4 s börjar om. Annars går knappen tillbaka och inget händer
     const nollKnapp = /** @type {HTMLButtonElement | null} */ (s.querySelector('.nollstall'));
@@ -6143,7 +6217,9 @@ export function skapaSpel(d) {
         return;
       }
       logg.handelse('inställning', 'börja om från början');
-      sparning.nollstall(); location.reload();
+      // 1.1: en kopia först (förrådet), och sidan sparar inget mer innan den laddas om
+      sparfilInlast = true;
+      sparning.nollstall(tillstand); location.reload();
     });
     s.querySelector('.stang')?.addEventListener('click', stangMeny);
   }
@@ -6156,6 +6232,21 @@ export function skapaSpel(d) {
     /** Kapitlets data (testerna: ett pussel kan provas med andra värden, 113.9). */
     get kapitel() { return b?.kapitel ?? null; },
     get pausad() { return pausad; },
+    /**
+     * Ett annat fönster har skrivit spelarens sparning (183.7.5): det här fönstret sparar inget mer, och en sovskärm
+     * står över allt. ▶ laddar om den senaste sparningen.
+     */
+    inaktuell() {
+      if (sparfilInlast === true && document.querySelector('.inaktuell')) return;
+      sparfilInlast = true;
+      logg.handelse('förråd', 'sovskärmen: sparningen är öppen i ett annat fönster');
+      try { rost.tyst(); spelaMusik(null); } catch (e) { /* ok */ }
+      const el = document.createElement('div');
+      el.className = 'inaktuell';
+      el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div><small>Spelet är öppet i ett annat fönster.</small><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('.fortsatt')?.addEventListener('click', () => { logg.spara?.(true); location.reload(); }, { once: true });
+    },
     get variant() { return aktuellVariant; },
     /** Öppna en skylt i rummet på läsplattan, som när han går dit (testet för text som kapas, 79.2). @param {string} id */
     lasSkylt(id) { const sk = skyltarIRummet().find((x) => x.id === id); if (sk) lasSkyltText(sk); return !!sk; },

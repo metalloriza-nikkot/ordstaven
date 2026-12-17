@@ -25,8 +25,8 @@ test('testrummet: skrivuppgifterna en i taget, orden i loggen, och äventyrets s
   const fore = await page.evaluate(() => {
     const t = window.__ORDSTAVEN.tillstand();
     t.spelare.hjalte.namn = 'TESTA';
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
-    return localStorage.getItem('ordstaven_spar');
+    window.__ORDSTAVEN.sparaNu();
+    return localStorage.getItem('ordstaven_v2_spelare_s1');
   });
   // INSTÄLLNINGAR, PASS OCH KAPITEL: knappen till testrummet
   await page.goto('./?snabb');
@@ -36,7 +36,7 @@ test('testrummet: skrivuppgifterna en i taget, orden i loggen, och äventyrets s
   await expect(page.locator('#vuxenmeny .testrum-in')).toBeVisible();
   await Promise.all([page.waitForURL(/\?testrum$/), page.click('#vuxenmeny .testrum-in')]);
   // äventyrets sparning när testrummet öppnas (äventyrets sida sparar när INSTÄLLNINGAR stängs)
-  const fore2 = await page.evaluate(() => localStorage.getItem('ordstaven_spar'));
+  const fore2 = await page.evaluate(() => localStorage.getItem('ordstaven_v2_spelare_s1'));
   expect(JSON.parse(fore2).spelare.hjalte.namn).toBe(JSON.parse(fore).spelare.hjalte.namn);
   // i snabbläget i testet: samma rum med ?snabb
   await page.goto('./?snabb&testrum');
@@ -73,8 +73,8 @@ test('testrummet: skrivuppgifterna en i taget, orden i loggen, och äventyrets s
   expect(logg).toContain(`[formel] ${forsta.id}: ${forsta.formler[1].ord} (formel)`);
   expect(logg).toContain('[testrum]');
   // äventyrets sparning är orörd, och testrummet sparar på sin egen plats
-  expect(await page.evaluate(() => localStorage.getItem('ordstaven_spar'))).toBe(fore2);
-  expect(await page.evaluate(() => !!localStorage.getItem('ordstaven_spar_testrum'))).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('ordstaven_v2_spelare_s1'))).toBe(fore2);
+  expect(await page.evaluate(() => !!localStorage.getItem('ordstaven_v2_spelare_testrum'))).toBe(true);
   // båten (89.5): ett försök som inte lagar båten tänder ledbilden, tejpen i molnet, och förebilden är TEJP
   expect(tr.uppgifter[1].id).toBe('tr_baten');
   await skriv('KATT');
@@ -95,15 +95,15 @@ test('testrummet för ordduellen (61.1): samma regler som i kapitel 3, påhittad
   const fore = await page.evaluate((prov) => {
     const t = window.__ORDSTAVEN.tillstand();
     t.spelare.hjalte.namn = 'TESTA';
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
     localStorage.setItem('ordstaven_testrum_duell', JSON.stringify(prov));
-    return localStorage.getItem('ordstaven_spar');
+    return localStorage.getItem('ordstaven_v2_spelare_s1');
   }, prov);
   await raknaRubriker(page);
   await page.goto('./?snabb&testrum=duell');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   // äventyrets sparning när testrummet öppnas (äventyrets sida sparade när den lämnades)
-  const fore2 = await page.evaluate(() => localStorage.getItem('ordstaven_spar'));
+  const fore2 = await page.evaluate(() => localStorage.getItem('ordstaven_v2_spelare_s1'));
   expect(JSON.parse(fore2).spelare.hjalte.namn).toBe(JSON.parse(fore).spelare.hjalte.namn);
   await page.click('.start-knapp');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen()), { timeout: 15000 }).toBe('tr_duell');
@@ -131,7 +131,7 @@ test('testrummet för ordduellen (61.1): samma regler som i kapitel 3, påhittad
   expect(loggen).toContain('testrummet för ordduellen');
   expect(loggen).toMatch(/\[val\] tr_duell_1 rond 1: fel/);
   // äventyrets sparning är orörd
-  expect(await page.evaluate(() => localStorage.getItem('ordstaven_spar'))).toBe(fore2);
+  expect(await page.evaluate(() => localStorage.getItem('ordstaven_v2_spelare_s1'))).toBe(fore2);
 });
 
 test('duellens testrum med Innehålls fil (90.7): knappen i INSTÄLLNINGAR, halmdockan och båda duellerna till vinst', async ({ page }) => {

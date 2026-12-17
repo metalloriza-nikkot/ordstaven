@@ -19,7 +19,7 @@ async function starta(page, kapitelId, scenId, steg = 0, extra = {}) {
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'];
     t.installningar = { ...(t.installningar || {}), allaKapitelOppna: true };
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { kapitelId, scenId, scen, steg, pass: k.scener[scen].pass, extra });
   await page.goto(`./?snabb&kapitel=${kapitelId}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

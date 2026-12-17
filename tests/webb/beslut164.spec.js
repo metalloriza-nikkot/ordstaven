@@ -11,7 +11,7 @@ async function provscen(page, scen, stall, url = '') {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     av.scen = 0; delete av.scenId; delete av.steg; av.startad = false; t.spelare.unge.namn = 'KNOPP'; t.spelare.unge.folj = true;
     if (fn) (0, eval)(`(${fn})`)(t);
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scen, stall ? String(stall) : null]);
   await page.goto('./?snabb&testscen&kapitel=kap-00' + url);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -68,7 +68,7 @@ for (const [namn, bredd, hojd] of [['ipad-10', 1180, 820], ['ipad-43', 1080, 810
       Object.assign(av, { kapitelId: 'kap-02', scen, scenId: 'k2s03_torget', steg: 0, startad: false, pass });
       t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD'];
       t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     }, { scen, pass: k.scener[scen].pass });
     await page.goto('./?snabb&kapitel=kap-02');
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -114,7 +114,7 @@ for (const kapId of LASVAL_KAPITEL) {
       Object.assign(av, { kapitelId: kapId, scen: 0, scenId: scen, steg: 0, startad: false, pass });
       t.spelare.hjalte.namn = 'TESTA'; t.installningar = { ...(t.installningar || {}), allaKapitelOppna: true };
       t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     }, { kapId, scen, pass: k.scener[0].pass });
     await page.goto(`./?snabb&kapitel=${kapId}`);
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

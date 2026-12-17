@@ -23,7 +23,7 @@ async function slutetAvKapitel4(page, inst) {
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD'];
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     t.installningar = { ...t.installningar, ...inst };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { scen, scenId: kap4.scener[scen].id, steg, pass: kap4.scener[scen].pass, inst });
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -56,7 +56,7 @@ test('145.8, 179.3: kapitel 4 sparar och går direkt in i kapitel 5, utan menyn 
   await expect(page.locator('.pass-slut.kapitel-last')).toHaveCount(0);
   expect(sagt.filter((t) => /FORTSÄTTNING FÖLJER/.test(t))).toEqual([]);
   // sparat som efter ett pass: sparningen står redan på kapitel 4:s sista sparpunkt
-  const sparat = await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_spar')).aventyr['den-gomda-dalen'].kapitelId);
+  const sparat = await page.evaluate(() => window.__ORDSTAVEN.sparat().aventyr['den-gomda-dalen'].kapitelId);
   expect(sparat).toBe('kap-04');
   await page.click('.pass-slut .fortsatt');
   // kapitel 5 börjar med sin ankomst, i samma sida: ingen startskärm och ingen meny

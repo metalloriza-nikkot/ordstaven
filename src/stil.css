@@ -1215,3 +1215,12 @@ html, body {
 .paus-nu .nu-steg.gjort .nu-streck.streck-rad { right: auto; }
 .lapp .rad.struken.nyss .lapp-streck.streck-rad { width: 0; transition: width 0.4s linear calc(var(--rad-i) * .4s); }
 .lapp .rad.struken.nyss.dras .lapp-streck.streck-rad { width: var(--rad-bredd); }
+
+/* 1.1 (183.7.5): sovskärmen när sparningen är öppen i ett annat fönster. Står över allt, ▶ laddar om */
+.inaktuell { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(12, 10, 20, 0.92); }
+.inaktuell-ruta { display: flex; flex-direction: column; align-items: center; gap: 16px; color: #fff; font-family: Lexend, sans-serif; }
+.inaktuell-ruta .stor-ikon { width: 160px; height: 160px; }
+.inaktuell-ruta small { font-size: 14px; opacity: 0.8; }
+/* 1.1 (183.7.6): raden för den vuxne när spelet inte har kunnat spara */
+.installningar .sparfel { color: #b3261e; margin: 0 0 6px; }
+.installningar .kopia-rad, .installningar .las-in-val label { display: block; }

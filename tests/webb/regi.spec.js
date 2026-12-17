@@ -15,7 +15,7 @@ async function sparadI(page, kap, scenId, steg = 0, extra = {}) {
     Object.assign(av, { kapitelId: kap, scen, scenId, steg, startad: false }, extra);
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
     t.spelare.hjalte.formler = [...new Set([...(t.spelare.hjalte.formler || []), 'LJUS', 'SVÄRD'])];
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [kap, scenId, k.scener.findIndex((s) => s.id === scenId), steg, extra]);
   await page.goto(`./?snabb&kapitel=${kap}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

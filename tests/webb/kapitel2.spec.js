@@ -21,7 +21,7 @@ test('kapitel 2 går att spela från träsket till elden (gråbox, del 5)', { ta
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     Object.assign(av, { kapitelId: 'kap-02', scen: 0, scenId: 'k2s01_kanten', startad: false });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   });
   await page.goto('./?snabb&kapitel=kap-02');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
@@ -144,7 +144,7 @@ test('byborna i Stils bilder (42.2): fiskaren, tvätterskan och barnet på torge
       Object.assign(av, { kapitelId: 'kap-02', scen: 2, scenId, steg: 6, pass: 2, startad: true, rumstillstand: { byn: 'fri' }, skrivet: { k2_over: 'BRO' } });
       if (rum) av.plats = { rum, x: 160, y: 140 };
       t.spelare.hjalte.namn = 'TESTA'; t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-      localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+      window.__ORDSTAVEN.sparaNu();
     }, { scenId, rum });
     await page.goto('./?snabb&kapitel=kap-02');
     await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

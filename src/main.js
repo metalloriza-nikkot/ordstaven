@@ -28,7 +28,7 @@ function medValtKapitel(a, id, kapitel) {
 }
 
 import { skapaLogg } from './karna/logg.js';
-import { skapaSparning, skapaPlatser } from './karna/sparning.js';
+import { skapaForrad, NYCKEL_LOGG, PREFIX } from './karna/forrad.js';
 import { skapaInmatning } from './karna/inmatning.js';
 import { RUM, varldTillSkarm } from './karna/skalning.js';
 import { lasKarta } from './karna/karta.js';
@@ -108,21 +108,29 @@ const pek = window.matchMedia('(pointer: coarse)');
 if (snabb) document.documentElement.classList.add('snabb');
 
 const lagring = skapaLagring();
-const logg = skapaLogg({ lagring, version: VERSION });
+const logg = skapaLogg({ lagring, version: VERSION, nyckel: NYCKEL_LOGG });
 kopplaLogg(logg);
 logg.handelse('start', `ORDSTAVEN ${VERSION}`, { lagring: lagring.typ, snabb });
 
-// sparplatserna (F1): en sparning per spelare. Startskärmen väljer spelare och startar om spelet på hans plats.
-const platser = skapaPlatser({ lagring, logg });
-const plats = testrumet ? TESTRUM.plats : platser.aktiv();
-const sparning = skapaSparning({ lagring, spelversion: VERSION, logg, plats });
-// testrummet börjar alltid från början: där finns inget att spara mellan gångerna
-if (parametrar.has('ny') || testrumet) sparning.nollstall();
+// förrådet (1.1, 183.7): en sparning per spelare med stabila id, enhetens del för sig, kopior, och flytten från 1.0
+// första gången. 1.1 skriver aldrig i 1.0:s nycklar (185.4). Ett annat fönster som skriver spelarens sparning gör det
+// här fönstret inaktuellt: det sparar inget mer och visar sovskärmen (183.7.5).
+/** @type {(id: string) => void} */
+let vidInaktuell = () => {};
+const forrad = skapaForrad({ lagring, spelversion: VERSION, logg, vidInaktuell: (id) => vidInaktuell(id), frigor: () => logg.handelse('förråd', 'loggen tas bort för att göra plats') });
+const flytt = forrad.start();
+if (flytt.flyttat || flytt.fran10) logg.handelse('förråd', flytt.flyttat ? 'flyttat från 1.0' : `${flytt.fran10} kopior från 1.0`);
+window.addEventListener('storage', (e) => { if (e.storageArea === localStorage) forrad.lagringAndrad(e.key); });
+const plats = testrumet ? TESTRUM.plats : forrad.aktiv();
+const sparning = forrad.sparning(plats);
+// testrummet börjar alltid från början: där finns inget att spara mellan gångerna. ?ny bara i testläget (181.3)
+if ((parametrar.has('ny') && (snabb || parametrar.has('test'))) || testrumet) { sparning.las(); sparning.nollstall(null); }
 if (testrumet) logg.handelse('testrum', duellen ? 'testrummet för ordduellen' : stigen ? 'testrummet för bokstavsstigen' : 'testrummet för fritt skrivande', { uppgifter: kapitel[0].pussel.length });
 const tillstand = sparning.las();
+const platser = forrad;
 // bara i testläge (?snabb eller ?test): ?sedan=<dygn> låtsas att han spelade senast för så länge sedan (F2, Farfars långa "Var var vi?")
 if ((parametrar.has('snabb') || parametrar.has('test')) && parametrar.has('sedan')) tillstand.sparad = new Date(Date.now() - Number(parametrar.get('sedan')) * 864e5).toISOString();
-if (plats !== '1') logg.handelse('spelare', 'plats ' + plats);
+logg.handelse('spelare', 'spelare ' + plats);
 
 const varld = /** @type {HTMLElement} */ (document.getElementById('varld'));
 const textlager = /** @type {HTMLElement} */ (document.getElementById('textlager'));
@@ -159,9 +167,10 @@ ui.ikonKnappar(tangentbord.el); // ✓ blir Stils ikon (beslut 31.4)
 
 // Har WebGL tappats förut på den här datorn (Safari på golvdatorn: "WebGL context lost") ritas världen med canvas,
 // en vecka i taget. Annars väljer Phaser: WebGL om det finns, annars canvas.
-const NYCKEL_RITNING = 'ordstaven_ritning';
+// 1.1 (185.4): en egen nyckel. 1.0:s ordstaven_ritning läses (samma dator), men skrivs aldrig
+const NYCKEL_RITNING = PREFIX + 'ritning';
 const canvasSparad = (() => {
-  try { const v = JSON.parse(localStorage.getItem(NYCKEL_RITNING) || 'null'); return !!v && v.typ === 'canvas' && Date.now() - v.t < 7 * 864e5; } catch (e) { return false; }
+  try { const v = JSON.parse(localStorage.getItem(NYCKEL_RITNING) || localStorage.getItem('ordstaven_ritning') || 'null'); return !!v && v.typ === 'canvas' && Date.now() - v.t < 7 * 864e5; } catch (e) { return false; }
 })();
 // Finns WebGL alls? Golvdatorn (beslut 19) saknar det: då ritas världen med canvas i mjukvara, och spelet sparar
 // på arbetet (takt 30, och ingen ny bildruta när inget har ändrats).
@@ -272,6 +281,8 @@ const spelet = skapaSpel({
   iris: (!snabb && !parametrar.has('test')) || parametrar.has('iris'),
   uppdatering: { tillampa: () => { uppdatering.tillampa(); startlage = false; } },
 });
+// ett annat fönster har skrivit spelarens sparning: det här fönstret sparar inte mer och visar sovskärmen (183.7.5)
+vidInaktuell = () => spelet.inaktuell();
 // Startvakten: kommer rummet inte igång med WebGL (Safari på golvdatorn kan få WebGL men inte rita med det, och
 // står då kvar med en tom ram) startar spelet om med canvas, som när WebGL tappas. ?provstartfel låtsas att det hänger.
 const provStartfel = parametrar.has('provstartfel') && !canvasLage;
@@ -303,6 +314,11 @@ redo.then(() => { startKlar = true; window.clearTimeout(startVakt); window.remov
   /** Kapitlets data (för testerna). */
   kapitel: () => spelet.kapitel,
   tillstand: () => tillstand,
+  // 1.1: testerna sparar spelets tillstånd som spelet gör, och läser det som står i lagringen (förrådet, 183.7)
+  sparaNu: () => sparning.spara(tillstand),
+  sparat: () => { try { return JSON.parse(sparning.text() || 'null'); } catch (e) { return null; } },
+  spelareId: () => plats,
+  forrad,
   /** Skärmpunkt mitt på ett objekt i rummet (för att trycka på det). @param {string} id */
   objekt: (id) => { const o = rum.ruta(id); if (!o) return null; return varldTillSkarm(layout.skala, rum.kamera, o.x + o.b / 2, o.y + o.h / 2); },
   rumsobjekt: () => rum.objekt.map((o) => o.id),

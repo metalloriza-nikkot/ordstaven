@@ -20,7 +20,7 @@ async function starta(page, kapId, scenId, steg) {
     Object.assign(av, { kapitelId: kapId, scen, scenId, steg, startad: true, pass });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD', 'STOR SKÖLD'];
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { kapId, scenId, scen, steg, pass: kap.scener[scen].pass });
   await page.goto(`./?test&kapitel=${kapId}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

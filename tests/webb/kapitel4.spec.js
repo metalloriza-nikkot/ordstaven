@@ -53,7 +53,7 @@ async function starta(page, scenId, steg = 0, rumstillstand = {}, url = './?snab
     av.rumstillstand = { ...(av.rumstillstand || {}), ...rumstillstand };
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = ['LJUS', 'SVÄRD', 'FLYG', 'SKÖLD'];
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { scenId, scen, steg, pass: kap.scener[scen].pass, rumstillstand });
   await page.goto(url);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

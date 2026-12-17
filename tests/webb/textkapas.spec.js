@@ -125,7 +125,7 @@ async function sparadI(page, f0) {
     const post = { niva: f.niva, streak: 0, miss: 0, uppgifter: 3, forstaForsok: 3, hjalp: 0, aa: 0 };
     t.spelare.larande.lasning = { ...(t.spelare.larande.lasning || {}), P1_las_och_valj: post, P28_packa: post };
     av.passbilder = [];
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [{ kap: f.kap, scen: f.scen, steg: f.steg, niva: f.niva, extra: via?.extra ?? f0.extra }, k.scener.findIndex((s) => s.id === f.scen)]);
   await page.goto(`./?snabb&kapitel=${f.kap}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

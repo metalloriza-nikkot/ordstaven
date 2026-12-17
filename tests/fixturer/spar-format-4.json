@@ -1,0 +1,191 @@
+{
+ "app": "ORDSTAVEN",
+ "format": 4,
+ "spelversion": "1.0.0",
+ "sparad": "2026-12-10T09:00:15.000Z",
+ "spelare": {
+  "hjalte": {
+   "format": 2,
+   "id": "f2547afa-7eec-43ff-81e6-d475f48acba9",
+   "namn": "TURE",
+   "utseende": {
+    "hudfarg": 0,
+    "drakt": 1
+   },
+   "lager": {
+    "hjalmdekor": null,
+    "ryggsack": null
+   },
+   "garderob": [],
+   "grad": null,
+   "formler": [
+    "LJUS",
+    "SVÄRD"
+   ]
+  },
+  "unge": {
+   "format": 1,
+   "namn": "KNOPP",
+   "steg": 1,
+   "formagor": [],
+   "tillagg": [],
+   "folj": true
+  },
+  "dinobok": [],
+  "sett": {},
+  "larande": {
+   "lasning": {},
+   "skrivning": {},
+   "ord": {},
+   "matte": {},
+   "historik": [
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": false
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    },
+    {
+     "typ": "P1_las_och_valj",
+     "ratt": true
+    }
+   ]
+  }
+ },
+ "aventyr": {
+  "den-gomda-dalen": {
+   "kapitel": 0,
+   "flaggor": {},
+   "bar": 7,
+   "kartbitar": [],
+   "kapitelId": "kap-02",
+   "scen": 4,
+   "scenId": "s4",
+   "steg": 2,
+   "startad": true
+  }
+ },
+ "foraldra": {
+  "pin": null,
+  "veckansBokstav": null,
+  "egnaOrd": []
+ },
+ "installningar": {
+  "rost": false,
+  "oppnadeKapitel": [
+   "kap-01",
+   "kap-02"
+  ],
+  "sparfilSparad": "2026-12-09T18:00:00.000Z"
+ }
+}

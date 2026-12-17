@@ -511,7 +511,7 @@ describe('tillbaka till början av ett pass (beslut 26.6)', () => {
     const t = nyttTillstand('test');
     t.spelare.hjalte.namn = 'Testa'; t.spelare.hjalte.utseende = { hudfarg: 2, drakt: 1 };
     t.spelare.unge.namn = 'Pip'; t.spelare.larande.historik.push({ x: 1 });
-    t.installningar.rost = false;
+    t.installningar = { rost: false }; // på tillståndet i spelet (förrådet lägger enhetens del där, 183.7.2)
     // en sparning som har spelat hela prologen och kapitel 1
     spolaFram({ kapitel: prolog, tillstand: t, aventyrId: AVENTYR });
     spolaFram({ kapitel: kap1, tillstand: t, aventyrId: AVENTYR });

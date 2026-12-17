@@ -18,7 +18,7 @@ async function starta(page, kapitelId, scenId, steg = 0, formler = ['LJUS', 'SVÃ
     Object.assign(av, { kapitelId, scen, scenId, steg, startad: steg > 0, pass });
     t.spelare.hjalte.namn = 'TESTA'; t.spelare.hjalte.formler = formler;
     t.spelare.unge = { format: 1, steg: 1, formagor: [], ...t.spelare.unge, namn: 'KNOPP', folj: true };
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, { kapitelId, scenId, scen, steg, pass: k.scener[scen].pass, formler });
   await page.goto(`./?snabb&kapitel=${kapitelId}`);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

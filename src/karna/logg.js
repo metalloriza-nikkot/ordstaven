@@ -9,11 +9,13 @@
  */
 
 /**
- * @param {{ lagring: Lagring, version: string, klocka?: () => Date, max?: number, nyckel?: string }} opt
+ * @param {{ lagring: Lagring, version: string, klocka?: () => Date, max?: number, sparas?: number, nyckel?: string, maxTecken?: number }} opt
  */
 // 145.8: hela äventyret i ett svep ska stå i en logg. Ca 400 händelser på 10 minuter, så 20 000 räcker till många
-// timmar. De senaste 4 000 sparas (ca 400 kB), och blir lagringen full sparas färre.
-export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 20000, sparas = 4000, nyckel = 'ordstaven_logg' }) {
+// timmar i minnet. I lagringen sparas de senaste, högst `maxTecken` tecken (1.1: ca 100 kB, 183.7.6), och färre om
+// lagringen är full. Hela loggen finns i minnet och i exporten.
+// 1.1 (185.4): loggen har en egen nyckel (forrad.js, NYCKEL_LOGG). 1.0:s ordstaven_logg läses och skrivs inte.
+export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 20000, sparas = 4000, nyckel = 'ordstaven_v2_logg', maxTecken = 100 * 1024 }) {
   const start = klocka().toISOString();
   /** @type {[string, string, string, string][]} */
   const buf = [];
@@ -60,8 +62,12 @@ export function skapaLogg({ lagring, version, klocka = () => new Date(), max = 2
       smutsig = false;
       // den löpande sparningen (var 4:e s) tar de senaste 1 000, så att golvdatorn inte hackar. När sidan stängs,
       // laddas om eller loggen exporteras sparas alla `sparas`
-      for (const n of tvinga ? [sparas, 1000, 300] : [Math.min(1000, sparas), 300]) {
-        try { lagring.setItem(nyckel, JSON.stringify({ start, version, buf: buf.slice(-n), tangenter, ogonblick: logg.ogonblick() })); return; } catch (e) { /* full lagring: färre */ }
+      let n = tvinga ? sparas : Math.min(1000, sparas);
+      while (n >= 50) {
+        const text = JSON.stringify({ start, version, buf: buf.slice(-n), tangenter, ogonblick: logg.ogonblick() });
+        // över taket: färre händelser, utan att försöka skriva
+        if (text.length > maxTecken) { n = Math.floor(n * Math.min(0.9, maxTecken / text.length)); continue; }
+        try { lagring.setItem(nyckel, text); return; } catch (e) { n = Math.floor(n / 3); /* full lagring: färre */ }
       }
     },
     text() {

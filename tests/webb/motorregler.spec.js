@@ -9,7 +9,7 @@ async function provscen(page, scen, stall, extra = {}) {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     av.scen = 0; delete av.scenId; delete av.steg; av.startad = false; t.spelare.unge.namn = 'KNOPP'; t.spelare.unge.folj = true;
     if (fn) (0, eval)(`(${fn})`)(t);
-    localStorage.setItem('ordstaven_spar', JSON.stringify(t));
+    window.__ORDSTAVEN.sparaNu();
   }, [scen, stall ? String(stall) : null, extra]);
   await page.goto('./?snabb&testscen&kapitel=kap-00');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);

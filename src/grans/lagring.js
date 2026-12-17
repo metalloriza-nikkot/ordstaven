@@ -1,7 +1,7 @@
 // @ts-check
 // Säker lagring: localStorage när det går, annars minne (privat läge i Safari kan kasta fel).
 
-/** @returns {{ getItem(k: string): string | null, setItem(k: string, v: string): void, removeItem(k: string): void, typ: string }} */
+/** @returns {{ getItem(k: string): string | null, setItem(k: string, v: string): void, removeItem(k: string): void, nycklar(): string[], typ: string }} */
 export function skapaLagring() {
   try {
     const ls = window.localStorage;
@@ -12,6 +12,8 @@ export function skapaLagring() {
       getItem: (n) => ls.getItem(n),
       setItem: (n, v) => ls.setItem(n, v), // kan kasta vid full kvot, fångas av anroparen
       removeItem: (n) => ls.removeItem(n),
+      // alla nycklar (förrådet letar efter 1.0-platser som inte står i 1.0:s lista)
+      nycklar: () => { const ut = []; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k !== null) ut.push(k); } return ut; },
     };
   } catch (e) {
     /** @type {Map<string, string>} */
@@ -21,6 +23,7 @@ export function skapaLagring() {
       getItem: (n) => (m.has(n) ? /** @type {string} */ (m.get(n)) : null),
       setItem: (n, v) => { m.set(n, String(v)); },
       removeItem: (n) => { m.delete(n); },
+      nycklar: () => [...m.keys()],
     };
   }
 }
