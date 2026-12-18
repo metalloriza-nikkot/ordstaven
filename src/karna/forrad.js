@@ -36,6 +36,8 @@ export const SAKERHETSKOPIA_APP = 'ORDSTAVEN-SAKERHETSKOPIA';
 export const SAKERHETSKOPIA_FORMAT = 1;
 /** Loggens tak i lagringen (183.7.6). */
 export const LOGG_MAX_BYTE = 100 * 1024;
+/** Antalet ringfärger på skrivbordet (183.3.2). */
+export const FARGER = 4;
 
 export const spelarNyckel = (/** @type {string} */ id) => `${PREFIX}spelare_${id}`;
 export const kopiaNyckel = (/** @type {string} */ id) => `${PREFIX}kopior_${id}`;
@@ -168,7 +170,23 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
     d.flytt.platser = ar(d.flytt.platser) ? d.flytt.platser : {};
     return d;
   };
-  const skrivIndex = (/** @type {any} */ d) => skriv(NYCKEL_INDEX, JSON.stringify({ ...d, format: INDEX_FORMAT }));
+  /**
+   * Platsens fasta färg på ringen (183.3.2): 0–3 (röd, blå, grön, gul i den ordningen). Den sätts när spelaren
+   * skapas och står sedan fast. En spelare utan färg (flytten, äldre index) får den färg som används minst av de
+   * andra, i ordningen. Ändrar `d`, och säger om något sattes. @param {any} d
+   */
+  const sattFarger = (d) => {
+    d.farger = ar(d.farger) ? d.farger : {};
+    let andrat = false;
+    for (const id of d.ordning) {
+      if (Number.isInteger(d.farger[id]) && d.farger[id] >= 0 && d.farger[id] < FARGER) continue;
+      const antal = Array.from({ length: FARGER }, (_, f) => d.ordning.filter((/** @type {string} */ x) => x !== id && d.farger[x] === f).length);
+      d.farger[id] = antal.indexOf(Math.min(...antal));
+      andrat = true;
+    }
+    return andrat;
+  };
+  const skrivIndex = (/** @type {any} */ d) => { sattFarger(d); return skriv(NYCKEL_INDEX, JSON.stringify({ ...d, format: INDEX_FORMAT })); };
 
   // ---- enhetens del ----
   const lasEnhet = () => {
@@ -308,7 +326,9 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
     const t = lasSpelare(id)?.t;
     const h = t?.spelare?.hjalte, u = t?.spelare?.unge;
     const borjat = !!t && (!!h?.namn || Object.values(t.aventyr || {}).some((/** @type {any} */ a) => a && (a.startad || a.scenId || a.kapitelId || (a.scen ?? 0) > 0)));
-    return { plats: id, namn: h?.namn || '', utseende: { ...(h?.utseende || {}) }, unge: u?.namn ? { namn: u.namn, steg: u.steg || 1 } : null, borjat, hjalteId: h?.id || null, sparad: t?.sparad || null };
+    // var spelaren är i varje äventyr (kapitlet och hur långt), för skylten på skrivbordet (183.3.4)
+    const lage = Object.fromEntries(Object.entries(t?.aventyr || {}).filter(([, a]) => ar(a)).map(([aid, a]) => [aid, { kapitelId: a.kapitelId || null, spolat: Array.isArray(a.spolat) ? [...a.spolat] : [], slut: !!a.slut }]));
+    return { plats: id, namn: h?.namn || '', utseende: { ...(h?.utseende || {}) }, unge: u?.namn ? { namn: u.namn, steg: u.steg || 1 } : null, borjat, hjalteId: h?.id || null, sparad: t?.sparad || null, lage };
   };
 
   /** De öppna sparningarna: id → räknaren när fönstret läste eller skrev. @type {Map<string, number>} */
@@ -328,7 +348,13 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
      * @returns {{ flyttat: boolean, fran10: number }}
      */
     start() {
-      if (lasIndex()) return { flyttat: false, fran10: taIn10() };
+      const idx0 = lasIndex();
+      if (idx0) {
+        const fran10 = taIn10();
+        // ringarnas färger (183.3.2): ett index från steg 1 har inga, och de sätts en gång
+        const idx1 = lasIndex(); if (idx1 && sattFarger(idx1)) skrivIndex(idx1);
+        return { flyttat: false, fran10 };
+      }
       const harTio = platser10().lista.some((p) => hamta(nyckel10(p)) !== null);
       const ok = harTio ? flytta() : forstaSpelare();
       if (!ok) L('flytten eller den första spelaren kunde inte skrivas: görs om nästa gång');
@@ -347,7 +373,8 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
     },
     /**
      * En ny spelare. Hjälten och lärandet kan följa med (NYTT ÄVENTYR). En spelare där ingen har börjat används igen,
-     * men ett borttaget id aldrig. @param {any} [mall] @param {string} [_version] @param {{ sammaHjalte?: boolean }} [opt]
+     * men ett borttaget id aldrig. Med samma hjälte får den nya spelaren samma färg på ringen som den förra (183.3.2).
+     * @param {any} [mall] @param {string} [_version] @param {{ sammaHjalte?: boolean, fran?: string }} [opt]
      */
     ny(mall, _version = '', opt = {}) {
       const idx = lasIndex(); if (!idx) return null;
@@ -363,6 +390,9 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
       tabort(fotoNyckel2(id));
       if (!skriv(spelarNyckel(id), tillLagring(t, forra + 1))) return null;
       if (!idx.ordning.includes(id)) idx.ordning.push(id);
+      const fran = opt.fran ?? idx.aktiv;
+      idx.farger = ar(idx.farger) ? idx.farger : {};
+      if (opt.sammaHjalte && Number.isInteger(idx.farger[fran])) idx.farger[id] = idx.farger[fran];
       idx.aktiv = id;
       if (!skrivIndex(idx)) return null;
       L('ny', { spelare: id });
@@ -393,6 +423,8 @@ export function skapaForrad({ lagring, spelversion, klocka = () => new Date(), l
     /** De borttagna, för INSTÄLLNINGAR. */
     borttagna: () => (lasIndex()?.borttagna ?? []).map((/** @type {any} */ b) => ({ ...info(b.id), tid: b.tid })),
     info,
+    /** Platsens färg på ringen, 0–3 (183.3.2). @param {string} id */
+    farg: (id) => { const f = lasIndex()?.farger?.[id]; return Number.isInteger(f) ? f : 0; },
     /** Startskärmens foto. @param {string} id */
     foto: (id) => hamta(fotoNyckel2(id)),
     /** @param {string} id @param {string} url */

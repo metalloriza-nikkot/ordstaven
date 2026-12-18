@@ -136,14 +136,14 @@ test('styrbilden för att gå visas i spelets första steg (sovrummet) och förs
 test('menyn för vuxna: ett kort tryck visar "håll inne", att hålla öppnar menyn, och scenhoppet fungerar', async ({ page }, info) => {
   test.setTimeout(60000);
   await starta(page, '?snabb&ny');
-  const knapp = page.locator('#hud-meny');
-  // går att öppna redan på startskärmen
+  // ⚙ står på skrivbordet (183.4.3), och hålls inne i 2 s
+  const knapp = page.locator('.startbord .kugg');
   await knapp.click();
   await expect(knapp).toHaveClass(/visa-hall/);
   await expect(page.locator('#vuxenmeny')).toBeHidden();
   const r = await knapp.boundingBox();
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-  await page.mouse.down(); await page.waitForTimeout(1600); await page.mouse.up(); // marginal mot 800 ms på en belastad testmaskin
+  await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up(); // marginal mot 2 s på en belastad testmaskin
   await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
   // på iPad skrollar menyn med fingret (sidan skrollar aldrig, men menyn gör det), och sista knappen går att nå
   const drag = await page.evaluate(() => {
@@ -798,7 +798,7 @@ test('lappknappen öppnar Farfars lista medan han väljer stig, och uppdragslapp
   await page.screenshot({ path: 'test-results/lappknappen-listan.png' });
 });
 
-test('startskärmen (F1, F4): fotot är FORTSÄTT, NYTT ÄVENTYR är en bok med två tryck och samma hjälte, plusset en ny spelare, och inget raderas', async ({ page }, info) => {
+test('startskärmen (F1, F4, 183.3): fotot är FORTSÄTT, fyra fasta platser, en tom plats är en ny spelare, och inget raderas', async ({ page }, info) => {
   test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
   test.setTimeout(90000);
   // första gången: bara den stora boken med pilen, inga spelare och inga ord
@@ -813,11 +813,10 @@ test('startskärmen (F1, F4): fotot är FORTSÄTT, NYTT ÄVENTYR är en bok med 
   const dpr = await page.evaluate(() => devicePixelRatio);
   expect(Number.isInteger(Math.round((bord.width * dpr) / 320 * 1000) / 1000)).toBe(true);
   await page.screenshot({ path: 'test-results/start-forsta.png' });
-  // en hjälte som har spelat en bit (påhittat namn), med ett foto av rummet där han är
+  // en hjälte som har spelat en bit (påhittat namn)
   await page.evaluate(() => {
     const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
     t.spelare.hjalte.namn = 'Ture'; t.spelare.hjalte.utseende = { hudfarg: 1, drakt: 2 }; t.spelare.unge.namn = 'KNOPP';
-    t.spelare.larande.lasning = { P1_las_och_valj: { niva: 3, streak: 0, miss: 0, forstaForsok: 4 } };
     av.scen = 5; av.scenId = 's05'; av.startad = true;
     window.__ORDSTAVEN.sparaNu();
   });
@@ -827,71 +826,40 @@ test('startskärmen (F1, F4): fotot är FORTSÄTT, NYTT ÄVENTYR är en bok med 
   // inget foto än: hjälten och ungen står i ramen
   await expect(fortsatt.locator('.foto.tom img')).toHaveCount(2);
   await expect(page.locator('.startbord .unge')).toBeVisible();
-  await expect(page.locator('.spelarkort.vald')).toContainText('TURE');
+  await expect(page.locator('.namnskylt-namn')).toHaveText('TURE');
+  await expect(page.locator('.startbord .spelarkort')).toHaveCount(1);
+  await expect(page.locator('.startbord .tom-plats')).toHaveCount(3);
+  await expect(page.locator('.nytt-aventyr, .ny-bok')).toHaveCount(0); // 183.3.1
   await expect(page.locator('.start-ord')).toHaveCount(0); // inga ord under knapparna (62.5)
   await page.screenshot({ path: 'test-results/start-fortsatt.png' });
   const utanTid = () => page.evaluate(() => { const t = JSON.parse(localStorage.getItem('ordstaven_v2_spelare_s1') || 'null'); delete t.sparad; delete t.skrivning; return t; });
   const fore = await utanTid();
-  // NYTT ÄVENTYR, första trycket: boken lyfts fram, resten tonas ned, och inget händer
-  await page.click('.nytt-aventyr');
-  await expect(page.locator('.startbord.lyft')).toBeVisible();
-  await expect(page.locator('.ny-bok .bekrafta')).toBeVisible();
-  await page.screenshot({ path: 'test-results/start-nytt-lyft.png' });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').ordning)).toEqual(['s1']);
-  // pilen bakåt lägger tillbaka boken, och ett tryck på fotot då startar inget (det lägger bara tillbaka boken)
-  await page.click('.ny-bok .tillbaka');
-  await expect(page.locator('.startbord.lyft')).toHaveCount(0);
-  await page.click('.nytt-aventyr');
-  await page.locator('.start-knapp.fortsatt').click({ force: true });
-  await expect(page.locator('.startbord.lyft')).toHaveCount(0);
-  await expect(page.locator('#skarm')).toBeVisible();
-  // bocken: samma hjälte och samma läsnivå på en egen plats, äventyret från början, och den gamla sparningen är orörd
-  await page.click('.nytt-aventyr');
-  await Promise.all([page.waitForEvent('load'), page.click('.ny-bok .bekrafta')]);
+  // en tom plats: en ny spelare, och prologen börjar direkt. Den gamla sparningen är orörd
+  await Promise.all([page.waitForEvent('load'), page.click('.startbord .tom-plats')]);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && window.__ORDSTAVEN.spel.scene.isActive('Rum'));
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null'))).toMatchObject({ aktiv: 's2', ordning: ['s1', 's2'] });
   expect(await utanTid()).toEqual(fore);
-  const ny = await page.evaluate(() => window.__ORDSTAVEN.tillstand());
-  expect(ny.spelare.hjalte.namn).toBe('Ture');
-  expect(ny.spelare.hjalte.id).toBe(fore.spelare.hjalte.id);
-  expect(ny.spelare.larande.lasning.P1_las_och_valj.niva).toBe(3);
-  expect(ny.spelare.unge.namn).toBe('');
-  const nyttAv = ny.aventyr['den-gomda-dalen'] || {};
-  expect([nyttAv.scenId, nyttAv.startad, nyttAv.scen ?? 0]).toEqual([undefined, undefined, 0]);
-  // samma hjälte syns en gång: den nya platsen, som spelas
-  await expect(page.locator('.startbord .spelarkort')).toHaveCount(1);
-  await expect(page.locator('.spelarkort.vald')).toHaveAttribute('data-plats', 's2');
-  await expect(page.locator('.start-knapp.fortsatt .foto.tom img')).toHaveCount(1); // hjälten, ingen unge än
-  // plusset: en ny spelare på en egen plats, utan namn, och de andra hjältarna att byta tillbaka till
-  await Promise.all([page.waitForEvent('load'), page.click('.ny-spelare')]);
-  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && window.__ORDSTAVEN.spel.scene.isActive('Rum'));
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.namn)).toBe('');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null'))).toMatchObject({ aktiv: 's3', ordning: ['s1', 's2', 's3'] });
-  await expect(page.locator('.start-knapp')).toHaveAttribute('aria-label', 'Starta');
-  await expect(page.locator('.startbord .spelarkort')).toHaveCount(1);
-  await expect(page.locator('.ny-spelare')).toHaveCount(0);
-  await page.screenshot({ path: 'test-results/start-ny-spelare.png' });
-  // tillbaka till hjälten: den senast sparade platsen med honom
-  await Promise.all([page.waitForEvent('load'), page.click('.startbord .spelarkort[data-plats="s2"]')]);
+  // tillbaka till TURE
+  await starta(page);
+  await Promise.all([page.waitForEvent('load'), page.click('.startbord .spelarkort[data-plats="s1"]')]);
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && window.__ORDSTAVEN.spel.scene.isActive('Rum'));
   await expect(page.locator('.start-knapp.fortsatt')).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').aktiv)).toBe('s2');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').aktiv)).toBe('s1');
   // INSTÄLLNINGAR: alla spelare, och den som inte spelas kan tas bort med två klick (1.1: den står kvar bland de borttagna)
-  await page.click('.start-knapp');
   await page.keyboard.press('Control+Shift+M');
   const grupp = page.locator('.menygrupp.spelare');
   await expect(grupp).toContainText('TURE');
-  await expect(grupp.locator('.spelare-rad')).toHaveCount(3);
+  await expect(grupp.locator('.spelare-rad')).toHaveCount(2);
   await page.screenshot({ path: 'test-results/meny-spelare.png' });
-  await grupp.locator('.spelare-rad[data-plats="s3"] .spelare-bort').click();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').ordning)).toEqual(['s1', 's2', 's3']);
-  await grupp.locator('.spelare-rad[data-plats="s3"] .spelare-bort').click();
-  await expect(page.locator('.menygrupp.spelare .spelare-rad:not(.borttagen)')).toHaveCount(2);
+  await grupp.locator('.spelare-rad[data-plats="s2"] .spelare-bort').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').ordning)).toEqual(['s1', 's2']);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').borttagna.map((b) => b.id))).toEqual(['s3']);
+  await grupp.locator('.spelare-rad[data-plats="s2"] .spelare-bort').click();
+  await expect(page.locator('.menygrupp.spelare .spelare-rad:not(.borttagen)')).toHaveCount(1);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').borttagna.map((b) => b.id))).toEqual(['s2']);
   // och den kan tas tillbaka
-  await page.locator('.menygrupp.spelare .spelare-rad.borttagen[data-plats="s3"] .spelare-tillbaka').click();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').ordning)).toEqual(['s1', 's2', 's3']);
+  await page.locator('.menygrupp.spelare .spelare-rad.borttagen[data-plats="s2"] .spelare-tillbaka').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || 'null').ordning)).toEqual(['s1', 's2']);
 });
 
 test('startskärmens foto (F4): rummet där han är, 160 × 96 runt hjälten, och det är FORTSÄTT nästa gång', async ({ page }, info) => {

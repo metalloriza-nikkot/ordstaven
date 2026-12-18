@@ -23,7 +23,7 @@ test('flytten (183.7.4): fyra spelare från 1.0 finns i 1.1, och efter spel, SOV
   await page.goto('./?test');
   await igang(page);
   // startskärmen: spelaren som var vald i 1.0
-  await expect(page.locator('.spelarkort.vald')).toContainText('TURE');
+  await expect(page.locator('.namnskylt-namn')).toHaveText('TURE');
   expect(await page.evaluate(() => window.__ORDSTAVEN.forrad.lista())).toEqual(['s1', 's2', 's3', 's4']);
   expect(await ovriga(page)).toEqual(forvantat);
   // spela: ▶, och sedan pausarket och SOV, som spelaren
@@ -40,7 +40,7 @@ test('flytten (183.7.4): fyra spelare från 1.0 finns i 1.1, och efter spel, SOV
   expect(await page.evaluate(() => window.__ORDSTAVEN.sparaNu())).toBe(true);
   // ladda om: samma spelare och samma ställe
   await page.reload(); await igang(page);
-  await expect(page.locator('.spelarkort.vald')).toContainText('TURE');
+  await expect(page.locator('.namnskylt-namn')).toHaveText('TURE');
   expect(await ovriga(page)).toEqual(forvantat);
 });
 

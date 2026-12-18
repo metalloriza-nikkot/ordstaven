@@ -160,6 +160,13 @@ En modul (`karna/inmatning.js`) översätter tangentbord och pekskärm till **ha
 - **Säkerhetskopian** (INSTÄLLNINGAR → SPARFIL) har alla spelare, också de borttagna, och enhetens del utan pin, foto och logg (`app: ORDSTAVEN-SAKERHETSKOPIA`). Inläsningen tar både den och en sparfil från 1.0 (format 1–4), och den vuxne väljer spelare och plats. Det som var där läggs som en kopia först.
 - **Testerna** sparar spelets tillstånd med `__ORDSTAVEN.sparaNu()` och läser lagringen med `__ORDSTAVEN.sparat()`. Fixturerna för 1.0 görs med en fryst kopia av 1.0:s kod (`tests/fixturer/sparning-1.0.js`, `gor-lagring-1.0.mjs`).
 
+### Skrivbordet och SOV i 1.1 (steg 2, beslut 183.3, 183.4 och 184.1)
+- **Fyra fasta platser** (`grans/startskarm.js`, `PLATSER`). Spelarna som har börjat visas (samma hjälte-id och samma namn som en), de fyra senast spelade om de är fler, i förrådets ordning. De andra nås i INSTÄLLNINGAR → SPELARE. En tom plats ger en ny spelare och prologen direkt (`ordstaven_ny_spelare` i sessionStorage, så att skrivbordet inte kommer igen efter omladdningen).
+- **Ringens färg** står i `ordstaven_v2_index` som `farger` (id → 0–3). Den sätts när indexet skrivs och en spelare saknar färg: den färg som används minst av de andra. Nytt äventyr med samma hjälte får samma färg. `forrad.farg(id)`.
+- **Skylten** har namnet och fem kapitelsymboler ur `forrad.info(id).lage` (kapitlet och `slut`, som sätts vid äventyrets sista sparpunkt).
+- **SOV** (`soverOchVaknar` i `spel.js`) sparar, spelar Farfars repliker, tar fotot, sparar igen och visar sparsymbolen bara om den sista sparningen gav `true`. Sedan visas skrivbordet på plats (`startskarm()`), och FORTSÄTT fortsätter berättelsen där den väntade. Ett byte av spelare laddar om sidan.
+- **⚙** finns bara på skrivbordet (`.kugg`, hålls i 2 s). Den röda pricken läser `forrad.sparfel()`. Ctrl+Skift+M öppnar INSTÄLLNINGAR överallt. Pausknappen syns när berättelsen har börjat, och spelets ram döljs på skrivbordet (`body.varld-vilar`).
+
 ### Provbygget (beslut 186.1)
 `npm run build:prov` (med `STEG=n`) bygger för `ordstaven-prov.github.io`, ett eget ursprung med egen lagring. Det har en röd snedremsa "PROV 1.1 · STEG n", heter ORDSTAVEN PROV med röd ikon, och har en egen cache och ett eget app-id. Öppnas det på `metalloriza-nikkot.github.io` visar det en röd skärm och läser och skriver ingenting. `pages.yml` stoppar ett bygge som har `PROVBYGGE.txt`.
 
@@ -291,7 +298,7 @@ content/*.json ──► karna/berattelse.js ──► spel.js ──► scener/
 - **Bilden stämmer med texten** (0.3.2): färg och storlek som en läsuppgift nämner syns i bilden. Gråboxens färger (`karna/egenskaper.js`) skiljer sig minst 10 L* i ljushet, och ett test kontrollerar att varje rätt alternativ har den färg och storlek texten säger. Ett föremål i kartan med `visar: <pussel>` ritar pusslets alternativ i rummet i samma färg och storlek, i den variant spelaren får.
 - **Bärräknaren matar ungen** (0.3.2): ett tryck när världen går får ett bär att flyga till ungen, ungen hoppar och låter glad. Vid 0 bär rycker ungen på axlarna. Ingen tangent (alla bokstäver ska gå att skriva), musen eller ett tryck räcker.
 - **Styrhjälpen** (`visa_styrhjalp`): piltangenter på dator, ett finger som trycker på målet på pekskärm. Utan text, försvinner när hjälten börjar gå. Kontrollen varnar för instruktioner som nämner en enhet (piltangent, mus, klicka m.fl.).
-- **INSTÄLLNINGAR** (förut menyn för vuxna): håll inne ⚙ (eller Ctrl+Skift+M). En ring fylls medan man håller, ett kort tryck visar "Håll inne". Menyn ligger i ett eget lager och går att öppna även på startskärmen. Läsnivå, föräldern läser Farfar, objektens namn, hoppa till scen, spara loggen, börja om.
+- **INSTÄLLNINGAR** (förut menyn för vuxna): håll inne ⚙ (eller Ctrl+Skift+M). *Från 1.1 (183.4.3) står ⚙ bara på skrivbordet och hålls inne i 2 s, se §7.* En ring fylls medan man håller, ett kort tryck visar "Håll inne". Menyn ligger i ett eget lager och går att öppna även på startskärmen. Läsnivå, föräldern läser Farfar, objektens namn, hoppa till scen, spara loggen, börja om.
 - **Testläge**: `?snabb` stänger av rösten, animationerna och kortar pauserna. `?ny` börjar om från början.
 - **Kapitel 1** finns som data och går igenom kontrollen, men spelas inte: P15 och P9 byggs i fas 3. Gråboxen slutar efter prologen.
 

@@ -23,7 +23,8 @@ export function spelareAttVisa(infos, aktiv) {
   const grupper = new Map();
   for (const x of infos) {
     if (!x.borjat && x.plats !== aktiv) continue;
-    const k = x.hjalteId ? 'h:' + x.hjalteId : 'p:' + x.plats;
+    // samma hjälte är samma id och samma namn (1.1: ett id som har hamnat hos flera namn räknas var för sig)
+    const k = x.hjalteId ? 'h:' + x.hjalteId + ':' + (/** @type {any} */ (x).namn ?? '') : 'p:' + x.plats;
     const forra = grupper.get(k);
     if (!forra) { grupper.set(k, x); continue; }
     if (forra.plats === aktiv) continue;

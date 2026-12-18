@@ -377,8 +377,8 @@ test('158.9: ankomsten till floden efter Sova vid kapitel 2:s slut', async ({ pa
   await expect(page.locator('.pass-slut .unge-sover')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/158-sov-kortet.png' });
   await page.click('.pass-slut .paus');
-  expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 30000)).toBe(true);
-  await page.click('.sover-nu .fortsatt');
+  expect(await forbiTills(page, () => !!document.querySelector('#skarm .startbord .start-knapp.fortsatt'), 30000)).toBe(true);
+  await page.click('#skarm .startbord .start-knapp.fortsatt');
   await ankomsten(page, 'sova');
 });
 

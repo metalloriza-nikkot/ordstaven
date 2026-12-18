@@ -69,8 +69,8 @@ async function gorNagot(page) {
 async function sovOchFortsatt(page) {
   await page.click('#hud-paus');
   await page.click('.paus-val[data-val="sluta_for_idag"]');
-  expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 20000)).toBe(true);
-  await page.click('.sover-nu .fortsatt');
+  expect(await forbiTills(page, () => !!document.querySelector('#skarm .startbord .start-knapp.fortsatt'), 20000)).toBe(true);
+  await page.click('#skarm .startbord .start-knapp.fortsatt');
 }
 
 test('vid passets slut: pausmenyn, SLUTA FÖR IDAG och ▶, och han kan gå i nästa pass', async ({ page }) => {
@@ -83,8 +83,8 @@ test('vid passets slut: pausmenyn, SLUTA FÖR IDAG och ▶, och han kan gå i n�
   await page.click('#hud-paus');
   await page.waitForTimeout(1500);
   await page.click('.paus-val[data-val="sluta_for_idag"]');
-  expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 20000)).toBe(true);
-  await page.click('.sover-nu .fortsatt');
+  expect(await forbiTills(page, () => !!document.querySelector('#skarm .startbord .start-knapp.fortsatt'), 20000)).toBe(true);
+  await page.click('#skarm .startbord .start-knapp.fortsatt');
   if (await page.locator('.pass-slut .fortsatt').count()) await page.click('.pass-slut .fortsatt');
   const d = await kanGa(page);
   expect(d.fryst, JSON.stringify(d)).toBe(false);
@@ -101,10 +101,10 @@ test('passets slut står under pausmenyn: SLUTA FÖR IDAG där väljer passets s
   // passets slut kommer bakom pausmenyn
   await expect(page.locator('.pass-slut .paus')).toHaveCount(1, { timeout: 15000 });
   await page.click('.paus-val[data-val="sluta_for_idag"]');
-  expect(await forbiTills(page, () => !!document.querySelector('.sover-nu .fortsatt'), 20000)).toBe(true);
+  expect(await forbiTills(page, () => !!document.querySelector('#skarm .startbord .start-knapp.fortsatt'), 20000)).toBe(true);
   // inget annat bakom den sovande ungen: berättelsen väntar
   expect(await page.evaluate(() => window.__ORDSTAVEN.scen())).toBe('k1s06_present');
-  await page.click('.sover-nu .fortsatt');
+  await page.click('#skarm .startbord .start-knapp.fortsatt');
   const d = await kanGa(page);
   expect(d.fryst, JSON.stringify(d)).toBe(false);
   await gorNagot(page);

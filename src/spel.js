@@ -28,7 +28,7 @@ import { skapaRullning } from './grans/rullning.js';
 import { laggUngenPaKartan, kartbitarHtml } from './grans/kartbitar.js';
 import { ikon, uiBild } from './grans/ikoner.js';
 import { FYND_KORT } from './karna/fynd.js';
-import { visaStartskarm, startBild } from './grans/startskarm.js';
+import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
 import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
@@ -2060,6 +2060,8 @@ export function skapaSpel(d) {
         // äventyrets sista sparpunkt (kapitel 5, efter titeln och SLUT): startskärmen kommer, utan frågan (139.8)
         if (st.pass_slut && sista && aventyr.kapitel.at(-1) === b.kapitel.id) {
           logg.handelse('berättelse', 'äventyret är slut: startskärmen');
+          // skylten på skrivbordet visar alla fem kapitel klara (183.3.4)
+          if (!av.slut) { av.slut = true; spara(); }
           logg.spara?.(true);
           laddaOm(); await new Promise(() => {});
         }
@@ -5309,7 +5311,6 @@ export function skapaSpel(d) {
     const s = aventyr.sluta_for_idag;
     const medUngen = !!tillstand.spelare.unge?.folj && !!tillstand.spelare.unge?.namn;
     logg.handelse('sluta för idag', medUngen ? 'med ungen' : 'före ungen');
-    await taFoto('sluta för idag', true);
     spelaMusik(null);
     spara();
     sparning.kopia?.('sov', tillstand); // 183.7.3
@@ -5322,11 +5323,24 @@ export function skapaSpel(d) {
       else if (st.typ === 'mellanscen' && st.beskrivning) { ui.visaRegi(st.beskrivning, 0); await vanta(tid(1500)); ui.doljRegi(); }
     }
     rum.frys(true);
-    const p = ui.visaSkarm(`<div class="pass-slut sover-nu"><div class="stor-ikon">${SOVER()}</div><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`);
-    await new Promise((klar) => p.querySelector('.fortsatt')?.addEventListener('click', () => klar(undefined), { once: true }));
-    ui.doljSkarm();
+    // 183.4.1: fotot med ungen som sover, och bilden tonar av sig själv till skrivbordet. Den mörka skärmen och ▶
+    // finns inte längre: FORTSÄTT på skrivbordet är ångra.
+    await taFoto('sluta för idag', true);
+    const sparat = !sparfilInlast && sparning.spara(tillstand);
+    logg.handelse('sluta för idag', sparat ? 'sparat: till skrivbordet' : 'kunde inte spara: till skrivbordet utan sparsymbol');
+    ui.$('#hud-paus').hidden = true;
+    const sk = ui.visaSkarm('<div class="sov-toning"></div>');
+    sk.classList.add('tonar');
+    // 184.1: sparsymbolen, bara när sparningen lyckades, i minst 1,2 s, medan bilden tonar
+    if (sparat) await visaSparsymbol({ yta: /** @type {HTMLElement} */ (document.body), farg: d.platser?.farg?.(d.platser.aktiv()) ?? 0, ms: tid(1200) });
+    else await vanta(tid(250));
+    sk.classList.remove('tonar');
+    efterSov = true;
+    try { await startskarm(); } finally { efterSov = false; }
     logg.handelse('sluta för idag', 'fortsätter');
     ljud.starta(); spelaPlatsensMusik();
+    visaPausknapp();
+    oppnaIris();
     rum.frys(varFryst);
   }
 
@@ -5339,10 +5353,12 @@ export function skapaSpel(d) {
   const sett = () => (tillstand.spelare.sett = tillstand.spelare.sett || {});
   /** @param {typeof FLIKAR[number]} flik */
   const nyFlik = (flik) => antalI(flik) > (sett()[flik] || 0);
-  /** Pausknappen syns när det finns något i kartan eller hjälteboken (eller när ett steg har visat den). */
+  /**
+   * Pausknappen finns från början av prologen (183.4.2): SOV är vägen ut till skrivbordet, och den måste gå att nå
+   * också för en ny spelare. Den syns när berättelsen har börjat.
+   */
   function visaPausknapp() {
-    const finns = !!av.ui?.hjalteboken || FLIKAR.some((f) => antalI(f) > 0) || (av.kartbitar || []).length > 0;
-    ui.$('#hud-paus').hidden = !finns || !b;
+    ui.$('#hud-paus').hidden = !b;
   }
   /** Något nytt i hjälteboken: pausknappen glimtar en gång (inte menyn). */
   function nyttIHjalteboken() {
@@ -5585,32 +5601,54 @@ export function skapaSpel(d) {
     const lista = platser ? platser.lista() : [aktiv];
     const h = tillstand.spelare.hjalte;
     const borjat = !!h.namn || !!av.startad || !!av.scenId || !!av.kapitelId || (av.scen ?? 0) > 0;
-    const jag = { plats: aktiv, namn: h.namn || '', utseende: h.utseende || {}, borjat, hjalteId: h.id || null, sparad: tillstand.sparad || null };
+    const jag = { plats: aktiv, namn: h.namn || '', utseende: h.utseende || {}, borjat, hjalteId: h.id || null, sparad: tillstand.sparad || null,
+      lage: { [AVENTYR]: { kapitelId: av.kapitelId || null, spolat: av.spolat || [], slut: !!av.slut } } };
     const infos = lista.map((p) => (p === aktiv ? jag : platser?.info(p))).filter((x) => !!x);
-    // en ny hjälte som inte har börjat har redan ett nytt äventyr: då visas bara de andra hjältarna att byta till
-    const visas = spelareAttVisa(/** @type {any[]} */ (infos), aktiv).filter((x) => x.plats !== aktiv || borjat);
+    // 183.3.1 och 183.3.5: fyra fasta platser. De som har börjat visas (ett nytt äventyr med samma hjälte som en), de
+    // fyra senast spelade om de är fler, i förrådets ordning så att ingen byter plats. De andra nås i SPELARE.
+    const borjade = spelareAttVisa(/** @type {any[]} */ (infos), aktiv).filter((x) => x.borjat);
+    const senast = [...borjade].sort((x, y) => (x.plats === aktiv ? -1 : y.plats === aktiv ? 1 : String(y.sparad || '').localeCompare(String(x.sparad || '')))).slice(0, PLATSER);
+    const visas = borjade.filter((x) => senast.includes(x));
     const unge = tillstand.spelare.unge, ungeSteg = unge?.steg || 1;
     const ungeUrl = (/** @type {string} */ r) => rum.ungeBildUrl?.(`unge${ungeSteg}_${r}`) ?? null;
     const foto = borjat ? platser?.foto(aktiv) ?? null : null;
+    // 184.3: efter ett tryck på en tom plats kommer introt och prologen direkt, utan skrivbordet en gång till
+    if (nySpelareStartar()) { logg.handelse('start', 'ny spelare: prologen', { plats: aktiv }); return borjaSpela(); }
     const sk = visaStartskarm({
       skarm: ui.$('#skarm'), ord: (t) => ui.rader(t, {}, 'kort-ord'), borjat, foto,
       figurer: { hjalte: rum.hjalteBild?.() ?? null, unge: unge?.namn ? (ungeUrl('glad_ner_01') ?? rum.ungeBildUrl?.() ?? null) : null },
       ungeRam: unge?.namn ? ungeUrl : null,
-      spelare: visas.map((x) => ({ plats: x.plats, namn: x.namn, hjalte: rum.hjalteBildFor?.(x.utseende) ?? null, vald: x.plats === aktiv })),
-      kanNySpelare: borjat, tid, klick: () => ljud.spela('klick'), logg,
+      spelare: visas.map((x) => ({ plats: x.plats, namn: x.namn, hjalte: rum.hjalteBildFor?.(x.utseende) ?? null, vald: x.plats === aktiv,
+        farg: platser?.farg?.(x.plats) ?? 0,
+        symboler: kapitelSymboler({ kapitel: aventyr.kapitel, ...(x.lage?.[AVENTYR] || { kapitelId: null }) }) })),
+      tomma: PLATSER - visas.length,
+      sover: efterSov, sparfel: !!platser?.sparfel?.(),
+      tid, klick: () => ljud.spela('klick'), logg,
+      lasNamn: (namn) => { ljud.starta(); if (inst.rost) rost.saga(namn, 'berattare'); },
+      vidKugg: () => oppnaMeny(),
     });
-    logg.handelse('start', 'startskärmen', { plats: aktiv, spelare: lista.length, visas: visas.length, borjat, foto: !!foto, rost: inst.rost ? 'på' : 'av', foralderLaser: inst.foralderLaser });
+    logg.handelse('start', 'startskärmen', { plats: aktiv, spelare: lista.length, visas: visas.length, borjat, foto: !!foto, efterSov, rost: inst.rost ? 'på' : 'av', foralderLaser: inst.foralderLaser });
     const v = await sk.val;
     sk.stang();
+    // en tom plats när den som är vald inte har börjat: det är den nya spelaren (184.3)
+    if (v.vad === 'ny_spelare' && !borjat) { logg.handelse('spelare', 'ny spelare på plats ' + aktiv); return borjaSpela(); }
     if (v.vad !== 'start') {
       spara();
-      const p = v.vad === 'spelare' ? (platser?.valj(v.plats) ? v.plats : null)
-        : platser?.ny(tillstand, String(d.version ?? ''), { sammaHjalte: v.vad === 'nytt_aventyr' }) ?? null;
-      logg.handelse('spelare', v.vad === 'spelare' ? 'byter till plats ' + p : `${v.vad === 'nytt_aventyr' ? 'nytt äventyr med samma hjälte' : 'ny spelare'} på plats ${p}`);
+      const p = v.vad === 'spelare' ? (platser?.valj(v.plats) ? v.plats : null) : platser?.ny(null, String(d.version ?? '')) ?? null;
+      logg.handelse('spelare', v.vad === 'spelare' ? 'byter till plats ' + p : `ny spelare på plats ${p}`);
       logg.spara?.(true);
-      if (p) { laddaOm(); await new Promise(() => {}); }
+      if (p) { laddaOm({ nySpelare: v.vad === 'ny_spelare' }); await new Promise(() => {}); }
       return startskarm();
     }
+    return borjaSpela();
+  }
+  /** Efter SOV kommer skrivbordet med ungen som sover (183.4.1). */
+  let efterSov = false;
+  /** Har en tom plats just tryckts (184.3)? Gäller en gång. */
+  function nySpelareStartar() {
+    try { const v = sessionStorage.getItem('ordstaven_ny_spelare'); sessionStorage.removeItem('ordstaven_ny_spelare'); return v === '1'; } catch (e) { return false; }
+  }
+  async function borjaSpela() {
     ljud.starta(); rost.lasUpp();
     iSpelet = true;
     spelaPlatsensMusik();
@@ -5650,8 +5688,9 @@ export function skapaSpel(d) {
    * Starta om sidan på den valda platsen (utan ?ny, som annars nollställer sparningen). Introt visas inte efter
    * omstarten: han har redan sett det (F4).
    */
-  function laddaOm() {
-    try { sessionStorage.setItem('ordstaven_utan_intro', '1'); } catch (e) { /* ok */ }
+  function laddaOm({ nySpelare = false } = {}) {
+    // en ny spelare (184.3) får introt och prologen, utan skrivbordet en gång till
+    try { if (nySpelare) sessionStorage.setItem('ordstaven_ny_spelare', '1'); else sessionStorage.setItem('ordstaven_utan_intro', '1'); } catch (e) { /* ok */ }
     const u = new URL(location.href); u.searchParams.delete('ny'); u.searchParams.delete('intro'); location.href = u.toString();
   }
 
@@ -5845,21 +5884,8 @@ export function skapaSpel(d) {
   s.querySelector('.om')?.addEventListener('click', () => { logg.handelse('berättelse', 'slutskärmen: startskärmen'); laddaOm(); });
   }
 
-  // INSTÄLLNINGAR (förut menyn för vuxna): håll inne ⚙ en stund (en ring fylls). Ett kort tryck visar att man ska hålla.
-  // Hållet räknas på hela knappen och tål att fingret glider lite, så att det fungerar på iPad.
-  const HALL_MS = 800;
-  let hallTimer = 0;
-  const meny = ui.$('#hud-meny');
-  const slapp = () => { clearTimeout(hallTimer); meny.classList.remove('haller'); };
-  meny.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    try { meny.setPointerCapture(e.pointerId); } catch (_) { /* ok */ }
-    meny.classList.remove('visa-hall'); meny.classList.add('haller');
-    hallTimer = window.setTimeout(() => { slapp(); oppnaMeny(); }, HALL_MS);
-  });
-  meny.addEventListener('pointerup', () => { if (meny.classList.contains('haller')) { meny.classList.add('visa-hall'); setTimeout(() => meny.classList.remove('visa-hall'), 1800); } slapp(); });
-  meny.addEventListener('pointercancel', slapp);
-  meny.addEventListener('contextmenu', (e) => e.preventDefault());
+  // INSTÄLLNINGAR (förut menyn för vuxna): ⚙ har lämnat spelets ram (183.4.3). Den nås från skrivbordet, där ⚙ hålls
+  // inne i 2 s (startskarm.js), och med Ctrl+Skift+M överallt.
   window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyM') { e.preventDefault(); oppnaMeny(); } });
   /** @type {string | null} slingan som spelade när INSTÄLLNINGAR öppnades */
   let musikForeMeny = null;
@@ -5883,7 +5909,8 @@ export function skapaSpel(d) {
     const rad = (/** @type {string} */ p) => {
       const x = platser.info(p);
       const namn = x.namn ? ui.esc(versaler(x.namn)) : (x.borjat ? '(utan namn)' : '(inte börjat)');
-      return `<span class="spelare-rad" data-plats="${ui.esc(p)}"><b>${namn}</b>${p === aktiv ? ' <small>spelas nu</small>' : ` <button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>`}</span>`;
+      // 183.3.1: att börja om med samma hjälte har flyttat hit från skrivbordet (förut boken NYTT ÄVENTYR), med två tryck
+      return `<span class="spelare-rad" data-plats="${ui.esc(p)}"><b>${namn}</b>${p === aktiv ? ` <small>spelas nu</small>${x.borjat ? ' <button type="button" class="menyval spelare-samma">Nytt äventyr med samma hjälte</button>' : ''}` : ` <button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>`}</span>`;
     };
     // 1.1: en borttagen spelare står kvar och kan tas tillbaka
     const bort = platser.borttagna ? platser.borttagna() : [];
@@ -6166,6 +6193,15 @@ export function skapaSpel(d) {
       spara();
       if (d.platser?.valj(p)) { logg.handelse('meny', 'byter till plats ' + p); logg.spara?.(true); laddaOm(); }
     }));
+    s.querySelector('.spelare-samma')?.addEventListener('click', (e) => {
+      const knapp = /** @type {HTMLElement} */ (e.currentTarget);
+      if (!knapp.classList.contains('redo')) { knapp.classList.add('redo'); knapp.textContent = 'Tryck igen för ett nytt äventyr'; setTimeout(() => { if (knapp.isConnected) { knapp.classList.remove('redo'); knapp.textContent = 'Nytt äventyr med samma hjälte'; } }, 4000); return; }
+      spara();
+      const p = d.platser?.ny(tillstand, String(d.version ?? ''), { sammaHjalte: true }) ?? null;
+      logg.handelse('meny', 'nytt äventyr med samma hjälte på plats ' + p);
+      logg.spara?.(true);
+      if (p) laddaOm({ nySpelare: true });
+    });
     s.querySelectorAll('.spelare-tillbaka').forEach((el) => el.addEventListener('click', () => {
       const p = /** @type {HTMLElement} */ (el.closest('.spelare-rad')).dataset.plats || '';
       if (d.platser?.taTillbaka?.(p)) logg.handelse('meny', 'spelare tagen tillbaka ' + p);

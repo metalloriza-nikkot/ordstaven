@@ -90,10 +90,10 @@ for (const [namn, extra] of [['webgl', ''], ['canvas', '&canvas']]) {
 test('163: provsidan i menyn för vuxna ritar figurerna mot färg, med och utan rättelsen', async ({ page }) => {
   await page.goto('./?snabb&ny');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
-  // INSTÄLLNINGAR: håll inne ⚙
-  const r = await page.locator('#hud-meny').boundingBox();
+  // INSTÄLLNINGAR: håll inne ⚙ på skrivbordet (183.4.3)
+  const r = await page.locator('.startbord .kugg').boundingBox();
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-  await page.mouse.down(); await page.waitForTimeout(1600); await page.mouse.up();
+  await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
   await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
   await page.locator('#vuxenmeny .del[data-del="skarm"]').click();
   await page.locator('#vuxenmeny .provbilder').click();

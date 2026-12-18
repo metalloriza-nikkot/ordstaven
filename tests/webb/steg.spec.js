@@ -688,7 +688,7 @@ test('fri väg: en sidogren (frivillig scen) spelas en gång, han går själv ti
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('[vägval] stig_provc efter stig_provB');
 });
 
-test('SLUTA FÖR IDAG i pausmenyn: ungen somnar, Farfar säger hej då, och ▶ fortsätter där han var', async ({ page }) => {
+test('SLUTA FÖR IDAG i pausmenyn: ungen somnar, Farfar säger hej då, bilden tonar till skrivbordet (183.4.1), och FORTSÄTT fortsätter där han var', async ({ page }) => {
   // pausknappen finns när det finns något i hjälteboken (här formeln LJUS)
   await provscen(page, { id: 't_sluta', pass: 1, rum: 'provskogen', steg: [{ typ: 'ga_till', mal: 'sten' }, R('Framme.')] }, (t) => { t.spelare.hjalte.formler = ['LJUS']; }, { rum: { provskogen: { innehall: ['sten'] } } });
   await expect.poll(() => steg(page).then((s) => s?.typ), { timeout: 5000 }).toBe('ga_till');
@@ -698,10 +698,11 @@ test('SLUTA FÖR IDAG i pausmenyn: ungen somnar, Farfar säger hej då, och ▶ 
   await page.click('#plattan .vidare');
   await expect(page.locator('#plattan .replik-ruta .text')).toHaveText('VI SES SNART. HEJ DÅ!', { timeout: 8000 });
   await page.click('#plattan .vidare');
-  await expect(page.locator('.pass-slut.sover-nu')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#skarm .startbord .start-knapp.fortsatt')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('.pass-slut')).toHaveCount(0);
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('[sluta för idag] med ungen');
-  await page.click('.pass-slut.sover-nu .fortsatt');
-  await expect(page.locator('.pass-slut')).toBeHidden();
+  await page.click('#skarm .startbord .start-knapp.fortsatt');
+  await expect(page.locator('#skarm .startbord')).toHaveCount(0, { timeout: 8000 });
   await expect(page.locator('#plattan')).toBeHidden();
   expect(await page.evaluate(() => window.__ORDSTAVEN.scen())).toBe('t_sluta');
   await tryckPa(page, 'sten');
