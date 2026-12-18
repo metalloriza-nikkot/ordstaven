@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+# Kroken för provrepot (ordstaven-prov, 186.1). Provrepot har bara det byggda spelet, med ljud och bilder vars
+# slumpvisa byte ger falska träffar i den vanliga krokens diff. Den här kroken kör i stället namnkontrollen på bygget
+# (verktyg/prov/namnkontroll-bygge.py) på det som pushas, och den vanliga kontrollen på meddelandena och författarna.
+# Koppla in: git -C <provrepot> config core.hooksPath <ordstaven>/verktyg/prov/krok
+import os, re, subprocess, sys, tempfile
+
+HAR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HAR)
+import importlib.util
+spec = importlib.util.spec_from_file_location('nk', os.path.join(os.path.dirname(HAR), 'namnkontroll-bygge.py'))
+nk = importlib.util.module_from_spec(spec); spec.loader.exec_module(nk)
+NOLL = '0' * 40
+
+
+def git(*a):
+    return subprocess.run(['git', *a], capture_output=True, text=True, check=True).stdout
+
+
+def main():
+    namn = nk.rader(os.path.join(nk.HEM, 'namn'))
+    if not namn:
+        print('NAMNKONTROLLEN: ~/.config/ordstaven/namn saknas eller är tom. Pushen stoppas.', file=sys.stderr)
+        return 1
+    alt = '|'.join(re.escape(n) for n in sorted(set(namn), key=len, reverse=True))
+    regler = [re.compile(r'(?<![A-Za-zÅÄÖåäöÉé])(' + alt + ')', re.IGNORECASE)]
+    for m in nk.rader(os.path.join(nk.HEM, 'monster')) or []:
+        regler.append(re.compile(m, re.IGNORECASE))
+    fynd = 0
+    for rad in sys.stdin.read().splitlines():
+        delar = rad.split()
+        if len(delar) != 4 or delar[1] == NOLL:
+            continue
+        lokal, fjarr = delar[1], delar[3]
+        omfang = [lokal] if fjarr == NOLL else [f'{fjarr}..{lokal}']
+        for c in git('rev-list', *omfang).split():
+            for r in git('log', '-1', '--format=%an%n%ae%n%cn%n%ce%n%B', c).splitlines():
+                if any(rx.search(r) for rx in regler):
+                    print(f'NAMNKONTROLLEN: ett namn i meddelandet eller författaren i {c[:7]}.', file=sys.stderr); fynd += 1
+        # bygget som pushas, utcheckat för sig
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(f'git archive {lokal} | tar -x -C {d}', shell=True, check=True)
+            sys.argv = ['namnkontroll-bygge.py', d]
+            if nk.main() != 0:
+                fynd += 1
+    if fynd:
+        print('Pushen till provrepot stoppas.', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
