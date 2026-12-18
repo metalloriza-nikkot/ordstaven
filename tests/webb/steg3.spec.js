@@ -159,9 +159,9 @@ async function installningar(page) {
   const r = await page.locator('.startbord .kugg').boundingBox();
   if (test.info().project.use.hasTouch) {
     // fingret hålls kvar: tryck ned och vänta, med pekhändelserna som spelet lyssnar på
-    await page.locator('.startbord .kugg').dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true });
+    await page.locator('.startbord .kugg').dispatchEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true });
     await page.waitForTimeout(2600);
-    await page.locator('.startbord .kugg').dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true });
+    await page.locator('.startbord .kugg').dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true });
   } else {
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
@@ -267,4 +267,45 @@ test('184.4.6 och 184.3: första starten är boken med +, en knapp, och prologen
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ ?? null), { timeout: 20000 }).not.toBeNull();
   expect(await page.evaluate(() => window.__ORDSTAVEN.scen?.() ?? null)).toBe('s00_start');
   await expect(page.locator('#vuxenmeny:not([hidden])')).toHaveCount(0);
+});
+
+// Körs bara med STEG3_DUMP=1, eftersom den bara tar bilder till Stil (185.8).
+test.describe('skärmdumpar till Stil i iPadens mått', () => {
+  test.use({ viewport: { width: 1024, height: 748 }, deviceScaleFactor: 2, hasTouch: true });
+  test('boken, INSTÄLLNINGAR och första starten', async ({ page }, info) => {
+    test.skip(!process.env.STEG3_DUMP || info.project.name !== 'mac-helskarm', 'bara med STEG3_DUMP=1');
+    test.setTimeout(120000);
+    const ipad = (namn) => page.screenshot({ path: `${DUMP}/${namn}-ipad.png` });
+    // första starten
+    await saa(page, {});
+    await page.evaluate(() => sessionStorage.setItem('ordstaven_utan_intro', '1'));
+    await page.goto('./?test'); await paSkrivbordet(page);
+    await ipad('forsta-starten');
+    // KLART med alla uppdrag, uppslag 1 och 4
+    await page.goto('./?snabb&ny'); await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+    await page.locator('.start-knapp').click(); await page.waitForFunction(() => window.__ORDSTAVEN.steg());
+    for (const u of [0, 1, 3]) { await page.evaluate(({ uppdrag, u }) => window.__ORDSTAVEN.provaKlart(uppdrag, u), { uppdrag: UPPDRAG, u }); await ipad(`klart-uppslag-${u + 1}`); }
+    // NU mellan två uppdrag, med fotot
+    await startaI(page, 's09_lappen', 13);
+    await expect.poll(async () => {
+      if (await page.locator('#plattan').isHidden() && await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till' && window.__ORDSTAVEN.spel.scene.getScene('Rum').harRum)) return true;
+      if (await page.locator('#plattan .vidare').isVisible().catch(() => false)) await tryck(page, '#plattan .vidare').catch(() => {});
+      return false;
+    }, { timeout: 40000, intervals: [700] }).toBe(true);
+    await page.waitForTimeout(800);
+    await tryck(page, '#hud-paus');
+    await tryck(page, '.paus-val[data-val="hjalteboken"]');
+    await tryck(page, '.paus-val[data-val="nu"]');
+    await expect.poll(() => page.locator('#pausmeny .nu-foto-bild').getAttribute('src').catch(() => null), { timeout: 10000 }).toMatch(/^data:/);
+    await ipad('nu-utan-uppdrag');
+    // INSTÄLLNINGAR med fyra spelare
+    await saa(page, fixtur('lagring-1.0-fyra'));
+    await page.goto('./?test'); await paSkrivbordet(page);
+    await page.keyboard.press('Control+Shift+KeyM');
+    await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
+    for (const del of ['spelare', 'pass', 'lasning', 'ljud', 'skarm', 'sparfil', 'framsteg', 'om', 'test']) {
+      await page.locator(`#vuxenmeny .del[data-del="${del}"]`).click();
+      await ipad(`installningar-${del}`);
+    }
+  });
 });
