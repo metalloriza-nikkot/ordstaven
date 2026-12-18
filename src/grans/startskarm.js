@@ -26,6 +26,8 @@ const MATT = /** @type {Record<string, [number, number]>} */ ({
  * något skrivs om.
  */
 export const FARGNAMN = ['rod', 'bla', 'gron', 'lila'];
+/** Farfars bok (bildkortet `bok`), på skrivbordet när en spelare saknar foto (192.3). */
+const FARFARS_BOK = /** @type {Record<string, string>} */ (import.meta.glob('../../assets/bildkort/bok.png', { query: '?url', import: 'default', eager: true }))['../../assets/bildkort/bok.png'] ?? null;
 /** Färgens namn för en plats. @param {number} f */
 export const fargNamn = (f) => FARGNAMN[((f % FARGNAMN.length) + FARGNAMN.length) % FARGNAMN.length];
 /** En bild i platsens färg, till exempel `spelare_ring_lila`. @param {string} namn @param {number} f */
@@ -184,8 +186,11 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
       + `<span class="kapitelsymboler">${symbolerHtml(vald.symboler)}</span></button>`
     : '';
   // fotot i ramens hål (80, 54), 160 × 96; finns inget foto står hjälten och ungen där i dubbel storlek
+  // 192.3: finns varken fotot eller figurerna (de laddas efter skrivbordet), står Farfars bok där i dubbel storlek
   const ifoto = foto
     ? `<img class="sb foto" src="${foto}" alt="" draggable="false" style="${lage(4, 4, 160, 96)}">`
+    : !figurer.hjalte && FARFARS_BOK
+      ? `<span class="foto tom bok" style="${lage(4, 4, 160, 96)}"><img class="sb" src="${FARFARS_BOK}" alt="" draggable="false" style="${lage(32, 0, 96, 96)}"></span>`
     : `<span class="foto tom" style="${lage(4, 4, 160, 96)}">${figurer.hjalte ? `<img class="sb" src="${figurer.hjalte}" alt="" draggable="false" style="${lage(figurer.unge ? 44 : 56, 36, 48, 48)}">` : ''}${figurer.unge ? `<img class="sb" src="${figurer.unge}" alt="" draggable="false" style="${lage(84, 36, 48, 48)}">` : ''}</span>`;
   const huvud = borjat
     ? `<button type="button" class="start-knapp fortsatt" aria-label="Fortsätt" style="${lage(76, 50, 170, 106)}${vald ? `;--ring:${ring(vald.farg)}` : ''}">${ifoto}${vald && fargBild('foto_ram', vald.farg) ? img(fargBild('foto_ram', vald.farg), 0, 0, 170, 106, 'foto-ram-farg') : `${bild('foto_ram', 0, 0)}<span class="foto-farg" style="${lage(3, 3, 162, 98)}"></span>`}${bild('pil', 154, 78)}</button>`

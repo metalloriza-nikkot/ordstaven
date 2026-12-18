@@ -389,6 +389,8 @@ html, body {
    Inga skuggor med oskärpa och inget som rör sig utom ungen (bildbyten), så att golvdatorn klarar den. */
 .startbord { position: absolute; left: var(--rum-vanster); top: var(--rum-topp); width: var(--rum-bredd); height: var(--rum-hojd); overflow: hidden; }
 .startbord .sb, .startbord button, .startbord .foto { position: absolute; }
+/* 192.3: en spelare utan foto och utan figurer ser Farfars bok på papper i ramen, aldrig ett tomt hål */
+.startbord .foto.tom.bok { background: #F2E8C8; }
 .startbord img.sb { display: block; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 .startbord button { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; font: inherit; color: inherit; }
 .startbord button:active { transform: translateY(var(--vpx)); }
@@ -404,7 +406,8 @@ html, body {
 .startbord .spelarkort img.huvud { width: 100%; height: 100%; }
 .startbord .tom-plats { border-radius: 50%; box-shadow: 0 0 0 calc(2 * var(--vpx)) rgba(90, 74, 48, .6); opacity: .55; }
 .startbord .fortsatt .foto-farg { position: absolute; box-shadow: inset 0 0 0 calc(2 * var(--vpx)) var(--ring, transparent); pointer-events: none; }
-.startbord .namnskylt { display: flex; align-items: center; justify-content: space-between; gap: calc(3 * var(--vpx)); padding: 0 calc(4 * var(--vpx)); background: #F2E8C8; border: var(--vpx) solid #5A4A30; box-shadow: inset calc(2 * var(--vpx)) 0 0 var(--ring), calc(2 * var(--vpx)) calc(2 * var(--vpx)) 0 rgba(20, 12, 6, .45); color: #2B2420; }
+/* 192.3: namnet börjar 10 px in, så att det aldrig står på den vänstra niten (minst 8 px från den) */
+.startbord .namnskylt { display: flex; align-items: center; justify-content: space-between; gap: calc(3 * var(--vpx)); padding: 0 calc(4 * var(--vpx)) 0 calc(10 * var(--vpx)); background: #F2E8C8; border: var(--vpx) solid #5A4A30; box-shadow: inset calc(2 * var(--vpx)) 0 0 var(--ring), calc(2 * var(--vpx)) calc(2 * var(--vpx)) 0 rgba(20, 12, 6, .45); color: #2B2420; }
 .startbord .namnskylt-namn { font-weight: 700; font-size: calc(8 * var(--vpx)); line-height: 1; letter-spacing: .04em; white-space: nowrap; overflow: hidden; }
 .startbord .kapitelsymboler { display: flex; gap: calc(2 * var(--vpx)); flex: none; }
 .startbord .kapitelsymbol { width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); border-radius: 50%; border: var(--vpx) solid #5A4A30; box-sizing: border-box; background: transparent; }
@@ -426,7 +429,7 @@ html, body {
 /* 184.4.5: pausarkets nedre del med hjältens huvud, ringen och kapitelsymbolerna (gråbox tills Stil har sett den) */
 .ark .paus-spelare { position: absolute; pointer-events: none; }
 /* 191.2: skylten med namnet och symbolerna, samma som vid fotot på skrivbordet */
-.ark .paus-spelare .ps-skylt { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(4 * var(--vpx)); box-sizing: border-box; cursor: pointer;
+.ark .paus-spelare .ps-skylt { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(4 * var(--vpx)) 0 calc(10 * var(--vpx)); box-sizing: border-box; cursor: pointer;
   font: 700 calc(8 * var(--vpx)) / 1 Lexend, sans-serif; letter-spacing: .04em; color: #2B2420; background: #E2C29A; border: var(--vpx) solid #6E4624; }
 .ark .paus-spelare .ps-skylt.med-bild { background: none; border: 0; }
 .ark .paus-spelare .ps-skylt > span { position: relative; }
@@ -437,7 +440,7 @@ html, body {
 .ark .paus-spelare .kapitelsymboler { display: flex; gap: calc(3 * var(--vpx)); }
 .ark .paus-spelare .kapitelsymbol:not(.med-bild) { width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); border-radius: 50%; border: var(--vpx) solid #C8BB9C; box-sizing: border-box; }
 .sparsymbol.med-bild img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.startbord .stav-ord { position: absolute; display: flex; align-items: center; justify-content: center; background: #2A2430; color: #F0C040; font-weight: 700; font-size: calc(6 * var(--vpx)); line-height: 1; letter-spacing: .08em; pointer-events: none; }
+.startbord .stav-ord { position: absolute; display: flex; align-items: center; justify-content: center; color: #F0C040; text-shadow: 0 var(--vpx) 0 #1A1418; font-weight: 700; font-size: calc(6 * var(--vpx)); line-height: 1; letter-spacing: .08em; pointer-events: none; }
 /* 183.4.3: ⚙ i mässing på skrivbordet, som hålls inne i 2 s med en ring som fylls */
 .startbord .kugg { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F4D27A, #B8862C 60%, #7A5418); box-shadow: 0 calc(var(--vpx)) 0 #4A3010; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* kugghjulet ritat i CSS (inga emoji, 31.4): ett nav med hål och tänder runt om, tills Stil målar ⚙ */

@@ -404,3 +404,36 @@ test('190.3: ⚙ i mässing med Stils ring som fylls i 8 steg medan den hålls, 
   await page.mouse.up();
   await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
 });
+
+test('192.3: namnet står minst 8 px från niten på båda skyltarna, LJUS står på staven utan ruta, och en spelare utan foto ser aldrig ett tomt hål', async ({ page }) => {
+  test.setTimeout(90000);
+  // en spelare från 1.0 utan foto, som när full lagring har strukit fotona
+  const utanFoto = Object.fromEntries(Object.entries(fixtur('lagring-1.0-fyra')).filter(([k]) => !/foto/.test(k)));
+  await saa(page, utanFoto);
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  const inne = (sel) => page.evaluate((sel) => {
+    const s = document.querySelector(sel); const n = s.querySelector('.namnskylt-namn');
+    const vpx = s.getBoundingClientRect().width / 122;
+    return (n.getBoundingClientRect().left - s.getBoundingClientRect().left) / vpx;
+  }, sel);
+  // niten sitter 2 px in, så namnet börjar minst 10 px in
+  expect(await inne('.startbord .namnskylt')).toBeGreaterThanOrEqual(10);
+  const lapp = await page.locator('.startbord .stav-ord').evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(lapp).toBe('rgba(0, 0, 0, 0)');
+  // fotot: finns inget, står hjälten och ungen eller Farfars bok där, aldrig ett tomt hål
+  const hal = page.locator('.start-knapp.fortsatt .foto');
+  await expect(hal).toHaveClass(/tom/);
+  expect(await hal.locator('img').count()).toBeGreaterThan(0);
+  await dump(page, 'skrivbordet-utan-foto');
+  // pausarkets skylt, i kontoret efter lappen
+  await startaI(page, 's09_lappen', 13);
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isHidden() && await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till')) return true;
+    if (await page.locator('#plattan .vidare').isVisible().catch(() => false)) await tryck(page, '#plattan .vidare').catch(() => {});
+    return false;
+  }, { timeout: 40000, intervals: [700] }).toBe(true);
+  await tryck(page, '#hud-paus');
+  await expect(page.locator('#pausmeny .paus-spelare .ps-skylt')).toBeVisible();
+  expect(await inne('#pausmeny .paus-spelare .ps-skylt')).toBeGreaterThanOrEqual(10);
+});
