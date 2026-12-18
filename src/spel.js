@@ -5386,11 +5386,14 @@ export function skapaSpel(d) {
   /**
    * MIN BOK, fliken KLART (47.5, 10d): en rad per uppdrag i den ordning han klarade dem, med bilden, rubriken och
    * stämpeln. Fem rader per sida och tio per uppslag. Boken öppnas på det senaste uppslaget, och raderna han inte har
-   * sett har ljusare papper. Stora pilar nere i hörnen, när det finns något åt det hållet, och prickar för uppslaget.
+   * sett har ljusare papper. Sidpilarna står i papperets stil nere i papperets hörn, utan mässingsring (183.5.1:
+   * mässingsknappen ▶ betyder alltid tillbaka till spelet), när det finns något åt det hållet, och prickar för uppslaget.
    * @param {number} settFore hur många uppdrag han hade sett förut
    */
+  /** @type {any[] | null} för testet (183.5.2): fliken KLART med givna uppdrag */
+  let provaKlart = null;
   function klartUppslag(settFore) {
-    const klara = klaraUppdrag();
+    const klara = provaKlart ?? klaraUppdrag();
     const antal = Math.max(1, Math.ceil(klara.length / (2 * KLART_PER_SIDA)));
     const nu = Math.min(antal - 1, klartUppslagNu ?? antal - 1);
     klartUppslagNu = nu;
@@ -5399,7 +5402,7 @@ export function skapaSpel(d) {
       + `${uppdragsBild(u.bild) ? `<span class="klart-bild">${uppdragsBild(u.bild)}</span>` : ''}<span class="klart-rubrik">${ui.rader(lappText(u.rubrik), varden(), 'kort-ord')}</span>`
       + `${stampel ? `<img class="klart-stampel" src="${stampel}" alt="" draggable="false">` : ikon('uppdrag')}</button>`;
     const sida = (/** @type {number} */ n) => `<div class="klart-sida">${klara.slice(n * KLART_PER_SIDA, (n + 1) * KLART_PER_SIDA).map((u, j) => rad(u, n * KLART_PER_SIDA + j)).join('')}</div>`;
-    const pil = (/** @type {'bak' | 'fram'} */ hall) => `<button type="button" class="hud-knapp klart-blad ${hall}" aria-label="${hall === 'fram' ? 'Nästa uppslag' : 'Förra uppslaget'}">${ikon(hall, 'hud')}</button>`;
+    const pil = (/** @type {'bak' | 'fram'} */ hall) => `<button type="button" class="klart-blad sidpil ${hall}" aria-label="${hall === 'fram' ? 'Nästa uppslag' : 'Förra uppslaget'}">${ikon(hall, 'hud')}</button>`;
     const prickar = antal > 1 ? `<div class="klart-prickar">${Array.from({ length: antal }, (_, i) => `<span class="${i === nu ? 'vald' : ''}"></span>`).join('')}</div>` : '';
     // 168.4: raderna ryms på arkets papper (fem per sida, under dem bladen och prickarna), och bilderna står i hela
     // steg i världens pixlar
@@ -5415,7 +5418,7 @@ export function skapaSpel(d) {
    * läsa igen (`av.lappar`: Farfars lappar, skyltar, brev och gåtan), som kort med bara bilden. Ett tryck öppnar
    * papperet på läsplattan, och nosen fungerar där. Papperen läses inte upp.
    */
-  /** @type {{ l: any, papper: any[] } | null} 174.3, för testet: sidan NU med ett givet uppdrag och givna papper */
+  /** @type {{ l: any, papper: any[], foto?: string | null } | null} 174.3, för testet: sidan NU med ett givet uppdrag (eller inget) och givna papper */
   let provaNu = null;
   function sidaNu() {
     const l = provaNu ? provaNu.l : radioNu();
@@ -5431,6 +5434,12 @@ export function skapaSpel(d) {
         + l.gjorda.map((/** @type {any} */ x) => `<div class="nu-steg gjort${streck ? ' med-streck' : ''}"><span class="nu-text">${ui.rader(lappText(x.text), varden(), 'kort-ord')}${streckHtml}</span></div>`).join('')
         + (l.nu ? `<div class="nu-steg nu">${uiBild('ikon_penna') ? `<span class="nu-penna">${ikon('penna', 'hud')}</span>` : ''}<span class="nu-text">${ui.rader(lappText(l.nu.text), varden(), 'kort-ord')}</span>${hog(lappTal(l.nu.text))}</div>` : '')
         + Array.from({ length: Math.max(0, l.kvar - (l.nu ? 1 : 0)) }, () => '<div class="nu-steg ring"><span class="nu-ring"></span></div>').join('');
+    } else {
+      // 183.5.3: sidan är aldrig tom. Utan uppdrag visar den fotot av rummet där han står (det tas när boken öppnas),
+      // och innan det finns det senaste fotot på platsen. Utan foto står kartans bild.
+      const p = d.platser;
+      const url = provaNu ? provaNu.foto ?? null : senasteFoto ?? (p ? p.foto(p.aktiv()) : null);
+      vanster = `<div class="nu-foto">${url ? `<img class="nu-foto-bild" src="${url}" alt="" draggable="false">` : `<img class="nu-foto-bild" alt="" draggable="false" hidden>${ikon('karta', 'stor')}`}</div>`;
     }
     // papperen i kapitlet: lapparna han har fått och kan läsa igen, med en bild per sort (inga ord på korten)
     const papper = provaNu ? provaNu.papper.map((/** @type {any} */ p) => p.id) : (av.lappar || []).filter((/** @type {string} */ id) => b?.pussel(id));
@@ -5537,6 +5546,13 @@ export function skapaSpel(d) {
       const t = /** @type {HTMLElement} */ (el).dataset.text; if (!t) return;
       el.classList.add('lases'); sag({ talare: 'berattare', text: t, upplast: true }).finally(() => el.classList.remove('lases'));
     }));
+    // 183.5.2: en rubrik som inte ryms på sin rad får mindre text i två steg. Raderna går aldrig över varandra.
+    m.querySelectorAll('.paus-klart .klart-rad').forEach((rad) => {
+      const r = /** @type {HTMLElement | null} */ (rad.querySelector('.klart-rubrik'));
+      if (!r) return;
+      const ryms = () => r.getBoundingClientRect().height <= rad.clientHeight && r.scrollWidth <= r.clientWidth + 1;
+      for (const k of ['liten', 'minst']) { if (ryms()) break; r.classList.add(k); }
+    });
     m.querySelectorAll('.klart-blad').forEach((el) => el.addEventListener('click', () => {
       ljud.spela('klick'); klartUppslagNu = Math.max(0, (klartUppslagNu ?? 0) + (el.classList.contains('fram') ? 1 : -1)); ritaPaus('klart');
     }));
@@ -5548,7 +5564,7 @@ export function skapaSpel(d) {
       ritaPaus('garderoben');
     }));
   }
-  function stangPaus() { rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik(); }
+  function stangPaus() { provaKlart = null; rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik(); }
   ui.$('#hud-paus').addEventListener('click', () => { if (pausad || !ui.plattan.hidden) return; ljud.spela('klick'); oppnaPaus(); });
   // 168.4.1: ett tryck på den nedtonade världen runt arket fortsätter spelet, som ▶
   ui.$('#pausmeny').addEventListener('click', (e) => { if (e.target === e.currentTarget && !ui.$('#pausmeny').hidden) { ljud.spela('klick'); stangPaus(); } });
@@ -5676,11 +5692,19 @@ export function skapaSpel(d) {
    * han pausar eller slutar för idag. Det är en liten bild (160 × 96) av det som redan ritas.
    * @param {string} orsak @param {boolean} [tvinga]
    */
+  /** @type {string | null} det senaste fotot av rummet i det här passet (sidan NU utan uppdrag, 183.5.3) */
+  let senasteFoto = null;
   async function taFoto(orsak, tvinga = false) {
     const p = d.platser;
     if (!p || !rum.foto || d.foto === false || (!tvinga && Date.now() - fotoTid < 20000)) return;
     fotoTid = Date.now();
     const url = await rum.foto();
+    if (url) {
+      senasteFoto = url;
+      // 183.5.3: står sidan NU öppen utan uppdrag, visar den det nya fotot
+      const img = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .nu-foto-bild'));
+      if (img) { img.src = url; img.hidden = false; if (img.nextElementSibling) img.nextElementSibling.remove(); }
+    }
     if (url && p.sparaFoto(p.aktiv(), url)) logg.handelse('foto', orsak, { kb: Math.round(url.length / 1024) });
   }
   let introVisat = false;
@@ -6290,11 +6314,23 @@ export function skapaSpel(d) {
     get stegIndex() { return b?.stegIndex ?? null; },
     /**
      * 174.3, för testet: boken på sidan NU med ett uppdrag (raderna före `nu` gjorda, resten kvar) och papper. Rutorna
-     * på sidan mäts sedan mot arket. @param {any} u uppdraget @param {number} nu raden som gäller @param {any[]} papper pussel
+     * på sidan mäts sedan mot arket. @param {any} u uppdraget, eller null (183.5.3) @param {number} nu raden som gäller
+     * @param {any[]} papper pussel @param {string | null} [foto] fotot av rummet när det inte finns något uppdrag
      */
-    provaSidaNu(u, nu, papper) {
-      const steg = u.steg || [];
-      provaNu = { l: { k: { u }, gjorda: steg.slice(0, nu), nu: steg[nu] ?? null, kvar: steg.length - nu }, papper };
+    /**
+     * 183.5.1–5.2, för testet: fliken KLART med givna uppdrag på ett givet uppslag, tills boken stängs. Raderna mäts
+     * sedan mot varandra, och sidpilarna bläddrar.
+     * @param {any[]} uppdrag @param {number} uppslag
+     */
+    provaKlart(uppdrag, uppslag) {
+      // uppdragen gäller tills boken stängs, så att sidpilarna bläddrar i dem
+      provaKlart = uppdrag;
+      if (!pausad) oppnaPaus('klart');
+      klartUppslagNu = uppslag; ritaPaus('klart');
+    },
+    provaSidaNu(u, nu, papper, foto) {
+      const steg = u?.steg || [];
+      provaNu = { l: u ? { k: { u }, gjorda: steg.slice(0, nu), nu: steg[nu] ?? null, kvar: steg.length - nu } : null, papper, foto };
       try { if (!pausad) oppnaPaus('nu'); else ritaPaus('nu'); } finally { provaNu = null; }
     },
     lasmotor,

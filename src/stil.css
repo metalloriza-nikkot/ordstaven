@@ -851,11 +851,17 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .paus-klart .klart-bild { flex: none; display: inline-flex; }
 .paus-klart .klart-bild img, .paus-klart .klart-bild .bild { width: var(--klart-bild); height: var(--klart-bild); image-rendering: pixelated; font-size: calc(var(--klart-bild) * .7); }
 .paus-klart .klart-rubrik { flex: 1; min-width: 0; font-weight: 700; font-size: calc(9 * var(--vpx)); line-height: 1.15; }
+.paus-klart .klart-rubrik.liten { font-size: calc(7 * var(--vpx)); line-height: 1.05; }
+.paus-klart .klart-rubrik.minst { font-size: calc(6 * var(--vpx)); line-height: 1; }
+.paus-klart .klart-rad { overflow: hidden; }
 .paus-klart .klart-stampel { flex: none; width: var(--klart-stampel); height: var(--klart-stampel); image-rendering: pixelated; rotate: -12deg; }
 /* bladen är HUD:ens mässingsknapp (24 × 24) i världens pixlar; bilden är rund, så knappen har inga rundade hörn */
-.paus-klart .klart-blad { position: absolute; bottom: calc(2 * var(--vpx)); width: calc(24 * var(--vpx)); height: calc(24 * var(--vpx)); border-radius: 0; }
-.paus-klart .klart-blad .ikon-hud { left: 16.7%; top: 16.7%; width: 66.7%; height: 66.7%; }
-.paus-klart .klart-blad.bak { left: calc(50% - 46 * var(--vpx)); } .paus-klart .klart-blad.fram { left: calc(50% + 22 * var(--vpx)); }
+/* 183.5.1: sidpilarna i papperets stil, utan mässingsring, nere i papperets hörn (gråbox tills Stil har målat dem) */
+.paus-klart .klart-blad { position: absolute; bottom: calc(2 * var(--vpx)); width: calc(24 * var(--vpx)); height: calc(20 * var(--vpx)); padding: 0; border-radius: 0;
+  background: #efe0bd; border: var(--vpx) solid #6e4624; box-shadow: 0 var(--vpx) 0 #c8bb9c; color: #6e4624; cursor: pointer; }
+.paus-klart .klart-blad:active { background: #e2d0a6; translate: 0 var(--vpx); box-shadow: none; }
+.paus-klart .klart-blad .ikon-hud { position: absolute; left: calc(4 * var(--vpx)); top: calc(2 * var(--vpx)); width: calc(16 * var(--vpx)); height: calc(16 * var(--vpx)); }
+.paus-klart .klart-blad.bak { left: calc(2 * var(--vpx)); } .paus-klart .klart-blad.fram { right: calc(2 * var(--vpx)); }
 .paus-klart .klart-prickar { position: absolute; bottom: calc(12 * var(--vpx)); left: 50%; transform: translateX(-50%); display: flex; gap: calc(3 * var(--vpx)); }
 .paus-klart .klart-prickar span { width: calc(4 * var(--vpx)); height: calc(4 * var(--vpx)); background: #c8bb9c; }
 .paus-klart .klart-prickar span.vald { background: #6e4624; }
@@ -1147,6 +1153,10 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .paus-nu .nu-bild { width: calc(24 * var(--vpx)); height: calc(24 * var(--vpx)); flex: none; display: grid; place-items: center; }
 .paus-nu .nu-bild > * { max-width: 100%; max-height: 100%; }
 .paus-nu .nu-titel { flex: 1; min-width: 0; }
+/* 183.5.3: utan uppdrag står fotot av rummet på vänstra sidan, som ett foto inklistrat i boken (gråbox tills Stil) */
+.paus-nu .nu-foto { flex: 1; display: grid; place-items: center; min-height: 0; }
+.paus-nu .nu-foto .nu-foto-bild { display: block; width: 100%; max-height: 100%; aspect-ratio: 5 / 3; object-fit: cover; box-sizing: border-box; border: calc(3 * var(--vpx)) solid #fffbea; box-shadow: 0 var(--vpx) 0 calc(var(--vpx)) #c8bb9c; rotate: -2deg; image-rendering: pixelated; }
+.paus-nu .nu-foto .nu-foto-bild[hidden] { display: none; }
 .paus-nu .nu-steg { display: flex; align-items: center; gap: calc(3 * var(--vpx)); min-height: calc(18 * var(--vpx)); padding: 0 calc(3 * var(--vpx)); font-weight: 700; font-size: calc(10 * var(--vpx)); line-height: 1.15; }
 .paus-nu .nu-steg.gjort { color: #6a5a3a; }
 .paus-nu .nu-steg.gjort .nu-text { position: relative; }

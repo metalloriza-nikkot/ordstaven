@@ -341,7 +341,8 @@ redo.then(() => { startKlar = true; window.clearTimeout(startVakt); window.remov
   provaGrabox: () => spelet.provaGrabox(),
   /** 158.3: visa ett rum i ett tillstånd med de visade föremålen, utan figurerna, med kameran på en punkt. */
   provaVisa: (a) => spelet.provaVisa(a),
-  provaSidaNu: (u, nu, papper) => spelet.provaSidaNu(u, nu, papper),
+  provaSidaNu: (u, nu, papper, foto) => spelet.provaSidaNu(u, nu, papper, foto),
+  provaKlart: (uppdrag, uppslag) => spelet.provaKlart(uppdrag, uppslag),
   /** 158.2: reservbilderna som rummet har ritat i den här sessionen (en färgad ruta i stället för Stils bild). */
   reserver: () => [...rum.reserverSedda],
   /** Hur djupt ungen har sjunkit i leran (69.1), 0 = inte fast */
