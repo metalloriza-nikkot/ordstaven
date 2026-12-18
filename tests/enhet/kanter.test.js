@@ -181,6 +181,10 @@ describe('bildernas kanter (178.4)', () => {
     expect(fel, fel.join('\n')).toEqual([]);
   });
 
+  it('Stil har avgjort alla (189.4): listan är tom, och en ny rad kräver ett beslut', () => {
+    expect(UNDANTAG.stil_avgor).toEqual([]);
+  });
+
   it('det Stil avgör skrivs ut', () => {
     console.log(`178.4: Stil avgör ${UNDANTAG.stil_avgor.length} bilder:\n${UNDANTAG.stil_avgor.map((/** @type {any} */ u) => `  ${u.id} (${u.kanter.join(', ')})`).join('\n')}`);
   });
