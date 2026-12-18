@@ -13,7 +13,9 @@ const paket = JSON.parse(readFileSync(new URL('./package.json', import.meta.url)
 // och pages.yml stoppar ett bygge som har markeringsfilen PROVBYGGE.txt.
 const PROV = process.env.ORDSTAVEN_PROV ? `PROV 1.1 · STEG ${process.env.ORDSTAVEN_PROV}` : '';
 const VANLIG_VARD = 'metalloriza-nikkot.github.io';
-const BAS = PROV ? '/' : '/ordstaven/';
+// Provrepot heter github.io i organisationen ordstaven-prov, så adressen är ordstaven-prov.github.io/github.io/
+// (ett eget ursprung ändå). Heter repot ordstaven-prov.github.io blir den /, med ORDSTAVEN_PROV_BAS=/.
+const BAS = PROV ? (process.env.ORDSTAVEN_PROV_BAS || '/github.io/') : '/ordstaven/';
 
 /** Provbyggets lås och märke i sidan, före allt annat (också före startloggen). */
 const provSida = () => ({
@@ -28,7 +30,7 @@ const provSida = () => ({
     }
     document.title = ${JSON.stringify('PROV – ORDSTAVEN')};
     </script>`;
-    return html.replace('<head>', '<head>' + las).replace('<title>ORDSTAVEN</title>', '<title>PROV – ORDSTAVEN</title>').replace(/\/ordstaven\/icons\//g, '/icons/');
+    return html.replace('<head>', '<head>' + las).replace('<title>ORDSTAVEN</title>', '<title>PROV – ORDSTAVEN</title>').replace(/\/ordstaven\/icons\//g, BAS + 'icons/');
   },
   closeBundle() {
     if (!PROV) return;
@@ -66,7 +68,7 @@ export default defineConfig({
       manifest: {
         name: PROV ? 'ORDSTAVEN PROV' : 'ORDSTAVEN: DEN GÖMDA DALEN',
         short_name: PROV ? 'ORDSTAVEN PROV' : 'ORDSTAVEN',
-        ...(PROV ? { id: '/?prov' } : {}),
+        ...(PROV ? { id: BAS + '?prov' } : {}),
         lang: 'sv',
         start_url: BAS,
         scope: BAS,
