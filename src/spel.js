@@ -5491,12 +5491,17 @@ export function skapaSpel(d) {
       // kapitelsymbolerna, som på skrivbordet. Mitt under korten, till vänster om ▶.
       const p = d.platser, farg = p?.farg?.(p.aktiv()) ?? 0;
       const symb = kapitelSymboler({ kapitel: aventyr.kapitel, kapitelId: av.kapitelId || aventyr.kapitel[0], slut: !!av.slut });
-      const SP = { b: 32 + 6 + 5 * 8 + 4 * 3, y: 112 };
+      // 191.2: namnet och symbolerna står på samma skylt som vid fotot på skrivbordet (122 × 18), bredvid huvudet,
+      // och ett tryck läser upp namnet
+      const SP = { b: 32 + 6 + 122, y: 112 };
       const spx = Math.round((ARK_PIL.x - SP.b) / 2);
       const ringUrl = fargBild('spelare_ring', farg);
-      const spelaren = `<div class="paus-spelare" data-farg="${farg}" aria-hidden="true" style="${vlage(spx, SP.y, SP.b, 32)};--ring:${RINGFARGER[farg % RINGFARGER.length]}">`
-        + `<span class="ps-huvud" style="${vlage(0, 0, 32, 32)}"><img class="sb huvud" alt="" draggable="false" style="${vlage(2, 2, 28, 28)}">${ringUrl ? `<img class="sb ring" src="${ringUrl}" alt="" draggable="false" style="${vlage(0, 0, 32, 32)}">` : ''}</span>`
-        + `<span class="kapitelsymboler" style="${vlage(38, 12, 5 * 8 + 4 * 3, 8)}">${symbolerHtml(symb)}</span></div>`;
+      const namn = tillstand.spelare.hjalte?.namn || '';
+      const skylt = startBild('skylt_namn');
+      const spelaren = `<div class="paus-spelare" data-farg="${farg}" style="${vlage(spx, SP.y, SP.b, 32)};--ring:${RINGFARGER[farg % RINGFARGER.length]}">`
+        + `<span class="ps-huvud" aria-hidden="true" style="${vlage(0, 0, 32, 32)}"><img class="sb huvud" alt="" draggable="false" style="${vlage(2, 2, 28, 28)}">${ringUrl ? `<img class="sb ring" src="${ringUrl}" alt="" draggable="false" style="${vlage(0, 0, 32, 32)}">` : ''}</span>`
+        + `<button type="button" class="namnskylt ps-skylt${skylt ? ' med-bild' : ''}" aria-label="Namnet" style="${vlage(38, 7, 122, 18)}">${skylt ? `<img class="sb skylt-bild" src="${skylt}" alt="" draggable="false" style="${vlage(0, 0, 122, 18)}">` : ''}`
+        + `<span class="namnskylt-namn">${namn ? ui.esc(versaler(namn)) : ''}</span><span class="kapitelsymboler">${symbolerHtml(symb)}</span></button></div>`;
       spelarHuvud(rum.hjalteBild?.() ?? null, false, farg).then((u) => {
         const im = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .paus-spelare .huvud'));
         if (u && im) im.src = u;
@@ -5560,6 +5565,14 @@ export function skapaSpel(d) {
       const t = /** @type {HTMLElement} */ (el).dataset.text; if (!t) return;
       el.classList.add('lases'); sag({ talare: 'berattare', text: t, upplast: true }).finally(() => el.classList.remove('lases'));
     }));
+    // 191.2: ett tryck på skylten i pausarket läser upp namnet, som på skrivbordet
+    m.querySelector('.paus-spelare .ps-skylt')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const namn = tillstand.spelare.hjalte?.namn;
+      if (!namn) return;
+      ljud.spela('klick'); if (inst.rost) rost.saga(namn, 'berattare');
+      logg.handelse('paus', 'namnet läses upp');
+    });
     // 183.5.2: en rubrik som inte ryms på sin rad får mindre text i två steg. Raderna går aldrig över varandra.
     m.querySelectorAll('.paus-klart .klart-rad').forEach((rad) => {
       const r = /** @type {HTMLElement | null} */ (rad.querySelector('.klart-rubrik'));

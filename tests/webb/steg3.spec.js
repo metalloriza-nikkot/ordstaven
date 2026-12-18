@@ -347,7 +347,7 @@ test('190.3: platsernas färger är röd, blå, grön och lila i Stils bilder, o
   await dump(page, 'skrivbordet-lev189');
 });
 
-test('184.4.5: pausarkets nedre del visar hjältens huvud i platsens ring och de fem kapitelsymbolerna', async ({ page }) => {
+test('184.4.5, 191.2: pausarkets nedre del visar hjältens huvud i platsens ring, och namnet och de fem kapitelsymbolerna på skylten', async ({ page }) => {
   test.setTimeout(60000);
   await startaI(page, 's09_lappen', 13);
   await expect.poll(async () => {
@@ -361,6 +361,12 @@ test('184.4.5: pausarkets nedre del visar hjältens huvud i platsens ring och de
   await expect(del.locator('.kapitelsymbol')).toHaveCount(5);
   await expect.poll(() => del.locator('.huvud').getAttribute('src'), { timeout: 5000 }).toMatch(/^data:image\//);
   await expect(del.locator('.ring')).toHaveCount(1);
+  // 191.2: namnet på skylten bredvid huvudet, i skyltens stil, uppläst vid tryck
+  await expect(del.locator('.ps-skylt .namnskylt-namn')).toHaveText('TESTA');
+  await expect(del.locator('.ps-skylt .kapitelsymbol')).toHaveCount(5);
+  await tryck(page, '#pausmeny .paus-spelare .ps-skylt');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('namnet läses upp');
+  await expect(page.locator('#pausmeny')).toBeVisible();
   // under korten och inne i arket, och den täcker inte ▶ eller korten
   const fel = await page.evaluate(() => {
     const d = document.querySelector('#pausmeny .paus-spelare').getBoundingClientRect();
