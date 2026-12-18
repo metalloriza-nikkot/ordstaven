@@ -60,6 +60,10 @@ if (PROV) {
   document.body.appendChild(remsa);
 }
 const parametrar = new URLSearchParams(location.search);
+/** Testläget (62.6): ?test, eller ?snabb som är testernas läge. Det som bara är för den vuxne och testerna gäller bara här. */
+const iTestlage = parametrar.has('test') || parametrar.has('snabb');
+/** 189.2: ?kapitel=<id> gäller bara i testläget. Ett vanligt spel börjar aldrig i ett annat kapitel än sparningens. */
+const valtKapitelId = iTestlage ? parametrar.get('kapitel') : null;
 const allaAventyr = Object.entries(aventyrsfiler).map(([fil, a]) => ({ mapp: mappAv(fil), data: /** @type {any} */ (a) })).sort((x, y) => x.mapp.localeCompare(y.mapp));
 const valt = allaAventyr.find((a) => a.data.id === parametrar.get('aventyr')) ?? allaAventyr[0];
 // Testrummet för fritt skrivande (76.9, Teknik 41): ?testrum visar Innehålls skrivuppgifter i ett tomt rum, på en
@@ -85,7 +89,7 @@ const kapitel = testrumet ? [duellen ? testrumDuellKapitel(/** @type {any} */ (t
 // ?kapitel=<id> för ett kapitel som finns i content/ men inte står i äventyrets lista än (kapitel 3 i gråbox, 87.9):
 // kapitlet läggs till efter de listade, bara i den här sidvisningen, för den vuxne och webbläsartesterna. Ett vanligt
 // spel ser det inte, och kapitlet före slutar som förut.
-const aventyr = testrumet ? (duellen ? testrumDuellAventyr(valt.data, /** @type {any} */ (testrumet)) : stigen ? testrumStigAventyr(valt.data, /** @type {any} */ (testrumet)) : testrumAventyr(valt.data)) : medValtKapitel(valt.data, parametrar.get('kapitel'), kapitel);
+const aventyr = testrumet ? (duellen ? testrumDuellAventyr(valt.data, /** @type {any} */ (testrumet)) : stigen ? testrumStigAventyr(valt.data, /** @type {any} */ (testrumet)) : testrumAventyr(valt.data)) : medValtKapitel(valt.data, valtKapitelId, kapitel);
 // Bara för webbläsartesterna (?snabb&testscen, eller ?test&testscen i vanlig takt): en provscen ur localStorage läggs
 // till i första kapitlet, så att motorns steg kan provas innan innehållet använder dem. Påverkar aldrig ett vanligt spel.
 /** @type {Record<string, any>} provkartor (Tiled-JSON per rum) för webbläsartesterna */
@@ -246,6 +250,9 @@ document.fonts.load('32px Lexend').finally(() => {
   const prov = document.createElement('div');
   prov.className = 'etikett typsnittsprov'; prov.textContent = 'ÅÄÖ';
   textlager.appendChild(prov);
+  // 184.4.3: versionen står i INSTÄLLNINGAR och OM SPELET. I hörnet syns den bara i testläget, där skärmdumparna
+  // till Stil tas (130.4), aldrig för spelaren
+  if (!iTestlage) return;
   const el = document.createElement('div');
   el.className = 'etikett version'; el.textContent = `ORDSTAVEN ${VERSION}`;
   textlager.appendChild(el);
@@ -276,14 +283,14 @@ const spelet = skapaSpel({
   // sparfilen i INSTÄLLNINGAR: hela sparningen som en fil, och tillbaka
   filer: { laddaNed, tidsstampel, meddelande },
   // ?kapitel=kap-01: börja i ett kapitel som ännu saknar kartor (gråbox för den vuxne)
-  valtKapitel: testrumet ? testKapitel.kapitel : parametrar.get('kapitel'),
+  valtKapitel: testrumet ? testKapitel.kapitel : valtKapitelId,
   testrum: !!testrumet,
   testrumDuell: harTestrumDuell,
   testrumStig: harTestrumStig,
   // introt (F4): när spelet startar, inte i snabbläget eller testläget (?intro visar det ändå) och inte efter ett byte av spelare
   intro: utanIntro() || testrumet ? false : (parametrar.has('intro') || (!snabb && !parametrar.has('test'))),
   // testläget (62.6): Hoppa till scen och objektens namn i INSTÄLLNINGAR, bara med ?test (och ?snabb, testernas läge)
-  testlage: parametrar.has('test') || snabb,
+  testlage: iTestlage,
   // startskärmens foto (F4), inte i snabbläget (?foto tar det ändå): på en långsam testmaskin kostar bilden tid
   foto: !snabb || parametrar.has('foto'),
   // irisen från startskärmen in i spelet (62.5), inte i snabbläget eller testläget (?iris visar den ändå)

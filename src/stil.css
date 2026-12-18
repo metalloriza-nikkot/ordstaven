@@ -485,10 +485,42 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .installningar .fonster.innehall { padding: calc(2 * var(--vpx)); overflow: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .installningar .menygrupp { margin: 0 0 calc(4 * var(--vpx)); gap: calc(2 * var(--vpx)); }
 .installningar b { color: #FFF0B0; }
+/* 184.4.4: rubrikerna i versaler, som knapparna */
+.installningar .menygrupp > b { text-transform: uppercase; letter-spacing: .03em; }
 .installningar small { color: #B8A57A; font-size: calc(4.75 * var(--vpx)); }
 .installningar label { line-height: 1.35; }
 .installningar .menyval { font: inherit; font-size: calc(5 * var(--vpx)); color: #F2E8C8; background: none; border-radius: 0; padding: 0 calc(2 * var(--vpx)); border-style: solid; border-width: calc(3 * var(--vpx)); border-image: var(--knapp9) 3 fill / calc(3 * var(--vpx)) repeat; image-rendering: pixelated; cursor: pointer; }
 .installningar .menyval.nu { color: #2B2420; font-weight: 700; border-image-source: var(--knapp9-pa); }
+/* 184.4.4: knapparna i mässing och versaler, som i resten av spelet (gråbox i CSS tills Stil har målat mässingen).
+   Förklaringarna under dem står kvar i vanlig skrift, för den vuxne. */
+.installningar .menyval { border: var(--vpx) solid #5A3A1E; border-image: none; background: linear-gradient(#F3D98A, #D8AE4E 55%, #B8892E); box-shadow: inset 0 var(--vpx) 0 #FFF0B0, 0 var(--vpx) 0 #3A2412;
+  color: #2B2420; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: calc(1 * var(--vpx)) calc(3 * var(--vpx)); }
+.installningar .menyval.nu { background: linear-gradient(#FFE9A8, #E8C66A); outline: var(--vpx) solid #FFF0B0; }
+.installningar .menyval small { color: #6E4624; }
+/* scenernas id i TESTLÄGE står som de heter i innehållet */
+.installningar .scenlista .menyval.scen { text-transform: none; }
+.installningar .menyval:active { background: linear-gradient(#B8892E, #D8AE4E); box-shadow: none; }
+.installningar .fonster.rubrik .menyval.stang { font-size: calc(5 * var(--vpx)); }
+/* den farliga knappen står för sig, sist, och ser farlig ut */
+.installningar .farlig-grupp { margin-top: calc(8 * var(--vpx)); padding-top: calc(4 * var(--vpx)); border-top: var(--vpx) dashed #8E2A20; }
+.installningar .farlig-grupp > b { width: 100%; color: #FF8A80; }
+.installningar .menyval.farlig { background: linear-gradient(#C8402E, #8E2A20); color: #FFF0E0; border-color: #3A0E0A; box-shadow: inset 0 var(--vpx) 0 #E86A58, 0 var(--vpx) 0 #3A0E0A; }
+.installningar .menyval.farlig[data-redo="ja"] { background: #FFF0E0; color: #8E2A20; }
+/* SPELARE: ett kort per spelare med huvudet i ringens färg, namnet, kapitlet och kapitelsymbolerna */
+.installningar .menygrupp.spelare { flex-direction: column; align-items: stretch; }
+.installningar .spelarkort-meny { display: flex; align-items: center; gap: calc(3 * var(--vpx)); margin: 0; padding: calc(2 * var(--vpx)); background: #3A2412; border: var(--vpx) solid #5A3A1E; }
+.installningar .spelarkort-meny.aktiv { border-color: #C89A2E; }
+.installningar .sk-huvud { position: relative; flex: none; width: calc(20 * var(--vpx)); height: calc(20 * var(--vpx)); box-sizing: border-box; border-radius: 50%; border: calc(2 * var(--vpx)) solid var(--ring); background: #F2E8C8; overflow: hidden; }
+/* hjältens ruta (16 × 24) i hela steg, med huvudet mitt i ringen */
+.installningar .sk-huvud img { position: absolute; left: 50%; top: calc(1 * var(--vpx)); width: calc(16 * var(--vpx)); height: calc(24 * var(--vpx)); max-width: none; transform: translateX(-50%); image-rendering: pixelated; }
+.installningar .sk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(.5 * var(--vpx)); }
+.installningar .sk-text b { font-size: calc(6 * var(--vpx)); }
+.installningar .sk-knappar { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: calc(1 * var(--vpx)); }
+.installningar .spelas-nu { color: #C89A2E; font-weight: 700; }
+.installningar .kapitelsymboler { display: flex; gap: calc(1.5 * var(--vpx)); }
+.installningar .kapitelsymbol { width: calc(5 * var(--vpx)); height: calc(5 * var(--vpx)); border-radius: 50%; border: calc(.5 * var(--vpx)) solid #B8A57A; box-sizing: border-box; }
+.installningar .kapitelsymbol.klart { background: #C89A2E; border-color: #C89A2E; }
+.installningar .kapitelsymbol.nu { box-shadow: 0 0 0 calc(.75 * var(--vpx)) var(--ring); }
 .installningar .menyval:active { transform: translateY(var(--vpx)); }
 .installningar input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: calc(6 * var(--vpx)); height: calc(6 * var(--vpx)); margin: 0 calc(2 * var(--vpx)) 0 0; vertical-align: -10%; background: var(--knapp9) 0 0 / 100% 100%; image-rendering: pixelated; cursor: pointer; }
 .installningar input[type="checkbox"]:checked { background-image: var(--knapp9-pa); }

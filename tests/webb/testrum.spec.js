@@ -28,11 +28,11 @@ test('testrummet: skrivuppgifterna en i taget, orden i loggen, och äventyrets s
     window.__ORDSTAVEN.sparaNu();
     return localStorage.getItem('ordstaven_v2_spelare_s1');
   });
-  // INSTÄLLNINGAR, PASS OCH KAPITEL: knappen till testrummet
+  // INSTÄLLNINGAR, TESTLÄGE: knappen till testrummet (189.2)
   await page.goto('./?snabb');
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   await page.keyboard.press('Control+Shift+KeyM');
-  await page.click('#vuxenmeny .del[data-del="pass"]');
+  await page.click('#vuxenmeny .del[data-del="test"]');
   await expect(page.locator('#vuxenmeny .testrum-in')).toBeVisible();
   await Promise.all([page.waitForURL(/\?testrum$/), page.click('#vuxenmeny .testrum-in')]);
   // äventyrets sparning när testrummet öppnas (äventyrets sida sparar när INSTÄLLNINGAR stängs)
@@ -83,7 +83,7 @@ test('testrummet: skrivuppgifterna en i taget, orden i loggen, och äventyrets s
   await page.screenshot({ path: 'test-results/testrum-andra.png' });
   // tillbaka till äventyret
   await page.keyboard.press('Control+Shift+KeyM');
-  await page.click('#vuxenmeny .del[data-del="pass"]');
+  await page.click('#vuxenmeny .del[data-del="test"]');
   await Promise.all([page.waitForURL((u) => !u.search.includes('testrum')), page.click('#vuxenmeny .testrum-ut')]);
 });
 
@@ -144,7 +144,7 @@ test('duellens testrum med Innehålls fil (90.7): knappen i INSTÄLLNINGAR, halm
   await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
   // knappen syns nu när filen finns
   await page.keyboard.press('Control+Shift+KeyM');
-  await page.click('#vuxenmeny .del[data-del="pass"]');
+  await page.click('#vuxenmeny .del[data-del="test"]');
   await expect(page.locator('#vuxenmeny .testrum-duell-in')).toBeVisible();
   await Promise.all([page.waitForURL(/\?testrum=duell$/), page.click('#vuxenmeny .testrum-duell-in')]);
   await raknaRubriker(page);

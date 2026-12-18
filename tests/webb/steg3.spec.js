@@ -3,6 +3,7 @@
 // det går. Påhittade namn. Skärmdumparna i gråbox går till Stil (185.8).
 import { test, expect } from './hjalp/klocka.js';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
+const fixtur = (namn) => JSON.parse(readFileSync(new URL(`../fixturer/${namn}.json`, import.meta.url), 'utf8'));
 
 const mapp = new URL('../../content/den-gomda-dalen/', import.meta.url);
 const kapitel = readdirSync(mapp).filter((f) => /^kap-0\d\.json$/.test(f)).map((f) => JSON.parse(readFileSync(new URL(f, mapp), 'utf8')));
@@ -151,4 +152,119 @@ test('183.5.3: utan uppdrag och utan foto står kartans bild, inte en tom sida',
   await page.evaluate(() => window.__ORDSTAVEN.provaSidaNu(null, 0, [], null));
   await expect(page.locator('#pausmeny .nu-foto .ikon-px')).toHaveCount(1);
   await expect(page.locator('#pausmeny .nu-foto-bild')).toBeHidden();
+});
+
+/** INSTÄLLNINGAR från skrivbordet: ⚙ hålls inne i 2 s (183.4.3), som den vuxne gör. */
+async function installningar(page) {
+  const r = await page.locator('.startbord .kugg').boundingBox();
+  if (test.info().project.use.hasTouch) {
+    // fingret hålls kvar: tryck ned och vänta, med pekhändelserna som spelet lyssnar på
+    await page.locator('.startbord .kugg').dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true });
+    await page.waitForTimeout(2600);
+    await page.locator('.startbord .kugg').dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true });
+  } else {
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
+  }
+  await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
+}
+
+test('184.4.4: INSTÄLLNINGAR har knappar i mässing och versaler, och den farliga knappen står för sig', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await installningar(page);
+  await dump(page, 'installningar-spelare');
+  await tryck(page, '#vuxenmeny .del[data-del="sparfil"]');
+  const knappar = await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .menyval').evaluateAll((els) => els.map((e) => {
+    const c = getComputedStyle(e);
+    return { klass: e.className, versaler: c.textTransform === 'uppercase', mork: c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' };
+  }));
+  expect(knappar.length).toBeGreaterThan(2);
+  for (const k of knappar) { expect(k.versaler, k.klass).toBe(true); expect(k.mork, k.klass).toBe(false); }
+  // Börja om står ensam i sin grupp, sist, och är röd
+  const farlig = page.locator('#vuxenmeny .farlig-grupp');
+  await expect(farlig.locator('.menyval')).toHaveCount(1);
+  await expect(farlig.locator('.nollstall')).toHaveCount(1);
+  expect(await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .menygrupp').last().evaluate((e) => e.classList.contains('farlig-grupp'))).toBe(true);
+  const rod = await farlig.locator('.nollstall').evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(rod).toMatch(/rgb\(200, 64, 46\)/);
+  // kopiorna visar kapitlets namn (PROLOGEN för kap-00), inte id:t
+  const kopior = await page.locator('#vuxenmeny .kopia-rad small').allTextContents();
+  expect(kopior.length).toBeGreaterThan(0);
+  for (const t of kopior) expect(t).not.toMatch(/kap-0\d/);
+  expect(kopior.join(' ')).toMatch(/PROLOGEN|SKOGEN|TRÄSKET|FLODEN|BERGET|DALEN BAKOM MOLNEN/);
+  // raden om säkerhetskopian, och Safari bara i Safari
+  const senast = page.locator('#vuxenmeny .sparfil-senast');
+  await expect(senast).toContainText('Säkerhetskopian');
+  const safari = test.info().project.name !== 'mac-helskarm';
+  if (safari) await expect(senast).toContainText('Safari'); else await expect(senast).not.toContainText('Safari');
+  await dump(page, 'installningar-sparfil');
+  // de andra delarna, till Stil
+  for (const del of ['pass', 'lasning', 'ljud', 'skarm', 'framsteg', 'om', 'test']) {
+    await tryck(page, `#vuxenmeny .del[data-del="${del}"]`);
+    await dump(page, `installningar-${del}`);
+  }
+});
+
+test('184.4.4: SPELARE har ett kort per spelare, med huvudet, namnet, kapitlet och kapitelsymbolerna', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await installningar(page);
+  const kort = page.locator('#vuxenmeny .menygrupp.spelare .spelarkort-meny');
+  expect(await kort.count()).toBeGreaterThan(1);
+  // den som spelas står först
+  await expect(kort.first()).toHaveClass(/aktiv/);
+  await expect(kort.first()).toContainText('SPELAS NU');
+  for (let i = 0; i < await kort.count(); i++) {
+    const k = kort.nth(i);
+    await expect(k.locator('.sk-huvud img')).toHaveCount(1);
+    expect((await k.locator('.sk-text b').textContent()).trim().length).toBeGreaterThan(0);
+  }
+  // en som har börjat visar kapitlet och fem symboler
+  const borjat = kort.filter({ has: page.locator('.kapitelsymbol') }).first();
+  await expect(borjat.locator('.kapitelsymbol')).toHaveCount(5);
+  // de andra har Spela och Ta bort
+  await expect(kort.nth(1).locator('.spelare-valj')).toHaveCount(1);
+  await expect(kort.nth(1).locator('.spelare-bort')).toHaveCount(1);
+});
+
+test('189.2: ?kapitel= gäller bara i testläget', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, {});
+  // utan testläge: spelet börjar i prologen som vanligt
+  await page.evaluate(() => sessionStorage.setItem('ordstaven_utan_intro', '1'));
+  await page.goto('./?kapitel=kap-03');
+  await paSkrivbordet(page);
+  await tryck(page, '.start-knapp');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.scen?.() ?? null), { timeout: 20000 }).toBe('s00_start');
+  expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().aventyr['den-gomda-dalen']?.kapitelId ?? null)).not.toBe('kap-03');
+  // i testläget hoppar det till kapitlet
+  await saa(page, {});
+  await page.goto('./?test&ny&kapitel=kap-03');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning && !!document.querySelector('#skarm .startbord'));
+  await tryck(page, '.start-knapp');
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.tillstand().aventyr['den-gomda-dalen']?.kapitelId ?? null), { timeout: 20000 }).toBe('kap-03');
+});
+
+test('184.4.6 och 184.3: första starten är boken med +, en knapp, och prologen börjar utan frågor', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, {});
+  await page.evaluate(() => sessionStorage.setItem('ordstaven_utan_intro', '1'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await expect(page.locator('.startbord.forsta-gangen')).toHaveCount(1);
+  const knapp = page.locator('.startbord .start-knapp');
+  await expect(knapp).toHaveCount(1);
+  await expect(knapp.locator('img')).toHaveCount(1);
+  await expect(page.locator('.startbord .tom-plats')).toHaveCount(0);
+  await dump(page, 'forsta-starten');
+  await tryck(page, '.start-knapp');
+  // ingen meny och ingen fråga: prologens första steg kommer direkt
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.steg()?.typ ?? null), { timeout: 20000 }).not.toBeNull();
+  expect(await page.evaluate(() => window.__ORDSTAVEN.scen?.() ?? null)).toBe('s00_start');
+  await expect(page.locator('#vuxenmeny:not([hidden])')).toHaveCount(0);
 });

@@ -95,7 +95,8 @@ test('163: provsidan i menyn för vuxna ritar figurerna mot färg, med och utan 
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
   await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
-  await page.locator('#vuxenmeny .del[data-del="skarm"]').click();
+  // Pröva bilderna står i TESTLÄGE (189.2)
+  await page.locator('#vuxenmeny .del[data-del="test"]').click();
   await page.locator('#vuxenmeny .provbilder').click();
   await page.waitForURL(/provbilder\.html/);
   await page.waitForFunction(() => /** @type {any} */ (window).__PROV?.klar, null, { timeout: 20000 });

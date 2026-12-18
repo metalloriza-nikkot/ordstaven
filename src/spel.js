@@ -28,7 +28,7 @@ import { skapaRullning } from './grans/rullning.js';
 import { laggUngenPaKartan, kartbitarHtml } from './grans/kartbitar.js';
 import { ikon, uiBild } from './grans/ikoner.js';
 import { FYND_KORT } from './karna/fynd.js';
-import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER } from './grans/startskarm.js';
+import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
 import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
@@ -5926,20 +5926,37 @@ export function skapaSpel(d) {
    * Spelarna på enheten (F1): vem som spelas, byt till en annan, och ta bort en som inte spelas (två klick; sparningen
    * läggs i platsens backup). En ny spelare görs på startskärmen (NYTT ÄVENTYR).
    */
+  /** Kapitlets namn i versaler (PROLOGEN för kap-00), för SPELARE och kopiorna i SPARFIL. @param {string | null | undefined} id */
+  const kapitelNamn = (id) => { if (!id) return ''; const k = d.kapitel.find((x) => x.id === id); return versaler(k?.meta?.namn ?? (id === 'kap-00' ? 'Prologen' : id)); };
+  /**
+   * SPELARE (184.4.4): ett kort per spelare på enheten, med huvudet i ringens färg, namnet, kapitlet och de fem
+   * kapitelsymbolerna som på skrivbordet. Den som spelas nu står först. Spela och Ta bort för de andra, och nytt
+   * äventyr med samma hjälte för den som spelas (183.3.1). Borttagna står sist och kan tas tillbaka.
+   */
   function spelargrupp() {
     const platser = d.platser;
     if (!platser) return '';
     const aktiv = platser.aktiv();
-    const rad = (/** @type {string} */ p) => {
+    const ordning = [aktiv, ...platser.lista().filter((p) => p !== aktiv)];
+    const kort = (/** @type {string} */ p) => {
       const x = platser.info(p);
-      const namn = x.namn ? ui.esc(versaler(x.namn)) : (x.borjat ? '(utan namn)' : '(inte börjat)');
-      // 183.3.1: att börja om med samma hjälte har flyttat hit från skrivbordet (förut boken NYTT ÄVENTYR), med två tryck
-      return `<span class="spelare-rad" data-plats="${ui.esc(p)}"><b>${namn}</b>${p === aktiv ? ` <small>spelas nu</small>${x.borjat ? ' <button type="button" class="menyval spelare-samma">Nytt äventyr med samma hjälte</button>' : ''}` : ` <button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>`}</span>`;
+      const namn = x.namn ? ui.esc(versaler(x.namn)) : (x.borjat ? 'UTAN NAMN' : 'INTE BÖRJAT');
+      const lage = x.lage?.[AVENTYR] || { kapitelId: null, slut: false };
+      const symboler = x.borjat ? kapitelSymboler({ kapitel: aventyr.kapitel, ...lage }) : [];
+      const var_ = !x.borjat ? '' : lage.slut ? 'ÄVENTYRET ÄR KLART' : kapitelNamn(lage.kapitelId || aventyr.kapitel[0]);
+      const huvud = rum.hjalteBildFor?.(x.utseende) ?? null;
+      const knappar = p === aktiv
+        ? `<small class="spelas-nu">SPELAS NU</small>${x.borjat ? '<button type="button" class="menyval spelare-samma">Nytt äventyr med samma hjälte</button>' : ''}`
+        : '<button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>';
+      return `<div class="spelare-rad spelarkort-meny${p === aktiv ? ' aktiv' : ''}" data-plats="${ui.esc(p)}" style="--ring:${RINGFARGER[platser.farg?.(p) ?? 0]}">`
+        + `<span class="sk-huvud">${huvud ? `<img src="${huvud}" alt="" draggable="false">` : ''}</span>`
+        + `<span class="sk-text"><b>${namn}</b>${var_ ? `<small>${ui.esc(var_)}</small>` : ''}${symboler.length ? `<span class="kapitelsymboler">${symboler.map((k, i) => `<span class="kapitelsymbol ${k}" data-kapitel="${i + 1}"></span>`).join('')}</span>` : ''}</span>`
+        + `<span class="sk-knappar">${knappar}</span></div>`;
     };
     // 1.1: en borttagen spelare står kvar och kan tas tillbaka
     const bort = platser.borttagna ? platser.borttagna() : [];
-    const bortRad = (/** @type {any} */ x) => `<span class="spelare-rad borttagen" data-plats="${ui.esc(x.plats)}"><b>${x.namn ? ui.esc(versaler(x.namn)) : '(utan namn)'}</b> <small>borttagen</small> <button type="button" class="menyval spelare-tillbaka">Ta tillbaka</button></span>`;
-    return `<div class="menygrupp spelare"><b>Spelare:</b> ${platser.lista().map(rad).join('')}${bort.length ? `<small>Borttagna:</small>${bort.map(bortRad).join('')}` : ''}</div>`;
+    const bortRad = (/** @type {any} */ x) => `<span class="spelare-rad borttagen" data-plats="${ui.esc(x.plats)}"><b>${x.namn ? ui.esc(versaler(x.namn)) : 'UTAN NAMN'}</b> <small>borttagen</small> <button type="button" class="menyval spelare-tillbaka">Ta tillbaka</button></span>`;
+    return `<div class="menygrupp spelare">${ordning.map(kort).join('')}<small>En ny spelare börjar med + på skrivbordet. Skrivbordet visar de fyra senast spelade.</small>${bort.length ? `<b>Borttagna:</b>${bort.map(bortRad).join('')}` : ''}</div>`;
   }
 
   function foraldravy() {
@@ -6042,14 +6059,16 @@ export function skapaSpel(d) {
     const kopiaRad = (/** @type {any} */ k, /** @type {number} */ i) => {
       const slag = KOPIA_NAMN[String(k.del).split(':')[0]] ?? k.del;
       const vad = k.del === 'fore' ? `${slag} ${k.orsak}` : slag;
-      const var_ = k.tillstand?.aventyr?.[AVENTYR]?.kapitelId ?? '';
+      // 189.2: kapitlets namn, PROLOGEN för kap-00
+      const var_ = kapitelNamn(k.tillstand?.aventyr?.[AVENTYR]?.kapitelId);
       return `<span class="kopia-rad" data-i="${i}"><small>${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka">Ta tillbaka</button></span>`;
     };
     return `${sparfelRad()}<div class="menygrupp sparfil"><b>Säkerhetskopian:</b> <button type="button" class="menyval spara-fil">Spara säkerhetskopian</button><button type="button" class="menyval las-fil">Läs in en fil</button><input type="file" class="las-fil-val" accept=".json,application/json" hidden>
         <small>Säkerhetskopian har alla spelare på enheten, också namnen. Lägg den bara på ett privat ställe. En sparfil från 1.0 går också att läsa in.</small><span class="sparfil-svar" role="status"></span>
         <small class="sparfil-senast">${sparfilSenast()}</small><div class="las-in-val" hidden></div></div>
       <div class="menygrupp kopior"><b>Kopior av den här spelaren:</b> ${kopior.length ? kopior.map(kopiaRad).join('') : '<small>Inga kopior än.</small>'}<small>Ta tillbaka lägger det som är nu som en kopia först.</small></div>
-      <div class="menygrupp"><button type="button" class="menyval logg">Spara loggen</button><button type="button" class="menyval nollstall">Börja om från början</button></div>`;
+      <div class="menygrupp"><button type="button" class="menyval logg">Spara loggen</button><small>Loggen visar vad som hänt i spelet. Den har inga namn.</small></div>
+      <div class="menygrupp farlig-grupp"><b>Börja om</b><button type="button" class="menyval nollstall farlig">Börja om från början</button><small>Tömmer den här spelarens sparning. Kopiorna ovanför står kvar. Kräver två tryck.</small></div>`;
   }
   /** @param {HTMLElement} s */
   function kopplaSparfil(s) {
@@ -6114,12 +6133,16 @@ export function skapaSpel(d) {
       laddaOm();
     }));
   }
+  /** Safari, på Mac eller iPad (WebKit utan Chrome, Edge eller Firefox), där webbläsaren kan rensa lagringen. */
+  const arSafari = () => { const u = navigator.userAgent; return /Safari/.test(u) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(u); };
   function sparfilSenast() {
     const t = inst.sparfilSparad ? new Date(inst.sparfilSparad) : null;
-    if (!t || isNaN(t.getTime())) return 'Sparfilen har inte hämtats på den här enheten. Safari kan rensa det som sparas i webbläsaren, så hämta den ibland.';
+    // 184.4.4: raden om Safari bara i Safari (också på iPad), där webbläsaren kan rensa det som sparas
+    const safari = arSafari() ? ' Safari kan rensa det som sparas i webbläsaren, så spara säkerhetskopian ibland.' : '';
+    if (!t || isNaN(t.getTime())) return `Säkerhetskopian har inte sparats på den här enheten.${safari}`;
     const dagar = Math.floor((Date.now() - t.getTime()) / 864e5);
     const nar = t.toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' });
-    return `Sparfilen hämtades senast ${nar}${dagar >= 1 ? ` (för ${dagar} ${dagar === 1 ? 'dag' : 'dagar'} sedan)` : ''}.`;
+    return `Säkerhetskopian sparades senast ${nar}${dagar >= 1 ? ` (för ${dagar} ${dagar === 1 ? 'dag' : 'dagar'} sedan)` : ''}.${dagar >= 7 ? safari : ''}`;
   }
   /** OM SPELET (62.6): versionen, de medverkande (67.7: utan namn, repot är publikt), licenserna och att inget skickas någonstans. */
   function omSpelet() {
@@ -6154,21 +6177,23 @@ export function skapaSpel(d) {
     const delar = [
       ['spelare', 'SPELARE', spelargrupp() || '<div class="menygrupp"><small>En spelare på den här enheten.</small></div>'],
       ['pass', 'PASS OCH KAPITEL', `<div class="menygrupp passlista"><b>Börja ett pass</b> <small>(namnen och det som kommer före finns kvar, och lärandet blir som när passet började):</small> ${passStart}${utanBild ? '<small class="utan-bild">* Där står lärandet kvar som det är nu, eftersom det inte finns någon bild av det från passets början.</small>' : ''}${las ? `<div class="kapitel-las"><label><input type="checkbox" class="alla-kapitel" ${inst.allaKapitelOppna ? 'checked' : ''}> <b>Alla kapitel är öppna</b> på den här enheten och sparplatsen (145.8). Ett avslutat kapitel sparar och går direkt in i nästa, utan menyn, och loggen fortsätter över kapitlen. Datan ändras inte. Stänger du valet, står de kapitel han redan har kommit till kvar som öppna.</label>${las}</div>` : ''}</div>
-        <div class="menygrupp testrum-grupp">${d.testrum ? '<button type="button" class="menyval testrum-ut">Tillbaka till äventyret</button><small>Testrummet sparar ingenting. Orden han skrev står i loggen (SPARFIL, Spara loggen).</small>' : '<button type="button" class="menyval testrum-in">Testrummet för fritt skrivande</button><small>Ett tomt rum med skrivuppgifter som inte finns i äventyret. Det påverkar inte sparningen eller lärandet, och alla ord han skriver står i loggen.</small>'}${!d.testrum && d.testrumDuell ? '<button type="button" class="menyval testrum-duell-in">Testrummet för ordduellen</button><small>Ordduellen med påhittade ord och en motståndare som inte finns i äventyret (61.1). Det påverkar inte sparningen eller lärandet, och korten han väljer står i loggen.</small>' : ''}${!d.testrum && d.testrumStig ? '<button type="button" class="menyval testrum-stig-in">Testrummet för bokstavsstigen</button><small>Kapitel 4:s tre stigar, så att du kan pröva bokstavsstigen innan kapitlet finns (116.4). Han hoppar på isflaken som stavar ordet. Det påverkar inte sparningen eller lärandet, och varje hopp står i loggen.</small>' : ''}</div>`],
+`],
       ['lasning', 'LÄSNING', `<div class="menygrupp lasniva"><b>Läsnivå (läs och välj):</b> ${Array.from({ length: Math.max(4, niva) }, (_, i) => i + 1).map((n) => `<button type="button" class="menyval niva ${n === niva ? 'nu' : ''}" data-n="${n}">L${n}</button>`).join('')} <small class="niva-i-kapitlet">${nivaIKapitlet()}</small></div>`],
       ['ljud', 'LJUD OCH RÖST', `<div class="menygrupp"><label><input type="checkbox" class="foralder" ${inst.foralderLaser ? 'checked' : ''}> Föräldern läser ${ui.esc(Object.values(aventyr.talare).filter((/** @type {any} */ t) => t.rost === 'foraldern_eller_datorrost').map((/** @type {any} */ t) => t.namn).join(' och ') || 'rollernas')} repliker</label>
         <label><input type="checkbox" class="rostval" ${inst.rost ? 'checked' : ''}> Datorrösten läser upp (av: rullningen piper i ordtakt)</label>
         <label><input type="checkbox" class="markeraval" ${inst.markera ? 'checked' : ''}> Markera ordet som läses (stäng av om markeringen hamnar fel på den här datorn)</label></div>
         <div class="menygrupp rost-tempo"><span class="etikett-vuxen">Rösten läser</span>${[['langsamt', 'LÅNGSAMT'], ['lagom', 'LAGOM']].map(([v, t]) => `<button type="button" class="menyval tempo ${(inst.rostTempo || 'lagom') === v ? 'nu' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
         <div class="menygrupp rost-volym"><span class="etikett-vuxen">Röstens volym</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="pip ${i < rostVolym() ? 'pa' : ''}" data-n="${i + 1}" aria-label="Volym ${i + 1} av 10"><img src="${menyBild(i < rostVolym() ? 'pip_1' : 'pip_0') || ''}" alt="" draggable="false"></button>`).join('')}</span><small>Tio steg. Ändringen hörs direkt.</small></div>`],
-      ['skarm', 'SKÄRM', `<div class="menygrupp helskarm-grupp">${helskarmKan() ? `<button type="button" class="menyval helskarm">${helskarmNu() ? 'Lämna helskärm' : 'Helskärm'}</button>` : ''}<small>${helskarmKan() ? 'Helskärm döljer webbläsarens ramar. Esc tar en ut.' : 'Den här webbläsaren kan inte visa helskärm härifrån. Lägg spelet på hemskärmen, så öppnas det utan ramar.'}</small></div>
-        <div class="menygrupp provbilder-grupp"><button type="button" class="menyval provbilder">Pröva bilderna</button><small>Figurerna mot en färgad bakgrund, ritade som i spelet (163). Har någon en svart ruta runt sig, ritar den här enheten fel. Sparningen rörs inte.</small></div>`],
+      ['skarm', 'SKÄRM', `<div class="menygrupp helskarm-grupp">${helskarmKan() ? `<button type="button" class="menyval helskarm">${helskarmNu() ? 'Lämna helskärm' : 'Helskärm'}</button>` : ''}<small>${helskarmKan() ? 'Helskärm döljer webbläsarens ramar. Esc tar en ut.' : 'Den här webbläsaren kan inte visa helskärm härifrån. Lägg spelet på hemskärmen, så öppnas det utan ramar.'}</small></div>`],
       ['sparfil', 'SPARFIL', sparfilDel()],
       ['framsteg', 'FRAMSTEG', foraldravy()],
       ['om', 'OM SPELET', omSpelet()],
-      // testläget (62.6): bara med ?test (och ?snabb, testernas läge)
-      ...(d.testlage ? [['test', 'TESTLÄGE', `<div class="menygrupp scenlista"><b>Hoppa till scen:</b>${scener}</div>
-        <div class="menygrupp"><label><input type="checkbox" class="etiketter" ${inst.vuxenEtiketter ? 'checked' : ''}> Visa objektens namn (inte under pussel)</label></div>`]] : []),
+      // testläget (62.6): bara med ?test (och ?snabb, testernas läge). Testrummen och Pröva bilderna står här (189.2)
+      // (och i testrummet, så att vägen tillbaka till äventyret finns)
+      ...(d.testlage || d.testrum ? [['test', 'TESTLÄGE', `<div class="menygrupp scenlista"><b>Hoppa till scen:</b>${scener}</div>
+        <div class="menygrupp"><label><input type="checkbox" class="etiketter" ${inst.vuxenEtiketter ? 'checked' : ''}> Visa objektens namn (inte under pussel)</label></div>
+        <div class="menygrupp testrum-grupp">${d.testrum ? '<button type="button" class="menyval testrum-ut">Tillbaka till äventyret</button><small>Testrummet sparar ingenting. Orden han skrev står i loggen (SPARFIL, Spara loggen).</small>' : '<button type="button" class="menyval testrum-in">Testrummet för fritt skrivande</button><small>Ett tomt rum med skrivuppgifter som inte finns i äventyret. Det påverkar inte sparningen eller lärandet, och alla ord han skriver står i loggen.</small>'}${!d.testrum && d.testrumDuell ? '<button type="button" class="menyval testrum-duell-in">Testrummet för ordduellen</button><small>Ordduellen med påhittade ord och en motståndare som inte finns i äventyret (61.1). Det påverkar inte sparningen eller lärandet, och korten han väljer står i loggen.</small>' : ''}${!d.testrum && d.testrumStig ? '<button type="button" class="menyval testrum-stig-in">Testrummet för bokstavsstigen</button><small>Kapitel 4:s tre stigar, så att du kan pröva bokstavsstigen innan kapitlet finns (116.4). Han hoppar på isflaken som stavar ordet. Det påverkar inte sparningen eller lärandet, och varje hopp står i loggen.</small>' : ''}</div>
+        <div class="menygrupp provbilder-grupp"><button type="button" class="menyval provbilder">Pröva bilderna</button><small>Figurerna mot en färgad bakgrund, ritade som i spelet (163). Har någon en svart ruta runt sig, ritar den här enheten fel. Sparningen rörs inte.</small></div>`]] : []),
     ];
     if (!delar.some(([id]) => id === menyDel)) menyDel = 'spelare';
     const s = ui.visaMeny(`<div class="meny vuxen installningar" data-del="${menyDel}">

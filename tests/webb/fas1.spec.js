@@ -801,9 +801,10 @@ test('lappknappen öppnar Farfars lista medan han väljer stig, och uppdragslapp
 test('startskärmen (F1, F4, 183.3): fotot är FORTSÄTT, fyra fasta platser, en tom plats är en ny spelare, och inget raderas', async ({ page }, info) => {
   test.skip(info.project.name !== 'mac-helskarm', 'ett projekt räcker');
   test.setTimeout(90000);
-  // första gången: bara den stora boken med pilen, inga spelare och inga ord
+  // första gången: bara den stora boken med +, en enda knapp utan ▶ (184.4.6), inga spelare och inga ord
   await starta(page, '?snabb&ny');
-  await expect(page.locator('.start-knapp')).toHaveAttribute('aria-label', 'Starta');
+  await expect(page.locator('.start-knapp')).toHaveAttribute('aria-label', 'Ny spelare');
+  await expect(page.locator('.start-knapp img')).toHaveCount(1); // bara boken
   await expect(page.locator('.startbord .spelarkort')).toHaveCount(0);
   await expect(page.locator('.skylt-namn')).toHaveText('ORDSTAVEN');
   // Stils bilder i hela steg: bordet är 320 × 192 av världens pixlar och fyller spelytan
@@ -983,11 +984,11 @@ test('INSTÄLLNINGAR (25, beslut 62.6): röstens tempo och volym, helskärm, nä
   // helskärm: en knapp, eller en rad om varför det inte går
   await page.click('#vuxenmeny .del[data-del="skarm"]');
   await expect(page.locator('#vuxenmeny .menydel[data-del="skarm"]')).toContainText(/Helskärm|hemskärmen/);
-  // sparfilen: när den hämtades senast
+  // säkerhetskopian: när den sparades senast (189.2: raden heter säkerhetskopian)
   await page.click('#vuxenmeny .del[data-del="sparfil"]');
-  await expect(page.locator('#vuxenmeny .sparfil-senast')).toContainText('har inte hämtats');
+  await expect(page.locator('#vuxenmeny .sparfil-senast')).toContainText('Säkerhetskopian har inte sparats');
   await Promise.all([page.waitForEvent('download'), page.click('#vuxenmeny .spara-fil')]);
-  await expect(page.locator('#vuxenmeny .sparfil-senast')).toContainText('hämtades senast');
+  await expect(page.locator('#vuxenmeny .sparfil-senast')).toContainText('Säkerhetskopian sparades senast');
   expect((await inst()).sparfilSparad).toBeTruthy();
   // OM SPELET
   await page.click('#vuxenmeny .del[data-del="om"]');
@@ -1004,4 +1005,11 @@ test('INSTÄLLNINGAR (25, beslut 62.6): röstens tempo och volym, helskärm, nä
   await expect(page.locator('#vuxenmeny .del')).toHaveCount(8);
   await expect(page.locator('#vuxenmeny .del[data-del="test"]')).toHaveCount(0);
   await expect(page.locator('#vuxenmeny .scen:not(.pass-start)')).toHaveCount(0);
+  // 189.2: testrummen och Pröva bilderna står i TESTLÄGE, och finns inte i det vanliga spelet
+  await expect(page.locator('#vuxenmeny :is(.testrum-in, .testrum-duell-in, .testrum-stig-in, .provbilder)')).toHaveCount(0);
+  // 184.4.3: versionen står i INSTÄLLNINGAR och OM SPELET, inte i hörnet
+  await expect(page.locator('#vuxenmeny .menyversion')).toContainText(/Ordstaven \d/);
+  await page.click('#vuxenmeny .del[data-del="om"]');
+  await expect(page.locator('#vuxenmeny .om-spelet')).toContainText(/Ordstaven \d/);
+  await expect(page.locator('#textlager .etikett.version')).toHaveCount(0);
 });

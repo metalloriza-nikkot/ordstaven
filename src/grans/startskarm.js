@@ -141,7 +141,8 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
     ? `<button type="button" class="start-knapp fortsatt" aria-label="Fortsätt" style="${lage(76, 50, 170, 106)}${vald ? `;--ring:${ring(vald.farg)}` : ''}">${ifoto}${bild('foto_ram', 0, 0)}<span class="foto-farg" style="${lage(3, 3, 162, 98)}"></span>${bild('pil', 154, 78)}</button>`
       + (figurer.unge ? `<img class="sb unge" src="${figurer.unge}" alt="" draggable="false" data-lage="vaken" style="${lage(52, 148, 24, 24)}">` : '')
       + skylt
-    : `<button type="button" class="start-knapp forsta" aria-label="Starta" style="${lage(122, 40, 78, 94)}">${bild('bok_ny_stor', 0, 0)}${bild('pil', 56, 68)}</button>`;
+    // 184.4.6: första gången är boken med + en enda knapp, utan ▶ ovanpå. Plustecknet är samma som på en tom plats.
+    : `<button type="button" class="start-knapp forsta" aria-label="Ny spelare" style="${lage(122, 40, 78, 94)}">${bild('bok_ny_stor', 0, 0)}</button>`;
   // 183.4.3: ⚙ i mässing på skrivbordet (gråbox), som hålls inne i 2 s. Den röda pricken när spelet inte har
   // kunnat spara (183.7.6, 184.4.10)
   const kugg = `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
