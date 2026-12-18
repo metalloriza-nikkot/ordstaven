@@ -263,3 +263,29 @@ test('INSTÄLLNINGAR → SPELARE: nytt äventyr med samma hjälte (183.3.1), tv�
   expect(idx.farger.s2).toBe(idx.farger.s1);
   expect(await page.evaluate(() => window.__ORDSTAVEN.tillstand().spelare.hjalte.namn)).toBe('TURE');
 });
+
+// Skärmdumparna i gråbox till Stil (185.8) i iPadens mått från hemskärmen (1024 × 748), i Chromium med pekskärm.
+// Körs bara med STEG2_DUMP=1, eftersom den bara tar bilder.
+test.describe('skärmdumpar till Stil i iPadens mått', () => {
+  test.use({ viewport: { width: 1024, height: 748 }, deviceScaleFactor: 2, hasTouch: true });
+  test('skrivbordet, ⚙ och sparsymbolen', async ({ page }, info) => {
+    test.skip(!process.env.STEG2_DUMP || info.project.name !== 'mac-helskarm', 'bara med STEG2_DUMP=1');
+    test.setTimeout(90000);
+    const ipad = (namn) => page.screenshot({ path: `${DUMP}/${namn}-ipad.png` });
+    await saa(page, fixtur('lagring-1.0-fyra'));
+    await page.goto('./?test'); await igang(page);
+    await ipad('skrivbordet-4');
+    const f = fixtur('lagring-1.0-fyra');
+    await saa(page, { ordstaven_spar: f.ordstaven_spar, ordstaven_platser: JSON.stringify({ format: 1, aktiv: '1', platser: ['1'] }) });
+    await page.goto('./?test'); await igang(page);
+    await ipad('skrivbordet-1');
+    await page.goto('./provbilder.html?utan');
+    await page.evaluate(() => localStorage.setItem('ordstaven_v2_sparfel', new Date().toISOString()));
+    await page.goto('./?test'); await igang(page);
+    await ipad('kugg-sparfel');
+    await page.locator('.startbord .kugg').dispatchEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true });
+    await page.waitForTimeout(1000);
+    await ipad('kugg-haller');
+    await page.locator('.startbord .kugg').dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true });
+  });
+});
