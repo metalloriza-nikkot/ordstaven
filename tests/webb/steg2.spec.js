@@ -199,7 +199,9 @@ test('pausknappen finns från början av prologen (183.4.2), och SOV där tonar 
   await page.screenshot({ path: `${DUMP}/sparsymbolen-${test.info().project.name}.png`, scale: 'css' });
   // 190.3: Stils bok har slagit igen, och bokmärket i platsens färg står uppe
   await expect(page.locator('.sparsymbol.med-bild .sparbok-marke')).toBeVisible();
-  await page.locator('.sparsymbol').screenshot({ path: `${DUMP}/sparsymbolen-nara-${test.info().project.name}.png` });
+  // närbilden till Stil är ett utsnitt: symbolen kan ha tonat bort i en långsam webbläsare, och bilden ska inte fälla testet
+  const ruta = await page.locator('.sparsymbol').boundingBox().catch(() => null);
+  if (ruta) await page.screenshot({ path: `${DUMP}/sparsymbolen-nara-${test.info().project.name}.png`, clip: ruta }).catch(() => {});
   const sym = await page.locator('.sparsymbol').boundingBox();
   const varld = await page.locator('#varld').boundingBox();
   expect(sym.x).toBeGreaterThan(varld.x + varld.width / 2);
