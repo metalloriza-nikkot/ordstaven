@@ -294,6 +294,8 @@ test.describe('skärmdumpar till Stil i iPadens mått', () => {
     }, { timeout: 40000, intervals: [700] }).toBe(true);
     await page.waitForTimeout(800);
     await tryck(page, '#hud-paus');
+    await expect.poll(() => page.locator('#pausmeny .paus-spelare .huvud').getAttribute('src'), { timeout: 5000 }).toMatch(/^data:/);
+    await ipad('pausarket-nedre-delen');
     await tryck(page, '.paus-val[data-val="hjalteboken"]');
     await tryck(page, '.paus-val[data-val="nu"]');
     await expect.poll(() => page.locator('#pausmeny .nu-foto-bild').getAttribute('src').catch(() => null), { timeout: 10000 }).toMatch(/^data:/);
