@@ -309,3 +309,90 @@ test.describe('skärmdumpar till Stil i iPadens mått', () => {
     }
   });
 });
+
+test('190.3: platsernas färger är röd, blå, grön och lila i Stils bilder, och ett index som sparade den fjärde färgen (gul förut) visar lila', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  // indexet har färgerna 0–3, så den fjärde platsen hade den gula färgen i steg 2
+  const farger = await page.evaluate(() => JSON.parse(localStorage.getItem('ordstaven_v2_index') || '{}').farger || {});
+  expect(Object.values(farger).sort()).toEqual([0, 1, 2, 3]);
+  const kort = page.locator('.startbord .spelarkort');
+  const namn = await kort.evaluateAll((els) => els.map((e) => e.dataset.fargnamn));
+  expect([...namn].sort()).toEqual(['bla', 'gron', 'lila', 'rod']);
+  // Stils bilder: ringen runt de andra och den valdas ram i platsens färg, fotots ram och bokmärket i samma färg
+  // färgen läses ur pixlarna i ringen (vald: ramen), eftersom bygget lägger små bilder direkt i koden
+  const STIL = { rod: '#D83A2E', bla: '#3A7AD8', gron: '#3E9A48', lila: '#8336CC' };
+  await page.waitForTimeout(500);
+  for (const el of await kort.all()) {
+    const f = await el.getAttribute('data-fargnamn');
+    const farger = await el.evaluate((e) => {
+      const i = /** @type {HTMLImageElement} */ (e.querySelector('img.ring') || e.querySelector('img.huvud'));
+      const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+      const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, ut = new Set();
+      for (let k = 0; k < d.length; k += 4) if (d[k + 3] === 255) ut.add('#' + [d[k], d[k + 1], d[k + 2]].map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join(''));
+      return [...ut];
+    });
+    expect(farger, f).toContain(STIL[f]);
+    if (f !== 'lila') expect(farger, f).not.toContain(STIL.lila);
+  }
+  await expect(page.locator('.start-knapp.fortsatt .foto-ram-farg')).toHaveCount(1);
+  expect(await page.evaluate(() => document.body.innerHTML.includes('#E0B020'))).toBe(false);
+  // inget guld i kapitelsymbolerna: Stils bilder
+  await expect(page.locator('.namnskylt img.kapitelsymbol')).toHaveCount(5);
+  await dump(page, 'skrivbordet-lev189');
+});
+
+test('184.4.5: pausarkets nedre del visar hjältens huvud i platsens ring och de fem kapitelsymbolerna', async ({ page }) => {
+  test.setTimeout(60000);
+  await startaI(page, 's09_lappen', 13);
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isHidden() && await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till')) return true;
+    if (await page.locator('#plattan .vidare').isVisible().catch(() => false)) await tryck(page, '#plattan .vidare').catch(() => {});
+    return false;
+  }, { timeout: 40000, intervals: [700] }).toBe(true);
+  await tryck(page, '#hud-paus');
+  const del = page.locator('#pausmeny .paus-spelare');
+  await expect(del).toHaveCount(1);
+  await expect(del.locator('.kapitelsymbol')).toHaveCount(5);
+  await expect.poll(() => del.locator('.huvud').getAttribute('src'), { timeout: 5000 }).toMatch(/^data:image\//);
+  await expect(del.locator('.ring')).toHaveCount(1);
+  // under korten och inne i arket, och den täcker inte ▶ eller korten
+  const fel = await page.evaluate(() => {
+    const d = document.querySelector('#pausmeny .paus-spelare').getBoundingClientRect();
+    const ark = document.querySelector('#pausmeny .ark-innehall').getBoundingClientRect();
+    const ut = [];
+    if (d.left < ark.left || d.right > ark.right || d.bottom > ark.bottom) ut.push('utanför arket');
+    for (const el of document.querySelectorAll('#pausmeny .paus-kort, #pausmeny .paus-stang')) {
+      const k = el.getBoundingClientRect();
+      if (k.left < d.right && k.right > d.left && k.top < d.bottom && k.bottom > d.top) ut.push('täcker ' + el.className);
+    }
+    return ut;
+  });
+  expect(fel).toEqual([]);
+  await dump(page, 'pausarket-nedre-delen');
+});
+
+test('190.3: ⚙ i mässing med Stils ring som fylls i 8 steg medan den hålls, och den röda pricken', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.evaluate(() => localStorage.setItem('ordstaven_v2_sparfel', new Date().toISOString()));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  const kn = page.locator('.startbord .kugg');
+  await expect(kn).toHaveClass(/med-bild/);
+  await expect(kn.locator('.kugg-prick')).toHaveCount(1);
+  await expect(kn.locator('.kugg-ring')).toBeHidden();
+  const r = await kn.boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1050);
+  // efter 1 s har ringen fyllts till hälften (steg 4–5 av 8)
+  await expect(kn.locator('.kugg-ring')).toBeVisible();
+  await dump(page, 'kugg-ring-halvvags');
+  await page.waitForTimeout(1200);
+  await page.mouse.up();
+  await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
+});

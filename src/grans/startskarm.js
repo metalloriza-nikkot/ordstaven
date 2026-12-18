@@ -15,7 +15,25 @@ const START = /** @type {Record<string, string>} */ (Object.fromEntries(Object.e
 const MATT = /** @type {Record<string, [number, number]>} */ ({
   bord: [320, 192], foto_ram: [170, 106], pil: [32, 32], pil_vilar: [32, 32], bok_ny: [40, 48], bok_ny_stor: [78, 94],
   bock: [32, 32], bak: [24, 24], plus: [28, 28], spelare_ram: [28, 28], spelare_ram_vald: [28, 28], spelare_mask: [28, 28],
+  // lev189 (190.3): platsernas bilder i fyra färger, skylten, kapitelsymbolerna, ⚙ och sparsymbolen
+  spelare_ring: [32, 32], spelare_ram_vald_f: [36, 36], spelare_mask_vald: [36, 36], spelare_tom: [32, 32], foto_ram_f: [170, 106],
+  skylt_namn: [122, 18], kap: [8, 8], kugg: [20, 20], kugg_ring: [24, 24], kugg_prick: [6, 6], sparbok: [28, 20],
 });
+
+/**
+ * Platsernas fyra färger i Stils bilder (190.3), i ordningen i indexet (`farger`, 0–3). Gul används inte: guld betyder
+ * bara rätt svar. Ett index som sparades med den gula fjärde färgen har numret 3 och visar alltså lila, utan att
+ * något skrivs om.
+ */
+export const FARGNAMN = ['rod', 'bla', 'gron', 'lila'];
+/** Färgens namn för en plats. @param {number} f */
+export const fargNamn = (f) => FARGNAMN[((f % FARGNAMN.length) + FARGNAMN.length) % FARGNAMN.length];
+/** En bild i platsens färg, till exempel `spelare_ring_lila`. @param {string} namn @param {number} f */
+export const fargBild = (namn, f) => startBild(`${namn}_${fargNamn(f)}`);
+/** En bild med givna mått i världens pixlar. @param {string | null} u @param {number} x @param {number} y @param {number} b @param {number} h @param {string} [klass] */
+const img = (u, x, y, b, h, klass = '') => (u ? `<img class="sb ${klass}" src="${u}" alt="" draggable="false" style="${lage(x, y, b, h)}">` : '');
+/** Kapitlets symbol (8 × 8): skogen, vassen, ön, berget och dalen, i lägena klart, nu och kvar. Inget guld (190.3). @param {number} n 1–5 @param {'klart' | 'nu' | 'kvar'} l */
+export const kapitelBild = (n, l) => startBild(`kap_${n}_${l}`);
 
 /** En bild ur ui/start/ som URL, eller null. @param {string} namn */
 export const startBild = (namn) => START[namn] ?? null;
@@ -34,26 +52,29 @@ const bild = (namn, x, y, klass = '') => {
  * (`spelare_mask`), ritat på en liten duk. @param {string | null} hjalte bilden av hjälten (24 × 24)
  * @param {boolean} vald @returns {Promise<string | null>}
  */
-export function spelarHuvud(hjalte, vald) {
+export function spelarHuvud(hjalte, vald, farg = 0) {
   const las = (/** @type {string | null} */ u) => new Promise((klar) => {
     if (!u) { klar(null); return; }
     const i = new Image(); i.onload = () => klar(i); i.onerror = () => klar(null); i.src = u;
   });
-  return Promise.all([las(startBild(vald ? 'spelare_ram_vald' : 'spelare_ram')), las(startBild('spelare_mask')), las(hjalte)]).then(([ram, mask, h]) => {
+  // den valda platsen (190.3): Stils större ram i platsens färg (36 × 36) med fönstret 4 px längre in
+  const stor = vald && !!fargBild('spelare_ram_vald', farg) && !!startBild('spelare_mask_vald');
+  const st = stor ? 36 : 28, inat = stor ? 4 : 0;
+  return Promise.all([las(stor ? fargBild('spelare_ram_vald', farg) : startBild(vald ? 'spelare_ram_vald' : 'spelare_ram')), las(startBild(stor ? 'spelare_mask_vald' : 'spelare_mask')), las(hjalte)]).then(([ram, mask, h]) => {
     if (!ram) return null;
     try {
-      const c = document.createElement('canvas'); c.width = 28; c.height = 28;
+      const c = document.createElement('canvas'); c.width = st; c.height = st;
       const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
       g.imageSmoothingEnabled = false;
       g.drawImage(/** @type {HTMLImageElement} */ (ram), 0, 0);
       if (mask && h) {
-        const m = document.createElement('canvas'); m.width = 28; m.height = 28;
+        const m = document.createElement('canvas'); m.width = st; m.height = st;
         const mg = /** @type {CanvasRenderingContext2D} */ (m.getContext('2d'));
         mg.imageSmoothingEnabled = false;
         mg.drawImage(/** @type {HTMLImageElement} */ (mask), 0, 0);
         mg.globalCompositeOperation = 'source-in';
         // hjälten (24 × 24, fötterna nere) så att huvudet och hjälmen står mitt i rundeln
-        mg.drawImage(/** @type {HTMLImageElement} */ (h), 2, 7);
+        mg.drawImage(/** @type {HTMLImageElement} */ (h), 2 + inat, 7 + inat);
         g.drawImage(m, 0, 0);
       }
       return c.toDataURL('image/png');
@@ -61,8 +82,8 @@ export function spelarHuvud(hjalte, vald) {
   });
 }
 
-/** Ringarnas färger, en per plats (183.3.2): röd, blå, grön och gul. Gråbox tills Stil har målat ringarna (185.8). */
-export const RINGFARGER = ['#C8402E', '#2E6FC8', '#3E9A3A', '#E0B020'];
+/** Ringarnas färger som CSS, en per plats (183.3.2, 190.3): röd, blå, grön och lila, ur Stils ringar (lev189). */
+export const RINGFARGER = ['#D83A2E', '#3A7AD8', '#3E9A48', '#8336CC'];
 /** Fyra fasta platser i kolumnen (183.3.1). */
 export const PLATSER = 4;
 /** Hur länge ⚙ på skrivbordet hålls inne innan INSTÄLLNINGAR öppnas (183.4.3). */
@@ -93,6 +114,26 @@ export function kapitelSymboler({ kapitel, kapitelId, slut = false }) {
 }
 
 /**
+ * Färgen som en ny spelare på den j:e tomma platsen får: de färger som de visade inte använder, i ordning (som
+ * förrådet, som ger den som används minst). @param {number[]} tagna @param {number} j
+ */
+export function ledigFarg(tagna, j) {
+  const lediga = [0, 1, 2, 3].filter((f) => !tagna.includes(f));
+  return lediga.length ? lediga[j % lediga.length] : j % 4;
+}
+
+/**
+ * De fem kapitelsymbolerna som HTML: Stils bilder (8 × 8) när de finns, annars gråboxens prickar.
+ * @param {('klart' | 'nu' | 'kvar')[]} symboler
+ */
+export function symbolerHtml(symboler) {
+  return symboler.map((k, i) => {
+    const u = kapitelBild(i + 1, k);
+    return u ? `<img class="kapitelsymbol med-bild ${k}" data-kapitel="${i + 1}" src="${u}" alt="" draggable="false">` : `<span class="kapitelsymbol ${k}" data-kapitel="${i + 1}"></span>`;
+  }).join('');
+}
+
+/**
  * @typedef {{ plats: string, namn: string, hjalte: string | null, vald: boolean, farg: number, symboler: ('klart' | 'nu' | 'kvar')[] }} SpelarRad
  * @param {{
  *   skarm: HTMLElement,
@@ -118,34 +159,48 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   // är en dämpad ring med +. Den valda är större och skjuts ut mot fotot (183.3.3).
   const vald = spelare.find((s) => s.vald) ?? null;
   const ring = (/** @type {number} */ f) => RINGFARGER[f % RINGFARGER.length];
+  // lev189: en spelare har Stils ring i platsens färg runt ramen (32 × 32 på x − 2, y − 2), och den valda Stils
+  // större ram med ringen och den vita kanten i en bild. En tom plats har plustecknet och en dämpad ring i den färg
+  // en ny spelare får (den som används minst, som i förrådet). Utan bilderna står gråboxens ring i CSS.
+  const harRing = !!fargBild('spelare_ring', 0);
   const kolumn = spelare.map((s, i) => {
     const [x, y, st] = platsLage(i, s.vald);
-    return `<button type="button" class="spelarkort ${s.vald ? 'vald' : ''}" data-plats="${s.plats}" data-farg="${s.farg}" aria-label="${s.namn ? 'Spelare' : 'Spelare utan namn'}" style="${lage(x, y, st, st)};--ring:${ring(s.farg)}">`
-      + `<img class="sb huvud" src="${startBild(s.vald ? 'spelare_ram_vald' : 'spelare_ram') || ''}" alt="" draggable="false" style="${lage(0, 0, st, st)}"></button>`;
+    const valdBild = s.vald && !!fargBild('spelare_ram_vald', s.farg);
+    const ringen = !s.vald && harRing ? img(fargBild('spelare_ring', s.farg), -2, -2, 32, 32, 'ring') : '';
+    return `<button type="button" class="spelarkort ${s.vald ? 'vald' : ''}${harRing ? ' med-bild' : ''}" data-plats="${s.plats}" data-farg="${s.farg}" data-fargnamn="${fargNamn(s.farg)}" aria-label="${s.namn ? 'Spelare' : 'Spelare utan namn'}" style="${lage(x, y, st, st)};--ring:${ring(s.farg)}">`
+      + `<img class="sb huvud" src="${(valdBild ? fargBild('spelare_ram_vald', s.farg) : startBild(s.vald ? 'spelare_ram_vald' : 'spelare_ram')) || ''}" alt="" draggable="false" style="${lage(0, 0, st, st)}">${ringen}</button>`;
   }).join('')
     + Array.from({ length: Math.max(0, tomma) }, (_, j) => {
       const [x, y, st] = platsLage(spelare.length + j, false);
-      return `<button type="button" class="ny-spelare tom-plats" aria-label="Ny spelare" style="${lage(x, y, st, st)}">${bild('plus', 0, 0)}</button>`;
+      const f = ledigFarg(spelare.map((s) => s.farg), j);
+      const tom = fargBild('spelare_tom', f);
+      return `<button type="button" class="ny-spelare tom-plats${tom ? ' med-bild' : ''}" data-farg="${f}" data-fargnamn="${fargNamn(f)}" aria-label="Ny spelare" style="${lage(x, y, st, st)}">${tom ? img(tom, -2, -2, 32, 32) : bild('plus', 0, 0)}</button>`;
     }).join('');
   // 183.3.4: skylten vid fotot med den valdes namn och fem kapitelsymboler. Namnet läses upp vid tryck.
   const skylt = vald && borjat
-    ? `<button type="button" class="namnskylt" aria-label="Namnet" style="${lage(100, 158, 122, 18)};--ring:${ring(vald.farg)}">`
+    ? `<button type="button" class="namnskylt${startBild('skylt_namn') ? ' med-bild' : ''}" aria-label="Namnet" style="${lage(100, 158, 122, 18)};--ring:${ring(vald.farg)}">`
+      + img(startBild('skylt_namn'), 0, 0, 122, 18, 'skylt-bild')
       + `<span class="namnskylt-namn">${vald.namn ? ord(vald.namn) : ''}</span>`
-      + `<span class="kapitelsymboler">${vald.symboler.map((k, i) => `<span class="kapitelsymbol ${k}" data-kapitel="${i + 1}"></span>`).join('')}</span></button>`
+      + `<span class="kapitelsymboler">${symbolerHtml(vald.symboler)}</span></button>`
     : '';
   // fotot i ramens hål (80, 54), 160 × 96; finns inget foto står hjälten och ungen där i dubbel storlek
   const ifoto = foto
     ? `<img class="sb foto" src="${foto}" alt="" draggable="false" style="${lage(4, 4, 160, 96)}">`
     : `<span class="foto tom" style="${lage(4, 4, 160, 96)}">${figurer.hjalte ? `<img class="sb" src="${figurer.hjalte}" alt="" draggable="false" style="${lage(figurer.unge ? 44 : 56, 36, 48, 48)}">` : ''}${figurer.unge ? `<img class="sb" src="${figurer.unge}" alt="" draggable="false" style="${lage(84, 36, 48, 48)}">` : ''}</span>`;
   const huvud = borjat
-    ? `<button type="button" class="start-knapp fortsatt" aria-label="Fortsätt" style="${lage(76, 50, 170, 106)}${vald ? `;--ring:${ring(vald.farg)}` : ''}">${ifoto}${bild('foto_ram', 0, 0)}<span class="foto-farg" style="${lage(3, 3, 162, 98)}"></span>${bild('pil', 154, 78)}</button>`
+    ? `<button type="button" class="start-knapp fortsatt" aria-label="Fortsätt" style="${lage(76, 50, 170, 106)}${vald ? `;--ring:${ring(vald.farg)}` : ''}">${ifoto}${vald && fargBild('foto_ram', vald.farg) ? img(fargBild('foto_ram', vald.farg), 0, 0, 170, 106, 'foto-ram-farg') : `${bild('foto_ram', 0, 0)}<span class="foto-farg" style="${lage(3, 3, 162, 98)}"></span>`}${bild('pil', 154, 78)}</button>`
       + (figurer.unge ? `<img class="sb unge" src="${figurer.unge}" alt="" draggable="false" data-lage="vaken" style="${lage(52, 148, 24, 24)}">` : '')
       + skylt
     // 184.4.6: första gången är boken med + en enda knapp, utan ▶ ovanpå. Plustecknet är samma som på en tom plats.
     : `<button type="button" class="start-knapp forsta" aria-label="Ny spelare" style="${lage(122, 40, 78, 94)}">${bild('bok_ny_stor', 0, 0)}</button>`;
   // 183.4.3: ⚙ i mässing på skrivbordet (gråbox), som hålls inne i 2 s. Den röda pricken när spelet inte har
   // kunnat spara (183.7.6, 184.4.10)
-  const kugg = `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
+  // lev189: Stils ⚙ (20 × 20), ringen som fylls i 8 steg (24 × 24 på x − 2, y − 2) och den röda pricken (6 × 6) i
+  // övre högra hörnet. Utan bilderna står gråboxen i CSS.
+  const kuggBild = startBild('kugg');
+  const kugg = kuggBild
+    ? `<button type="button" class="kugg med-bild${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}">${img(kuggBild, 0, 0, 20, 20, 'kugg-bild')}<img class="sb kugg-ring" alt="" draggable="false" hidden style="${lage(-2, -2, 24, 24)}">${sparfel ? img(startBild('kugg_prick'), 14, 0, 6, 6, 'kugg-prick') : ''}</button>`
+    : `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
   // 183.3.6: LJUS på staven under titeln i Lexend, inte i pixlar (gråbox: en mörk lapp över bildens pixelbokstäver)
   const ljus = `<span class="stav-ord" aria-hidden="true" style="${lage(160, 31, 30, 7)}">LJUS</span>`;
   skarm.innerHTML = `<div class="startbord${borjat ? ' med-fortsatt' : ' forsta-gangen'}">${bild('bord', 0, 0, 'bord')}`
@@ -156,7 +211,7 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   // hjältarnas huvuden ritas när bilderna har laddats
   skarm.querySelectorAll('.spelarkort').forEach((el, i) => {
     const s = spelare[i];
-    spelarHuvud(s.hjalte, s.vald).then((u) => { const im = /** @type {HTMLImageElement | null} */ (el.querySelector('.huvud')); if (u && im) im.src = u; });
+    spelarHuvud(s.hjalte, s.vald, s.farg).then((u) => { const im = /** @type {HTMLImageElement | null} */ (el.querySelector('.huvud')); if (u && im) im.src = u; });
   });
 
   // ungen bredvid fotot: står skärmen orörd en stund gäspar den och somnar, och ett tryck väcker den (vår demo).
@@ -207,12 +262,18 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   // och tål att fingret glider lite, så att det fungerar på iPad.
   const kn = /** @type {HTMLElement} */ (skarm.querySelector('.kugg'));
   let hall = 0;
-  const slapp = () => { clearTimeout(hall); kn.classList.remove('haller'); };
+  /** @type {ReturnType<typeof setInterval> | 0} */
+  let ringKlocka = 0;
+  const ringBild = /** @type {HTMLImageElement | null} */ (kn.querySelector('.kugg-ring'));
+  // Stils ring fylls medurs från toppen, ett steg per 0,25 s (8 steg på 2 s)
+  const visaRing = (/** @type {number} */ n) => { if (!ringBild) return; const u = startBild(`kugg_ring_0${n}`); if (u) { ringBild.src = u; ringBild.hidden = false; } };
+  const slapp = () => { clearTimeout(hall); clearInterval(ringKlocka); ringKlocka = 0; if (ringBild) ringBild.hidden = true; kn.classList.remove('haller'); };
   kn.style.setProperty('--hall-ms', `${KUGG_MS}ms`);
   kn.addEventListener('pointerdown', (e) => {
     e.preventDefault(); e.stopPropagation();
     try { kn.setPointerCapture(e.pointerId); } catch (_) { /* ok */ }
     kn.classList.remove('visa-hall'); kn.classList.add('haller');
+    if (ringBild) { let n = 1; visaRing(n); ringKlocka = setInterval(() => { n = Math.min(8, n + 1); visaRing(n); }, KUGG_MS / 8); }
     hall = window.setTimeout(() => { slapp(); logg?.handelse('start', 'INSTÄLLNINGAR från skrivbordet'); vidKugg(); }, KUGG_MS);
   });
   kn.addEventListener('pointerup', () => { if (kn.classList.contains('haller')) { kn.classList.add('visa-hall'); setTimeout(() => kn.classList.remove('visa-hall'), 1800); } slapp(); });
@@ -232,6 +293,18 @@ export function visaSparsymbol({ yta, farg, ms }) {
   el.className = 'sparsymbol';
   el.setAttribute('aria-hidden', 'true');
   el.style.setProperty('--ring', RINGFARGER[farg % RINGFARGER.length]);
+  // lev189: Stils bok i fyra bilder, ca 0,15 s per bild, och sedan står den stängda boken med bokmärket i platsens
+  // färg resten av tiden. Utan bilderna står gråboxen i CSS.
+  const bilder = [1, 2, 3, 4].map((n) => startBild(`sparbok_0${n}`));
+  const marke = fargBild('sparbok_bokmarke', farg);
+  if (bilder.every(Boolean) && marke) {
+    el.classList.add('med-bild');
+    el.innerHTML = `<img class="sparbok" src="${bilder[0]}" alt="" draggable="false"><img class="sparbok-marke" src="${marke}" alt="" draggable="false" hidden>`;
+    yta.appendChild(el);
+    const bok = /** @type {HTMLImageElement} */ (el.querySelector('.sparbok'));
+    const klockor = [1, 2, 3].map((i) => setTimeout(() => { bok.src = /** @type {string} */ (bilder[i]); if (i === 3) /** @type {HTMLElement} */ (el.querySelector('.sparbok-marke')).hidden = false; }, 150 * i));
+    return new Promise((klar) => setTimeout(() => { klockor.forEach(clearTimeout); el.remove(); klar(); }, ms));
+  }
   el.innerHTML = '<span class="bok-vanster"></span><span class="bok-hoger"></span><span class="bokmarke"></span>';
   yta.appendChild(el);
   void el.offsetWidth;

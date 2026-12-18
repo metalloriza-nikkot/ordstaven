@@ -171,6 +171,8 @@ En modul (`karna/inmatning.js`) översätter tangentbord och pekskärm till **ha
 - **KLART** (`klartUppslag` i `spel.js`): efter ritningen mäts varje rubrik mot sin rad, och en som inte ryms får klassen `liten` och sedan `minst`. Sidpilarna (`.klart-blad.sidpil`) står i papperets hörn. `__ORDSTAVEN.provaKlart(uppdrag, uppslag)` visar fliken med givna uppdrag tills boken stängs.
 - **NU utan uppdrag** (`sidaNu`): fotot av rummet (`.nu-foto-bild`), som tas när boken öppnas (`taFoto`, `senasteFoto`) och sätts in när det är klart, annars platsens senaste foto, annars kartans bild. NU kan vara tom i varje kapitel, mellan två uppdrag och vid sparpunkterna, och före första rummet i prologen. `provaSidaNu(null, 0, papper, foto)` prövar det.
 - **INSTÄLLNINGAR:** knapparna `.menyval` i mässing och versaler i CSS, förklaringarna (`small`) i vanlig skrift. Den farliga knappen står i `.farlig-grupp`. `arSafari()` styr raden om Safari. SPELARE (`spelargrupp`) ritar ett kort per spelare ur `forrad.info`, med `RINGFARGER` och `kapitelSymboler` från skrivbordet. TESTLÄGE finns med `d.testlage` eller `d.testrum`.
+- **Platsernas färger** (190.3): `FARGNAMN` i `grans/startskarm.js` (`rod`, `bla`, `gron`, `lila`) i indexets ordning (`farger`, 0–3), och `fargBild(namn, f)` ger Stils bild i platsens färg. Indexet sparar numret, inte färgen, så ett byte av färg kräver ingen flytt. `symbolerHtml` ritar kapitelsymbolerna (skrivbordet, SPELARE och pausarket).
+- **Pausarkets nedre del** (`.paus-spelare` i `ritaPaus('start')`): hjältens huvud (`spelarHuvud`) i ringen och symbolerna, under korten och till vänster om ▶.
 - **Testläget** (`iTestlage` i `main.js`, `?test` eller `?snabb`) styr `?kapitel=`, versionen i hörnet och TESTLÄGE.
 
 ### Provbygget (beslut 186.1)

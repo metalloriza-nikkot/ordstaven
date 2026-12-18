@@ -28,7 +28,7 @@ import { skapaRullning } from './grans/rullning.js';
 import { laggUngenPaKartan, kartbitarHtml } from './grans/kartbitar.js';
 import { ikon, uiBild } from './grans/ikoner.js';
 import { FYND_KORT } from './karna/fynd.js';
-import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER } from './grans/startskarm.js';
+import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER, symbolerHtml, spelarHuvud, fargBild } from './grans/startskarm.js';
 import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
 import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
@@ -5487,7 +5487,21 @@ export function skapaSpel(d) {
       const kort = [['kartan', uiBild('ikon_karta'), 48, ''], ['hjalteboken', uiBild('ikon_bok'), 48, ny ? 'ny' : ''],
         ...(aventyr.sluta_for_idag ? [['sluta_for_idag', sover, 48, 'sluta']] : [])];
       const x0 = Math.round((ARK.b - (76 * kort.length - 10)) / 2);
-      html = kort.map(([nyckel, url, px, klass], i) => {
+      // 184.4.5, 190.2: pausarkets nedre del visar vem som spelar: hjältens huvud i ringen i platsens färg och de fem
+      // kapitelsymbolerna, som på skrivbordet. Mitt under korten, till vänster om ▶.
+      const p = d.platser, farg = p?.farg?.(p.aktiv()) ?? 0;
+      const symb = kapitelSymboler({ kapitel: aventyr.kapitel, kapitelId: av.kapitelId || aventyr.kapitel[0], slut: !!av.slut });
+      const SP = { b: 32 + 6 + 5 * 8 + 4 * 3, y: 112 };
+      const spx = Math.round((ARK_PIL.x - SP.b) / 2);
+      const ringUrl = fargBild('spelare_ring', farg);
+      const spelaren = `<div class="paus-spelare" data-farg="${farg}" aria-hidden="true" style="${vlage(spx, SP.y, SP.b, 32)};--ring:${RINGFARGER[farg % RINGFARGER.length]}">`
+        + `<span class="ps-huvud" style="${vlage(0, 0, 32, 32)}"><img class="sb huvud" alt="" draggable="false" style="${vlage(2, 2, 28, 28)}">${ringUrl ? `<img class="sb ring" src="${ringUrl}" alt="" draggable="false" style="${vlage(0, 0, 32, 32)}">` : ''}</span>`
+        + `<span class="kapitelsymboler" style="${vlage(38, 12, 5 * 8 + 4 * 3, 8)}">${symbolerHtml(symb)}</span></div>`;
+      spelarHuvud(rum.hjalteBild?.() ?? null, false, farg).then((u) => {
+        const im = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .paus-spelare .huvud'));
+        if (u && im) im.src = u;
+      });
+      html = spelaren + kort.map(([nyckel, url, px, klass], i) => {
         const ord = gransnittsOrd(/** @type {string} */ (nyckel));
         return `<button type="button" class="paus-val paus-kort ${klass}" data-val="${nyckel}" aria-label="${ui.esc(ord ?? /** @type {string} */ (nyckel))}" style="${vlage(x0 + 76 * i, 30, 66, 74)}">`
           + `<img class="sb" src="${menyBild('paus_kort') || ''}" alt="" draggable="false" style="${vlage(0, 0, 66, 74)}">`
@@ -5950,7 +5964,7 @@ export function skapaSpel(d) {
         : '<button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>';
       return `<div class="spelare-rad spelarkort-meny${p === aktiv ? ' aktiv' : ''}" data-plats="${ui.esc(p)}" style="--ring:${RINGFARGER[platser.farg?.(p) ?? 0]}">`
         + `<span class="sk-huvud">${huvud ? `<img src="${huvud}" alt="" draggable="false">` : ''}</span>`
-        + `<span class="sk-text"><b>${namn}</b>${var_ ? `<small>${ui.esc(var_)}</small>` : ''}${symboler.length ? `<span class="kapitelsymboler">${symboler.map((k, i) => `<span class="kapitelsymbol ${k}" data-kapitel="${i + 1}"></span>`).join('')}</span>` : ''}</span>`
+        + `<span class="sk-text"><b>${namn}</b>${var_ ? `<small>${ui.esc(var_)}</small>` : ''}${symboler.length ? `<span class="kapitelsymboler">${symbolerHtml(symboler)}</span>` : ''}</span>`
         + `<span class="sk-knappar">${knappar}</span></div>`;
     };
     // 1.1: en borttagen spelare står kvar och kan tas tillbaka

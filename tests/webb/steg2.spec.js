@@ -48,7 +48,7 @@ test('skrivbordet med fyra spelare (183.3.1–3.4): fyra ringar i fyra färger, 
   expect(await page.locator('.start-knapp.fortsatt').evaluate((e) => getComputedStyle(e).getPropertyValue('--ring').trim())).toBe(valdFarg);
   // skylten: namnet och fem kapitelsymboler. TURE är i kapitel 2: kapitel 1 är klart och kapitel 2 är nu (183.3.4)
   await expect(page.locator('.namnskylt-namn')).toHaveText('TURE');
-  expect(await page.locator('.kapitelsymbol').evaluateAll((els) => els.map((e) => e.className.replace('kapitelsymbol ', '')))).toEqual(['klart', 'nu', 'kvar', 'kvar', 'kvar']);
+  expect(await page.locator('.kapitelsymbol').evaluateAll((els) => els.map((e) => ['klart', 'nu', 'kvar'].find((k) => e.classList.contains(k))))).toEqual(['klart', 'nu', 'kvar', 'kvar', 'kvar']);
   // namnet läses upp vid tryck
   await tryck(page, '.namnskylt');
   await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('[start] namnet läses upp');
@@ -56,6 +56,7 @@ test('skrivbordet med fyra spelare (183.3.1–3.4): fyra ringar i fyra färger, 
   await expect(page.locator('.stav-ord')).toHaveText('LJUS');
   expect(await page.locator('.stav-ord').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Lexend');
   await dump(page, 'skrivbordet-4');
+  await page.locator('.startbord .namnskylt').screenshot({ path: `${DUMP}/skylten-nara-${test.info().project.name}.png` });
   // ett tryck på en annan spelare byter, och färgerna står fast efter omladdningen
   const annan = await kort.nth(1).getAttribute('data-plats');
   const fargAnnan = farger[1];
@@ -142,6 +143,7 @@ test('⚙ har lämnat spelets ram (183.4.3): den står på skrivbordet, ett kort
   await expect(page.locator('#vuxenmeny')).toBeHidden();
   await page.waitForTimeout(400);
   await dump(page, 'kugg-haller');
+  await page.locator('.startbord .kugg').screenshot({ path: `${DUMP}/kugg-haller-nara-${test.info().project.name}.png` });
   // 2,6 s öppnar
   await halla(2600);
   await expect(page.locator('#vuxenmeny .meny')).toBeVisible();
@@ -195,6 +197,9 @@ test('pausknappen finns från början av prologen (183.4.2), och SOV där tonar 
   expect(await forbiTills(page, () => !!document.querySelector('.sparsymbol'), 20000)).toBe(true);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${DUMP}/sparsymbolen-${test.info().project.name}.png`, scale: 'css' });
+  // 190.3: Stils bok har slagit igen, och bokmärket i platsens färg står uppe
+  await expect(page.locator('.sparsymbol.med-bild .sparbok-marke')).toBeVisible();
+  await page.locator('.sparsymbol').screenshot({ path: `${DUMP}/sparsymbolen-nara-${test.info().project.name}.png` });
   const sym = await page.locator('.sparsymbol').boundingBox();
   const varld = await page.locator('#varld').boundingBox();
   expect(sym.x).toBeGreaterThan(varld.x + varld.width / 2);

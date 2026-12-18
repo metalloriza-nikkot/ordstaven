@@ -411,6 +411,26 @@ html, body {
 .startbord .kapitelsymbol.klart { background: #C89A2E; }
 .startbord .kapitelsymbol.nu { box-shadow: 0 0 0 var(--vpx) var(--ring); }
 /* 183.3.6: LJUS på staven i Lexend: en mörk lapp över bildens pixelbokstäver */
+/* 190.3, lev189: Stils bilder ersätter gråboxen. Ringarna, skylten, symbolerna och ⚙ är bilder i platsens färg. */
+.startbord .spelarkort.med-bild, .startbord .spelarkort.med-bild.vald { box-shadow: none; border-radius: 0; overflow: visible; }
+.startbord .spelarkort .ring { pointer-events: none; }
+.startbord .tom-plats.med-bild { box-shadow: none; border-radius: 0; opacity: 1; overflow: visible; }
+.startbord .namnskylt.med-bild { background: none; border: 0; box-shadow: none; }
+.startbord .namnskylt.med-bild .skylt-bild { pointer-events: none; }
+.startbord .namnskylt.med-bild > span { position: relative; }
+.kapitelsymbol.med-bild { width: calc(8 * var(--vpx)) !important; height: calc(8 * var(--vpx)) !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; image-rendering: pixelated; display: block; }
+.startbord .kugg.med-bild { background: none; box-shadow: none; border-radius: 0; }
+.startbord .kugg.med-bild::before { display: none; }
+.startbord .kugg.med-bild .sb { pointer-events: none; }
+.startbord img.kugg-prick { background: none; box-shadow: none; border-radius: 0; }
+/* 184.4.5: pausarkets nedre del med hjältens huvud, ringen och kapitelsymbolerna (gråbox tills Stil har sett den) */
+.ark .paus-spelare { position: absolute; pointer-events: none; }
+.ark .paus-spelare .ps-huvud { position: absolute; }
+.ark .paus-spelare .ps-huvud:not(:has(.ring)) { border-radius: 50%; box-shadow: 0 0 0 calc(2 * var(--vpx)) var(--ring); }
+.ark .paus-spelare .sb { position: absolute; display: block; image-rendering: pixelated; }
+.ark .paus-spelare .kapitelsymboler { position: absolute; display: flex; gap: calc(3 * var(--vpx)); }
+.ark .paus-spelare .kapitelsymbol:not(.med-bild) { width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); border-radius: 50%; border: var(--vpx) solid #C8BB9C; box-sizing: border-box; }
+.sparsymbol.med-bild img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .startbord .stav-ord { position: absolute; display: flex; align-items: center; justify-content: center; background: #2A2430; color: #F0C040; font-weight: 700; font-size: calc(6 * var(--vpx)); line-height: 1; letter-spacing: .08em; pointer-events: none; }
 /* 183.4.3: ⚙ i mässing på skrivbordet, som hålls inne i 2 s med en ring som fylls */
 .startbord .kugg { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F4D27A, #B8862C 60%, #7A5418); box-shadow: 0 calc(var(--vpx)) 0 #4A3010; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
