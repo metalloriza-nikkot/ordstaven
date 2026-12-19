@@ -5980,7 +5980,7 @@ export function skapaSpel(d) {
       const huvud = rum.hjalteBildFor?.(x.utseende) ?? null;
       const knappar = p === aktiv
         ? `<small class="spelas-nu">SPELAS NU</small>${x.borjat ? '<button type="button" class="menyval spelare-samma">Nytt äventyr med samma hjälte</button>' : ''}`
-        : '<button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>';
+        : '<button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort farlig">Ta bort</button>';
       const f = platser.farg?.(p) ?? 0;
       // 1.1 (lev190): Stils ring i platsens färg runt hjältens ruta, och gråboxens ring i CSS utan den
       const ring = startBild(`spelare_ring20_${FARGNAMN[f]}`);
@@ -6100,7 +6100,8 @@ export function skapaSpel(d) {
       const vad = k.del === 'fore' ? `${slag} ${k.orsak}` : slag;
       // 189.2: kapitlets namn, PROLOGEN för kap-00
       const var_ = kapitelNamn(k.tillstand?.aventyr?.[AVENTYR]?.kapitelId);
-      return `<span class="kopia-rad" data-i="${i}"><small>${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka">Ta tillbaka</button></span>`;
+      // 194.5: knappen står på en egen rad under kopians tid och kapitel, som SPARA LOGGEN
+      return `<span class="kopia-rad" data-i="${i}"><small class="kopia-vad">${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka">Ta tillbaka</button></span>`;
     };
     return `${sparfelRad()}<div class="menygrupp sparfil"><b>Säkerhetskopian:</b> <button type="button" class="menyval spara-fil">Spara säkerhetskopian</button><button type="button" class="menyval las-fil">Läs in en fil</button><input type="file" class="las-fil-val" accept=".json,application/json" hidden>
         <small>Säkerhetskopian har alla spelare på enheten, också namnen. Lägg den bara på ett privat ställe. En sparfil från 1.0 går också att läsa in.</small><span class="sparfil-svar" role="status"></span>
@@ -6238,12 +6239,22 @@ export function skapaSpel(d) {
     const s = ui.visaMeny(`<div class="meny vuxen installningar" data-del="${menyDel}">
       <div class="fonster rubrik" style="${vlage(4, 3, 312, 22)}"><h2>INSTÄLLNINGAR</h2><small class="menyversion">${d.prov ? `<b class="prov">${ui.esc(d.prov)}</b> ` : ''}Ordstaven ${ui.esc(String(d.version))}</small><button type="button" class="menyval stang">◀ TILLBAKA</button></div>
       <div class="fonster delar" style="${vlage(4, 28, 98, 160)}">${delar.map(([id, namn], i) => `<button type="button" class="del ${id === menyDel ? 'vald' : ''}" data-del="${id}" style="top:calc(${i * (delar.length > 8 ? 16 : 18) - 1} * var(--vpx))"><img class="markor" src="${menyBild('markor') || ''}" alt="" draggable="false">${namn}</button>`).join('')}</div>
-      <div class="fonster innehall" style="${vlage(106, 28, 208, 160)}">${delar.map(([id, , html]) => `<section class="menydel" data-del="${id}"${id === menyDel ? '' : ' hidden'}>${html}</section>`).join('')}</div></div>`);
+      <div class="fonster innehall" style="${vlage(106, 28, 208, 160)}">${delar.map(([id, , html]) => `<section class="menydel" data-del="${id}"${id === menyDel ? '' : ' hidden'}>${html}</section>`).join('')}</div>
+      <div class="mer-under" style="${vlage(112, 170, 196, 12)}" aria-hidden="true" hidden><span class="mer-pil"></span></div></div>`);
+    // 194.5: texten klipps aldrig. Är delen högre än panelen, går den att rulla, och då syns en pil nere i panelen tills
+    // han har rullat till slutet, så att ingen rad ser ut att saknas (förklaringen under BÖRJA OM).
+    const panel = /** @type {HTMLElement} */ (s.querySelector('.fonster.innehall'));
+    const mer = /** @type {HTMLElement} */ (s.querySelector('.mer-under'));
+    const visaMer = () => { if (panel && mer) mer.hidden = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4; };
+    panel?.addEventListener('scroll', visaMer, { passive: true });
+    requestAnimationFrame(visaMer);
     s.querySelectorAll('.del').forEach((el) => el.addEventListener('click', () => {
       menyDel = /** @type {HTMLElement} */ (el).dataset.del || 'spelare';
       s.querySelector('.installningar')?.setAttribute('data-del', menyDel);
       s.querySelectorAll('.del').forEach((x) => x.classList.toggle('vald', x === el));
       s.querySelectorAll('.menydel').forEach((x) => { /** @type {HTMLElement} */ (x).hidden = /** @type {HTMLElement} */ (x).dataset.del !== menyDel; });
+      if (panel) panel.scrollTop = 0;
+      visaMer();
     }));
     s.querySelectorAll('.niva').forEach((el) => el.addEventListener('click', () => {
       // den vuxne sätter nivån för hand: det syns i loggen (14: utan raden gick det inte att se varför nivån ändrades)
@@ -6296,8 +6307,13 @@ export function skapaSpel(d) {
       oppnaMeny();
     }));
     s.querySelectorAll('.spelare-bort').forEach((el) => el.addEventListener('click', () => {
+      // 194.4: allt som tar bort en spelare eller hans framsteg ur sikte är rött och kräver två tryck, som BÖRJA OM
       const knapp = /** @type {HTMLElement} */ (el);
-      if (!knapp.classList.contains('redo')) { knapp.classList.add('redo'); knapp.textContent = 'Säker? Ta bort'; return; }
+      if (knapp.dataset.redo !== 'ja') {
+        knapp.dataset.redo = 'ja'; knapp.textContent = 'Tryck igen för att ta bort';
+        window.setTimeout(() => { if (knapp.isConnected) { delete knapp.dataset.redo; knapp.textContent = 'Ta bort'; } }, 4000);
+        return;
+      }
       const p = /** @type {HTMLElement} */ (el.closest('.spelare-rad')).dataset.plats || '';
       if (d.platser?.taBort(p)) logg.handelse('meny', 'plats borttagen ' + p);
       oppnaMeny();

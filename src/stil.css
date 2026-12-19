@@ -1358,6 +1358,14 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 /* 1.1 (183.7.6): raden för den vuxne när spelet inte har kunnat spara */
 .installningar .sparfel { color: #b3261e; margin: 0 0 6px; }
 .installningar .kopia-rad, .installningar .las-in-val label { display: block; }
+/* 194.5: TA TILLBAKA på en egen rad under kopians tid och kapitel */
+.installningar .kopia-rad { margin: 0 0 calc(3 * var(--vpx)); }
+.installningar .kopia-rad .kopia-vad { display: block; margin: 0 0 calc(1 * var(--vpx)); }
+/* 194.5: pilen nere i panelen när det finns mer att rulla till (gråbox: papperets mörka färg och en triangel) */
+.installningar .mer-under { position: absolute; display: flex; align-items: flex-end; justify-content: center; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(42, 30, 20, 0), rgba(42, 30, 20, 0.95)); }
+.installningar .mer-under[hidden] { display: none; }
+.installningar .mer-under .mer-pil { width: 0; height: 0; margin-bottom: calc(1 * var(--vpx)); border-left: calc(5 * var(--vpx)) solid transparent; border-right: calc(5 * var(--vpx)) solid transparent; border-top: calc(5 * var(--vpx)) solid #E8C868; }
 
 /* Provbygget (186.1): en röd snedremsa i hörnet som alltid syns, också i fullskärm och över menyerna */
 .prov-remsa { position: fixed; top: 34px; left: -54px; z-index: 20000; width: 250px; padding: 4px 0; transform: rotate(-35deg);

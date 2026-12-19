@@ -250,3 +250,55 @@ for (const [bredd, hojd, fonster] of FONSTER) {
     expect(allaFel, allaFel.join('\n')).toEqual([]);
   });
 }
+
+// 194.5: hela INSTÄLLNINGAR i varje fönster. Ingen text klipps: varje rad står inne i panelen i sidled och ryms på
+// höjden, och är en del högre än panelen syns pilen nere i panelen tills han har rullat till slutet, där den sista
+// raden står hel. Fyra spelare från 1.0 (påhittade namn), så att SPELARE och SPARFIL har innehåll.
+const fixtur = (n) => JSON.parse(readFileSync(new URL(`../fixturer/${n}.json`, import.meta.url), 'utf8'));
+for (const [bredd, hojd, fonster] of FONSTER) {
+  if (VAL && !VAL.includes(fonster)) continue;
+  test(`194.5: ingen text i INSTÄLLNINGAR klipps (${fonster}, ${bredd} × ${hojd})`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'mac-helskarm', 'fönstret ställs in av testet');
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: bredd, height: hojd });
+    await page.goto('./provbilder.html?utan');
+    await page.evaluate((l) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+    await page.goto('./?test');
+    await page.waitForFunction(() => window.__ORDSTAVEN?.spel.isRunning && !!document.querySelector('#skarm .startbord'));
+    await page.keyboard.press('Control+Shift+M');
+    await expect(page.locator('#vuxenmeny .installningar')).toBeVisible();
+    const fel = [];
+    for (const del of await page.locator('#vuxenmeny .del').evaluateAll((e) => e.map((x) => x.dataset.del))) {
+      await page.locator(`#vuxenmeny .del[data-del="${del}"]`).click();
+      const svar = await page.evaluate(async (del) => {
+        const ut = [];
+        const panel = document.querySelector('#vuxenmeny .fonster.innehall');
+        const mer = document.querySelector('#vuxenmeny .mer-under');
+        const p = panel.getBoundingClientRect(); const cs = getComputedStyle(panel);
+        const inre = { l: p.left + parseFloat(cs.borderLeftWidth), r: p.right - parseFloat(cs.borderRightWidth), t: p.top + parseFloat(cs.borderTopWidth), b: p.bottom - parseFloat(cs.borderBottomWidth) };
+        const text = [...panel.querySelectorAll(`.menydel[data-del="${del}"] :is(b, small, p, label, button, span, h3, li, strong)`)]
+          .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+        const vad = (e) => `${del}: "${e.textContent.trim().slice(0, 40)}"`;
+        for (const e of text) {
+          const r = e.getBoundingClientRect();
+          if (r.left < inre.l - 1 || r.right > inre.r + 1) ut.push(`${vad(e)} går ut i sidled`);
+          if (r.height > inre.b - inre.t + 1) ut.push(`${vad(e)} är högre än panelen`);
+          if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') ut.push(`${vad(e)} kapas`);
+        }
+        const rullar = panel.scrollHeight > panel.clientHeight + 4;
+        if (rullar && mer.hidden) ut.push(`${del}: delen rullar, men pilen syns inte`);
+        if (!rullar && !mer.hidden) ut.push(`${del}: pilen syns fast inget finns nedanför`);
+        // längst ned: den sista raden står hel inne i panelen, och pilen är borta
+        panel.scrollTop = panel.scrollHeight;
+        for (let i = 0; i < 20 && !mer.hidden; i++) await new Promise((k) => setTimeout(k, 25)); // rullningen kommer som en händelse
+        const sista = text.at(-1);
+        if (sista) { const r = sista.getBoundingClientRect(); if (r.bottom > inre.b + 1 || r.top < inre.t - 1) ut.push(`${vad(sista)} står inte hel när han har rullat till slutet`); }
+        if (!mer.hidden) ut.push(`${del}: pilen står kvar när han har rullat till slutet`);
+        panel.scrollTop = 0;
+        return ut;
+      }, del);
+      fel.push(...svar);
+    }
+    expect(fel, fel.join('\n')).toEqual([]);
+  });
+}

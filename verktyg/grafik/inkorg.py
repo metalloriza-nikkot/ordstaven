@@ -33,10 +33,16 @@ assets/palett.json skrivs som samma lista (en ny färg läggs bara in av Stil).
 Ljuden skrivs om med bara formatet och ljuddatan (inga INFO-fält). Råinspelningar läggs aldrig i inkorgen
 (beslut 25.2): bara ljud som är bearbetade så att rösten inte går att känna igen.
 
-Körning:  python3 -I verktyg/grafik/inkorg.py <inkorgsmappen> [--repo .] [--bara figurer/hjalte rum ...] [--prova]
+Jämförelsen (beslut 194.2): efter varje inläsning jämförs varje bild i leveransen med samma bild i repot (en egen fil,
+eller bilden med samma namn i atlaset), som en SHA-256 av bildens mått och pixlar (RGBA). Pixlarna och inte filens
+bytes, eftersom skriptet skriver om varje bild utan metadata. Listan över bilder som skiljer ska vara tom, annars
+stoppar skriptet. --jamfor gör bara jämförelsen och skriver ingenting.
+
+Körning:  python3 -I verktyg/grafik/inkorg.py <inkorgsmappen> [--repo .] [--bara figurer/hjalte rum ...] [--prova] [--jamfor]
 --bara tar bara med de mappar som börjar så (t.ex. figurer/hjalte, foremal/hus, rum). --prova skriver ingenting.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -48,6 +54,8 @@ from PIL import Image
 # Stils masterpalett (beslut 28.4): facit för alla färger i grafiken
 PALETT = Path('verktyg') / 'stil' / 'palett' / 'palett.json'
 NAMN = re.compile(r'^[a-z0-9]+(?:_[a-z0-9]+)*$')
+# mapparna med en bild per fil (assets/<mapp>/<namn>.png); ui/bok kom med lev190
+BILDMAPPAR = ('bildkort', 'sidovyer', 'karta', 'ui', 'ui/intro', 'ui/start', 'ui/meny', 'ui/bok')
 # Storlekar som koden räknar med (bredd, höjd) för bilder vars namn börjar så
 STORLEK = {'hjalte_ga_': (16, 24), 'stav_hand_': (16, 24), 'ryggsack_': (16, 24), 'taggkam_': (16, 24), 'unge1_ga_': (24, 24)}
 
@@ -239,15 +247,70 @@ def licenser(repo, fel):
             fel.append(f'{rel} saknar en rad i assets/LICENSER.md')
 
 
+def summa(im):
+    """SHA-256 av bildens mått och pixlar i RGBA (beslut 194.2)."""
+    im = im.convert('RGBA')
+    return hashlib.sha256(f'{im.width}x{im.height}:'.encode() + im.tobytes()).hexdigest()
+
+
+def jamfor(ink, repo, med):
+    """Varje bild i leveransen mot samma bild i repot efter inläsningen. Returnerar (antal, [skiljer])."""
+    par = []  # (leveransens fil, funktion som ger repots bild eller None)
+    def egen(ut):
+        return lambda: Image.open(ut) if ut.is_file() else None
+    def ur_atlas(mapp, namn):
+        def hamta():
+            js = mapp / f'{mapp.name}.json'
+            if not js.is_file():
+                return None
+            ram = json.loads(js.read_text())['frames'].get(namn)
+            if not ram:
+                return None
+            f = ram['frame']
+            return Image.open(mapp / f'{mapp.name}.png').convert('RGBA').crop((f['x'], f['y'], f['x'] + f['w'], f['y'] + f['h']))
+        return hamta
+    for typ, ut in (('figurer', 'sprites'), ('foremal', 'foremal')):
+        for mapp in sorted((ink / typ).glob('*/')):
+            if med(f'{typ}/{mapp.name}'):
+                for f in sorted(mapp.glob('*.png')):
+                    if not f.stem.endswith('_ark'):
+                        par.append((f, ur_atlas(repo / 'assets' / ut / mapp.name, f.stem)))
+    for mapp in BILDMAPPAR:
+        if med(mapp) and (ink / mapp).is_dir():
+            for f in sorted((ink / mapp).glob('*.png')):
+                if not f.stem.endswith('_ark'):
+                    par.append((f, egen(repo / 'assets' / mapp / f.name)))
+    for mapp in sorted((ink / 'rum').glob('*/')):
+        if med(f'rum/{mapp.name}'):
+            for f in sorted(mapp.glob('*.png')):
+                if not f.stem.endswith(('_ark', '_falt')):
+                    par.append((f, egen(repo / 'assets' / 'rum' / mapp.name / f.name)))
+    skiljer = []
+    for f, hamta in par:
+        r = hamta()
+        if r is None:
+            skiljer.append(f'{f}: finns inte i repot')
+        elif summa(Image.open(f)) != summa(r):
+            skiljer.append(f'{f}: pixlarna skiljer från repots')
+    return len(par), skiljer
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('inkorg', type=Path)
     a.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
     a.add_argument('--bara', nargs='*', default=None)
     a.add_argument('--prova', action='store_true')
+    a.add_argument('--jamfor', action='store_true', help='bara jämförelsen med repot (194.2), skriver ingenting')
     arg = a.parse_args()
     ink, repo, fel, alla = arg.inkorg, arg.repo, [], {}
     med = lambda p: arg.bara is None or any(p.startswith(b.rstrip('/')) for b in arg.bara)
+    if arg.jamfor:
+        antal, skiljer = jamfor(ink, repo, med)
+        for x in skiljer:
+            print('SKILJER:', x, file=sys.stderr)
+        print(f'Jämförelsen (194.2): {antal} bilder, {len(skiljer)} skiljer.')
+        sys.exit(1 if skiljer else 0)
     for mapp in sorted((ink / 'figurer').glob('*/')):
         if med(f'figurer/{mapp.name}') and (b := las_bilder(mapp, fel, alla)):
             skriv_atlas(b, repo / 'assets' / 'sprites' / mapp.name, mapp.name, arg.prova)
@@ -260,7 +323,7 @@ def main():
         if med(f'foremal/{mapp.name}') and (b := las_bilder(mapp, fel, alla)):
             skriv_atlas(b, repo / 'assets' / 'foremal' / mapp.name, mapp.name, arg.prova)
     # bildkorten och sidovyerna som egna bilder: bildkorten visas i textlagret, sidovyerna är hela skärmar
-    for mapp in ('bildkort', 'sidovyer', 'karta', 'ui', 'ui/intro', 'ui/start', 'ui/meny'):
+    for mapp in BILDMAPPAR:
         if not (med(mapp) and (ink / mapp).is_dir()):
             continue
         for namn, im in las_bilder(ink / mapp, fel, alla).items():
@@ -329,6 +392,10 @@ def main():
         p = sorted(tillatna)
         fil.write_text(json.dumps({'om': f'Masterpaletten (beslut 28.4), samma lista som {PALETT.as_posix()} (Stils). Skriven av verktyg/grafik/inkorg.py.', 'antal': len(p), 'tak_per_zon': master.get('tak_per_zon'), 'farger': p}, indent=1) + '\n')
         licenser(repo, fel)
+        # 194.2: varje bild i leveransen ska nu ha samma pixlar i repot
+        antal, skiljer = jamfor(ink, repo, med)
+        print(f'Jämförelsen (194.2): {antal} bilder, {len(skiljer)} skiljer.')
+        fel += skiljer
     for f in fel:
         print('FEL:', f, file=sys.stderr)
     sys.exit(1 if fel else 0)

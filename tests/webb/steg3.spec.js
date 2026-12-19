@@ -240,6 +240,18 @@ test('184.4.4: SPELARE har ett kort per spelare, med huvudet, namnet, kapitlet o
   // de andra har Spela och Ta bort
   await expect(kort.nth(1).locator('.spelare-valj')).toHaveCount(1);
   await expect(kort.nth(1).locator('.spelare-bort')).toHaveCount(1);
+  // 194.4: TA BORT är den röda knappen med två tryck, som BÖRJA OM. Det första trycket tar inte bort något
+  const bort = kort.nth(1).locator('.spelare-bort');
+  const plats = await kort.nth(1).getAttribute('data-plats');
+  const fore = await kort.count();
+  expect(await bort.evaluate((e) => [e.classList.contains('farlig'), getComputedStyle(e).color])).toEqual([true, 'rgb(248, 240, 208)']);
+  await tryck(page, `#vuxenmeny .spelarkort-meny[data-plats="${plats}"] .spelare-bort`);
+  await expect(bort).toHaveText(/tryck igen/i);
+  await expect(bort).toHaveAttribute('data-redo', 'ja');
+  expect(await kort.count()).toBe(fore);
+  await dump(page, 'installningar-ta-bort-igen');
+  await tryck(page, `#vuxenmeny .spelarkort-meny[data-plats="${plats}"] .spelare-bort`);
+  await expect(page.locator(`#vuxenmeny .menygrupp.spelare .spelarkort-meny[data-plats="${plats}"]`)).toHaveCount(0);
 });
 
 test('189.2: ?kapitel= gäller bara i testläget', async ({ page }) => {
