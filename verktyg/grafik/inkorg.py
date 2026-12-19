@@ -54,8 +54,8 @@ from PIL import Image
 # Stils masterpalett (beslut 28.4): facit för alla färger i grafiken
 PALETT = Path('verktyg') / 'stil' / 'palett' / 'palett.json'
 NAMN = re.compile(r'^[a-z0-9]+(?:_[a-z0-9]+)*$')
-# mapparna med en bild per fil (assets/<mapp>/<namn>.png); ui/bok kom med lev190
-BILDMAPPAR = ('bildkort', 'sidovyer', 'karta', 'ui', 'ui/intro', 'ui/start', 'ui/meny', 'ui/bok')
+# mapparna med en bild per fil (assets/<mapp>/<namn>.png); ui/bok kom med lev190, ui/ram, ui/laddning och ui/vrid med lev195
+BILDMAPPAR = ('bildkort', 'sidovyer', 'karta', 'ui', 'ui/intro', 'ui/start', 'ui/meny', 'ui/bok', 'ui/ram', 'ui/laddning', 'ui/vrid')
 # Storlekar som koden räknar med (bredd, höjd) för bilder vars namn börjar så
 STORLEK = {'hjalte_ga_': (16, 24), 'stav_hand_': (16, 24), 'ryggsack_': (16, 24), 'taggkam_': (16, 24), 'unge1_ga_': (24, 24)}
 

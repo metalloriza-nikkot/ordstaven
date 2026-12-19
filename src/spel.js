@@ -6100,8 +6100,9 @@ export function skapaSpel(d) {
       const vad = k.del === 'fore' ? `${slag} ${k.orsak}` : slag;
       // 189.2: kapitlets namn, PROLOGEN för kap-00
       const var_ = kapitelNamn(k.tillstand?.aventyr?.[AVENTYR]?.kapitelId);
-      // 194.5: knappen står på en egen rad under kopians tid och kapitel, som SPARA LOGGEN
-      return `<span class="kopia-rad" data-i="${i}"><small class="kopia-vad">${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka">Ta tillbaka</button></span>`;
+      // 194.5: knappen står på en egen rad under kopians tid och kapitel, som SPARA LOGGEN. 195.3: den är röd och kräver
+      // två tryck, eftersom kopian ersätter det som står nu
+      return `<span class="kopia-rad" data-i="${i}"><small class="kopia-vad">${ui.esc(nar(k.tid))} · ${ui.esc(vad)}${var_ ? ' · ' + ui.esc(var_) : ''}</small><button type="button" class="menyval kopia-tillbaka farlig">Ta tillbaka</button></span>`;
     };
     return `${sparfelRad()}<div class="menygrupp sparfil"><b>Säkerhetskopian:</b> <button type="button" class="menyval spara-fil">Spara säkerhetskopian</button><button type="button" class="menyval las-fil">Läs in en fil</button><input type="file" class="las-fil-val" accept=".json,application/json" hidden>
         <small>Säkerhetskopian har alla spelare på enheten, också namnen. Lägg den bara på ett privat ställe. En sparfil från 1.0 går också att läsa in.</small><span class="sparfil-svar" role="status"></span>
@@ -6399,7 +6400,11 @@ export function skapaSpel(d) {
       try { rost.tyst(); spelaMusik(null); } catch (e) { /* ok */ }
       const el = document.createElement('div');
       el.className = 'inaktuell krasch';
-      el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`;
+      // 195.4: spelets ▶ (skrivbordets mässing), annars gråboxens knapp
+      const pil = startBild('pil');
+      el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div>${pil
+        ? `<button type="button" class="krasch-spela fortsatt" aria-label="Fortsätt"><img src="${pil}" alt="" draggable="false"></button>`
+        : '<button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button>'}</div>`;
       document.body.appendChild(el);
       el.querySelector('.fortsatt')?.addEventListener('click', () => { const u = new URL(location.href); u.searchParams.delete('ny'); location.href = u.toString(); }, { once: true });
     },

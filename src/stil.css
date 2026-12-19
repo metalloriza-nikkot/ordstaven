@@ -97,7 +97,7 @@ html, body {
     display: flex;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 30; /* över laddningsbilden och allt annat */
     align-items: center;
     justify-content: center;
     background: var(--ram);
@@ -1409,3 +1409,39 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 /* 184.4.10: felbilden. Kraschar spelet visas den sovande ungen och ▶, som laddar den senaste sparningen. Ingen text
    för barnet. Gråbox: sovskärmens bild och knapp. */
 .krasch .inaktuell-ruta small { display: none; }
+
+/* lev195: Stils läder i nio delar med kanten 8. Kanterna upprepas och sträcks inte (sömmen har perioden 4), och mitten
+   är enfärgad (#3a2414). Listen under statusraden upprepas i sidled. */
+.ram-bild.text-under #remsa-lader { background: none; box-shadow: none; border: calc(8 * var(--vpx)) solid transparent;
+  border-image: var(--remsa-lader) 8 fill / calc(8 * var(--vpx)) round; image-rendering: pixelated; }
+.ram-bild.text-under #remsa-lader::before, .ram-bild #remsa-lader .horn { display: none; }
+.ram-bild #statuslist { border: 0; background: var(--statuslist) left bottom / calc(8 * var(--vpx, 2px)) calc(4 * var(--vpx, 2px)) repeat-x, #3a2414; image-rendering: pixelated; }
+
+/* lev195: laddningsbilden med Stils bilder. Den står i HTML före spelets ritning, så ungen går i 8 bilder i
+   sekunden (195.4). Fyra bilder i tur och ordning, och tre fotavtryck som tänds ett i taget. */
+#laddning .laddning-ram.med-bild { border: 0; background: none; box-shadow: none; }
+#laddning .laddning-ram > img { position: absolute; image-rendering: pixelated; }
+#laddning .laddning-ram > img.ram { left: 0; top: 0; width: calc(96 * var(--lpx)); height: calc(48 * var(--lpx)); }
+#laddning .laddning-ram > img.unge { left: calc(56 * var(--lpx)); top: calc(10 * var(--lpx)); width: calc(24 * var(--lpx)); height: calc(24 * var(--lpx)); opacity: 0; animation: laddning-bild .5s steps(1) infinite; }
+#laddning .laddning-ram > img.unge.u2 { animation-delay: .125s; } #laddning .laddning-ram > img.unge.u3 { animation-delay: .25s; } #laddning .laddning-ram > img.unge.u4 { animation-delay: .375s; }
+#laddning .laddning-ram > img.steg { top: calc(30 * var(--lpx)); width: calc(6 * var(--lpx)); height: calc(4 * var(--lpx)); opacity: 0; animation: laddning-steg 2.4s steps(1) infinite; }
+#laddning .laddning-ram > img.steg.s1 { left: calc(14 * var(--lpx)); } #laddning .laddning-ram > img.steg.s2 { left: calc(28 * var(--lpx)); animation-delay: .6s; } #laddning .laddning-ram > img.steg.s3 { left: calc(42 * var(--lpx)); animation-delay: 1.2s; }
+@keyframes laddning-bild { 0% { opacity: 1; } 25% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #laddning .laddning-ram > img.unge { animation: none; } #laddning .laddning-ram > img.unge.u1, #laddning .laddning-ram > img.steg { opacity: 1; } }
+
+/* lev195: plattan som vrids, fyra bilder (64 × 64) i hela steg. Stående står en stund, sedan två bilder på väg, och
+   liggande står längst. 2,5 s ett varv. */
+#vrid .vrid-bilder { position: relative; width: calc(64 * var(--vridpx, 4px)); height: calc(64 * var(--vridpx, 4px)); }
+#vrid .vrid-bilder img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; }
+#vrid .vrid-bilder img.v1 { animation: vrid-1 2.5s steps(1) infinite; } #vrid .vrid-bilder img.v2 { animation: vrid-2 2.5s steps(1) infinite; }
+#vrid .vrid-bilder img.v3 { animation: vrid-3 2.5s steps(1) infinite; } #vrid .vrid-bilder img.v4 { animation: vrid-4 2.5s steps(1) infinite; }
+@keyframes vrid-1 { 0% { opacity: 1; } 32% { opacity: 0; } }
+@keyframes vrid-2 { 0% { opacity: 0; } 32% { opacity: 1; } 42% { opacity: 0; } }
+@keyframes vrid-3 { 0% { opacity: 0; } 42% { opacity: 1; } 52% { opacity: 0; } }
+@keyframes vrid-4 { 0% { opacity: 0; } 52% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #vrid .vrid-bilder img { animation: none; } #vrid .vrid-bilder img.v4 { opacity: 1; } }
+
+/* 195.4: felbilden har spelets ▶ (skrivbordets mässing, 32 × 32), inte rutan i CSS */
+.krasch .krasch-spela { width: calc(32 * var(--vpx, 4px)); height: calc(32 * var(--vpx, 4px)); padding: 0; border: 0; background: none; cursor: pointer; }
+.krasch .krasch-spela img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.krasch .krasch-spela:active { translate: 0 var(--vpx, 4px); }

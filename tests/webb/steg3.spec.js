@@ -199,6 +199,8 @@ test('184.4.4: INSTÄLLNINGAR har knappar i mässing och versaler, och den farli
   expect(rod.bild).toMatch(/^url\(/);
   expect(rod.bild).not.toBe(massing);
   expect(rod.farg).toBe('rgb(248, 240, 208)');
+  // 195.3: TA TILLBAKA är också röd, eftersom kopian ersätter det som står nu
+  for (const k of await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .kopia-tillbaka').all()) expect(await k.evaluate((e) => e.classList.contains('farlig'))).toBe(true);
   // kopiorna visar kapitlets namn (PROLOGEN för kap-00), inte id:t
   const kopior = await page.locator('#vuxenmeny .kopia-rad small').allTextContents();
   expect(kopior.length).toBeGreaterThan(0);

@@ -108,10 +108,16 @@
   <div id="remsa-lader" aria-hidden="true"><i class="horn vo"></i><i class="horn ho"></i><i class="horn vu"></i><i class="horn hu"></i></div>
   <div id="statuslist" aria-hidden="true"></div>
   <!-- 184.4.7: laddningsbilden, tills spelet är igång. En ram där ungen går och lämnar tre steg i sanden (gråbox) -->
-  <div id="laddning" aria-hidden="true"><div class="laddning-ram"><i class="laddning-unge"></i><i class="laddning-steg s1"></i><i class="laddning-steg s2"></i><i class="laddning-steg s3"></i></div></div>
+  <div id="laddning" aria-hidden="true"><div class="laddning-ram med-bild"><img class="ram" src="./assets/ui/laddning/laddning_ram.png" alt=""><img class="steg s1" src="./assets/ui/laddning/laddning_steg.png" alt=""><img class="steg s2" src="./assets/ui/laddning/laddning_steg.png" alt=""><img class="steg s3" src="./assets/ui/laddning/laddning_steg.png" alt=""><img class="unge u1" src="./assets/ui/laddning/laddning_unge_01.png" alt=""><img class="unge u2" src="./assets/ui/laddning/laddning_unge_02.png" alt=""><img class="unge u3" src="./assets/ui/laddning/laddning_unge_03.png" alt=""><img class="unge u4" src="./assets/ui/laddning/laddning_unge_04.png" alt=""></div></div>
   <script>
     // laddningsbildens pixel i hela CSS-punkter, som spelets skala (heltal), innan spelets kod har laddats
-    document.documentElement.style.setProperty('--lpx', Math.max(1, Math.floor(Math.min(innerWidth / 320, innerHeight / 192))) + 'px');
+    // och plattan som vrids (64 × 64) i hela punkter, ungefär 40 % av skärmens kortaste sida
+    (function skala() {
+      var r = document.documentElement.style;
+      r.setProperty('--lpx', Math.max(1, Math.floor(Math.min(innerWidth / 320, innerHeight / 192))) + 'px');
+      r.setProperty('--vridpx', Math.max(2, Math.floor(Math.min(innerWidth, innerHeight) * 0.4 / 64)) + 'px');
+      addEventListener('resize', skala, { once: true });
+    })();
   </script>
   <div id="ram">
     <div id="varld"></div>
@@ -119,22 +125,8 @@
   </div>
   <!-- Stående läge på pekskärm: en bild, ingen text att läsa -->
   <div id="vrid" aria-hidden="true">
-    <!-- En platta med spelet på skärmen vrids från stående till liggande, om och om igen. -->
-    <svg viewBox="0 0 240 240" width="240" height="240">
-      <g transform="translate(120 128)">
-        <g>
-          <rect x="-44" y="-66" width="88" height="132" rx="12" fill="#1a120e" stroke="#F5ECD7" stroke-width="6"/>
-          <rect x="-34" y="-54" width="68" height="108" fill="#8c8a86"/>
-          <rect x="-6" y="-2" width="12" height="18" fill="#c0563a"/>
-          <rect x="-6" y="-2" width="12" height="5" fill="#e08a6c"/>
-          <animateTransform attributeName="transform" type="rotate" values="0;0;90;90;0"
-            keyTimes="0;0.25;0.5;0.85;1" dur="3.2s" repeatCount="indefinite" calcMode="spline"
-            keySplines="0 0 1 1;0.4 0 0.2 1;0 0 1 1;0.4 0 0.2 1"/>
-        </g>
-      </g>
-      <path d="M150 30 A 92 92 0 0 1 214 104" fill="none" stroke="#F2C14E" stroke-width="10" stroke-linecap="round"/>
-      <path d="M196 98 L214 108 L222 88" fill="none" stroke="#F2C14E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <!-- Stils platta (lev195) vrids från stående till liggande, om och om igen, i fyra bilder. -->
+    <div class="vrid-bilder"><img class="v1" src="./assets/ui/vrid/vrid_01.png" alt=""><img class="v2" src="./assets/ui/vrid/vrid_02.png" alt=""><img class="v3" src="./assets/ui/vrid/vrid_03.png" alt=""><img class="v4" src="./assets/ui/vrid/vrid_04.png" alt=""></div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

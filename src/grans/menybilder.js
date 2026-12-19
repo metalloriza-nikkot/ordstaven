@@ -17,6 +17,11 @@ const BOK = /** @type {Record<string, string>} */ (Object.fromEntries(Object.ent
 /** En bild ur ui/bok/ som URL, eller null. @param {string} namn */
 export const bokBild = (namn) => BOK[namn] ?? null;
 
+// 1.1 (lev195): remsans läder och listen under statusraden
+const RAM = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(
+  /** @type {Record<string, string>} */ (import.meta.glob('../../assets/ui/ram/*.png', { query: '?url', import: 'default', eager: true })),
+).map(([fil, url]) => [/** @type {string} */ (fil.split('/').pop()).replace(/\.png$/, ''), url])));
+
 /**
  * Läge och storlek i världens pixlar som inline-stil. @param {number} x @param {number} y @param {number} [b] @param {number} [h]
  */
@@ -41,4 +46,6 @@ export function satt9slice(rot) {
   for (const [n, u] of nya) if (u) rot.style.setProperty(`--${n.replaceAll('_', '-')}`, `url("${u}")`);
   rot.classList.toggle('massing-bild', !!(menyBild('knapp_massing') && menyBild('knapp_farlig') && menyBild('knapp_farlig_igen')));
   rot.classList.toggle('sidpil-bild', !!(bokBild('sidpil_bak') && bokBild('sidpil_fram')));
+  for (const n of ['remsa_lader', 'statuslist']) if (RAM[n]) rot.style.setProperty(`--${n.replaceAll('_', '-')}`, `url("${RAM[n]}")`);
+  rot.classList.toggle('ram-bild', !!(RAM.remsa_lader && RAM.statuslist));
 }

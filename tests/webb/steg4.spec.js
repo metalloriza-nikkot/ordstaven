@@ -25,7 +25,14 @@ test('184.4.7: laddningsbilden står i ramen tills spelet är igång, och tonar 
   await expect(ladd).toBeVisible();
   // ingen vit eller tom skärm: ramen, ungen och stegen står där
   await expect(ladd.locator('.laddning-ram')).toBeVisible();
-  await expect(ladd.locator('.laddning-unge')).toBeVisible();
+  // lev195: Stils ram och ungens fyra gångbilder. Laddningen står i HTML före spelets ritning, så golvdatorns gräns på
+  // fyra byten i sekunden gäller inte, och ungen går i 8 bilder i sekunden (195.4)
+  await expect(ladd.locator('img.ram')).toBeVisible();
+  expect(await ladd.locator('img.unge').count()).toBe(4);
+  expect(await ladd.locator('img.steg').count()).toBe(3);
+  const varv = await ladd.locator('img.unge').first().evaluate((e) => parseFloat(getComputedStyle(e).animationDuration));
+  expect(4 / varv).toBe(8);
+  expect(await page.evaluate(() => !!window.__ORDSTAVEN)).toBe(false); // spelets kod har inte kommit än
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#laddning')).backgroundColor)).not.toBe('rgb(255, 255, 255)');
   await page.waitForTimeout(1200);
   await dump(page, 'laddningen');
@@ -53,6 +60,10 @@ test('184.4.1: remsan under spelytan är läder med söm och hörn, inte ett sva
   expect(Math.abs(m.hojd - m.remsa)).toBeLessThan(1);
   expect(m.farg).not.toBe('rgb(0, 0, 0)');
   expect(m.horn).toBe(4);
+  // lev195: Stils läder i nio delar, där kanterna upprepas och inte sträcks (sömmen har perioden 4)
+  const kant = await lader.evaluate((e) => ({ bild: getComputedStyle(e).borderImageSource, upprepas: getComputedStyle(e).borderImageRepeat }));
+  expect(kant.bild).toMatch(/^url\(/);
+  expect(kant.upprepas).toBe('round');
   // läsplattan står ovanpå lädret och går att trycka på
   await page.waitForTimeout(1500);
   await dump(page, 'remsans-lader');
@@ -66,6 +77,7 @@ test('184.4.10: kraschar spelet, visas den sovande ungen och ▶ utan text, och 
   const krasch = page.locator('.krasch');
   await expect(krasch).toBeVisible();
   await expect(krasch.locator('.fortsatt')).toBeVisible();
+  await expect(krasch.locator('.fortsatt img')).toBeVisible(); // 195.4: spelets ▶, inte rutan i CSS
   expect((await krasch.innerText()).replace(/▶/g, '').trim()).toBe('');
   await dump(page, 'felbilden');
   await krasch.locator('.fortsatt').click();
@@ -84,6 +96,7 @@ test('184.4.9: iPaden i stående visar plattan som vrids, utan text', async ({ b
   test.skip(!coarse, 'webbläsaren säger inte att pekaren är grov');
   await expect(page.locator('#vrid')).toBeVisible();
   expect((await page.locator('#vrid').innerText()).trim()).toBe('');
+  expect(await page.locator('#vrid .vrid-bilder img').count()).toBe(4); // lev195
   await page.screenshot({ path: `${DUMP}/plattan-som-vrids-ipad-staende.png` }).catch(() => {});
   await ctx.close();
 });
