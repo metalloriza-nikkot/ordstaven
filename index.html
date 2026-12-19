@@ -104,6 +104,15 @@
   </script>
 </head>
 <body>
+  <!-- 184.4.1: läderramen runt remsan under spelytan, och listen under statusraden på iPad (gråbox, Stil målar) -->
+  <div id="remsa-lader" aria-hidden="true"><i class="horn vo"></i><i class="horn ho"></i><i class="horn vu"></i><i class="horn hu"></i></div>
+  <div id="statuslist" aria-hidden="true"></div>
+  <!-- 184.4.7: laddningsbilden, tills spelet är igång. En ram där ungen går och lämnar tre steg i sanden (gråbox) -->
+  <div id="laddning" aria-hidden="true"><div class="laddning-ram"><i class="laddning-unge"></i><i class="laddning-steg s1"></i><i class="laddning-steg s2"></i><i class="laddning-steg s3"></i></div></div>
+  <script>
+    // laddningsbildens pixel i hela CSS-punkter, som spelets skala (heltal), innan spelets kod har laddats
+    document.documentElement.style.setProperty('--lpx', Math.max(1, Math.floor(Math.min(innerWidth / 320, innerHeight / 192))) + 'px');
+  </script>
   <div id="ram">
     <div id="varld"></div>
     <div id="textlager"></div>

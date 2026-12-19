@@ -316,7 +316,19 @@ const tillCanvas = (/** @type {string} */ varfor) => {
 const startVakt = window.setTimeout(() => tillCanvas('rummet kom inte igång med WebGL på 12 s'), provStartfel ? 1500 : 12000);
 const startFel = (/** @type {ErrorEvent} */ e) => tillCanvas('fel när spelet startade med WebGL (' + (e.message || 'okänt') + ')');
 if (!canvasLage) window.addEventListener('error', startFel);
-redo.then(() => { startKlar = true; window.clearTimeout(startVakt); window.removeEventListener('error', startFel); spelet.spela(); });
+redo.then(() => {
+  startKlar = true; window.clearTimeout(startVakt); window.removeEventListener('error', startFel); spelet.spela();
+  // 184.4.7: laddningsbilden tonar bort när spelet är igång
+  document.documentElement.classList.add('spel-igang');
+  // 184.4.10: ett fel i spelets egen kod efter starten ger den sovande ungen och ▶, aldrig en vit eller frusen skärm.
+  // Fel från annat (tillägg i webbläsaren, ResizeObserver) räknas inte. ?provkrasch låtsas att spelet kraschar.
+  window.addEventListener('error', (e) => {
+    const fil = String(e.filename || '');
+    if (/ResizeObserver/.test(e.message || '') || (fil && !fil.startsWith(location.origin))) return;
+    spelet.krasch(e.message || 'okänt fel');
+  });
+  if (parametrar.has('provkrasch') && iTestlage) window.setTimeout(() => spelet.krasch('provkrasch'), 300);
+});
 
 // Krokar för testerna (läser tillstånd, ändrar inget).
 /** @type {any} */ (window).__ORDSTAVEN = {

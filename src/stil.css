@@ -1372,3 +1372,40 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
   background: #b3261e; color: #fff; font: 700 11px/1.2 Lexend, sans-serif; letter-spacing: 0.06em; text-align: center;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); pointer-events: none; }
 .installningar .menyversion .prov { color: #ff8a80; }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Steg 4 (184.4), gråbox till Stil. Måtten står i världens pixlar (--vpx) och är de Stil målar efter.
+   ------------------------------------------------------------------------------------------------------------------ */
+/* 184.4.1: remsan under spelytan är läder, inte ett svart fält. Nio delar med kanten 8 (söm och mässingshörn), som
+   sträcks över remsans bredd och höjd. Gråbox: mörkt läder, en streckad söm och fyra hörn i mässing (8 × 8). */
+#remsa-lader { display: none; }
+.text-under #remsa-lader { display: block; position: fixed; z-index: 0; pointer-events: none; box-sizing: border-box;
+  left: var(--rum-vanster); top: calc(var(--rum-topp) + var(--rum-hojd)); width: var(--rum-bredd); height: var(--remsa);
+  background: #2E1D14; border: calc(3 * var(--vpx)) solid #1C120C; box-shadow: inset 0 0 0 var(--vpx) #4A3020; }
+.text-under #remsa-lader::before { content: ''; position: absolute; inset: calc(2 * var(--vpx)); border: var(--vpx) dashed #8A6A40; }
+#remsa-lader .horn { position: absolute; width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); background: #C8A040; box-shadow: inset calc(-1 * var(--vpx)) calc(-1 * var(--vpx)) 0 #7A5A20; }
+#remsa-lader .horn.vo { left: calc(-3 * var(--vpx)); top: calc(-3 * var(--vpx)); } #remsa-lader .horn.ho { right: calc(-3 * var(--vpx)); top: calc(-3 * var(--vpx)); }
+#remsa-lader .horn.vu { left: calc(-3 * var(--vpx)); bottom: calc(-3 * var(--vpx)); } #remsa-lader .horn.hu { right: calc(-3 * var(--vpx)); bottom: calc(-3 * var(--vpx)); }
+/* 184.4.1 och 184.2: på iPad från hemskärmen står ramen under statusraden. Statusraden får läder och en list i
+   mässing under sig (Stil: en list 4 px hög som upprepas i sidled). Gråbox: läder och en list på 2 punkter. */
+#statuslist { position: fixed; z-index: 1; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); pointer-events: none;
+  background: #2E1D14; border-bottom: min(2px, env(safe-area-inset-top, 0px)) solid #C8A040; }
+@supports not (top: env(safe-area-inset-top)) { #statuslist { display: none; } }
+
+/* 184.4.7: laddningsbilden. En ram 96 × 48 med sand, där ungen (24 × 24, fyra bilder på stället) går och lämnar tre
+   steg (6 × 4) bakom sig, ett i taget. Den står i mitten tills spelet är igång. --lpx är en pixel i hela punkter. */
+#laddning { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #140F0C; pointer-events: none; transition: opacity .2s; }
+.spel-igang #laddning { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+#laddning .laddning-ram { position: relative; width: calc(96 * var(--lpx)); height: calc(48 * var(--lpx)); box-sizing: border-box;
+  border: calc(4 * var(--lpx)) solid #5A3A22; background: #D8BC84; box-shadow: inset 0 0 0 var(--lpx) #2E1D14, 0 0 0 var(--lpx) #2E1D14; image-rendering: pixelated; }
+#laddning .laddning-unge { position: absolute; left: calc(56 * var(--lpx)); top: calc(10 * var(--lpx)); width: calc(24 * var(--lpx)); height: calc(24 * var(--lpx));
+  background: #6A9A3A; border-radius: calc(8 * var(--lpx)) calc(8 * var(--lpx)) calc(4 * var(--lpx)) calc(4 * var(--lpx)); animation: laddning-gar .5s steps(2) infinite; }
+#laddning .laddning-steg { position: absolute; top: calc(30 * var(--lpx)); width: calc(6 * var(--lpx)); height: calc(4 * var(--lpx)); background: #9A7A48; border-radius: 50%; opacity: 0; animation: laddning-steg 2.4s steps(1) infinite; }
+#laddning .laddning-steg.s1 { left: calc(14 * var(--lpx)); } #laddning .laddning-steg.s2 { left: calc(28 * var(--lpx)); animation-delay: .6s; } #laddning .laddning-steg.s3 { left: calc(42 * var(--lpx)); animation-delay: 1.2s; }
+@keyframes laddning-gar { 50% { translate: 0 calc(-1 * var(--lpx)); } }
+@keyframes laddning-steg { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #laddning .laddning-unge, #laddning .laddning-steg { animation: none; opacity: 1; } }
+
+/* 184.4.10: felbilden. Kraschar spelet visas den sovande ungen och ▶, som laddar den senaste sparningen. Ingen text
+   för barnet. Gråbox: sovskärmens bild och knapp. */
+.krasch .inaktuell-ruta small { display: none; }

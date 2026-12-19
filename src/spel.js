@@ -6388,6 +6388,21 @@ export function skapaSpel(d) {
       // utan ?ny (testläget), som annars börjar om
       el.querySelector('.fortsatt')?.addEventListener('click', () => { logg.spara?.(true); const u = new URL(location.href); u.searchParams.delete('ny'); location.href = u.toString(); }, { once: true });
     },
+    /**
+     * 184.4.10: spelet har kraschat. Den sovande ungen och ▶, som laddar om från den senaste sparningen. Ingen text
+     * för barnet, och inget sparas: sparningen från förra steget gäller. @param {string} vad felet, till loggen
+     */
+    krasch(vad) {
+      if (document.querySelector('.krasch')) return;
+      logg.handelse('fel', 'spelet kraschade: sovande ungen och ▶', { fel: String(vad).slice(0, 200) });
+      try { logg.spara?.(true); } catch (e) { /* ok */ }
+      try { rost.tyst(); spelaMusik(null); } catch (e) { /* ok */ }
+      const el = document.createElement('div');
+      el.className = 'inaktuell krasch';
+      el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div><button type="button" class="knapp stor fortsatt" aria-label="Fortsätt">▶</button></div>`;
+      document.body.appendChild(el);
+      el.querySelector('.fortsatt')?.addEventListener('click', () => { const u = new URL(location.href); u.searchParams.delete('ny'); location.href = u.toString(); }, { once: true });
+    },
     get variant() { return aktuellVariant; },
     /** Öppna en skylt i rummet på läsplattan, som när han går dit (testet för text som kapas, 79.2). @param {string} id */
     lasSkylt(id) { const sk = skyltarIRummet().find((x) => x.id === id); if (sk) lasSkyltText(sk); return !!sk; },
