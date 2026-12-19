@@ -141,7 +141,15 @@ export function skapaMenynav({ inmatning, ljud, logg, handBild = () => null }) {
   }
   // ett tryck med fingret eller musen, eller musen som rör sig, gömmer handen och visar muspekaren igen
   window.addEventListener('pointerdown', () => sattTangentlage(false), true);
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) sattTangentlage(false); }, true);
+  // Musen gömmer handen när den verkligen flyttas. Läget jämförs med förra gången: webbläsaren skickar pointermove
+  // också när sidan ritas om under en stilla mus, och movementX är 0 i Safari i fler fall än i Chrome
+  let musVar = /** @type {{ x: number, y: number } | null} */ (null);
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const flyttad = musVar && (Math.abs(e.clientX - musVar.x) > 2 || Math.abs(e.clientY - musVar.y) > 2);
+    musVar = { x: e.clientX, y: e.clientY };
+    if (flyttad || e.movementX || e.movementY) sattTangentlage(false);
+  }, true);
   window.addEventListener('resize', () => requestAnimationFrame(visaHand));
   // ett lager som stängs (pausarket, INSTÄLLNINGAR) tar handen med sig: medan handen syns prövas det fyra gånger i sekunden
   window.setInterval(() => { if (!hand.hidden) visaHand(); }, 250);

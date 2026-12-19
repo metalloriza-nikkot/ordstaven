@@ -190,7 +190,7 @@ test('pausknappen finns från början av prologen (183.4.2), och SOV där tonar 
   // hur länge sparsymbolen står, mätt i sidan
   await page.evaluate(() => {
     const w = /** @type {any} */ (window); w.__sym = {};
-    new MutationObserver(() => { const f = !!document.querySelector('.sparsymbol'); if (f && !w.__sym.in) w.__sym.in = performance.now(); if (!f && w.__sym.in && !w.__sym.ut) w.__sym.ut = performance.now(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { const el = document.querySelector('.sparsymbol'), f = !!el; if (f && !w.__sym.in) { w.__sym.in = performance.now(); w.__sym.ruta = el.getBoundingClientRect().toJSON(); } if (!f && w.__sym.in && !w.__sym.ut) w.__sym.ut = performance.now(); }).observe(document.body, { childList: true, subtree: true });
   });
   await tryck(page, '#pausmeny .paus-val[data-val="sluta_for_idag"]');
   // Farfars repliker, och sedan sparsymbolen nere till höger medan bilden tonar
@@ -202,7 +202,8 @@ test('pausknappen finns från början av prologen (183.4.2), och SOV där tonar 
   // närbilden till Stil är ett utsnitt: symbolen kan ha tonat bort i en långsam webbläsare, och bilden ska inte fälla testet
   const ruta = await page.locator('.sparsymbol').boundingBox().catch(() => null);
   if (ruta) await page.screenshot({ path: `${DUMP}/sparsymbolen-nara-${test.info().project.name}.png`, clip: ruta }).catch(() => {});
-  const sym = await page.locator('.sparsymbol').boundingBox();
+  // läget mäts i sidan när symbolen kommer: i en långsam webbläsare kan den ha tonat bort innan testet hinner fråga
+  const sym = await page.evaluate(() => /** @type {any} */ (window).__sym.ruta);
   const varld = await page.locator('#varld').boundingBox();
   expect(sym.x).toBeGreaterThan(varld.x + varld.width / 2);
   expect(sym.y).toBeGreaterThan(varld.y + varld.height / 2);

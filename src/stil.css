@@ -1466,5 +1466,7 @@ html.tangentlage, html.tangentlage * { cursor: none !important; }
 /* 184.4.12: på Mac visar en knapp att den går att klicka på när musen är över den: den lyfter en spelpixel (inget filter,
    golvdatorn ritar utan grafikkort) */
 @media (hover: hover) and (pointer: fine) {
-  html:not(.tangentlage) :is(.paus-val, .paus-stang, .klart-blad, .start-knapp, .spelarkort, .tom-plats, .namnskylt, .ps-skylt, .installningar .menyval, .installningar .del, .kugg, #hud button, .plattan .vidare):hover { cursor: pointer; translate: 0 calc(-1 * var(--vpx)); }
+  html:not(.tangentlage) :where(.paus-val, .paus-stang, .klart-blad, .start-knapp, .spelarkort, .tom-plats, .namnskylt, .ps-skylt, .installningar .menyval, .installningar .del, .kugg, #hud button, .plattan .vidare):hover { cursor: pointer; translate: 0 calc(-1 * var(--vpx)); }
+  /* det som redan är valt (fliken som sitter ihop med sidan, delen i INSTÄLLNINGAR) lyfter inte */
+  html:not(.tangentlage) :where(.paus-val, .installningar .del).vald:hover { translate: none; } /* :where: listan får ingen vikt (#hud button gav ID-vikt) */
 }
