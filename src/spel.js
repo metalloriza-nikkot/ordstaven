@@ -5612,7 +5612,10 @@ export function skapaSpel(d) {
       ritaPaus('garderoben');
     }));
   }
-  function stangPaus() { provaKlart = null; rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik(); }
+  function stangPaus() {
+    provaKlart = null; rost.tyst(); ui.doljPausmeny(); fortsatt('pausmeny'); spelaPlatsensMusik();
+    if (villeHelskarm) begarHelskarm('▶ i pausarket'); // 184.2: ▶ ber om helskärm igen (ett tryck eller Enter är en gest)
+  }
   ui.$('#hud-paus').addEventListener('click', () => { if (pausad || !ui.plattan.hidden) return; ljud.spela('klick'); oppnaPaus(); });
   // 168.4.1: ett tryck på den nedtonade världen runt arket fortsätter spelet, som ▶
   ui.$('#pausmeny').addEventListener('click', (e) => { if (e.target === e.currentTarget && !ui.$('#pausmeny').hidden) { ljud.spela('klick'); stangPaus(); } });
@@ -6103,6 +6106,33 @@ export function skapaSpel(d) {
       logg.handelse('inställning', helskarmNu() ? 'helskärm' : 'inte helskärm');
     } catch (e) { logg.handelse('inställning', 'helskärm gick inte', String(e)); }
   }
+  // 184.2: på datorn går spelet till helskärm vid första trycket (aldrig med Keyboard Lock). Lämnar han helskärmen
+  // (Esc i Chrome, som sidan aldrig får som tangent) öppnas pausarket av `fullscreenchange`, och ▶ i arket ber om
+  // helskärm igen. Den vuxne kan stänga av det i SKÄRM. Inte på pekskärm (iPaden visar spelet från hemskärmen utan
+  // ramar), och inte i testläget utom med ?helskarm.
+  const pekskarm = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const helskarmAuto = () => inst.helskarmStart !== false && helskarmKan() && !pekskarm()
+    && (!d.testlage || new URLSearchParams(location.search).has('helskarm'));
+  let villeHelskarm = false;
+  async function begarHelskarm(/** @type {string} */ varfor) {
+    if (!helskarmAuto() || helskarmNu()) return;
+    const el = /** @type {any} */ (document.documentElement);
+    try { await (el.requestFullscreen?.({ navigationUI: 'hide' }) ?? el.webkitRequestFullscreen?.()); villeHelskarm = true; logg.handelse('skärm', 'helskärm', { varfor }); }
+    catch (e) { logg.handelse('skärm', 'helskärm gick inte', { varfor, fel: String(e) }); }
+  }
+  const forstaTrycket = (/** @type {Event} */ e) => {
+    if (/** @type {KeyboardEvent} */ (e).ctrlKey || /** @type {KeyboardEvent} */ (e).metaKey) return; // Ctrl+Skift+M öppnar INSTÄLLNINGAR
+    window.removeEventListener('pointerdown', forstaTrycket, true); window.removeEventListener('keydown', forstaTrycket, true);
+    begarHelskarm('första trycket');
+  };
+  window.addEventListener('pointerdown', forstaTrycket, true);
+  window.addEventListener('keydown', forstaTrycket, true);
+  document.addEventListener(fs.fullscreenElement !== undefined ? 'fullscreenchange' : 'webkitfullscreenchange', () => {
+    if (helskarmNu()) return;
+    logg.handelse('skärm', 'lämnade helskärm');
+    // han lämnade helskärmen: spelet pausar. Inte på skrivbordet eller i INSTÄLLNINGAR, där inget går
+    if (villeHelskarm && iSpelet && ui.$('#pausmeny').hidden && ui.$('#vuxenmeny').hidden) oppnaPaus();
+  });
   /** När sparfilen senast hämtades (Safari kan rensa det som sparas i webbläsaren, 62.6). */
   /** När spelet senast inte kunde spara (183.7.6), som en rad för den vuxne, eller ''. */
   function sparfelRad() {
@@ -6250,7 +6280,7 @@ export function skapaSpel(d) {
         <label><input type="checkbox" class="markeraval" ${inst.markera ? 'checked' : ''}> Markera ordet som läses (stäng av om markeringen hamnar fel på den här datorn)</label></div>
         <div class="menygrupp rost-tempo"><span class="etikett-vuxen">Rösten läser</span>${[['langsamt', 'LÅNGSAMT'], ['lagom', 'LAGOM']].map(([v, t]) => `<button type="button" class="menyval tempo ${(inst.rostTempo || 'lagom') === v ? 'nu' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
         <div class="menygrupp rost-volym"><span class="etikett-vuxen">Röstens volym</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="pip ${i < rostVolym() ? 'pa' : ''}" data-n="${i + 1}" aria-label="Volym ${i + 1} av 10"><img src="${menyBild(i < rostVolym() ? 'pip_1' : 'pip_0') || ''}" alt="" draggable="false"></button>`).join('')}</span><small>Tio steg. Ändringen hörs direkt.</small></div>`],
-      ['skarm', 'SKÄRM', `<div class="menygrupp helskarm-grupp">${helskarmKan() ? `<button type="button" class="menyval helskarm">${helskarmNu() ? 'Lämna helskärm' : 'Helskärm'}</button>` : ''}<small>${helskarmKan() ? 'Helskärm döljer webbläsarens ramar. Esc tar en ut.' : 'Den här webbläsaren kan inte visa helskärm härifrån. Lägg spelet på hemskärmen, så öppnas det utan ramar.'}</small></div>`],
+      ['skarm', 'SKÄRM', `<div class="menygrupp helskarm-grupp">${helskarmKan() ? `<button type="button" class="menyval helskarm">${helskarmNu() ? 'Lämna helskärm' : 'Helskärm'}</button>` : ''}<small>${helskarmKan() ? 'Helskärm döljer webbläsarens ramar. Esc tar en ut, och då pausar spelet.' : 'Den här webbläsaren kan inte visa helskärm härifrån. Lägg spelet på hemskärmen, så öppnas det utan ramar.'}</small>${helskarmKan() && !pekskarm() ? `<label><input type="checkbox" class="helskarm-start" ${inst.helskarmStart !== false ? 'checked' : ''}> Helskärm när spelet startar</label>` : ''}</div>`],
       ['sparfil', 'SPARFIL', sparfilDel()],
       ['framsteg', 'FRAMSTEG', foraldravy()],
       ['om', 'OM SPELET', omSpelet()],
@@ -6314,6 +6344,10 @@ export function skapaSpel(d) {
       logg.handelse('inställning', `röstens volym ${inst.rostVolym} av 10`); spara(); oppnaMeny();
       if (inst.rost) rost.saga('Så här låter jag.', 'berattare');
     }));
+    s.querySelector('.helskarm-start')?.addEventListener('change', (e) => {
+      inst.helskarmStart = /** @type {HTMLInputElement} */ (e.target).checked; spara();
+      logg.handelse('inställning', `helskärm när spelet startar: ${inst.helskarmStart ? 'på' : 'av'}`);
+    });
     s.querySelector('.helskarm')?.addEventListener('click', () => {
       vaxlaHelskarm().finally(() => setTimeout(() => { if (!ui.$('#vuxenmeny').hidden) oppnaMeny(); }, 300));
     });

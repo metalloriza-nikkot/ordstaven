@@ -239,3 +239,50 @@ test('183.6: i INSTÄLLNINGAR är pekhanden markören, pilarna byter del och Ent
   await page.keyboard.press('Escape');
   await expect(page.locator('#vuxenmeny')).toBeHidden();
 });
+
+// ------------------------------------------------------------------------------------------- 184.2: fullskärmen
+test('184.2: första trycket ger helskärm, att lämna den öppnar pausarket, och ▶ ber om helskärm igen', async ({ page }) => {
+  test.setTimeout(90000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'datorn: på pekskärm går spelet inte till helskärm');
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test&helskarm');
+  await paSkrivbordet(page);
+  const helskarm = () => page.evaluate(() => !!document.fullscreenElement);
+  expect(await helskarm()).toBe(false);
+  await page.locator('#skarm .start-knapp.fortsatt').click(); // första trycket: helskärm, och spelet börjar
+  await expect.poll(helskarm).toBe(true);
+  await page.waitForFunction(() => !document.querySelector('#skarm .startbord'), null, { timeout: 20000 });
+  // förbi "Var var vi?", tills han kan gå
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isVisible()) { await page.keyboard.press('Enter'); return false; }
+    return page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till');
+  }, { timeout: 40000, intervals: [600] }).toBe(true);
+  // han lämnar helskärmen (Esc i Chrome, som sidan aldrig får som tangent): pausarket öppnas av fullscreenchange
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(page.locator('#pausmeny .paus-stang')).toBeVisible();
+  await dump(page, 'helskarm-lamnad-pausarket');
+  await page.locator('#pausmeny .paus-stang').click();
+  await expect.poll(helskarm).toBe(true);
+  await expect(page.locator('#pausmeny')).toBeHidden();
+  // i SKÄRM kan den vuxne stänga av det
+  await page.keyboard.press('Control+Shift+M');
+  await page.locator('#vuxenmeny .del[data-del="skarm"]').click();
+  await expect(page.locator('#vuxenmeny .helskarm-start')).toBeChecked();
+});
+
+test('184.2: utan helskärm i SKÄRM ger första trycket ingen helskärm', async ({ page }) => {
+  test.setTimeout(60000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'datorn');
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test&helskarm');
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.locator('#vuxenmeny .del[data-del="skarm"]').click();
+  await page.locator('#vuxenmeny .helskarm-start').uncheck();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await paSkrivbordet(page);
+  await page.locator('#skarm .start-knapp.fortsatt').click();
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+});

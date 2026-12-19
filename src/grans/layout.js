@@ -14,15 +14,24 @@ export function skapaLayout({ varld, logg }) {
   /** @type {Set<(s: typeof skala) => void>} */
   const lyssnare = new Set();
 
+  // 184.2: på iPad från hemskärmen ligger sidan under statusraden (black-translucent). Ramen ritas under den:
+  // statusradens höjd läses ur env(safe-area-inset-top) med ett mätelement och dras av överst
+  const matt = document.createElement('div');
+  matt.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(matt);
+  const statusrad = () => Math.max(0, Math.round(matt.getBoundingClientRect().height));
+
   function uppdatera() {
     const dpr = window.devicePixelRatio || 1;
+    const ovan = statusrad();
     // Texten under spelytan (36.2) när fönstret har plats, utom i skrivläget, där tangentbordet tar platsen nertill
     // 168.2.2: höjden som syns (visualViewport). Safari på iPad kan visa mindre än fönstret när verktygsfälten syns.
     // Inte i skrivläget (reserv), där tangentbordet redan räknas, och inte när den vuxne har zoomat med två fingrar
     const vv = window.visualViewport;
-    const synlig = !reserv && vv && vv.scale <= 1.01 ? Math.min(window.innerHeight, Math.round(vv.height)) : window.innerHeight;
-    const s = reserv ? { ...beraknaSkala({ bredd: window.innerWidth, hojd: window.innerHeight, dpr, reservNere: reserv }), remsa: 0 }
+    const synlig = (!reserv && vv && vv.scale <= 1.01 ? Math.min(window.innerHeight, Math.round(vv.height)) : window.innerHeight) - ovan;
+    const s0 = reserv ? { ...beraknaSkala({ bredd: window.innerWidth, hojd: window.innerHeight - ovan, dpr, reservNere: reserv }), remsa: 0 }
       : beraknaSkalaMedRemsa({ bredd: window.innerWidth, hojd: synlig, dpr });
+    const s = ovan ? { ...s0, topp: Math.round((s0.topp + ovan) * dpr) / dpr } : s0;
     skala = s;
     document.documentElement.classList.toggle('text-under', s.remsa > 0);
     document.documentElement.style.setProperty('--remsa', s.remsa + 'px');
@@ -56,7 +65,7 @@ export function skapaLayout({ varld, logg }) {
     r.setProperty('--ram-hoger', ram + 'px');
     document.documentElement.classList.toggle('hud-i-ramen', iRamen);
     varld.dataset.skala = String(s.fysisk);
-    if (logg) logg.handelse('skärm', `skala ${s.fysisk} (fysisk)`, { fonster: `${window.innerWidth}×${window.innerHeight}`, synlig, dpr, reserv, text: s.remsa ? 'under' : 'över' });
+    if (logg) logg.handelse('skärm', `skala ${s.fysisk} (fysisk)`, { fonster: `${window.innerWidth}×${window.innerHeight}`, synlig, dpr, reserv, text: s.remsa ? 'under' : 'över', statusrad: ovan });
     for (const f of lyssnare) f(s);
   }
 
