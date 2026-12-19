@@ -139,3 +139,103 @@ test('196.3: en panel som rullar tonar ut nedtill, och den röda knappen går in
   await bort.click();
   await expect(bort).toHaveAttribute('data-redo', 'ja');
 });
+
+// ------------------------------------------------------------------------------------------- 183.6: tangentbordet
+const fokus = (page) => page.evaluate(() => window.__ORDSTAVEN.menyfokus());
+/** Står pekhanden till vänster om knappen, mitt på höjden? */
+const handVid = (page, sel) => page.evaluate((sel) => {
+  const h = document.querySelector('#pekhand'); const el = document.querySelector(sel);
+  if (!h || h.hidden || !el) return false;
+  const a = h.getBoundingClientRect(); const b = el.getBoundingClientRect();
+  return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 3 && (Math.abs(a.right - b.left) < 8 || (a.left >= b.left && a.left < b.left + 8));
+}, sel);
+
+test('183.6: på skrivbordet börjar handen på fotot, pilarna flyttar mellan platserna, och Enter startar', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await expect(page.locator('#pekhand')).toBeHidden();
+  await page.keyboard.press('ArrowLeft'); // första trycket visar handen där den börjar
+  await expect.poll(() => handVid(page, '#skarm .start-knapp.fortsatt')).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('tangentlage'))).toBe(true);
+  await page.keyboard.press('ArrowLeft'); // till platserna
+  expect((await fokus(page)).klass).toMatch(/spelarkort|tom-plats/);
+  await dump(page, 'tangenter-skrivbordet');
+  await page.keyboard.press('ArrowRight'); // tillbaka till fotot
+  expect((await fokus(page)).klass).toMatch(/start-knapp/);
+  // musen gömmer handen och visar muspekaren igen
+  await page.mouse.move(10, 10); await page.mouse.move(40, 40);
+  await expect(page.locator('#pekhand')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('tangentlage'))).toBe(false);
+  // Enter startar
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('#skarm .startbord'), null, { timeout: 20000 });
+});
+
+test('183.6: i pausarket börjar handen på KARTAN, Enter öppnar, Esc fortsätter, och i boken byter pilarna flik', async ({ page }) => {
+  test.setTimeout(90000);
+  // i kontoret efter lappen, där han kan gå (som steg 3:s test). Förbi "Var var vi?" med Enter, sedan öppnar Esc arket
+  const kap = JSON.parse(readFileSync(new URL('../../content/den-gomda-dalen/kap-00.json', import.meta.url), 'utf8'));
+  const scen = kap.scener.findIndex((x) => x.id === 's09_lappen');
+  await page.goto('./?snabb&ny&kapitel=kap-00');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await page.evaluate((scen) => {
+    const t = window.__ORDSTAVEN.tillstand(); const av = t.aventyr['den-gomda-dalen'];
+    Object.assign(av, { kapitelId: 'kap-00', scen, scenId: 's09_lappen', steg: 13, startad: true, pass: 1 });
+    t.spelare.hjalte.namn = 'TESTA'; window.__ORDSTAVEN.sparaNu();
+  }, scen);
+  await page.goto('./?test&kapitel=kap-00');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  await expect.poll(async () => {
+    if (await page.locator('#pausmeny').isVisible()) return true;
+    const kan = await page.evaluate(() => window.__ORDSTAVEN.steg()?.typ === 'ga_till' && window.__ORDSTAVEN.spel.scene.getScene('Rum').harRum);
+    if (await page.locator('#skarm .start-knapp').isVisible().catch(() => false)) await page.keyboard.press('Enter'); // skrivbordet: Enter startar
+    else if (await page.locator('#plattan').isVisible()) await page.keyboard.press('Enter'); else if (kan) { await page.waitForTimeout(800); await page.keyboard.press('Escape'); }
+    return false;
+  }, { timeout: 40000, intervals: [700] }).toBe(true);
+  // han spelar med tangenterna, så handen står på KARTAN när arket öppnas
+  await expect.poll(async () => (await fokus(page)).val).toBe('kartan');
+  await expect.poll(() => handVid(page, '#pausmeny .paus-kort[data-val="kartan"]')).toBe(true);
+  await dump(page, 'tangenter-pausarket');
+  // aldrig på SOV: höger två gånger går till MIN BOK och sedan SOV, men handen började på KARTAN
+  await page.keyboard.press('ArrowRight');
+  expect((await fokus(page)).val).toBe('hjalteboken');
+  await page.keyboard.press('Enter'); // boken
+  await expect(page.locator('#pausmeny .paus-val.flik.vald')).toBeVisible();
+  const forsta = await page.locator('#pausmeny .paus-val.flik.vald').getAttribute('data-val');
+  // åt det håll det finns en flik, och tillbaka
+  const flikar = await page.locator('#pausmeny .paus-val.flik').evaluateAll((e) => e.map((x) => x.dataset.val));
+  const [dit, tillbaka] = flikar.indexOf(forsta) < flikar.length - 1 ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+  await page.keyboard.press(dit);
+  await expect.poll(() => page.locator('#pausmeny .paus-val.flik.vald').getAttribute('data-val')).not.toBe(forsta);
+  await expect.poll(async () => (await fokus(page)).klass).toMatch(/flik vald|vald/);
+  await page.keyboard.press(tillbaka);
+  await expect.poll(() => page.locator('#pausmeny .paus-val.flik.vald').getAttribute('data-val')).toBe(forsta);
+  await dump(page, 'tangenter-boken');
+  // Esc gör samma sak som ▶
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pausmeny')).toBeHidden();
+  await expect(page.locator('#pekhand')).toBeHidden();
+});
+
+test('183.6: i INSTÄLLNINGAR är pekhanden markören, pilarna byter del och Enter väljer', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await expect(page.locator('#vuxenmeny .installningar')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  expect((await fokus(page)).val).toBe('spelare');
+  expect(await page.locator('#vuxenmeny .del .markor').first().isVisible()).toBe(false); // den vita ▶ är borta
+  await page.keyboard.press('ArrowDown');
+  expect((await fokus(page)).val).toBe('pass');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#vuxenmeny .menydel[data-del="pass"]')).toBeVisible();
+  await page.keyboard.press('ArrowRight'); // in i panelen
+  expect((await fokus(page)).klass).toMatch(/menyval|kapitel/);
+  await dump(page, 'tangenter-installningar');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#vuxenmeny')).toBeHidden();
+});

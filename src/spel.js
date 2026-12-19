@@ -30,6 +30,7 @@ import { ikon, uiBild } from './grans/ikoner.js';
 import { FYND_KORT } from './karna/fynd.js';
 import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER, FARGNAMN, symbolerHtml, spelarHuvud, fargBild } from './grans/startskarm.js';
 import { menyBild, bokBild, vlage, satt9slice } from './grans/menybilder.js';
+import { skapaMenynav } from './grans/menynav.js';
 import { spelaIntro } from './grans/intro.js';
 import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
 import { skapaUppdragslapp, lappText, stampelPlats, visaStampel, LAPP_IHOP_MS } from './grans/uppdragslapp.js';
@@ -483,6 +484,8 @@ export function skapaSpel(d) {
   /** Lyssna på handlingar (tangenter) så länge ett steg pågår. */
   // När spelet är pausat (INSTÄLLNINGAR, dold flik) når inga handlingar stegen.
   const lyssnaHandling = (/** @type {(h: any) => void} */ f) => inmatning.lyssna((/** @type {any} */ h) => { if (!pausad) f(h); });
+  // 183.6: menyerna med tangenterna och pekhanden (skrivbordet, pausarket, boken och INSTÄLLNINGAR)
+  const menynav = skapaMenynav({ inmatning, ljud, logg, handBild: () => menyBild('pekhand') });
 
   /** Läser föräldern den här talarens repliker (Farfar)? @param {any} r */
   const foraldernLaser = (r) => inst.foralderLaser && (aventyr.talare[r?.talare] || {}).rost === 'foraldern_eller_datorrost';
@@ -5460,6 +5463,7 @@ export function skapaSpel(d) {
    * @param {'start' | 'kartan' | typeof FLIKAR[number]} [vy]
    */
   function oppnaPaus(vy = 'start') {
+    if (ui.$('#pausmeny').hidden) ljud.spela('ark_svep'); // 183.6.4: arket glider in med ett papperssvep
     if (!b) return;
     klartUppslagNu = null; // fliken KLART öppnas på det senaste uppslaget
     taFoto('paus', true);
@@ -5545,6 +5549,18 @@ export function skapaSpel(d) {
     // 168.2.4: ett pennstreck per rad i boken, när en rad bryts
     requestAnimationFrame(() => ui.strykRader(m)); window.setTimeout(() => ui.strykRader(m), 300);
     m.querySelector('.paus-stang')?.addEventListener('click', stangPaus);
+    // 183.6.3: i pausarket börjar handen på KARTAN, aldrig på SOV. Esc gör samma sak som ▶ (arket har bara ett djup,
+    // och Esc fångas längre ned). I boken byter vänster och höger flik
+    menynav.oppna({
+      namn: 'paus', rot: m,
+      val: () => [...m.querySelectorAll('.paus-kort, .ps-skylt, .paus-val.flik, .nu-papper, .nu-hogtalare, .klart-blad, .klart-rad, .formel-ord, .paus-garderob .sak, .dinosida, .paus-stang')],
+      start: () => (vy === 'start' ? m.querySelector('.paus-kort[data-val="kartan"]') : bok ? m.querySelector('.paus-val.flik.vald') : m.querySelector('.paus-stang')),
+      flik: bok ? (r) => {
+        const i = FLIKAR.indexOf(/** @type {any} */ (vy)); const ny = FLIKAR[i + r];
+        if (!ny) return true; // vid första eller sista fliken står handen kvar
+        ljud.spela('klick'); ritaPaus(/** @type {any} */ (ny)); lasOrd(ny); return true;
+      } : undefined,
+    });
     m.querySelectorAll('.paus-val').forEach((el) => el.addEventListener('click', () => {
       const val = /** @type {HTMLElement} */ (el).dataset.val || '';
       ljud.spela('klick');
@@ -5605,7 +5621,7 @@ export function skapaSpel(d) {
   // över en replik och svarar aldrig på ett pussel
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.repeat) return;
-    if (!ui.$('#pausmeny').hidden) { e.preventDefault(); stangPaus(); return; }
+    if (!ui.$('#pausmeny').hidden) { e.preventDefault(); if (!ui.$('#pausmeny').classList.contains('stangs')) { ljud.spela('meny_tillbaka'); stangPaus(); } return; }
     const k = /** @type {HTMLElement} */ (ui.$('#hud-paus'));
     const syns = !k.hidden && k.offsetParent !== null && getComputedStyle(k).visibility !== 'hidden' && k.getBoundingClientRect().width > 0;
     if (!syns || pausad || !ui.plattan.hidden || ui.nosAktiv || !ui.$('#vuxenmeny').hidden) return;
@@ -5676,7 +5692,16 @@ export function skapaSpel(d) {
       vidKugg: () => oppnaMeny(),
     });
     logg.handelse('start', 'startskärmen', { plats: aktiv, spelare: lista.length, visas: visas.length, borjat, foto: !!foto, efterSov, rost: inst.rost ? 'på' : 'av', foralderLaser: inst.foralderLaser });
+    // 183.6.3: på skrivbordet börjar handen på fotot. Pilarna flyttar mellan platserna, och Enter startar. ⚙ hålls
+    // inne och nås inte med tangenterna (Ctrl+Skift+M öppnar INSTÄLLNINGAR)
+    const skrivbordet = ui.$('#skarm');
+    const stangNav = menynav.oppna({
+      namn: 'skrivbord', rot: skrivbordet,
+      val: () => [...skrivbordet.querySelectorAll('.spelarkort, .tom-plats, .start-knapp, .namnskylt')],
+      start: () => skrivbordet.querySelector('.start-knapp'),
+    });
     const v = await sk.val;
+    stangNav();
     sk.stang();
     // en tom plats när den som är vald inte har börjat: det är den nya spelaren (184.3)
     if (v.vad === 'ny_spelare' && !borjat) { logg.handelse('spelare', 'ny spelare på plats ' + aktiv); return borjaSpela(); }
@@ -5948,7 +5973,7 @@ export function skapaSpel(d) {
   let musikForeMeny = null;
   function stangMeny() { ui.doljMeny(); fortsatt('meny'); if (iSpelet) spelaPlatsensMusik(); else spelaMusik(musikForeMeny); }
   // Escape stänger menyn (en väg ut, även med tangentbord)
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ui.$('#vuxenmeny').hidden) { e.preventDefault(); stangMeny(); } });
+  window.addEventListener('keydown', (e) => { const m = ui.$('#vuxenmeny'); if (e.key === 'Escape' && !m.hidden && !m.classList.contains('stangs')) { e.preventDefault(); ljud.spela('meny_tillbaka'); stangMeny(); } });
   /** Pusseltyperna i föräldravyn (för den vuxne, inte speltext). */
   const TYPNAMN = /** @type {Record<string, string>} */ ({ P1_las_och_valj: 'Läsa och välja', P28_packa: 'Packa', P11_formel: 'Formler', P9_kodlas: 'Kodlås', P15_raddning: 'Räddning', P12_dop: 'Namn' });
   /**
@@ -6377,6 +6402,13 @@ export function skapaSpel(d) {
       sparning.nollstall(tillstand); location.reload();
     });
     s.querySelector('.stang')?.addEventListener('click', stangMeny);
+    // 183.6.2: pekhanden är markören också i INSTÄLLNINGAR. Den börjar på den valda delen (Esc stänger, längre ned)
+    const meny = /** @type {Element} */ (s.querySelector('.installningar') || s);
+    menynav.oppna({
+      namn: 'meny', rot: meny,
+      val: () => [...meny.querySelectorAll('.menyval.stang, .del, .menydel:not([hidden]) :is(button, input[type="checkbox"], input[type="range"], select)')],
+      start: () => meny.querySelector('.del.vald'),
+    });
   }
 
   return {
@@ -6441,6 +6473,11 @@ export function skapaSpel(d) {
       provaKlart = uppdrag;
       if (!pausad) oppnaPaus('klart');
       klartUppslagNu = uppslag; ritaPaus('klart');
+    },
+    /** Testerna: knappen pekhanden står på, och om handen syns (183.6). */
+    menyfokus() {
+      const f = menynav.fokus;
+      return { synlig: menynav.synlig, tangentlage: menynav.tangentlage, klass: f?.className ?? null, val: f?.getAttribute('data-val') ?? f?.getAttribute('data-del') ?? null, text: (f?.textContent || '').trim().slice(0, 40) };
     },
     provaSidaNu(u, nu, papper, foto) {
       const steg = u?.steg || [];

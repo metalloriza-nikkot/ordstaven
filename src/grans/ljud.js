@@ -392,6 +392,12 @@ export function skapaLjud({ tyst = () => false } = {}) {
     fest: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => ton({ f, t: i === 5 ? 0.4 : 0.12, v: 0.3, d: i * 0.1 })); },
     bar: () => { ton({ f: 988, t: 0.07, v: 0.3 }); ton({ f: 1319, t: 0.15, v: 0.3, d: 0.07 }); },
     klick: () => { ton({ f: 660, f2: 880, t: 0.06, v: 0.2 }); },
+    // 183.6.4 och 184.4.11: menyljuden, tills Stils ljud finns (ett kort trätick, välj är klicket, ett mjukt omvänt
+    // klick och papperssvepet när arket glider in)
+    meny_flytta: () => { ton({ f: 1400, t: 0.025, v: 0.12, typ: 'triangle' }); },
+    meny_valj: () => { ton({ f: 660, f2: 880, t: 0.06, v: 0.2 }); },
+    meny_tillbaka: () => { ton({ f: 880, f2: 600, t: 0.07, v: 0.15, typ: 'sine' }); },
+    ark_svep: () => { ton({ f: 2400, f2: 1200, t: 0.12, v: 0.05, typ: 'sawtooth' }); },
     bricka: () => { ton({ f: 520, t: 0.06, v: 0.25 }); },
     sla: () => { ton({ f: 260, f2: 120, t: 0.15, v: 0.5 }); },
     allmant: () => { ton({ f: 440, f2: 660, t: 0.2, v: 0.3, typ: 'sine' }); },

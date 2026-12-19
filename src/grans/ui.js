@@ -440,8 +440,21 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   function visaSkarm(html) { skarm.innerHTML = html; skarm.hidden = false; ikonKnappar(skarm); return skarm; }
   function doljSkarm() { skarm.hidden = true; skarm.innerHTML = ''; skarm.classList.remove('over-slutbild'); }
   /** Menyn för vuxna ligger över allt annat, även startskärmen, och rör inte spelets skärmar. @param {string} html */
-  function visaMeny(html) { const m = $('#vuxenmeny'); m.innerHTML = html; m.hidden = false; return m; }
-  function doljMeny() { const m = $('#vuxenmeny'); m.hidden = true; m.innerHTML = ''; }
+  // 184.4.11: INSTÄLLNINGAR tonas in och ut som pausarket (150 ms, bara opacitet)
+  let menyStangs = 0;
+  function visaMeny(html) {
+    const m = $('#vuxenmeny'); const ny = m.hidden || m.classList.contains('stangs');
+    window.clearTimeout(menyStangs); m.classList.remove('stangs');
+    m.innerHTML = html; m.hidden = false;
+    if (ny) { m.classList.remove('oppnas'); void m.offsetWidth; m.classList.add('oppnas'); }
+    return m;
+  }
+  function doljMeny() {
+    const m = $('#vuxenmeny'); if (m.hidden) return;
+    m.classList.remove('oppnas'); m.classList.add('stangs');
+    window.clearTimeout(menyStangs);
+    menyStangs = window.setTimeout(() => { m.hidden = true; m.innerHTML = ''; m.classList.remove('stangs'); }, 150);
+  }
   /** Spelarens pausmeny (kartan och hjälteboken). @param {string} html */
   // 168.4.4: pausmenyn, kartan och boken tonas in och ut på samma sätt (150 ms). Arket står kvar när han byter vy,
   // och bara innehållet tonas in. Ett tryck sjunker en spelpixel i minst 100 ms (.trycks, stil.css)

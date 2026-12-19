@@ -859,6 +859,9 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 #pausmeny.oppnas { animation: paus-in .15s linear; }
 #pausmeny.stangs { opacity: 0; transition: opacity .15s linear; pointer-events: none; }
 @keyframes paus-in { from { opacity: 0; } }
+/* 184.4.11: INSTÄLLNINGAR tonas likadant */
+#vuxenmeny.oppnas { animation: paus-in .15s linear; }
+#vuxenmeny.stangs { opacity: 0; transition: opacity .15s linear; pointer-events: none; }
 /* 168.4 (granskning 16): ett ark för alla tre, med samma läderram, storlek och läge. Ramen är Stils panel i 9-slice
    (12 pixlar, 15 åt höger och nedåt där skuggan är). Kanterna upprepas utan att sträckas, så att sömmen går i hela
    pixlar: arket är 299 × 179 med skuggan, och mitten (272 × 152) är en multipel av sömmens steg. Allt innanför ramen
@@ -1445,3 +1448,18 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .krasch .krasch-spela { width: calc(32 * var(--vpx, 4px)); height: calc(32 * var(--vpx, 4px)); padding: 0; border: 0; background: none; cursor: pointer; }
 .krasch .krasch-spela img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .krasch .krasch-spela:active { translate: 0 var(--vpx, 4px); }
+
+/* 183.6.2: pekhanden, markören med tangenterna. Över allt, tar inga tryck. Gråbox i SVG tills Stil målar pekhand.png */
+#pekhand { position: fixed; z-index: 45; pointer-events: none; image-rendering: pixelated; transition: left .08s steps(2), top .08s steps(2); }
+#pekhand[hidden] { display: none; }
+#pekhand svg, #pekhand img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) { #pekhand { transition: none; } }
+/* 184.4.12: muspekaren döljs medan han spelar med tangenterna */
+html.tangentlage, html.tangentlage * { cursor: none !important; }
+/* 183.6.2: INSTÄLLNINGARS vita ▶ ersätts av pekhanden; den valda delen syns på sin bakgrund */
+.installningar .del .markor { display: none; }
+/* 184.4.12: på Mac visar en knapp att den går att klicka på när musen är över den: den lyfter en spelpixel (inget filter,
+   golvdatorn ritar utan grafikkort) */
+@media (hover: hover) and (pointer: fine) {
+  html:not(.tangentlage) :is(.paus-val, .paus-stang, .klart-blad, .start-knapp, .spelarkort, .tom-plats, .namnskylt, .ps-skylt, .installningar .menyval, .installningar .del, .kugg, #hud button, .plattan .vidare):hover { cursor: pointer; translate: 0 calc(-1 * var(--vpx)); }
+}

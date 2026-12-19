@@ -361,6 +361,7 @@ redo.then(() => {
   /** 158.3: visa ett rum i ett tillstånd med de visade föremålen, utan figurerna, med kameran på en punkt. */
   provaVisa: (a) => spelet.provaVisa(a),
   provaSidaNu: (u, nu, papper, foto) => spelet.provaSidaNu(u, nu, papper, foto),
+  menyfokus: () => spelet.menyfokus(),
   provaKlart: (uppdrag, uppslag) => spelet.provaKlart(uppdrag, uppslag),
   /** 158.2: reservbilderna som rummet har ritat i den här sessionen (en färgad ruta i stället för Stils bild). */
   reserver: () => [...rum.reserverSedda],
