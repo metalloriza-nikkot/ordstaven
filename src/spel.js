@@ -6241,12 +6241,26 @@ export function skapaSpel(d) {
       <div class="fonster rubrik" style="${vlage(4, 3, 312, 22)}"><h2>INSTÄLLNINGAR</h2><small class="menyversion">${d.prov ? `<b class="prov">${ui.esc(d.prov)}</b> ` : ''}Ordstaven ${ui.esc(String(d.version))}</small><button type="button" class="menyval stang">◀ TILLBAKA</button></div>
       <div class="fonster delar" style="${vlage(4, 28, 98, 160)}">${delar.map(([id, namn], i) => `<button type="button" class="del ${id === menyDel ? 'vald' : ''}" data-del="${id}" style="top:calc(${i * (delar.length > 8 ? 16 : 18) - 1} * var(--vpx))"><img class="markor" src="${menyBild('markor') || ''}" alt="" draggable="false">${namn}</button>`).join('')}</div>
       <div class="fonster innehall" style="${vlage(106, 28, 208, 160)}">${delar.map(([id, , html]) => `<section class="menydel" data-del="${id}"${id === menyDel ? '' : ' hidden'}>${html}</section>`).join('')}</div>
-      <div class="mer-under" style="${vlage(112, 170, 196, 12)}" aria-hidden="true" hidden><span class="mer-pil"></span></div></div>`);
-    // 194.5: texten klipps aldrig. Är delen högre än panelen, går den att rulla, och då syns en pil nere i panelen tills
-    // han har rullat till slutet, så att ingen rad ser ut att saknas (förklaringen under BÖRJA OM).
+      <div class="mer-under" style="${vlage(109, 160, 202, 25)}" aria-hidden="true" hidden></div></div>`);
+    // 194.5 och 196.3: texten klipps aldrig. Är delen högre än panelen, går den att rulla, och då tonar panelens nederkant
+    // ut mot lädret tills han har rullat till slutet. En röd knapp går inte att trycka på när mindre än hälften av den
+    // syns: en halv knapp är inte ett val han kan se.
     const panel = /** @type {HTMLElement} */ (s.querySelector('.fonster.innehall'));
     const mer = /** @type {HTMLElement} */ (s.querySelector('.mer-under'));
-    const visaMer = () => { if (panel && mer) mer.hidden = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4; };
+    const synligDel = (/** @type {Element} */ el) => {
+      const p = panel.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      return r.height ? Math.max(0, Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top)) / r.height : 0;
+    };
+    const visaMer = () => {
+      if (!panel || !mer) return;
+      mer.hidden = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4;
+      panel.querySelectorAll('.menyval.farlig').forEach((el) => el.classList.toggle('skymd', synligDel(el) < 0.5));
+    };
+    // fångas före knappens egen lyssnare, också för Enter och mellanslag
+    panel?.addEventListener('click', (e) => {
+      const el = /** @type {Element} */ (e.target).closest?.('.menyval.farlig');
+      if (el && synligDel(el) < 0.5) { e.preventDefault(); e.stopImmediatePropagation(); logg.handelse('meny', 'röd knapp syns till mindre än hälften, trycket räknas inte'); }
+    }, true);
     panel?.addEventListener('scroll', visaMer, { passive: true });
     requestAnimationFrame(visaMer);
     s.querySelectorAll('.del').forEach((el) => el.addEventListener('click', () => {

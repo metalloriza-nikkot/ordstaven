@@ -100,3 +100,42 @@ test('184.4.9: iPaden i stående visar plattan som vrids, utan text', async ({ b
   await page.screenshot({ path: `${DUMP}/plattan-som-vrids-ipad-staende.png` }).catch(() => {});
   await ctx.close();
 });
+
+test('196.3: en panel som rullar tonar ut nedtill, och den röda knappen går inte att trycka på när mindre än hälften syns', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1024, height: 704 }); // Safari på iPad
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.locator('#vuxenmeny .del[data-del="sparfil"]').click();
+  const panel = page.locator('#vuxenmeny .fonster.innehall');
+  const mer = page.locator('#vuxenmeny .mer-under');
+  const bort = page.locator('#vuxenmeny .menydel[data-del="sparfil"] .nollstall');
+  // delen rullar, och nederkanten tonar ut
+  expect(await panel.evaluate((p) => p.scrollHeight > p.clientHeight + 4)).toBe(true);
+  await expect(mer).toBeVisible();
+  expect(await mer.evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/gradient/);
+  // med fyra spelare syns BÖRJA OM till ca 70 % överst i panelen. Fler kopior skjuter ned den, och då kan bara en remsa
+  // synas: testet lägger in den höjden, som två kopior till
+  await panel.evaluate((p) => { const g = p.querySelector('.menydel[data-del="sparfil"] .nollstall').closest('.farlig-grupp') || p.querySelector('.menydel[data-del="sparfil"] .nollstall'); const d = document.createElement('div'); d.style.height = '120px'; g.before(d); p.dispatchEvent(new Event('scroll')); });
+  // rulla så att bara en remsa av BÖRJA OM syns (ca 30 %), och tryck där den syns, som ett finger
+  await panel.evaluate((p) => {
+    const b = p.querySelector('.menydel[data-del="sparfil"] .nollstall'); const pr = p.getBoundingClientRect(); const br = b.getBoundingClientRect();
+    p.scrollTop += (br.top + br.height * 0.3) - pr.bottom;
+  });
+  await page.waitForTimeout(200);
+  const del = await bort.evaluate((b) => { const p = b.closest('.fonster').getBoundingClientRect(); const r = b.getBoundingClientRect(); return (Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top)) / r.height; });
+  expect(del).toBeGreaterThan(0.1); expect(del).toBeLessThan(0.5);
+  const r = await bort.boundingBox(); const pr = await panel.boundingBox();
+  await page.mouse.click(r.x + r.width / 2, Math.min(r.y + 3, pr.y + pr.height - 3));
+  await page.waitForTimeout(200);
+  await expect(bort).not.toHaveAttribute('data-redo', 'ja');
+  await dump(page, 'sparfil-halv-rod-knapp');
+  // rullad helt i bild går den att trycka på
+  await panel.evaluate((p) => { p.scrollTop = p.scrollHeight; });
+  await page.waitForTimeout(200);
+  await expect(mer).toBeHidden();
+  await bort.click();
+  await expect(bort).toHaveAttribute('data-redo', 'ja');
+});

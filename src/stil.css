@@ -1361,11 +1361,11 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 /* 194.5: TA TILLBAKA på en egen rad under kopians tid och kapitel */
 .installningar .kopia-rad { margin: 0 0 calc(3 * var(--vpx)); }
 .installningar .kopia-rad .kopia-vad { display: block; margin: 0 0 calc(1 * var(--vpx)); }
-/* 194.5: pilen nere i panelen när det finns mer att rulla till (gråbox: papperets mörka färg och en triangel) */
-.installningar .mer-under { position: absolute; display: flex; align-items: flex-end; justify-content: center; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(42, 30, 20, 0), rgba(42, 30, 20, 0.95)); }
+/* 196.3: panelens nederkant tonar ut mot lädret när det finns mer att rulla till */
+.installningar .mer-under { position: absolute; pointer-events: none; background: linear-gradient(to bottom, rgba(46, 29, 20, 0), rgba(46, 29, 20, 0.85) 60%, #2E1D14); }
 .installningar .mer-under[hidden] { display: none; }
-.installningar .mer-under .mer-pil { width: 0; height: 0; margin-bottom: calc(1 * var(--vpx)); border-left: calc(5 * var(--vpx)) solid transparent; border-right: calc(5 * var(--vpx)) solid transparent; border-top: calc(5 * var(--vpx)) solid #E8C868; }
+/* 196.3: en röd knapp som syns till mindre än hälften går inte att trycka på */
+.installningar .menyval.farlig.skymd { pointer-events: none; }
 
 /* Provbygget (186.1): en röd snedremsa i hörnet som alltid syns, också i fullskärm och över menyerna */
 .prov-remsa { position: fixed; top: 34px; left: -54px; z-index: 20000; width: 250px; padding: 4px 0; transform: rotate(-35deg);
