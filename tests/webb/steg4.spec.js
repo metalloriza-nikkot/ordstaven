@@ -286,3 +286,61 @@ test('184.2: utan helskärm i SKÄRM ger första trycket ingen helskärm', async
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(false);
 });
+
+test('184.4.9: vrids iPaden till stående mitt i spelet, pausar spelet under plattan', async ({ browser }) => {
+  test.setTimeout(90000);
+  const ctx = await browser.newContext({ viewport: { width: 1024, height: 748 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  await page.goto('./provbilder.html?utan');
+  await page.goto('./?test&kapitel=s09_lappen');
+  await page.waitForFunction(() => window.__ORDSTAVEN && window.__ORDSTAVEN.spel.isRunning);
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  test.skip(!coarse, 'webbläsaren säger inte att pekaren är grov');
+  // på skrivbordet: boken (första starten) eller ▶. Med kapitel i testläget kan skrivbordet hoppas över
+  await page.waitForTimeout(1500);
+  const start = page.locator('#skarm .start-knapp, #skarm .tom-plats');
+  if (await start.count()) await start.first().tap();
+  // tills han spelar: pausknappen syns och plattan (Var var vi?) är stängd
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isVisible()) { await page.locator('#plattan').tap().catch(() => {}); return false; }
+    return page.locator('#hud-paus').isVisible();
+  }, { timeout: 40000, intervals: [500] }).toBe(true);
+  await expect(page.locator('#pausmeny')).toBeHidden();
+  await page.setViewportSize({ width: 748, height: 1024 });
+  await expect(page.locator('#vrid')).toBeVisible();
+  await expect(page.locator('#pausmeny .paus-stang')).toBeAttached();
+  expect(await page.locator('#pausmeny').isHidden()).toBe(false);
+  await page.setViewportSize({ width: 1024, height: 748 });
+  await expect(page.locator('#vrid')).toBeHidden();
+  await expect(page.locator('#pausmeny .paus-stang')).toBeVisible();
+  await ctx.close();
+});
+
+test('184.4.8: en ny version som väntar står i OM SPELET', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto('./?test&provny');
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.locator('#vuxenmeny .del[data-del="om"]').click();
+  await expect(page.locator('#vuxenmeny .om-spelet .ny-version')).toBeVisible();
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.locator('#vuxenmeny .del[data-del="om"]').click();
+  await expect(page.locator('#vuxenmeny .om-spelet')).toBeVisible();
+  await expect(page.locator('#vuxenmeny .ny-version')).toHaveCount(0);
+});
+
+test('184.4.2: ingen markering och ingen meny vid högerklick utanför skrivfälten', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  const r = await page.evaluate(() => {
+    const ev = new Event('selectstart', { bubbles: true, cancelable: true }); document.body.dispatchEvent(ev);
+    const cm = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); document.body.dispatchEvent(cm);
+    return { markering: !ev.defaultPrevented, meny: !cm.defaultPrevented, css: getComputedStyle(document.body).userSelect };
+  });
+  expect(r).toEqual({ markering: false, meny: false, css: 'none' });
+  await page.mouse.move(5, 5); await page.mouse.down(); await page.mouse.move(900, 600, { steps: 5 }); await page.mouse.up();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});

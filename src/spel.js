@@ -72,7 +72,7 @@ const LASNIVA_TYP = /** @type {Record<string, string>} */ ({ P29_tryck: 'P1_las_
  *           ui: ReturnType<typeof import('./grans/ui.js').skapaUi>, rum: import('./scener/Rum.js').Rum, layout: any,
  *           inmatning: any, tangentbord: ReturnType<typeof import('./grans/tangentbord.js').skapaTangentbord>,
  *           bilder: ReturnType<typeof import('./grans/bilder.js').skapaBilder>, snabb: boolean, pek: () => boolean,
- *           uppdatering: { tillampa(): void }, valtKapitel?: string | null, version?: string, exporteraLogg?: () => void,
+ *           uppdatering: { paSkrivbordet(): void, borjarSpela(): void, readonly finnsNy: boolean }, valtKapitel?: string | null, version?: string, exporteraLogg?: () => void,
  *           filer?: { laddaNed(namn: string, text: string, typ: string): boolean, tidsstampel(): string, meddelande(t: string): void } }} d
  */
 /** Bär per föremål i fri lek (buskarna): två slag var. */
@@ -5649,6 +5649,7 @@ export function skapaSpel(d) {
   }
   async function startskarm() {
     varldVilar(true);
+    d.uppdatering.paSkrivbordet(); // 184.4.8: en ny version som har väntat tas i bruk här, och bara här
     // introt (F4): bara när spelet startar, aldrig efter ett byte av spelare (laddaOm) och aldrig i snabbläget
     if (d.intro && !introVisat) {
       introVisat = true;
@@ -5728,7 +5729,7 @@ export function skapaSpel(d) {
     ljud.starta(); rost.lasUpp();
     iSpelet = true;
     spelaPlatsensMusik();
-    d.uppdatering.tillampa();
+    d.uppdatering.borjarSpela(); // 184.4.8: ingen omladdning på trycket som startar spelet
     // irisen (62.5) stängs över skrivbordet och öppnas runt hjälten när rummet syns (oppnaIris)
     if (d.iris) {
       const ms = await ui.iris(true, tid(420), { x: 161, y: 103 });
@@ -6133,6 +6134,15 @@ export function skapaSpel(d) {
     // han lämnade helskärmen: spelet pausar. Inte på skrivbordet eller i INSTÄLLNINGAR, där inget går
     if (villeHelskarm && iSpelet && ui.$('#pausmeny').hidden && ui.$('#vuxenmeny').hidden) oppnaPaus();
   });
+  // 184.4.9: iPaden vriden till stående. Plattan som vrids täcker allt (CSS), och spelet pausar under den, så att
+  // inget händer medan han inte ser. När han vrider tillbaka står pausarket där, och ▶ fortsätter
+  const staende = window.matchMedia?.('(orientation: portrait) and (pointer: coarse)');
+  const vridenTillStaende = () => {
+    if (!staende?.matches) return;
+    logg.handelse('skärm', 'stående: spelet pausar');
+    if (iSpelet && ui.$('#pausmeny').hidden && ui.$('#vuxenmeny').hidden) oppnaPaus();
+  };
+  staende?.addEventListener?.('change', vridenTillStaende);
   /** När sparfilen senast hämtades (Safari kan rensa det som sparas i webbläsaren, 62.6). */
   /** När spelet senast inte kunde spara (183.7.6), som en rad för den vuxne, eller ''. */
   function sparfelRad() {
@@ -6242,7 +6252,9 @@ export function skapaSpel(d) {
   }
   /** OM SPELET (62.6): versionen, de medverkande (67.7: utan namn, repot är publikt), licenserna och att inget skickas någonstans. */
   function omSpelet() {
-    return `<div class="menygrupp om-spelet"><b>Ordstaven ${ui.esc(String(d.version))}</b><small>${ui.esc(aventyr.meta?.namn ?? aventyr.id)}</small>
+    // 184.4.8: finns en ny version som väntar, står det här. Den tas i bruk nästa gång skrivbordet visas
+    const ny = d.uppdatering.finnsNy ? '<p class="ny-version"><b>Ny version.</b> Den tas i bruk nästa gång skrivbordet visas.</p>' : '';
+    return `<div class="menygrupp om-spelet"><b>Ordstaven ${ui.esc(String(d.version))}</b>${ny}<small>${ui.esc(aventyr.meta?.namn ?? aventyr.id)}</small>
       <p><b>Medverkande.</b> Far &amp; son produktion tillsammans med Claude (Anthropic).</p>
       <p><b>Licenser.</b> All grafik, alla ljudeffekter och musiken är egna, gjorda för spelet. Typsnittet Lexend: SIL Open Font License 1.1. Spelmotorn Phaser och Workbox: MIT. Ordlistan bygger på SALDO från Språkbanken Text, Göteborgs universitet: CC BY 4.0, omgjord för spelet.</p>
       <p><b>Inget skickas någonstans.</b> Allt sparas bara i den här webbläsaren. Loggen och sparfilen lämnar enheten bara om du själv hämtar dem.</p></div>`;

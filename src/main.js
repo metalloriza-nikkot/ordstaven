@@ -295,7 +295,14 @@ const spelet = skapaSpel({
   foto: !snabb || parametrar.has('foto'),
   // irisen från startskärmen in i spelet (62.5), inte i snabbläget eller testläget (?iris visar den ändå)
   iris: (!snabb && !parametrar.has('test')) || parametrar.has('iris'),
-  uppdatering: { tillampa: () => { uppdatering.tillampa(); startlage = false; } },
+  // 184.4.8: en ny version byter bara på skrivbordet. Flytten från 1.0 (forrad.start ovan) är redan gjord när sidan
+  // når hit, så en omladdning kan aldrig komma mitt i flytten. Hittas versionen medan han spelar, väntar den till
+  // nästa gång skrivbordet visas (efter SOV) eller nästa start
+  uppdatering: {
+    paSkrivbordet: () => { startlage = true; uppdatering.tillampa(); },
+    borjarSpela: () => { startlage = false; },
+    get finnsNy() { return uppdatering.finnsNy || (iTestlage && parametrar.has('provny')); }, // ?provny: låtsas att en ny version väntar
+  },
 });
 // ett annat fönster har skrivit spelarens sparning: det här fönstret sparar inte mer och visar sovskärmen (183.7.5)
 vidInaktuell = () => spelet.inaktuell();

@@ -33,6 +33,11 @@ export function kopplaInmatning({ inmatning, layout, yta, logg, kamera = () => (
   for (const typ of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) {
     document.addEventListener(typ, (e) => e.preventDefault(), { passive: false });
   }
+  // 184.4.2: webbläsaren stängs ute också utanför ramen. Ingen markering (dra med musen, långt tryck) utom i
+  // fälten där han eller den vuxne skriver, och ingen bild att dra ut ur sidan
+  const skrivfalt = (/** @type {EventTarget | null} */ t) => t instanceof Element && !!t.closest('input, textarea, [contenteditable="true"]');
+  document.addEventListener('selectstart', (e) => { if (!skrivfalt(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => { if (!skrivfalt(e.target)) e.preventDefault(); });
   // Sidan skrollar aldrig, men en meny som är längre än skärmen (INSTÄLLNINGAR på iPad) skrollar själv.
   document.addEventListener('touchmove', (e) => {
     const t = /** @type {Element | null} */ (e.target instanceof Element ? e.target : null);
