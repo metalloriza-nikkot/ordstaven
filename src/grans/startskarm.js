@@ -206,7 +206,7 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   const kugg = kuggBild
     ? `<button type="button" class="kugg med-bild${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}">${img(kuggBild, 0, 0, 20, 20, 'kugg-bild')}<img class="sb kugg-ring" alt="" draggable="false" hidden style="${lage(-2, -2, 24, 24)}">${sparfel ? img(startBild('kugg_prick'), 14, 0, 6, 6, 'kugg-prick') : ''}</button>`
     : `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
-  // 183.3.6: LJUS på staven under titeln i Lexend, inte i pixlar (gråbox: en mörk lapp över bildens pixelbokstäver)
+  // 183.3.6 och 193.3: LJUS på staven under titeln i Lexend i textlagret. Bordets bild har inga pixelbokstäver (lev189)
   const ljus = `<span class="stav-ord" aria-hidden="true" style="${lage(160, 31, 30, 7)}">LJUS</span>`;
   skarm.innerHTML = `<div class="startbord${borjat ? ' med-fortsatt' : ' forsta-gangen'}">${bild('bord', 0, 0, 'bord')}`
     + `<div class="skylt-namn" aria-hidden="true">ORDSTAVEN</div>${ljus}${borjat || spelare.length ? kolumn : ''}${huvud}${kugg}</div>`;

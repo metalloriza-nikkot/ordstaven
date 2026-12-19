@@ -28,8 +28,8 @@ import { skapaRullning } from './grans/rullning.js';
 import { laggUngenPaKartan, kartbitarHtml } from './grans/kartbitar.js';
 import { ikon, uiBild } from './grans/ikoner.js';
 import { FYND_KORT } from './karna/fynd.js';
-import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER, symbolerHtml, spelarHuvud, fargBild } from './grans/startskarm.js';
-import { menyBild, vlage, satt9slice } from './grans/menybilder.js';
+import { visaStartskarm, startBild, kapitelSymboler, visaSparsymbol, PLATSER, RINGFARGER, FARGNAMN, symbolerHtml, spelarHuvud, fargBild } from './grans/startskarm.js';
+import { menyBild, bokBild, vlage, satt9slice } from './grans/menybilder.js';
 import { spelaIntro } from './grans/intro.js';
 import { kompileraUppdrag, lappenNu, klaraFore, jamfor, molnetForSteg, borjarMedVerb, handlingensRad, instruktionIMolnet, stegRaknare } from './karna/uppdrag.js';
 import { skapaUppdragslapp, lappText, stampelPlats, visaStampel, LAPP_IHOP_MS } from './grans/uppdragslapp.js';
@@ -5439,7 +5439,11 @@ export function skapaSpel(d) {
       // och innan det finns det senaste fotot på platsen. Utan foto står kartans bild.
       const p = d.platser;
       const url = provaNu ? provaNu.foto ?? null : senasteFoto ?? (p ? p.foto(p.aktiv()) : null);
-      vanster = `<div class="nu-foto">${url ? `<img class="nu-foto-bild" src="${url}" alt="" draggable="false">` : `<img class="nu-foto-bild" alt="" draggable="false" hidden>${ikon('karta', 'stor')}`}</div>`;
+      // 1.1 (lev190): fotot i Stils fyra fotohörn, som vrids med fotot
+      const horn = ['vo', 'ho', 'vu', 'hu'].map((h) => bokBild(`nu_foto_horn_${h}`)).every(Boolean)
+        ? ['vo', 'ho', 'vu', 'hu'].map((h) => `<img class="nu-foto-horn ${h}" src="${bokBild(`nu_foto_horn_${h}`)}" alt="" draggable="false">`).join('') : '';
+      const ram = (/** @type {string | null} */ src) => `<span class="nu-foto-ram${horn ? ' med-horn' : ''}"${src ? '' : ' hidden'}><img class="nu-foto-bild" ${src ? `src="${src}"` : ''} alt="" draggable="false"${src ? '' : ' hidden'}>${horn}</span>`;
+      vanster = `<div class="nu-foto">${url ? ram(url) : `${ram(null)}${ikon('karta', 'stor')}`}</div>`;
     }
     // papperen i kapitlet: lapparna han har fått och kan läsa igen, med en bild per sort (inga ord på korten)
     const papper = provaNu ? provaNu.papper.map((/** @type {any} */ p) => p.id) : (av.lappar || []).filter((/** @type {string} */ id) => b?.pussel(id));
@@ -5573,7 +5577,8 @@ export function skapaSpel(d) {
       ljud.spela('klick'); if (inst.rost) rost.saga(namn, 'berattare');
       logg.handelse('paus', 'namnet läses upp');
     });
-    // 183.5.2: en rubrik som inte ryms på sin rad får mindre text i två steg. Raderna går aldrig över varandra.
+    // 183.5.2 och 191.4: en rubrik som inte ryms på sin rad får mindre text, aldrig under 75 %, och sedan tätare rader.
+    // Raderna går aldrig över varandra.
     m.querySelectorAll('.paus-klart .klart-rad').forEach((rad) => {
       const r = /** @type {HTMLElement | null} */ (rad.querySelector('.klart-rubrik'));
       if (!r) return;
@@ -5730,7 +5735,8 @@ export function skapaSpel(d) {
       senasteFoto = url;
       // 183.5.3: står sidan NU öppen utan uppdrag, visar den det nya fotot
       const img = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .nu-foto-bild'));
-      if (img) { img.src = url; img.hidden = false; if (img.nextElementSibling) img.nextElementSibling.remove(); }
+      const ram = img?.closest('.nu-foto-ram');
+      if (img && ram) { img.src = url; img.hidden = false; /** @type {HTMLElement} */ (ram).hidden = false; if (ram.nextElementSibling) ram.nextElementSibling.remove(); }
     }
     if (url && p.sparaFoto(p.aktiv(), url)) logg.handelse('foto', orsak, { kb: Math.round(url.length / 1024) });
   }
@@ -5975,8 +5981,14 @@ export function skapaSpel(d) {
       const knappar = p === aktiv
         ? `<small class="spelas-nu">SPELAS NU</small>${x.borjat ? '<button type="button" class="menyval spelare-samma">Nytt äventyr med samma hjälte</button>' : ''}`
         : '<button type="button" class="menyval spelare-valj">Spela</button><button type="button" class="menyval spelare-bort">Ta bort</button>';
-      return `<div class="spelare-rad spelarkort-meny${p === aktiv ? ' aktiv' : ''}" data-plats="${ui.esc(p)}" style="--ring:${RINGFARGER[platser.farg?.(p) ?? 0]}">`
-        + `<span class="sk-huvud">${huvud ? `<img src="${huvud}" alt="" draggable="false">` : ''}</span>`
+      const f = platser.farg?.(p) ?? 0;
+      // 1.1 (lev190): Stils ring i platsens färg runt hjältens ruta, och gråboxens ring i CSS utan den
+      const ring = startBild(`spelare_ring20_${FARGNAMN[f]}`);
+      const ihuvud = huvud ? `<img src="${huvud}" alt="" draggable="false">` : '';
+      return `<div class="spelare-rad spelarkort-meny${p === aktiv ? ' aktiv' : ''}" data-plats="${ui.esc(p)}" style="--ring:${RINGFARGER[f]}">`
+        + (ring
+          ? `<span class="sk-huvud med-ring"><span class="sk-insida">${ihuvud}</span><img class="sk-ring" src="${ring}" alt="" draggable="false"></span>`
+          : `<span class="sk-huvud">${ihuvud}</span>`)
         + `<span class="sk-text"><b>${namn}</b>${var_ ? `<small>${ui.esc(var_)}</small>` : ''}${symboler.length ? `<span class="kapitelsymboler">${symbolerHtml(symboler)}</span>` : ''}</span>`
         + `<span class="sk-knappar">${knappar}</span></div>`;
     };

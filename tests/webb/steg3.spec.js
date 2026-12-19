@@ -45,6 +45,10 @@ test('183.5.2: raderna på KLART bryts aldrig över varandra, med alla spelets u
           const namn = (rub.textContent || '').trim();
           if (t.top < q.top - 0.5 || t.bottom > q.bottom + 0.5) ut.push(`${namn}: texten går ut ur raden (${Math.round(t.height)} px i en rad på ${Math.round(q.height)})`);
           if (rub.scrollWidth > rub.clientWidth + 1) ut.push(`${namn}: texten kapas`);
+          // 191.4: aldrig under 75 % av den vanliga storleken
+          const klasser = [...rub.classList]; const storlek = parseFloat(getComputedStyle(rub).fontSize);
+          rub.classList.remove('liten', 'minst'); const vanlig = parseFloat(getComputedStyle(rub).fontSize); rub.classList.add(...klasser);
+          if (storlek < vanlig * 0.75 - 0.01) ut.push(`${namn}: texten är ${Math.round(100 * storlek / vanlig)} % av den vanliga`);
           if (q.bottom > sida.bottom + 1 || q.right > sida.right + 1) ut.push(`${namn}: raden går ut ur sidan`);
         }
         for (let i = 1; i < rader.length; i++) {
@@ -179,7 +183,8 @@ test('184.4.4: INSTÄLLNINGAR har knappar i mässing och versaler, och den farli
   await tryck(page, '#vuxenmeny .del[data-del="sparfil"]');
   const knappar = await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .menyval').evaluateAll((els) => els.map((e) => {
     const c = getComputedStyle(e);
-    return { klass: e.className, versaler: c.textTransform === 'uppercase', mork: c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' };
+    // lev190: Stils mässing i nio delar (border-image), eller gråboxens gradient utan bilden
+    return { klass: e.className, versaler: c.textTransform === 'uppercase', mork: c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' && c.borderImageSource === 'none' };
   }));
   expect(knappar.length).toBeGreaterThan(2);
   for (const k of knappar) { expect(k.versaler, k.klass).toBe(true); expect(k.mork, k.klass).toBe(false); }
@@ -188,8 +193,12 @@ test('184.4.4: INSTÄLLNINGAR har knappar i mässing och versaler, och den farli
   await expect(farlig.locator('.menyval')).toHaveCount(1);
   await expect(farlig.locator('.nollstall')).toHaveCount(1);
   expect(await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .menygrupp').last().evaluate((e) => e.classList.contains('farlig-grupp'))).toBe(true);
-  const rod = await farlig.locator('.nollstall').evaluate((e) => getComputedStyle(e).backgroundImage);
-  expect(rod).toMatch(/rgb\(200, 64, 46\)/);
+  // lev190: Stils röda knapp, en annan bild än mässingen, med ljus text
+  const rod = await farlig.locator('.nollstall').evaluate((e) => ({ bild: getComputedStyle(e).borderImageSource, farg: getComputedStyle(e).color }));
+  const massing = await page.locator('#vuxenmeny .menydel[data-del="sparfil"] .menyval:not(.farlig)').first().evaluate((e) => getComputedStyle(e).borderImageSource);
+  expect(rod.bild).toMatch(/^url\(/);
+  expect(rod.bild).not.toBe(massing);
+  expect(rod.farg).toBe('rgb(248, 240, 208)');
   // kopiorna visar kapitlets namn (PROLOGEN för kap-00), inte id:t
   const kopior = await page.locator('#vuxenmeny .kopia-rad small').allTextContents();
   expect(kopior.length).toBeGreaterThan(0);
@@ -221,7 +230,8 @@ test('184.4.4: SPELARE har ett kort per spelare, med huvudet, namnet, kapitlet o
   await expect(kort.first()).toContainText('SPELAS NU');
   for (let i = 0; i < await kort.count(); i++) {
     const k = kort.nth(i);
-    await expect(k.locator('.sk-huvud img')).toHaveCount(1);
+    await expect(k.locator('.sk-huvud img:not(.sk-ring)')).toHaveCount(1);
+    await expect(k.locator('.sk-huvud .sk-ring')).toHaveCount(1); // lev190: Stils ring i platsens färg
     expect((await k.locator('.sk-text b').textContent()).trim().length).toBeGreaterThan(0);
   }
   // en som har börjat visar kapitlet och fem symboler
@@ -421,6 +431,23 @@ test('192.3: namnet står minst 8 px från niten på båda skyltarna, LJUS står
   expect(await inne('.startbord .namnskylt')).toBeGreaterThanOrEqual(10);
   const lapp = await page.locator('.startbord .stav-ord').evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(lapp).toBe('rgba(0, 0, 0, 0)');
+  // 193.3: LJUS i textlagret, i en färg (#E8C868) och med högst en skugga på 1 px. Bordets bild har inga
+  // pixelbokstäver under, annars syns ordet dubbelt (lev189 kom inte in i steg 2)
+  const stil = await page.locator('.startbord .stav-ord').evaluate((e) => ({ farg: getComputedStyle(e).color, skugga: getComputedStyle(e).textShadow, typ: getComputedStyle(e).fontFamily }));
+  expect(stil.farg).toBe('rgb(232, 200, 104)');
+  expect(stil.typ).toMatch(/Lexend/);
+  const skuggor = stil.skugga === 'none' ? [] : stil.skugga.split(/,(?![^(]*\))/);
+  expect(skuggor.length).toBeLessThanOrEqual(1);
+  for (const sk of skuggor) for (const v of sk.match(/-?[\d.]+px/g) ?? []) expect(Math.abs(parseFloat(v))).toBeLessThanOrEqual(1);
+  const pixelLjus = await page.evaluate(async () => {
+    const img = /** @type {HTMLImageElement} */ (document.querySelector('.startbord img.bord'));
+    const c = document.createElement('canvas'); c.width = 320; c.height = 192; const g = c.getContext('2d');
+    const b = new Image(); b.src = img.src; await b.decode(); g.drawImage(b, 0, 0);
+    const d = g.getImageData(160, 31, 30, 7).data; let gula = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 150 && d[i + 2] < 120) gula++;
+    return gula;
+  });
+  expect(pixelLjus).toBe(0);
   // fotot: finns inget, står hjälten och ungen eller Farfars bok där, aldrig ett tomt hål
   const hal = page.locator('.start-knapp.fortsatt .foto');
   await expect(hal).toHaveClass(/tom/);

@@ -440,7 +440,8 @@ html, body {
 .ark .paus-spelare .kapitelsymboler { display: flex; gap: calc(3 * var(--vpx)); }
 .ark .paus-spelare .kapitelsymbol:not(.med-bild) { width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); border-radius: 50%; border: var(--vpx) solid #C8BB9C; box-sizing: border-box; }
 .sparsymbol.med-bild img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.startbord .stav-ord { position: absolute; display: flex; align-items: center; justify-content: center; color: #F0C040; text-shadow: 0 var(--vpx) 0 #1A1418; font-weight: 700; font-size: calc(6 * var(--vpx)); line-height: 1; letter-spacing: .08em; pointer-events: none; }
+/* 193.3: LJUS i textlagret, i Lexend och en färg, med högst en mörk skugga på 1 px. Bordet (lev189) har inga pixelbokstäver */
+.startbord .stav-ord { position: absolute; display: flex; align-items: center; justify-content: center; color: #E8C868; text-shadow: 0 1px 0 #1A1418; font-weight: 700; font-size: calc(6 * var(--vpx)); line-height: 1; letter-spacing: .08em; pointer-events: none; }
 /* 183.4.3: ⚙ i mässing på skrivbordet, som hålls inne i 2 s med en ring som fylls */
 .startbord .kugg { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F4D27A, #B8862C 60%, #7A5418); box-shadow: 0 calc(var(--vpx)) 0 #4A3010; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* kugghjulet ritat i CSS (inga emoji, 31.4): ett nav med hål och tänder runt om, tills Stil målar ⚙ */
@@ -541,6 +542,11 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .installningar .spelarkort-meny.aktiv { border-color: #C89A2E; }
 .installningar .sk-huvud { position: relative; flex: none; width: calc(20 * var(--vpx)); height: calc(20 * var(--vpx)); box-sizing: border-box; border-radius: 50%; border: calc(2 * var(--vpx)) solid var(--ring); background: #F2E8C8; overflow: hidden; }
 /* hjältens ruta (16 × 24) i hela steg, med huvudet mitt i ringen */
+/* 1.1 (lev190): Stils ring (20 × 20) runt hjältens ruta, i platsens färg */
+.installningar .sk-huvud.med-ring { border: 0; overflow: visible; background: none; }
+.installningar .sk-huvud.med-ring .sk-insida { position: absolute; inset: calc(2 * var(--vpx)); border-radius: 50%; background: #F2E8C8; overflow: hidden; }
+.installningar .sk-huvud.med-ring .sk-insida img { top: calc(-1 * var(--vpx)); }
+.installningar .sk-huvud .sk-ring { position: absolute; inset: 0; left: 0; top: 0; transform: none; max-width: none; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .installningar .sk-huvud img { position: absolute; left: 50%; top: calc(1 * var(--vpx)); width: calc(16 * var(--vpx)); height: calc(24 * var(--vpx)); max-width: none; transform: translateX(-50%); image-rendering: pixelated; }
 .installningar .sk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(.5 * var(--vpx)); }
 .installningar .sk-text b { font-size: calc(6 * var(--vpx)); }
@@ -551,6 +557,13 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .installningar .kapitelsymbol.klart { background: #C89A2E; border-color: #C89A2E; }
 .installningar .kapitelsymbol.nu { box-shadow: 0 0 0 calc(.75 * var(--vpx)) var(--ring); }
 .installningar .menyval:active { transform: translateY(var(--vpx)); }
+/* 1.1 (lev190): Stils mässing och den farliga knappen i nio delar med kanten 3 (LASMIG_190) */
+.massing-bild .installningar .menyval { border-style: solid; border-width: calc(3 * var(--vpx)); border-color: transparent; border-image: var(--knapp-massing) 3 fill / calc(3 * var(--vpx)) stretch; background: none; box-shadow: none; outline: none; color: #2B2420; }
+.massing-bild .installningar .menyval:active { border-image-source: var(--knapp-massing-tryckt); background: none; transform: none; }
+.massing-bild .installningar .menyval.nu { border-image-source: var(--knapp-massing-tryckt); outline: none; }
+.massing-bild .installningar .menyval.farlig { border-image-source: var(--knapp-farlig); color: #F8F0D0; }
+.massing-bild .installningar .menyval.farlig:active { border-image-source: var(--knapp-farlig-tryckt); }
+.massing-bild .installningar .menyval.farlig[data-redo="ja"] { border-image-source: var(--knapp-farlig-igen); background: none; color: #A8302A; }
 .installningar input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: calc(6 * var(--vpx)); height: calc(6 * var(--vpx)); margin: 0 calc(2 * var(--vpx)) 0 0; vertical-align: -10%; background: var(--knapp9) 0 0 / 100% 100%; image-rendering: pixelated; cursor: pointer; }
 .installningar input[type="checkbox"]:checked { background-image: var(--knapp9-pa); }
 .installningar .foraldravy table { font-size: calc(4.75 * var(--vpx)); }
@@ -913,7 +926,8 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .paus-klart .klart-bild img, .paus-klart .klart-bild .bild { width: var(--klart-bild); height: var(--klart-bild); image-rendering: pixelated; font-size: calc(var(--klart-bild) * .7); }
 .paus-klart .klart-rubrik { flex: 1; min-width: 0; font-weight: 700; font-size: calc(9 * var(--vpx)); line-height: 1.15; }
 .paus-klart .klart-rubrik.liten { font-size: calc(7 * var(--vpx)); line-height: 1.05; }
-.paus-klart .klart-rubrik.minst { font-size: calc(6 * var(--vpx)); line-height: 1; }
+/* 191.4 och 193.6: aldrig under 75 %. Ryms rubriken inte ens då, står den i samma storlek på två tätare rader (7/9 = 78 %) */
+.paus-klart .klart-rubrik.minst { font-size: calc(7 * var(--vpx)); line-height: 1; }
 .paus-klart .klart-rad { overflow: hidden; }
 .paus-klart .klart-stampel { flex: none; width: var(--klart-stampel); height: var(--klart-stampel); image-rendering: pixelated; rotate: -12deg; }
 /* bladen är HUD:ens mässingsknapp (24 × 24) i världens pixlar; bilden är rund, så knappen har inga rundade hörn */
@@ -923,6 +937,12 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .paus-klart .klart-blad:active { background: #e2d0a6; translate: 0 var(--vpx); box-shadow: none; }
 .paus-klart .klart-blad .ikon-hud { position: absolute; left: calc(4 * var(--vpx)); top: calc(2 * var(--vpx)); width: calc(16 * var(--vpx)); height: calc(16 * var(--vpx)); }
 .paus-klart .klart-blad.bak { left: calc(2 * var(--vpx)); } .paus-klart .klart-blad.fram { right: calc(2 * var(--vpx)); }
+/* 1.1 (lev190): Stils papperslappar, 24 × 20, med ett vikt hörn och en pil i bläck. _tryckt är lappen nedtryckt 1 px */
+.sidpil-bild .paus-klart .klart-blad { background: var(--sidpil-bak) 0 0 / 100% 100% no-repeat; border: 0; box-shadow: none; image-rendering: pixelated; }
+.sidpil-bild .paus-klart .klart-blad.fram { background-image: var(--sidpil-fram); }
+.sidpil-bild .paus-klart .klart-blad.bak:active { background-image: var(--sidpil-bak-tryckt); translate: none; }
+.sidpil-bild .paus-klart .klart-blad.fram:active { background-image: var(--sidpil-fram-tryckt); translate: none; }
+.sidpil-bild .paus-klart .klart-blad .ikon-hud { display: none; }
 .paus-klart .klart-prickar { position: absolute; bottom: calc(12 * var(--vpx)); left: 50%; transform: translateX(-50%); display: flex; gap: calc(3 * var(--vpx)); }
 .paus-klart .klart-prickar span { width: calc(4 * var(--vpx)); height: calc(4 * var(--vpx)); background: #c8bb9c; }
 .paus-klart .klart-prickar span.vald { background: #6e4624; }
@@ -1218,6 +1238,16 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .paus-nu .nu-foto { flex: 1; display: grid; place-items: center; min-height: 0; }
 .paus-nu .nu-foto .nu-foto-bild { display: block; width: 100%; max-height: 100%; aspect-ratio: 5 / 3; object-fit: cover; box-sizing: border-box; border: calc(3 * var(--vpx)) solid #fffbea; box-shadow: 0 var(--vpx) 0 calc(var(--vpx)) #c8bb9c; rotate: -2deg; image-rendering: pixelated; }
 .paus-nu .nu-foto .nu-foto-bild[hidden] { display: none; }
+/* 1.1 (lev190): fotot står i fyra fotohörn i mörkt papper (8 × 8), som vrids med fotot. De ersätter den vita kanten */
+.paus-nu .nu-foto .nu-foto-ram { position: relative; display: block; width: 100%; max-height: 100%; rotate: -2deg; }
+.paus-nu .nu-foto .nu-foto-ram[hidden] { display: none; }
+.paus-nu .nu-foto .nu-foto-ram .nu-foto-bild { rotate: none; }
+.paus-nu .nu-foto .nu-foto-ram.med-horn .nu-foto-bild { border: 0; box-shadow: 0 var(--vpx) 0 #c8bb9c; }
+.paus-nu .nu-foto .nu-foto-horn { position: absolute; width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); image-rendering: pixelated; pointer-events: none; }
+.paus-nu .nu-foto .nu-foto-horn.vo { left: calc(-1 * var(--vpx)); top: calc(-1 * var(--vpx)); }
+.paus-nu .nu-foto .nu-foto-horn.ho { right: calc(-1 * var(--vpx)); top: calc(-1 * var(--vpx)); }
+.paus-nu .nu-foto .nu-foto-horn.vu { left: calc(-1 * var(--vpx)); bottom: calc(-1 * var(--vpx)); }
+.paus-nu .nu-foto .nu-foto-horn.hu { right: calc(-1 * var(--vpx)); bottom: calc(-1 * var(--vpx)); }
 .paus-nu .nu-steg { display: flex; align-items: center; gap: calc(3 * var(--vpx)); min-height: calc(18 * var(--vpx)); padding: 0 calc(3 * var(--vpx)); font-weight: 700; font-size: calc(10 * var(--vpx)); line-height: 1.15; }
 .paus-nu .nu-steg.gjort { color: #6a5a3a; }
 .paus-nu .nu-steg.gjort .nu-text { position: relative; }
