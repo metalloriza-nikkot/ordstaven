@@ -159,6 +159,9 @@ test('183.6: på skrivbordet börjar handen på fotot, pilarna flyttar mellan pl
   await page.keyboard.press('ArrowLeft'); // första trycket visar handen där den börjar
   await expect.poll(() => handVid(page, '#skarm .start-knapp.fortsatt')).toBe(true);
   expect(await page.evaluate(() => document.documentElement.classList.contains('tangentlage'))).toBe(true);
+  // 198.5: Stils pekhand (lev197), 12 × 12 i spelets pixlar, inte gråboxen
+  const hand = await page.evaluate(() => { const i = document.querySelector('#pekhand img'); return i ? { svg: !!document.querySelector('#pekhand svg'), bredd: i.naturalWidth, hojd: i.naturalHeight } : null; });
+  expect(hand).toEqual({ svg: false, bredd: 12, hojd: 12 });
   await page.keyboard.press('ArrowLeft'); // till platserna
   expect((await fokus(page)).klass).toMatch(/spelarkort|tom-plats/);
   await dump(page, 'tangenter-skrivbordet');

@@ -191,7 +191,7 @@ export function skapaMenynav({ inmatning, ljud, logg, handBild = () => null }) {
       nu.dispatchEvent(new Event('input', { bubbles: true })); nu.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
-    if ((m === 'vanster' || m === 'hoger') && l.flik?.(m === 'hoger' ? 1 : -1)) { ljud?.spela('meny_flytta'); return true; }
+    if ((m === 'vanster' || m === 'hoger') && l.flik?.(m === 'hoger' ? 1 : -1)) { ljud?.spela('meny_flytta'); return true; } // 198.5: utan fart, också när tangenten hålls nere
     const nasta = narmast(nu, alla, m);
     if (nasta) { satt(l, nasta); ljud?.spela('meny_flytta'); }
     return true;

@@ -803,5 +803,33 @@
   "signatur": false,
   "styrka_db": -10,
   "sekunder": 1.2
+ },
+ "meny_flytta": {
+  "grupp": "Menyerna",
+  "vad": "Handen flyttar i en meny: ett mycket litet, dämpat trätick (ca 0,08 s). Tål att höras tio gånger i rad",
+  "signatur": false,
+  "styrka_db": -21,
+  "sekunder": 0.09
+ },
+ "meny_valj": {
+  "grupp": "Menyerna",
+  "vad": "Välj i en meny: ett fast trä-tock med en liten stigning, som en knapp som trycks ned (ca 0,15 s)",
+  "signatur": false,
+  "styrka_db": -16,
+  "sekunder": 0.18
+ },
+ "meny_tillbaka": {
+  "grupp": "Menyerna",
+  "vad": "Tillbaka eller Esc: ett mjukt trä-tock som sjunker, lägre än välj (ca 0,13 s)",
+  "signatur": false,
+  "styrka_db": -18,
+  "sekunder": 0.17
+ },
+ "ark_svep": {
+  "grupp": "Menyerna",
+  "vad": "Pausarket glider in: ett kort, mjukt papperssvep (ca 0,22 s)",
+  "signatur": false,
+  "styrka_db": -18,
+  "sekunder": 0.22
  }
 }
