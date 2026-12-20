@@ -47,6 +47,7 @@ import { skapaTangentbord } from './grans/tangentbord.js';
 import { bevakaBildrutor } from './grans/prestanda.js';
 import { Rum } from './scener/Rum.js';
 import { skapaSpel } from './spel.js';
+import { startaTextpilar } from './grans/textpil.js';
 import { testrumKapitel, testrumAventyr, TESTRUM, testrumDuellKapitel, testrumDuellAventyr, TESTRUM_DUELL, testrumStigKapitel, testrumStigAventyr, TESTRUM_STIG } from './karna/testrum.js';
 
 const VERSION = __VERSION__;
@@ -54,6 +55,8 @@ const VERSION = __VERSION__;
 const PROV = __PROV__;
 // provbygget på den vanliga adressen: inget startar, inget läses och inget skrivs (index.html visar den röda skärmen)
 if (/** @type {any} */ (window).__PROV_STOPP) throw new Error('provbygget hör inte hemma på den här adressen');
+// 199.5.1: pilar och andra tecken med emojiform visas som text, också på iPad
+startaTextpilar(document);
 if (PROV) {
   const remsa = document.createElement('div');
   remsa.className = 'prov-remsa'; remsa.textContent = PROV; remsa.setAttribute('aria-hidden', 'true');

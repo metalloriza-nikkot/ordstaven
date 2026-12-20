@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 /** Körs i sidan före spelet. Antecknar emojier och platshållarbilder som syns, med scen och steg. */
 function bevaka() {
   const EMOJI = /[\p{Extended_Pictographic}▶◀✓✔⌨❔]/u;
+  // samma som PIL_UTAN_TEXTFORM i src/grans/textpil.js (en kopia, eftersom skriptet körs i sidan före spelet)
+  const TEXTPIL = /(?![#*0-9\u00a9\u00ae])(?!\p{Emoji_Presentation})\p{Emoji}(?![\uFE0E\uFE0F\u20E3])/u;
   /** @type {Map<string, any>} */ const sedda = new Map();
   /** @type {any} */ (window).__grafikSedd = () => [...sedda.values()];
   const synlig = (/** @type {Element} */ el) => {
@@ -37,6 +39,12 @@ function bevaka() {
     for (let n = gang.currentNode.nodeType === 3 ? gang.currentNode : gang.nextNode(); n; n = gang.nextNode()) {
       const t = n.textContent || '', m = t.match(EMOJI);
       if (m && n.parentElement && synlig(n.parentElement)) anteckna('emoji', n.parentElement, m[0]);
+      // 199.5.1: ett tecken med emojiform utan U+FE0E blir en färgad ruta på iPad. Spelets rättelse körs efter varje
+      // ändring i sidan, före nästa bildruta, så det prövas i den bildrutan. Gäller också den vuxnes meny
+      if (TEXTPIL.test(t)) { const nod = n; requestAnimationFrame(() => {
+        const m2 = (nod.textContent || '').match(TEXTPIL);
+        if (m2 && nod.isConnected && nod.parentElement && synlig(nod.parentElement)) anteckna('textpil', nod.parentElement, m2[0]);
+      }); }
     }
   };
   let kö = /** @type {Set<Node>} */ (new Set()), bokad = false;
@@ -57,7 +65,9 @@ export const KVAR = /** @type {string[]} */ (JSON.parse(readFileSync(new URL('./
  */
 export function spelarenSag(sett) {
   return sett.filter((s) => {
-    if (/\(prov[^)]*\)$|\(kap-9\d:|#vuxenmeny|i # \./.test(s)) return false;
+    if (/\(prov[^)]*\)$|\(kap-9\d:/.test(s)) return false;
+    if (s.startsWith('textpil:')) return true; // 199.5.1: också i den vuxnes meny
+    if (/#vuxenmeny|i # \./.test(s)) return false;
     return !KVAR.some((k) => s.startsWith(k));
   });
 }

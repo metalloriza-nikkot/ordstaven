@@ -16,7 +16,7 @@ import { PALETT, egenskaper } from '../karna/egenskaper.js';
 import { ikon, IKON_FOR } from './ikoner.js';
 
 /** En emoji ur ordlistan som Stil har ritat som ikon (bok, bär, karta …) visas som ikonen (beslut 31.4). @param {string | null} e */
-const somIkon = (e) => (e && IKON_FOR[e] ? ikon(IKON_FOR[e], 'stor') : e);
+const somIkon = (e) => { const k = e && e.replace(/\uFE0E/g, ''); return k && IKON_FOR[k] ? ikon(IKON_FOR[k], 'stor') : e; };
 
 const FARGER = PALETT;
 /** Äventyrets egna platshållarbilder (kartor/<äventyr>/platshallare.json), sätts av skapaBilder. */

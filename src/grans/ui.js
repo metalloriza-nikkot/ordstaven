@@ -245,7 +245,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
   function ikonKnappar(rot) {
     for (const e of /** @type {HTMLElement[]} */ ([...rot.querySelectorAll('button, span, b')])) {
       if (e.children.length) continue;
-      const namn = IKON_FOR[(e.textContent || '').trim()];
+      const namn = IKON_FOR[(e.textContent || '').replace(/\uFE0E/g, '').trim()]; // 199.5.1: utan variantvalet
       const html = namn ? ikon(namn) : '';
       if (html) e.innerHTML = html;
     }
@@ -381,7 +381,7 @@ export function skapaUi({ ordlistor, rost, ljud, logg }) {
    */
   function visaFest(vad, ms = 900, html = false) {
     // en emoji som har en ikon (bären, glittret, stjärnan) visas som Stils ikon (beslut 31.4)
-    const ik = IKON_FOR[vad.trim()];
+    const ik = IKON_FOR[vad.replace(/\uFE0E/g, '').trim()];
     if (ik && ikon(ik, 'stor')) fest.innerHTML = ikon(ik, 'stor');
     else if (html || vad.trimStart().startsWith('<')) fest.innerHTML = vad; else fest.textContent = vad; fest.hidden = false; fest.classList.remove('pop'); void fest.offsetWidth; fest.classList.add('pop');
     return new Promise((r) => setTimeout(() => { fest.hidden = true; r(undefined); }, ms));

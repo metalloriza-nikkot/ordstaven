@@ -1399,6 +1399,9 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 #statuslist { position: fixed; z-index: 1; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); pointer-events: none;
   background: #2E1D14; border-bottom: min(2px, env(safe-area-inset-top, 0px)) solid #C8A040; }
 @supports not (top: env(safe-area-inset-top)) { #statuslist { display: none; } }
+/* 199.5.2: appen lades på hemskärmen med 1.0 (statusraden är ett eget fält, och sidan börjar under den). Listen står
+   överst i sidan, 4 spelpixlar hög, och ramen under den (layout.js) */
+html.statuslist-overst #statuslist { display: block; height: var(--statuslist-hojd); border-bottom-width: 2px; z-index: 21; } /* över skrivbordet och spelets lager (#ui är 5), under plattan som vrids */
 
 /* 184.4.7: laddningsbilden. En ram 96 × 48 med sand, där ungen (24 × 24, fyra bilder på stället) går och lämnar tre
    steg (6 × 4) bakom sig, ett i taget. Den står i mitten tills spelet är igång. --lpx är en pixel i hela punkter. */
@@ -1423,7 +1426,7 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 .ram-bild.text-under #remsa-lader { background: none; box-shadow: none; border: calc(8 * var(--vpx)) solid transparent;
   border-image: var(--remsa-lader) 8 fill / calc(8 * var(--vpx)) round; image-rendering: pixelated; }
 .ram-bild.text-under #remsa-lader::before, .ram-bild #remsa-lader .horn { display: none; }
-.ram-bild #statuslist { border: 0; background: var(--statuslist) left bottom / calc(8 * var(--vpx, 2px)) calc(4 * var(--vpx, 2px)) repeat-x, #3a2414; image-rendering: pixelated; }
+.ram-bild #statuslist, .ram-bild.statuslist-overst #statuslist { border: 0; background: var(--statuslist) left bottom / calc(8 * var(--vpx, 2px)) calc(4 * var(--vpx, 2px)) repeat-x, #3a2414; image-rendering: pixelated; }
 
 /* lev195: laddningsbilden med Stils bilder. Den står i HTML före spelets ritning, så ungen går i 8 bilder i
    sekunden (195.4). Fyra bilder i tur och ordning, och tre fotavtryck som tänds ett i taget. */

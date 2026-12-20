@@ -52,7 +52,7 @@
 .prov-listrad { display: flex; align-items: center; gap: 16px; padding: 2px 10px; border-radius: 8px; cursor: pointer; }
 .prov-listrad .bild.emoji { font-size: calc(44px * var(--t)); }
 .prov-listrad.rubrik { border-bottom: 3px solid #b7a98a; font-weight: 700; margin-bottom: 4px; }
-.prov-listrad.bockad .prov-listord::after { content: ' ✔'; color: #2f8a3a; font-weight: 700; }
+.prov-listrad.bockad .prov-listord::after { content: ' ✔\FE0E'; color: #2f8a3a; font-weight: 700; }
 .prov-listord .rad { display: inline; }
 
 /* felet om en källa i innehållet inte finns längre */

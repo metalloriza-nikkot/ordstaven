@@ -347,3 +347,88 @@ test('184.4.2: ingen markering och ingen meny vid högerklick utanför skrivfäl
   await page.mouse.move(5, 5); await page.mouse.down(); await page.mouse.move(900, 600, { steps: 5 }); await page.mouse.up();
   expect(await page.evaluate(() => String(getSelection()))).toBe('');
 });
+
+// ----------------------------------------------------------------------------------------- 199.5.1: pilarna som text
+/** Varje synlig text i sidan med ett tecken som har en emojiform utan U+FE0E efter sig (blir en färgad ruta på iPad). */
+const textpilar = (page) => page.evaluate(() => {
+  const RE = /(?![#*0-9\u00a9\u00ae])(?!\p{Emoji_Presentation})\p{Emoji}(?![\uFE0E\uFE0F\u20E3])/u;
+  const ut = [];
+  const gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = gang.nextNode(); n; n = gang.nextNode()) {
+    const p = n.parentElement;
+    if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || !p.getClientRects().length) continue;
+    const m = (n.nodeValue || '').match(RE);
+    if (m) ut.push(`${m[0]} (U+${m[0].codePointAt(0).toString(16).toUpperCase()}) i ${p.closest('[id]')?.id ?? ''} .${[...p.classList].join('.')}`);
+  }
+  return ut;
+});
+
+test('199.5.1: ◀ i TILLBAKA och alla andra tecken med emojiform står som text (U+FE0E) på skrivbordet, i INSTÄLLNINGAR, i pausarket och i boken', async ({ page }) => {
+  test.setTimeout(120000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  expect(await textpilar(page)).toEqual([]);
+  await page.keyboard.press('Control+Shift+M');
+  const tillbaka = await page.locator('#vuxenmeny .stang').textContent();
+  expect(tillbaka).toBe('◀\uFE0E TILLBAKA'); // det iPaden visade som en blå ruta
+  for (const del of await page.locator('#vuxenmeny .del').evaluateAll((e) => e.map((x) => x.dataset.del))) {
+    await page.click(`#vuxenmeny .del[data-del="${del}"]`);
+    await page.waitForTimeout(200);
+    expect(await textpilar(page), `INSTÄLLNINGAR → ${del}`).toEqual([]);
+  }
+  await page.keyboard.press('Escape');
+  // spelet: pausarket och boken
+  await page.locator('#skarm .start-knapp.fortsatt').click();
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isVisible()) { expect(await textpilar(page)).toEqual([]); await page.keyboard.press('Enter'); return false; }
+    return page.locator('#hud-paus').isVisible();
+  }, { timeout: 40000, intervals: [600] }).toBe(true);
+  await page.locator('#hud-paus').click();
+  await expect(page.locator('#pausmeny .paus-stang')).toBeVisible();
+  expect(await textpilar(page), 'pausarket').toEqual([]);
+  await page.locator('#pausmeny .paus-kort[data-val="hjalteboken"]').click();
+  for (const flik of await page.locator('#pausmeny .paus-val.flik').evaluateAll((e) => e.map((x) => x.dataset.val))) {
+    await page.click(`#pausmeny .paus-val.flik[data-val="${flik}"]`);
+    await page.waitForTimeout(200);
+    expect(await textpilar(page), `boken → ${flik}`).toEqual([]);
+  }
+});
+
+// ------------------------------------------------------------------------------------ 199.5.2: statuslisten på iPad
+// iOS läser statusradens stil när appen läggs på hemskärmen. Spelarens app lades dit med 1.0 (black): statusraden är
+// ett eget fält, sidan börjar under den och env(safe-area-inset-top) är 0. Då står listen överst i sidan.
+test('199.5.2: på iPad från hemskärmen, med statusraden från 1.0, står listen överst och ramen under den', async ({ browser }) => {
+  test.setTimeout(90000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget iPad-fönster i testet');
+  const ctx = await browser.newContext({ viewport: { width: 1024, height: 744 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
+  const page = await ctx.newPage();
+  await page.goto('./provbilder.html?utan');
+  await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  const m = await page.evaluate(() => {
+    const l = document.querySelector('#statuslist').getBoundingClientRect(), v = document.querySelector('#varld').getBoundingClientRect();
+    const vpx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vpx'));
+    const sl = /** @type {HTMLElement} */ (document.querySelector('#statuslist')); sl.style.pointerEvents = 'auto'; // bara för att fråga vad som ligger överst
+    const overst = document.elementFromPoint(window.innerWidth / 2, 1)?.id === 'statuslist'; sl.style.pointerEvents = '';
+    return { overst, klass: document.documentElement.classList.contains('statuslist-overst'), topp: l.top, hojd: l.height, vpx, varldTopp: v.top, bild: getComputedStyle(document.querySelector('#statuslist')).backgroundImage !== 'none' };
+  });
+  expect(m.klass).toBe(true);
+  expect(m.overst).toBe(true); // syns: ingenting ligger över den
+  expect(m.topp).toBe(0);
+  expect(Math.abs(m.hojd - 4 * m.vpx)).toBeLessThanOrEqual(m.vpx); // 4 spelpixlar (skalan kan ha tagit ett steg)
+  expect(m.varldTopp).toBeGreaterThanOrEqual(m.hojd); // ramen står under listen
+  expect(m.bild).toBe(true); // Stils list (lev195)
+  mkdirSync(DUMP, { recursive: true });
+  await page.screenshot({ path: `${DUMP}/statuslist-ipad-hemskarm-fran-1.0.png` });
+  await ctx.close();
+});
+
+test('199.5.2: i Chrome-appen på datorn och i Safari utan hemskärm står ingen list', async ({ page }) => {
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  expect(await page.evaluate(() => ({ klass: document.documentElement.classList.contains('statuslist-overst'), hojd: document.querySelector('#statuslist').getBoundingClientRect().height }))).toEqual({ klass: false, hojd: 0 });
+});
