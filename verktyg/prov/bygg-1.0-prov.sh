@@ -11,7 +11,7 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 UT="${1:-$REPO/dist-1.0-prov}"
 TAGG=v1.0.0
 ARB="$(mktemp -d)"
-trap 'git -C "$REPO" worktree remove --force "$ARB/tagg" >/dev/null 2>&1 || true; rm -rf "$ARB"' EXIT
+trap 'cd "$REPO"; git -C "$REPO" worktree remove --force "$ARB/tagg" >/dev/null 2>&1 || true; rm -rf "$ARB"' EXIT
 
 git -C "$REPO" rev-parse -q --verify "refs/tags/$TAGG" >/dev/null || { echo "taggen $TAGG finns inte"; exit 1; }
 git -C "$REPO" worktree add -q --detach "$ARB/tagg" "$TAGG"
