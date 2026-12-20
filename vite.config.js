@@ -11,15 +11,19 @@ const paket = JSON.parse(readFileSync(new URL('./package.json', import.meta.url)
 // aldrig på den vanliga: en röd remsa med PROV och steget, appen heter ORDSTAVEN PROV med röd ikon, en egen cache och
 // ett eget app-id. Öppnas provbygget på den vanliga adressen visar det en röd skärm och läser och skriver ingenting,
 // och pages.yml stoppar ett bygge som har markeringsfilen PROVBYGGE.txt.
-const PROV = process.env.ORDSTAVEN_PROV ? `PROV 1.1 · STEG ${process.env.ORDSTAVEN_PROV}` : '';
+// STEG=4 ger "PROV 1.1 · STEG 4", STEG=GENREP ger "PROV 1.1 · GENREP" (genrepet av flytten, 198.1)
+const PROV_STEG = process.env.ORDSTAVEN_PROV || '';
+const PROV = PROV_STEG ? (/^\d+$/.test(PROV_STEG) ? `PROV 1.1 · STEG ${PROV_STEG}` : `PROV 1.1 · ${PROV_STEG}`) : '';
 const VANLIG_VARD = 'metalloriza-nikkot.github.io';
 // Provrepot heter github.io i organisationen ordstaven-prov, så adressen är ordstaven-prov.github.io/github.io/
 // (ett eget ursprung ändå). Heter repot ordstaven-prov.github.io blir den /, med ORDSTAVEN_PROV_BAS=/.
 const BAS = PROV ? (process.env.ORDSTAVEN_PROV_BAS || '/github.io/') : '/ordstaven/';
 
 /** Provbyggets lås och märke i sidan, före allt annat (också före startloggen). */
+let utkatalog = 'dist';
 const provSida = () => ({
   name: 'ordstaven-prov',
+  configResolved(c) { utkatalog = c.build.outDir; },
   transformIndexHtml(html) {
     if (!PROV) return html;
     const las = `<script>
@@ -34,8 +38,8 @@ const provSida = () => ({
   },
   closeBundle() {
     if (!PROV) return;
-    writeFileSync('dist/PROVBYGGE.txt', `${PROV}\nDet här bygget är en provversion och får inte publiceras på ${VANLIG_VARD}.\n`);
-    try { execFileSync('python3', ['verktyg/prov/rod-ikon.py', 'dist/icons'], { stdio: 'inherit' }); } catch (e) { console.warn('de röda ikonerna kunde inte göras:', e.message); }
+    writeFileSync(`${utkatalog}/PROVBYGGE.txt`, `${PROV}\nDet här bygget är en provversion och får inte publiceras på ${VANLIG_VARD}.\n`);
+    try { execFileSync('python3', ['verktyg/prov/rod-ikon.py', `${utkatalog}/icons`], { stdio: 'inherit' }); } catch (e) { console.warn('de röda ikonerna kunde inte göras:', e.message); }
   },
 });
 

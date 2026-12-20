@@ -8,3 +8,5 @@ tests/skarmdumpar/
 .DS_Store
 test-results-*/
 blob-report/
+dist-1.0-prov/
+dist-genrep/

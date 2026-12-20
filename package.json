@@ -14,7 +14,9 @@
     "test:webb": "playwright test",
     "test:rok": "SVIT=rok playwright test",
     "test:stora": "gh workflow run stora.yml",
-    "test": "npm run kontroll && npm run build && npm run test:webb"
+    "test": "npm run kontroll && npm run build && npm run test:webb",
+    "build:genrep": "verktyg/prov/bygg-1.0-prov.sh && ORDSTAVEN_PROV=GENREP vite build --outDir dist-genrep --emptyOutDir",
+    "test:genrep": "npm run build:genrep && playwright test tests/webb/genrep.spec.js --project=mac-helskarm --workers=1"
   },
   "dependencies": {
     "@fontsource/andika": "5.3.0",
