@@ -207,12 +207,13 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   const kugg = kuggBild
     ? `<button type="button" class="kugg med-bild${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}">${img(kuggBild, 0, 0, 20, 20, 'kugg-bild')}<img class="sb kugg-ring" alt="" draggable="false" hidden style="${lage(-2, -2, 24, 24)}">${sparfel ? img(startBild('kugg_prick'), 14, 0, 6, 6, 'kugg-prick') : ''}</button>`
     : `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
-  // 200.4: AVSLUTA, bara på datorn (avsluta är null på iPad). Ett tryck: allt är redan sparat på skrivbordet. Stils
-  // symbol (startBild('avsluta'), 20 × 20) eller gråboxens dörr i SVG, i övre högra hörnet där den inte tävlar med fotot
+  // 200.4 och 201.2: AVSLUTA, bara på datorn (avsluta är null på iPad). Ett tryck: allt är redan sparat på skrivbordet.
+  // Stils dörr (lev200, startBild('avsluta'), 14 × 20) nere till höger, till höger om kuggen på bordskanten, där det som
+  // styr spelet samlas. Gråboxens dörr i SVG om bilden saknas
   const avslutaBild = startBild('avsluta');
-  const dorr = '<svg viewBox="0 0 20 20" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="12" height="17" fill="#5a3a1e"/><rect x="5" y="3" width="10" height="15" fill="#8a5a2e"/><rect x="6" y="4" width="8" height="6" fill="#6e4524"/><rect x="6" y="11" width="8" height="6" fill="#6e4524"/><rect x="12" y="10" width="2" height="2" fill="#e8c868"/><rect x="2" y="18" width="16" height="1" fill="#3a2414"/></svg>';
+  const dorr = '<svg viewBox="3 0 14 20" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="12" height="17" fill="#5a3a1e"/><rect x="5" y="3" width="10" height="15" fill="#8a5a2e"/><rect x="6" y="4" width="8" height="6" fill="#6e4524"/><rect x="6" y="11" width="8" height="6" fill="#6e4524"/><rect x="12" y="10" width="2" height="2" fill="#e8c868"/><rect x="2" y="18" width="16" height="1" fill="#3a2414"/></svg>';
   const avslutaKnapp = avsluta
-    ? `<button type="button" class="avsluta${avslutaBild ? ' med-bild' : ''}" aria-label="Avsluta" style="${lage(292, 6, 20, 20)}">${avslutaBild ? img(avslutaBild, 0, 0, 20, 20) : dorr}</button>`
+    ? `<button type="button" class="avsluta${avslutaBild ? ' med-bild' : ''}" aria-label="Avsluta" style="${lage(298, 156, 14, 20)}">${avslutaBild ? img(avslutaBild, 0, 0, 14, 20) : dorr}</button>`
     : '';
   // 183.3.6 och 193.3: LJUS på staven under titeln i Lexend i textlagret. Bordets bild har inga pixelbokstäver (lev189)
   const ljus = `<span class="stav-ord" aria-hidden="true" style="${lage(160, 31, 30, 7)}">LJUS</span>`;

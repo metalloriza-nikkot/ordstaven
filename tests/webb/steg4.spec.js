@@ -516,6 +516,53 @@ test('200.4: AVSLUTA i en vanlig flik, där fönstret inte går att stänga, vis
   expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('AVSLUTA: fönstret gick inte att stänga');
 });
 
+test('201.4: en Windows-dator med pekskärm, också som surfplatta utan mus, får AVSLUTA', async ({ browser }) => {
+  test.setTimeout(60000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget Windows-fönster i testet');
+  // som en Surface utan tangentbord: pekskärm och grov pekare, men Windows
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5, baseURL: test.info().project.use.baseURL,
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36' });
+  const page = await ctx.newPage();
+  await page.goto('./provbilder.html?utan');
+  await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  expect(await page.evaluate(() => ({ grov: matchMedia('(pointer: coarse)').matches, peka: navigator.maxTouchPoints > 0 }))).toEqual({ grov: true, peka: true });
+  await expect(page.locator('#skarm .avsluta')).toBeVisible();
+  await ctx.close();
+});
+
+test('201.2: Stils dörr står till höger om kuggen nere till höger, och Stils högtalare uppe till höger i pausarket', async ({ page }) => {
+  test.setTimeout(90000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'datorn');
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  const d = await page.evaluate(() => {
+    const vpx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vpx'));
+    const a = document.querySelector('#skarm .avsluta').getBoundingClientRect(), k = document.querySelector('#skarm .kugg').getBoundingClientRect();
+    const img = document.querySelector('#skarm .avsluta img');
+    return { bild: !!img && !document.querySelector('#skarm .avsluta svg'), b: Math.round(a.width / vpx), h: Math.round(a.height / vpx), hoger: a.left >= k.right, nere: Math.abs(a.bottom - k.bottom) < 6 * vpx };
+  });
+  expect(d).toEqual({ bild: true, b: 14, h: 20, hoger: true, nere: true });
+  await page.locator('#skarm .start-knapp.fortsatt').click();
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isVisible()) { await page.keyboard.press('Enter'); return false; }
+    return page.locator('#hud-paus').isVisible();
+  }, { timeout: 40000, intervals: [600] }).toBe(true);
+  await page.locator('#hud-paus').click();
+  await expect(page.locator('#pausmeny .paus-uppl')).toBeVisible();
+  const h = await page.evaluate(() => {
+    const vpx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vpx'));
+    const u = document.querySelector('#pausmeny .paus-uppl').getBoundingClientRect(), ark = document.querySelector('#pausmeny .ark-innehall').getBoundingClientRect(); // lädret innanför ramen (ARK)
+    return { bild: !!document.querySelector('#pausmeny .paus-uppl img'), b: Math.round(u.width / vpx), h: Math.round(u.height / vpx), franHoger: Math.round((ark.right - u.left) / vpx), franTopp: Math.round((u.top - ark.top) / vpx) };
+  });
+  expect(h).toEqual({ bild: true, b: 20, h: 20, franHoger: 30, franTopp: 10 });
+  mkdirSync(DUMP, { recursive: true });
+  await page.screenshot({ path: `${DUMP}/lev200-pausarket-mac-helskarm.png` });
+  await page.locator('#pausmeny .paus-stang').click();
+});
+
 test('200.4: AVSLUTA finns inte på iPad', async ({ browser }) => {
   test.setTimeout(60000);
   test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget iPad-fönster i testet');

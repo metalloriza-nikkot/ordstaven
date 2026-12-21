@@ -5486,7 +5486,7 @@ export function skapaSpel(d) {
     const svg = `<svg viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="9" width="5" height="6" fill="#e8d8b0"/><polygon points="8,9 13,4 13,20 8,15" fill="#e8d8b0"/>${pa
       ? '<rect x="15" y="10" width="2" height="4" fill="#e8d8b0"/><rect x="18" y="7" width="2" height="10" fill="#e8d8b0"/>'
       : '<polygon points="15,8 16,7 22,16 21,17" fill="#c0392b"/><polygon points="21,7 22,8 16,17 15,16" fill="#c0392b"/>'}</svg>`;
-    return `<button type="button" class="paus-uppl${pa ? ' pa' : ''}" aria-label="Uppläsningen" aria-pressed="${pa}" style="${vlage(ARK.b - 30, 6, 24, 24)}">${bildUrl ? `<img class="sb" src="${bildUrl}" alt="" draggable="false" style="${vlage(0, 0, 24, 24)}">` : svg}</button>`;
+    return `<button type="button" class="paus-uppl${pa ? ' pa' : ''}" aria-label="Uppläsningen" aria-pressed="${pa}" style="${vlage(ARK.b - 30, 10, 20, 20)}">${bildUrl ? `<img class="sb" src="${bildUrl}" alt="" draggable="false" style="${vlage(0, 0, 20, 20)}">` : svg}</button>`;
   }
   /** 200.3: ett tryck byter läge, med ett kort ljud. Sparas på enheten, som i INSTÄLLNINGAR. */
   function vaxlaUpplasning() {
@@ -5539,9 +5539,9 @@ export function skapaSpel(d) {
         const im = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .paus-spelare .huvud'));
         if (u && im) im.src = u;
       });
-      // 200.3: valet för uppläsningen, samma inställning som datorrösten i INSTÄLLNINGAR → LJUD OCH RÖST. En högtalare
-      // i två lägen och ingen text: läget syns alltid på knappen. Gråbox i SVG tills Stil har ritat (menyBild
-      // 'hogtalare_pa' och 'hogtalare_av', 24 × 24), i övre högra hörnet av lädret
+      // 200.3 och 201.2: valet för uppläsningen, samma inställning som datorrösten i INSTÄLLNINGAR → LJUD OCH RÖST. En
+      // fyrkantig mässingsknapp i två lägen och ingen text: läget syns alltid på knappen. Stils lev200 (menyBild
+      // 'hogtalare_pa' och 'hogtalare_av', 20 × 20) uppe till höger, på (bredd − 30, 10) i pausarkets bildpunkter
       html = upplasningsknapp() + spelaren + kort.map(([nyckel, url, px, klass], i) => {
         const ord = gransnittsOrd(/** @type {string} */ (nyckel));
         return `<button type="button" class="paus-val paus-kort ${klass}" data-val="${nyckel}" aria-label="${ui.esc(ord ?? /** @type {string} */ (nyckel))}" style="${vlage(x0 + 76 * i, 30, 66, 74)}">`
@@ -5676,10 +5676,11 @@ export function skapaSpel(d) {
     document.body.classList.toggle('varld-vilar', pa);
     logg.handelse('ritning', pa ? 'världen vilar bakom startskärmen' : 'världen ritas igen');
   }
-  // 200.4: datorn, inte iPad (eller iPhone). iPadOS säger att den är en Mac, men har pekskärm
-  const pekenhet = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    || (window.matchMedia?.('(pointer: coarse)').matches ?? false);
-  const paDatorn = () => !pekenhet();
+  // 200.4 och 201.4: datorn, inte iPad eller iPhone. iPadOS säger att den är en Mac, men har pekskärm, och en Mac har
+  // ingen pekskärm. En Windows-dator med pekskärm (också en surfplatta med Windows) är en dator: den har ingen
+  // systemgest som stänger appen, och den får AVSLUTA. Därför räknas pekskärmen bara på Apples enheter
+  const iosEnhet = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const paDatorn = () => !iosEnhet();
   /**
    * 200.4: AVSLUTA på skrivbordet. Allt är sparat där (SOV sparade, och skrivbordet sparar inget nytt). Helskärmen
    * lämnas, och fönstret stängs om webbläsaren låter sidan göra det. Det får den bara för ett fönster som ett skript
