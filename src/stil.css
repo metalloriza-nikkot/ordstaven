@@ -1473,3 +1473,16 @@ html.tangentlage, html.tangentlage * { cursor: none !important; }
   /* det som redan är valt (fliken som sitter ihop med sidan, delen i INSTÄLLNINGAR) lyfter inte */
   html:not(.tangentlage) :where(.paus-val, .installningar .del).vald:hover { translate: none; } /* :where: listan får ingen vikt (#hud button gav ID-vikt) */
 }
+
+/* 200.3: högtalaren för uppläsningen i pausarket (gråbox tills Stil har ritat) */
+.paus-uppl { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.paus-uppl img { image-rendering: pixelated; }
+.paus-uppl:active { translate: 0 var(--vpx, 4px); }
+/* 200.4: AVSLUTA på skrivbordet (bara på datorn), och den lugna skärmen när fönstret inte gick att stänga */
+.startbord .avsluta { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.startbord .avsluta img { image-rendering: pixelated; }
+.startbord .avsluta:active { translate: 0 var(--vpx, 4px); }
+.avslutad .avslutad-text { margin: 0; font-size: 22px; line-height: 1.4; text-align: center; max-width: 24em; }
+.avslutad .krasch-spela { width: calc(32 * var(--vpx, 4px)); height: calc(32 * var(--vpx, 4px)); padding: 0; border: 0; background: none; cursor: pointer; }
+.avslutad .krasch-spela img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.avslutad .krasch-spela:active { translate: 0 var(--vpx, 4px); }

@@ -432,3 +432,101 @@ test('199.5.2: i Chrome-appen på datorn och i Safari utan hemskärm står ingen
   await paSkrivbordet(page);
   expect(await page.evaluate(() => ({ klass: document.documentElement.classList.contains('statuslist-overst'), hojd: document.querySelector('#statuslist').getBoundingClientRect().height }))).toEqual({ klass: false, hojd: 0 });
 });
+
+// ------------------------------------------------------------------------------- 200.3: uppläsningen i pausarket
+test('200.3: högtalaren i pausarket byter uppläsningen, samma inställning som i INSTÄLLNINGAR, och läget står kvar efter omstart', async ({ page }) => {
+  test.setTimeout(120000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await page.locator('#skarm .start-knapp.fortsatt').click();
+  await expect.poll(async () => {
+    if (await page.locator('#plattan').isVisible()) { await page.keyboard.press('Enter'); return false; }
+    return page.locator('#hud-paus').isVisible();
+  }, { timeout: 40000, intervals: [600] }).toBe(true);
+  // med tangenterna: handen börjar på KARTAN, aldrig på högtalaren, men pilarna når den
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pausmeny .paus-uppl')).toBeVisible();
+  const fore = await page.locator('#pausmeny .paus-uppl').getAttribute('aria-pressed');
+  await page.keyboard.press('ArrowRight'); // första pilen visar bara handen
+  await expect.poll(() => page.evaluate(() => window.__ORDSTAVEN.menyfokus().val)).toBe('kartan');
+  for (let i = 0; i < 6 && !(await page.evaluate(() => /\bpaus-uppl\b/.test(window.__ORDSTAVEN.menyfokus().klass || ''))); i++) await page.keyboard.press(i < 3 ? 'ArrowUp' : 'ArrowRight');
+  expect(await page.evaluate(() => /\bpaus-uppl\b/.test(window.__ORDSTAVEN.menyfokus().klass || ''))).toBe(true);
+  await page.keyboard.press('Enter');
+  const efter = await page.locator('#pausmeny .paus-uppl').getAttribute('aria-pressed');
+  expect(efter).toBe(fore === 'true' ? 'false' : 'true');
+  expect(await page.evaluate(() => /\bpaus-uppl\b/.test(window.__ORDSTAVEN.menyfokus().klass || ''))).toBe(true); // handen står kvar
+  await page.screenshot({ path: `${DUMP}/paus-upplasning-${efter === 'true' ? 'pa' : 'av'}-${test.info().project.name}.png` });
+  // med fingret/musen tillbaka
+  await page.locator('#pausmeny .paus-uppl').click();
+  await expect(page.locator('#pausmeny .paus-uppl')).toHaveAttribute('aria-pressed', fore);
+  await page.locator('#pausmeny .paus-uppl').click();
+  // samma inställning som datorrösten i INSTÄLLNINGAR → LJUD OCH RÖST, och den står kvar efter en omstart
+  await page.locator('#pausmeny .paus-stang').click();
+  await page.keyboard.press('Control+Shift+M');
+  await page.click('#vuxenmeny .del[data-del="ljud"]');
+  expect(await page.locator('#vuxenmeny .rostval').isChecked()).toBe(efter === 'true');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await paSkrivbordet(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.click('#vuxenmeny .del[data-del="ljud"]');
+  expect(await page.locator('#vuxenmeny .rostval').isChecked()).toBe(efter === 'true');
+});
+
+// ----------------------------------------------------------------------------------- 200.4: AVSLUTA på skrivbordet
+test('200.4: AVSLUTA på datorn stänger ett fönster med en sida i historiken, och lämnar helskärmen', async ({ browser }) => {
+  test.setTimeout(90000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'datorn');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, baseURL: test.info().project.use.baseURL });
+  const page = await ctx.newPage();
+  await page.goto('./provbilder.html?utan');
+  await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+  // Ett fönster som sidan får stänga. Chrome-appen startad från Dock eller Start har spelet som enda sida i sin
+  // historik och får stängas (Chromium: ett fönster som inte är öppnat av ett skript får stängas när historiken har en
+  // sida). Playwright kan inte öppna ett sådant fönster (en ny sida har redan about:blank i historiken), så här öppnas
+  // det av ett skript, som också får stängas. Den riktiga Chrome-appen prövar den vuxne (rapporten)
+  const [app] = await Promise.all([ctx.waitForEvent('page'), page.evaluate(() => { window.open('./?test&helskarm', '_blank', 'popup'); })]);
+  await paSkrivbordet(app);
+  await app.evaluate(() => document.documentElement.requestFullscreen());
+  await expect.poll(() => app.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  const stangd = app.waitForEvent('close', { timeout: 5000 });
+  await app.locator('#skarm .avsluta').click();
+  await stangd;
+  expect(app.isClosed()).toBe(true);
+  await ctx.close();
+});
+
+test('200.4: AVSLUTA i en vanlig flik, där fönstret inte går att stänga, visar den lugna skärmen och ▶ tillbaka', async ({ page }) => {
+  test.setTimeout(90000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'datorn');
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test'); // fliken har redan en sida före spelet i sin historik
+  await paSkrivbordet(page);
+  expect(await page.evaluate(() => history.length)).toBeGreaterThan(1);
+  await expect(page.locator('#skarm .avsluta')).toBeVisible();
+  await page.locator('#skarm .avsluta').click();
+  await expect(page.locator('.avslutad .avslutad-text')).toHaveText('Spelet är sparat. Nu kan du stänga fönstret.');
+  expect(page.isClosed()).toBe(false);
+  mkdirSync(DUMP, { recursive: true });
+  await page.screenshot({ path: `${DUMP}/avsluta-lugna-skarmen-mac-helskarm.png` });
+  await page.locator('.avslutad .tillbaka').click();
+  await expect(page.locator('.avslutad')).toHaveCount(0);
+  await expect(page.locator('#skarm .startbord')).toBeVisible();
+  expect(await page.evaluate(() => window.__ORDSTAVEN.logg())).toContain('AVSLUTA: fönstret gick inte att stänga');
+});
+
+test('200.4: AVSLUTA finns inte på iPad', async ({ browser }) => {
+  test.setTimeout(60000);
+  test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget iPad-fönster i testet');
+  const ctx = await browser.newContext({ viewport: { width: 1024, height: 744 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, baseURL: test.info().project.use.baseURL,
+    userAgent: 'Mozilla/5.0 (iPad; CPU OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1' });
+  const page = await ctx.newPage();
+  await page.goto('./provbilder.html?utan');
+  await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await expect(page.locator('#skarm .kugg')).toBeVisible();
+  await expect(page.locator('#skarm .avsluta')).toHaveCount(0);
+  await ctx.close();
+});

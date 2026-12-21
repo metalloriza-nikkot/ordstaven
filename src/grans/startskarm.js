@@ -152,11 +152,12 @@ export function symbolerHtml(symboler) {
  *   klick?: () => void,
  *   lasNamn?: (namn: string) => void,
  *   vidKugg?: () => void,
+ *   avsluta?: (() => void) | null,
  *   logg?: { handelse(t: string, m: string, d?: any): void },
  * }} opt
  * @returns {{ val: Promise<{ vad: 'start' } | { vad: 'spelare', plats: string } | { vad: 'ny_spelare' }>, stang: () => void }}
  */
-export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spelare, tomma, sover = false, sparfel = false, tid = (ms) => ms, klick = () => {}, lasNamn = () => {}, vidKugg = () => {}, logg }) {
+export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spelare, tomma, sover = false, sparfel = false, tid = (ms) => ms, klick = () => {}, lasNamn = () => {}, vidKugg = () => {}, avsluta = null, logg }) {
   // 183.3.1: fyra fasta platser. En spelare har sitt huvud i en ring med platsens färg (183.3.2), och en tom plats
   // är en dämpad ring med +. Den valda är större och skjuts ut mot fotot (183.3.3).
   const vald = spelare.find((s) => s.vald) ?? null;
@@ -206,10 +207,17 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   const kugg = kuggBild
     ? `<button type="button" class="kugg med-bild${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}">${img(kuggBild, 0, 0, 20, 20, 'kugg-bild')}<img class="sb kugg-ring" alt="" draggable="false" hidden style="${lage(-2, -2, 24, 24)}">${sparfel ? img(startBild('kugg_prick'), 14, 0, 6, 6, 'kugg-prick') : ''}</button>`
     : `<button type="button" class="kugg${sparfel ? ' sparfel' : ''}" aria-label="INSTÄLLNINGAR (håll inne)" style="${lage(262, 160, 20, 20)}"><span class="kugg-tecken" aria-hidden="true"></span>${sparfel ? '<span class="kugg-prick" aria-hidden="true"></span>' : ''}</button>`;
+  // 200.4: AVSLUTA, bara på datorn (avsluta är null på iPad). Ett tryck: allt är redan sparat på skrivbordet. Stils
+  // symbol (startBild('avsluta'), 20 × 20) eller gråboxens dörr i SVG, i övre högra hörnet där den inte tävlar med fotot
+  const avslutaBild = startBild('avsluta');
+  const dorr = '<svg viewBox="0 0 20 20" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="2" width="12" height="17" fill="#5a3a1e"/><rect x="5" y="3" width="10" height="15" fill="#8a5a2e"/><rect x="6" y="4" width="8" height="6" fill="#6e4524"/><rect x="6" y="11" width="8" height="6" fill="#6e4524"/><rect x="12" y="10" width="2" height="2" fill="#e8c868"/><rect x="2" y="18" width="16" height="1" fill="#3a2414"/></svg>';
+  const avslutaKnapp = avsluta
+    ? `<button type="button" class="avsluta${avslutaBild ? ' med-bild' : ''}" aria-label="Avsluta" style="${lage(292, 6, 20, 20)}">${avslutaBild ? img(avslutaBild, 0, 0, 20, 20) : dorr}</button>`
+    : '';
   // 183.3.6 och 193.3: LJUS på staven under titeln i Lexend i textlagret. Bordets bild har inga pixelbokstäver (lev189)
   const ljus = `<span class="stav-ord" aria-hidden="true" style="${lage(160, 31, 30, 7)}">LJUS</span>`;
   skarm.innerHTML = `<div class="startbord${borjat ? ' med-fortsatt' : ' forsta-gangen'}">${bild('bord', 0, 0, 'bord')}`
-    + `<div class="skylt-namn" aria-hidden="true">ORDSTAVEN</div>${ljus}${borjat || spelare.length ? kolumn : ''}${huvud}${kugg}</div>`;
+    + `<div class="skylt-namn" aria-hidden="true">ORDSTAVEN</div>${ljus}${borjat || spelare.length ? kolumn : ''}${huvud}${kugg}${avslutaKnapp}</div>`;
   skarm.hidden = false;
   skarm.classList.add('start-skarm');
   const bord = /** @type {HTMLElement} */ (skarm.querySelector('.startbord'));
@@ -262,6 +270,7 @@ export function visaStartskarm({ skarm, ord, borjat, foto, figurer, ungeRam, spe
   }));
   // 184.3: ett tryck på en tom plats ger en ny spelare med platsens färg, introt och prologen. Inga frågor.
   skarm.querySelectorAll('.ny-spelare').forEach((el) => el.addEventListener('click', () => { klick(); ga({ vad: 'ny_spelare' }); }, { once: true }));
+  skarm.querySelector('.avsluta')?.addEventListener('click', (e) => { e.stopPropagation(); klick(); logg?.handelse('start', 'AVSLUTA'); avsluta?.(); });
   skarm.querySelector('.namnskylt')?.addEventListener('click', (e) => { e.stopPropagation(); if (vald?.namn) { klick(); lasNamn(vald.namn); logg?.handelse('start', 'namnet läses upp'); } });
   // ⚙: hålls inne i 2 s med en ring som fylls. Ett kort tryck visar att man ska hålla. Hållet räknas på hela knappen
   // och tål att fingret glider lite, så att det fungerar på iPad.

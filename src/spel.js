@@ -5480,6 +5480,31 @@ export function skapaSpel(d) {
   /** ▶ nere till höger inne i ramen: Stils pil (32 × 32) i en knapp som är 36 × 36. */
   const ARK_PIL = { x: ARK.b - 36, y: ARK.h - 36, b: 36 };
   /** En vy i pausmenyn (menyn är redan öppen). @param {'start' | 'kartan' | typeof FLIKAR[number]} vy */
+  /** 200.3: högtalaren i pausarket, i läget som gäller. @returns {string} */
+  function upplasningsknapp() {
+    const pa = !!inst.rost, bildUrl = menyBild(pa ? 'hogtalare_pa' : 'hogtalare_av');
+    const svg = `<svg viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="9" width="5" height="6" fill="#e8d8b0"/><polygon points="8,9 13,4 13,20 8,15" fill="#e8d8b0"/>${pa
+      ? '<rect x="15" y="10" width="2" height="4" fill="#e8d8b0"/><rect x="18" y="7" width="2" height="10" fill="#e8d8b0"/>'
+      : '<polygon points="15,8 16,7 22,16 21,17" fill="#c0392b"/><polygon points="21,7 22,8 16,17 15,16" fill="#c0392b"/>'}</svg>`;
+    return `<button type="button" class="paus-uppl${pa ? ' pa' : ''}" aria-label="Uppläsningen" aria-pressed="${pa}" style="${vlage(ARK.b - 30, 6, 24, 24)}">${bildUrl ? `<img class="sb" src="${bildUrl}" alt="" draggable="false" style="${vlage(0, 0, 24, 24)}">` : svg}</button>`;
+  }
+  /** 200.3: ett tryck byter läge, med ett kort ljud. Sparas på enheten, som i INSTÄLLNINGAR. */
+  function vaxlaUpplasning() {
+    inst.rost = !inst.rost;
+    if (!inst.rost) rost.tyst();
+    ljud.spela('meny_valj');
+    logg.handelse('inställning', `rösten ${inst.rost ? 'på' : 'av'} (pausarket)`);
+    spara();
+    const gammal = document.querySelector('#pausmeny .paus-uppl');
+    if (gammal) {
+      const ny = document.createElement('div'); ny.innerHTML = upplasningsknapp();
+      const knapp = /** @type {HTMLElement} */ (ny.firstElementChild);
+      gammal.replaceWith(knapp);
+      knapp.addEventListener('click', vaxlaUpplasning);
+      if (menynav.tangentlage) menynav.flytta('paus', knapp); // handen står kvar på högtalaren
+    }
+  }
+
   function ritaPaus(vy) {
     logg.handelse('pausmeny', vy);
     // Stils pil (F4, 10e *Pausmenyn*): den stora pilen tillbaka till spelet, samma knapp och samma plats i alla vyer
@@ -5514,7 +5539,10 @@ export function skapaSpel(d) {
         const im = /** @type {HTMLImageElement | null} */ (document.querySelector('#pausmeny .paus-spelare .huvud'));
         if (u && im) im.src = u;
       });
-      html = spelaren + kort.map(([nyckel, url, px, klass], i) => {
+      // 200.3: valet för uppläsningen, samma inställning som datorrösten i INSTÄLLNINGAR → LJUD OCH RÖST. En högtalare
+      // i två lägen och ingen text: läget syns alltid på knappen. Gråbox i SVG tills Stil har ritat (menyBild
+      // 'hogtalare_pa' och 'hogtalare_av', 24 × 24), i övre högra hörnet av lädret
+      html = upplasningsknapp() + spelaren + kort.map(([nyckel, url, px, klass], i) => {
         const ord = gransnittsOrd(/** @type {string} */ (nyckel));
         return `<button type="button" class="paus-val paus-kort ${klass}" data-val="${nyckel}" aria-label="${ui.esc(ord ?? /** @type {string} */ (nyckel))}" style="${vlage(x0 + 76 * i, 30, 66, 74)}">`
           + `<img class="sb" src="${menyBild('paus_kort') || ''}" alt="" draggable="false" style="${vlage(0, 0, 66, 74)}">`
@@ -5549,11 +5577,12 @@ export function skapaSpel(d) {
     // 168.2.4: ett pennstreck per rad i boken, när en rad bryts
     requestAnimationFrame(() => ui.strykRader(m)); window.setTimeout(() => ui.strykRader(m), 300);
     m.querySelector('.paus-stang')?.addEventListener('click', stangPaus);
+    m.querySelector('.paus-uppl')?.addEventListener('click', vaxlaUpplasning);
     // 183.6.3: i pausarket börjar handen på KARTAN, aldrig på SOV. Esc gör samma sak som ▶ (arket har bara ett djup,
     // och Esc fångas längre ned). I boken byter vänster och höger flik
     menynav.oppna({
       namn: 'paus', rot: m,
-      val: () => [...m.querySelectorAll('.paus-kort, .ps-skylt, .paus-val.flik, .nu-papper, .nu-hogtalare, .klart-blad, .klart-rad, .formel-ord, .paus-garderob .sak, .dinosida, .paus-stang')],
+      val: () => [...m.querySelectorAll('.paus-uppl, .paus-kort, .ps-skylt, .paus-val.flik, .nu-papper, .nu-hogtalare, .klart-blad, .klart-rad, .formel-ord, .paus-garderob .sak, .dinosida, .paus-stang')],
       start: () => (vy === 'start' ? m.querySelector('.paus-kort[data-val="kartan"]') : bok ? m.querySelector('.paus-val.flik.vald') : m.querySelector('.paus-stang')),
       flik: bok ? (r) => {
         const i = FLIKAR.indexOf(/** @type {any} */ (vy)); const ny = FLIKAR[i + r];
@@ -5647,6 +5676,40 @@ export function skapaSpel(d) {
     document.body.classList.toggle('varld-vilar', pa);
     logg.handelse('ritning', pa ? 'världen vilar bakom startskärmen' : 'världen ritas igen');
   }
+  // 200.4: datorn, inte iPad (eller iPhone). iPadOS säger att den är en Mac, men har pekskärm
+  const pekenhet = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    || (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+  const paDatorn = () => !pekenhet();
+  /**
+   * 200.4: AVSLUTA på skrivbordet. Allt är sparat där (SOV sparade, och skrivbordet sparar inget nytt). Helskärmen
+   * lämnas, och fönstret stängs om webbläsaren låter sidan göra det. Det får den bara för ett fönster som ett skript
+   * öppnade eller som bara har en sida i sin historik (HTML: script-closable), som Chrome-appen när den startas från
+   * Dock eller Start. Annars står fönstret kvar, och då visas en lugn skärm med texten och ▶ tillbaka till skrivbordet.
+   */
+  async function avsluta() {
+    try { spara(); } catch (e) { /* ok */ }
+    try { logg.spara?.(true); } catch (e) { /* ok */ }
+    const fsd = /** @type {any} */ (document);
+    villeHelskarm = false; // ▶ i pausarket och första trycket ska inte be om helskärm igen
+    try { if (helskarmNu()) await (fsd.exitFullscreen?.() ?? fsd.webkitExitFullscreen?.()); } catch (e) { /* ok */ }
+    logg.handelse('start', 'AVSLUTA: stänger fönstret', { historik: history.length });
+    try { window.close(); } catch (e) { /* ok */ }
+    // ett stängt fönster kör inget mer. Står det kvar efter en stund fick sidan inte stänga det
+    window.setTimeout(() => {
+      if (window.closed) return;
+      logg.handelse('start', 'AVSLUTA: fönstret gick inte att stänga, den lugna skärmen');
+      try { logg.spara?.(true); } catch (e) { /* ok */ }
+      const el = document.createElement('div');
+      el.className = 'inaktuell avslutad';
+      const pil = startBild('pil');
+      el.innerHTML = `<div class="inaktuell-ruta"><div class="stor-ikon">${SOVER()}</div><p class="avslutad-text">Spelet är sparat. Nu kan du stänga fönstret.</p>${pil
+        ? `<button type="button" class="krasch-spela tillbaka" aria-label="Tillbaka"><img src="${pil}" alt="" draggable="false"></button>`
+        : '<button type="button" class="knapp stor tillbaka" aria-label="Tillbaka">▶</button>'}</div>`;
+      document.body.appendChild(el);
+      el.querySelector('.tillbaka')?.addEventListener('click', () => { ljud.spela('klick'); el.remove(); logg.handelse('start', 'AVSLUTA: tillbaka till skrivbordet'); }, { once: true });
+    }, 400);
+  }
+
   async function startskarm() {
     varldVilar(true);
     d.uppdatering.paSkrivbordet(); // 184.4.8: en ny version som har väntat tas i bruk här, och bara här
@@ -5694,6 +5757,7 @@ export function skapaSpel(d) {
       tid, klick: () => ljud.spela('klick'), logg,
       lasNamn: (namn) => { ljud.starta(); if (inst.rost) rost.saga(namn, 'berattare'); },
       vidKugg: () => oppnaMeny(),
+      avsluta: paDatorn() ? avsluta : null,
     });
     logg.handelse('start', 'startskärmen', { plats: aktiv, spelare: lista.length, visas: visas.length, borjat, foto: !!foto, efterSov, rost: inst.rost ? 'på' : 'av', foralderLaser: inst.foralderLaser });
     // 183.6.3: på skrivbordet börjar handen på fotot. Pilarna flyttar mellan platserna, och Enter startar. ⚙ hålls
@@ -5701,7 +5765,7 @@ export function skapaSpel(d) {
     const skrivbordet = ui.$('#skarm');
     const stangNav = menynav.oppna({
       namn: 'skrivbord', rot: skrivbordet,
-      val: () => [...skrivbordet.querySelectorAll('.spelarkort, .tom-plats, .start-knapp, .namnskylt')],
+      val: () => [...skrivbordet.querySelectorAll('.spelarkort, .tom-plats, .start-knapp, .namnskylt, .avsluta')],
       start: () => skrivbordet.querySelector('.start-knapp'),
     });
     const v = await sk.val;
