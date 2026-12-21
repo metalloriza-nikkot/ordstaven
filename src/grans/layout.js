@@ -20,23 +20,27 @@ export function skapaLayout({ varld, logg }) {
   matt.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
   document.body.appendChild(matt);
   const statusrad = () => Math.max(0, Math.round(matt.getBoundingClientRect().height));
-  // 199.5.2: iOS läser apple-mobile-web-app-status-bar-style när appen läggs på hemskärmen, inte när sidan uppdateras.
-  // En app som lades dit med 1.0 (black) har statusraden kvar som ett eget fält i temafärgen, och sidan börjar under
-  // den (env är 0). Då står listen överst i sidan i stället, 4 spelpixlar hög, så att den syns i spelarens app också.
-  // Bara på iOS från hemskärmen (navigator.standalone): Chrome-appen på datorn har sin egen titelrad
+  // 199.5.2 och 202.3: på iOS från hemskärmen (navigator.standalone) står Stils list i mässing under statusraden, 4
+  // spelpixlar hög, och ramen under listen. Statusraden är env(safe-area-inset-top): genomskinlig i en app som lades dit
+  // med 1.1 (black-translucent), och då är den läder. I en app som lades dit med 1.0 (black) läser iOS inte om stilen,
+  // statusraden är iOS eget fält och env är 0, och då står listen överst i sidan. Chrome-appen på datorn har sin egen
+  // titelrad och får ingen list
   const iosHemskarm = /** @type {any} */ (navigator).standalone === true;
 
   function uppdatera() {
     const dpr = window.devicePixelRatio || 1;
-    let ovan = statusrad();
-    const listOverst = iosHemskarm && ovan === 0;
-    if (listOverst) {
+    const status = statusrad();
+    let ovan = status;
+    let rad = 0;
+    if (iosHemskarm) {
       // listen är 4 spelpixlar: skalan räknas först utan den, sedan med den (den tar sällan ett helt steg)
-      const forst = beraknaSkalaMedRemsa({ bredd: window.innerWidth, hojd: window.innerHeight, dpr });
-      ovan = Math.round(4 * forst.cssSkala * dpr) / dpr;
+      const forst = beraknaSkalaMedRemsa({ bredd: window.innerWidth, hojd: window.innerHeight - status, dpr });
+      rad = Math.round(forst.cssSkala * dpr) / dpr; // en spelpixel i hela bildpunkter
+      ovan = status + 4 * rad;
     }
-    document.documentElement.classList.toggle('statuslist-overst', listOverst);
+    document.documentElement.classList.toggle('med-statuslist', iosHemskarm);
     document.documentElement.style.setProperty('--statuslist-hojd', ovan + 'px');
+    document.documentElement.style.setProperty('--statuslist-rad', rad + 'px');
     // Texten under spelytan (36.2) när fönstret har plats, utom i skrivläget, där tangentbordet tar platsen nertill
     // 168.2.2: höjden som syns (visualViewport). Safari på iPad kan visa mindre än fönstret när verktygsfälten syns.
     // Inte i skrivläget (reserv), där tangentbordet redan räknas, och inte när den vuxne har zoomat med två fingrar

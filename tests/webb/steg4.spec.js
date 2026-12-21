@@ -395,42 +395,84 @@ test('199.5.1: ◀ i TILLBAKA och alla andra tecken med emojiform står som text
   }
 });
 
-// ------------------------------------------------------------------------------------ 199.5.2: statuslisten på iPad
-// iOS läser statusradens stil när appen läggs på hemskärmen. Spelarens app lades dit med 1.0 (black): statusraden är
-// ett eget fält, sidan börjar under den och env(safe-area-inset-top) är 0. Då står listen överst i sidan.
-test('199.5.2: på iPad från hemskärmen, med statusraden från 1.0, står listen överst och ramen under den', async ({ browser }) => {
-  test.setTimeout(90000);
-  test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget iPad-fönster i testet');
-  const ctx = await browser.newContext({ viewport: { width: 1024, height: 744 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
-  await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
-  const page = await ctx.newPage();
-  await page.goto('./provbilder.html?utan');
-  await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
-  await page.goto('./?test');
-  await paSkrivbordet(page);
-  const m = await page.evaluate(() => {
-    const l = document.querySelector('#statuslist').getBoundingClientRect(), v = document.querySelector('#varld').getBoundingClientRect();
-    const vpx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vpx'));
-    const sl = /** @type {HTMLElement} */ (document.querySelector('#statuslist')); sl.style.pointerEvents = 'auto'; // bara för att fråga vad som ligger överst
-    const overst = document.elementFromPoint(window.innerWidth / 2, 1)?.id === 'statuslist'; sl.style.pointerEvents = '';
-    return { overst, klass: document.documentElement.classList.contains('statuslist-overst'), topp: l.top, hojd: l.height, vpx, varldTopp: v.top, bild: getComputedStyle(document.querySelector('#statuslist')).backgroundImage !== 'none' };
+// ------------------------------------------------------------------------------- 199.5.2 och 202.3: statuslisten på iPad
+// På iOS från hemskärmen är statusraden läder, och Stils list (fyra rader på en spelpixel var) står under den, vid
+// env(safe-area-inset-top), skarp. Ramen står under listen. Chromium efterliknar statusraden (Emulation.setSafeAreaInsetsOverride).
+/** En kolumn bildpunkter överst i skärmen, som färger (#rrggbb) per bildpunkt på skärmen. */
+async function kolumn(page, x, hojd) {
+  const buf = await page.screenshot({ clip: { x, y: 0, width: 1, height: hojd } });
+  return page.evaluate(async (b64) => {
+    const bild = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const c = new OffscreenCanvas(bild.width, bild.height); const g = c.getContext('2d'); g.drawImage(bild, 0, 0);
+    const d = g.getImageData(0, 0, bild.width, bild.height).data, ut = [];
+    for (let y = 0; y < bild.height; y++) ut.push('#' + [0, 1, 2].map((k) => d[(y * bild.width) * 4 + k].toString(16).padStart(2, '0')).join(''));
+    return ut;
+  }, buf.toString('base64'));
+}
+/** Raderna i ordning, som [färg, antal]. */
+const rader = (k) => k.reduce((ut, f) => { if (ut.length && ut[ut.length - 1][0] === f) ut[ut.length - 1][1]++; else ut.push([f, 1]); return ut; }, /** @type {[string, number][]} */ ([]));
+
+for (const [fall, status] of [['en app som lades dit med 1.1 (statusraden genomskinlig, 24 punkter)', 24], ['en app som lades dit med 1.0 (statusraden är iOS eget fält)', 0]]) {
+  test(`202.3: på iPad från hemskärmen, ${fall}: statusraden är läder, listen står skarp under den och ramen under listen`, async ({ browser }) => {
+    test.setTimeout(90000);
+    test.skip(test.info().project.name !== 'mac-helskarm', 'ett eget iPad-fönster i testet');
+    const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, baseURL: test.info().project.use.baseURL });
+    await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: status, topMax: status } });
+    await page.goto('./provbilder.html?utan');
+    await page.evaluate((l) => { localStorage.clear(); for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); }, fixtur('lagring-1.0-fyra'));
+    await page.goto('./?test');
+    await paSkrivbordet(page);
+    await page.waitForTimeout(400);
+    const m = await page.evaluate(() => {
+      const sl = /** @type {HTMLElement} */ (document.querySelector('#statuslist')); sl.style.pointerEvents = 'auto';
+      const overst = document.elementFromPoint(window.innerWidth / 2, 1)?.id === 'statuslist'; sl.style.pointerEvents = '';
+      const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--statuslist-rad'));
+      return { overst, klass: document.documentElement.classList.contains('med-statuslist'), hojd: sl.getBoundingClientRect().height, r,
+        vpx: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vpx')), varldTopp: document.querySelector('#varld').getBoundingClientRect().top };
+    });
+    expect(m.klass).toBe(true);
+    expect(m.overst).toBe(true); // ingenting ligger över den
+    expect(m.hojd).toBeCloseTo(status + 4 * m.r, 3); // statusraden och listen
+    expect(Math.abs(m.r - m.vpx)).toBeLessThanOrEqual(m.vpx); // en rad är en spelpixel
+    expect(m.varldTopp).toBeGreaterThanOrEqual(m.hojd - 0.5); // ramen står under listen
+    // pixlarna: statusraden bara läder, sedan Stils fyra rader, var och en exakt en spelpixel och utan övergångar
+    const k = await kolumn(page, 200, Math.ceil(m.hojd) + 2);
+    const rr = Math.round(m.r * 2);
+    const vantat = [...(status ? [['#3a2414', status * 2]] : []), ['#e8c868', rr], ['#c8a040', rr], ['#8a6a20', rr], ['#140c06', rr]];
+    expect(rader(k.slice(0, status * 2 + 4 * rr))).toEqual(vantat);
+    mkdirSync(DUMP, { recursive: true });
+    await page.screenshot({ path: `${DUMP}/statuslist-ipad-hemskarm-${status ? 'fran-1.1' : 'fran-1.0'}.png` });
+    await ctx.close();
   });
-  expect(m.klass).toBe(true);
-  expect(m.overst).toBe(true); // syns: ingenting ligger över den
-  expect(m.topp).toBe(0);
-  expect(Math.abs(m.hojd - 4 * m.vpx)).toBeLessThanOrEqual(m.vpx); // 4 spelpixlar (skalan kan ha tagit ett steg)
-  expect(m.varldTopp).toBeGreaterThanOrEqual(m.hojd); // ramen står under listen
-  expect(m.bild).toBe(true); // Stils list (lev195)
-  mkdirSync(DUMP, { recursive: true });
-  await page.screenshot({ path: `${DUMP}/statuslist-ipad-hemskarm-fran-1.0.png` });
-  await ctx.close();
-});
+}
 
 test('199.5.2: i Chrome-appen på datorn och i Safari utan hemskärm står ingen list', async ({ page }) => {
   await saa(page, fixtur('lagring-1.0-fyra'));
   await page.goto('./?test');
   await paSkrivbordet(page);
-  expect(await page.evaluate(() => ({ klass: document.documentElement.classList.contains('statuslist-overst'), hojd: document.querySelector('#statuslist').getBoundingClientRect().height }))).toEqual({ klass: false, hojd: 0 });
+  expect(await page.evaluate(() => ({ klass: document.documentElement.classList.contains('med-statuslist'), synlig: document.querySelector('#statuslist').getClientRects().length > 0 }))).toEqual({ klass: false, synlig: false });
+});
+
+// ------------------------------------------------------------------------------------------- 202.4: plattans ▶
+test('202.4: symbolen i plattans gula knapp står mitt i cirkeln', async ({ page }) => {
+  test.setTimeout(60000);
+  await saa(page, fixtur('lagring-1.0-fyra'));
+  await page.goto('./?test');
+  await paSkrivbordet(page);
+  await page.locator('#skarm .start-knapp.fortsatt').click();
+  await expect(page.locator('#plattan .vidare')).toBeVisible({ timeout: 30000 });
+  const m = await page.evaluate(() => {
+    const v = document.querySelector('#plattan .vidare'), i = v.querySelector('img, .ikon-text, svg');
+    const a = v.getBoundingClientRect(), c = i.getBoundingClientRect(), cs = getComputedStyle(v);
+    return { dx: Math.abs((a.left + a.width / 2) - (c.left + c.width / 2)), dy: Math.abs((a.top + a.height / 2) - (c.top + c.height / 2)), inne: c.left >= a.left && c.right <= a.right && c.top >= a.top && c.bottom <= a.bottom, rutnat: cs.display === 'grid' && cs.placeItems.includes('center') };
+  });
+  expect(m.dx).toBeLessThan(1);
+  expect(m.dy).toBeLessThan(1);
+  expect(m.inne).toBe(true);
+  expect(m.rutnat).toBe(true); // samma i alla webbläsare: inte baslinjen och knappens sidomarginaler (Safari sköt den åt höger)
 });
 
 // ------------------------------------------------------------------------------- 200.3: uppläsningen i pausarket

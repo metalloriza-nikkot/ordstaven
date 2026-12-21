@@ -205,6 +205,10 @@ img { -webkit-user-drag: none; }
 .rad.bryts { white-space: normal; max-width: 16em; }
 .kort-ord.bryts { white-space: normal; max-width: 12em; display: block; }
 .vidare { position: absolute; right: 10px; bottom: 10px; width: 56px; height: 56px; border-radius: 28px; font-size: 26px; background: var(--guld); color: var(--black); opacity: .25; }
+/* 202.4: symbolen står mitt i cirkeln i alla webbläsare. Utan det låg bilden på textens baslinje med knappens
+   sidomarginaler, och Safari på iPad sköt den åt höger ut över kanten */
+.vidare { display: grid; place-items: center; padding: 0; line-height: 1; }
+.vidare > img, .vidare > .ikon-text { display: block; margin: 0; }
 .klar-att-ga .vidare, .vidare.synlig { opacity: 1; animation: guppa 1.2s ease-in-out infinite; }
 @keyframes guppa { 50% { transform: translateX(4px); } }
 
@@ -1394,14 +1398,17 @@ body.varld-vilar #hud, body.varld-vilar #hud-paus { visibility: hidden; }
 #remsa-lader .horn { position: absolute; width: calc(8 * var(--vpx)); height: calc(8 * var(--vpx)); background: #C8A040; box-shadow: inset calc(-1 * var(--vpx)) calc(-1 * var(--vpx)) 0 #7A5A20; }
 #remsa-lader .horn.vo { left: calc(-3 * var(--vpx)); top: calc(-3 * var(--vpx)); } #remsa-lader .horn.ho { right: calc(-3 * var(--vpx)); top: calc(-3 * var(--vpx)); }
 #remsa-lader .horn.vu { left: calc(-3 * var(--vpx)); bottom: calc(-3 * var(--vpx)); } #remsa-lader .horn.hu { right: calc(-3 * var(--vpx)); bottom: calc(-3 * var(--vpx)); }
-/* 184.4.1 och 184.2: på iPad från hemskärmen står ramen under statusraden. Statusraden får läder och en list i
-   mässing under sig (Stil: en list 4 px hög som upprepas i sidled). Gråbox: läder och en list på 2 punkter. */
-#statuslist { position: fixed; z-index: 1; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); pointer-events: none;
-  background: #2E1D14; border-bottom: min(2px, env(safe-area-inset-top, 0px)) solid #C8A040; }
-@supports not (top: env(safe-area-inset-top)) { #statuslist { display: none; } }
-/* 199.5.2: appen lades på hemskärmen med 1.0 (statusraden är ett eget fält, och sidan börjar under den). Listen står
-   överst i sidan, 4 spelpixlar hög, och ramen under den (layout.js) */
-html.statuslist-overst #statuslist { display: block; height: var(--statuslist-hojd); border-bottom-width: 2px; z-index: 21; } /* över skrivbordet och spelets lager (#ui är 5), under plattan som vrids */
+/* 184.4.1, 199.5.2 och 202.3: på iPad från hemskärmen är statusraden bara läder, och Stils list i mässing (lev195,
+   fyra rader på en spelpixel var) står under den, vid env(safe-area-inset-top). Ramen står under listen (layout.js).
+   Listens rader ritas med skarpa gränser i stället för att bilden skalas: Safari jämnar ut en uppskalad bakgrundsbild
+   även med image-rendering: pixelated, och listen blev en utsmetad övergång (Stil, 21/12). Färgerna är bildens fyra
+   rader, en färg per rad. I en app som lades dit med 1.0 är statusraden iOS eget fält, och listen står överst */
+#statuslist { display: none; }
+html.med-statuslist #statuslist { display: block; position: fixed; z-index: 21; left: 0; right: 0; top: 0; height: var(--statuslist-hojd); pointer-events: none;
+  --r: var(--statuslist-rad, 2px);
+  background: linear-gradient(to bottom, #3a2414 0 calc(100% - 4 * var(--r)), #e8c868 calc(100% - 4 * var(--r)) calc(100% - 3 * var(--r)),
+    #c8a040 calc(100% - 3 * var(--r)) calc(100% - 2 * var(--r)), #8a6a20 calc(100% - 2 * var(--r)) calc(100% - var(--r)), #140c06 calc(100% - var(--r)) 100%); }
+/* över skrivbordet och spelets lager (#ui är 5), under plattan som vrids (30) */
 
 /* 184.4.7: laddningsbilden. En ram 96 × 48 med sand, där ungen (24 × 24, fyra bilder på stället) går och lämnar tre
    steg (6 × 4) bakom sig, ett i taget. Den står i mitten tills spelet är igång. --lpx är en pixel i hela punkter. */
@@ -1426,7 +1433,6 @@ html.statuslist-overst #statuslist { display: block; height: var(--statuslist-ho
 .ram-bild.text-under #remsa-lader { background: none; box-shadow: none; border: calc(8 * var(--vpx)) solid transparent;
   border-image: var(--remsa-lader) 8 fill / calc(8 * var(--vpx)) round; image-rendering: pixelated; }
 .ram-bild.text-under #remsa-lader::before, .ram-bild #remsa-lader .horn { display: none; }
-.ram-bild #statuslist, .ram-bild.statuslist-overst #statuslist { border: 0; background: var(--statuslist) left bottom / calc(8 * var(--vpx, 2px)) calc(4 * var(--vpx, 2px)) repeat-x, #3a2414; image-rendering: pixelated; }
 
 /* lev195: laddningsbilden med Stils bilder. Den står i HTML före spelets ritning, så ungen går i 8 bilder i
    sekunden (195.4). Fyra bilder i tur och ordning, och tre fotavtryck som tänds ett i taget. */
