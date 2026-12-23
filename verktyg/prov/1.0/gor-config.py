@@ -19,6 +19,8 @@ ERSATT = [
     ("        scope: '/ordstaven/',", f"        scope: '{BAS}',"),
     ("        theme_color: '#2a1d16',", "        theme_color: '#b3261e',"),
     ("        cacheId: 'ordstaven',", "        cacheId: 'ordstaven-prov',"),
+    # de röda ikonerna får bara stå en gång i cachelistan, annars fylls cachen aldrig (204.5)
+    ("      includeAssets: ['icons/*.png'],", "      includeAssets: [],\n      includeManifestIcons: false,"),
 ]
 
 rot = Path(sys.argv[1])
@@ -31,4 +33,4 @@ for gammal, ny in ERSATT:
 if '/ordstaven/' in text:
     sys.exit('gor-config: /ordstaven/ står kvar i byggfilen')
 (rot / 'vite.config.prov.js').write_text(text, encoding='utf-8')
-print('vite.config.prov.js skriven ur taggens vite.config.js (9 ersättningar)')
+print('vite.config.prov.js skriven ur taggens vite.config.js (10 ersättningar)')

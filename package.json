@@ -8,14 +8,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:prov": "ORDSTAVEN_PROV=${STEG:-1} vite build",
+    "build:prov": "ORDSTAVEN_PROV=${STEG:-1} vite build && python3 -I verktyg/prov/cachelista.py dist",
     "preview": "vite preview --port 4173 --strictPort",
     "kontroll": "node verktyg/kontrollera-innehall.js && vitest run",
     "test:webb": "playwright test",
     "test:rok": "SVIT=rok playwright test",
     "test:stora": "gh workflow run stora.yml",
     "test": "npm run kontroll && npm run build && npm run test:webb",
-    "build:genrep": "verktyg/prov/bygg-1.0-prov.sh && ORDSTAVEN_PROV=GENREP vite build --outDir dist-genrep --emptyOutDir",
+    "build:genrep": "verktyg/prov/bygg-1.0-prov.sh && ORDSTAVEN_PROV=GENREP vite build --outDir dist-genrep --emptyOutDir && python3 -I verktyg/prov/cachelista.py dist-genrep",
     "test:genrep": "npm run build:genrep && playwright test tests/webb/genrep.spec.js --project=mac-helskarm --workers=1"
   },
   "dependencies": {

@@ -68,7 +68,10 @@ export default defineConfig({
       // Nya versioner tas i bruk bara när spelet startar, aldrig mitt i spelet (src/grans/uppdatering.js).
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/*.png'],
+      // provbygget: ikonerna målas röda i utkatalogen och kommer med genom globPatterns. Stod de här också fick de två
+      // olika summor i cachelistan, och då fyller service workern aldrig sin cache (204.5, verktyg/prov/cachelista.py)
+      includeAssets: PROV ? [] : ['icons/*.png'],
+      includeManifestIcons: !PROV,
       manifest: {
         name: PROV ? 'ORDSTAVEN PROV' : 'ORDSTAVEN: DEN GÖMDA DALEN',
         short_name: PROV ? 'ORDSTAVEN PROV' : 'ORDSTAVEN',

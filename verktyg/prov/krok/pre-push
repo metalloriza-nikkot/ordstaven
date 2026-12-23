@@ -43,6 +43,9 @@ def main():
             sys.argv = ['namnkontroll-bygge.py', d]
             if nk.main() != 0:
                 fynd += 1
+            # 204.5: ett bygge vars service worker aldrig fyller sin cache läggs inte ut
+            if subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(HAR), 'cachelista.py'), d]).returncode != 0:
+                fynd += 1
     if fynd:
         print('Pushen till provrepot stoppas.', file=sys.stderr)
         return 1

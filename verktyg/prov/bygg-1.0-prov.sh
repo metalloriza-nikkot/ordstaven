@@ -39,4 +39,5 @@ python3 -I "$REPO/verktyg/prov/1.0/jamfor.py" "$ARB/vanlig" dist
 # 4. ut, och namnkontrollen på bygget
 rm -rf "$UT"; mkdir -p "$UT"; cp -r dist/. "$UT/"
 python3 "$REPO/verktyg/prov/namnkontroll-bygge.py" "$UT"
+python3 -I "$REPO/verktyg/prov/cachelista.py" "$UT"
 echo "Provbygget av 1.0.0 ($TAGG, $(git rev-parse --short HEAD)) ligger i $UT"
